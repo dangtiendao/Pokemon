@@ -1,0 +1,3186 @@
+{
+  "quests": [
+    {
+      "id": "MQ-01",
+      "category": "MAIN",
+      "chapter": 0,
+      "title": "Bình Minh Pallet Town & Lựa Chọn Khởi Đầu",
+      "zone_id": "pallet_town",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [],
+      "solo_phased": true,
+      "summary": "Chọn 1 trong 3 Pokémon Khởi Đầu tại Phòng Lab Giáo sư Oak và giao đấu trận mở màn với Rival Blue.",
+      "objectives": [
+        {
+          "id": "mq01_1",
+          "type": "TALK_NPC",
+          "target": "npc_prof_oak",
+          "count": 1,
+          "description": "Nói chuyện với Giáo sư Oak và chọn Pokémon Khởi Đầu"
+        },
+        {
+          "id": "mq01_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_pallet_bulba",
+          "count": 1,
+          "description": "Hoàn thành trận chiến khởi đầu với Rival Blue"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 1000,
+        "exp": 250,
+        "items": [
+          {
+            "item_id": "potion",
+            "qty": 5
+          },
+          {
+            "item_id": "poke-ball",
+            "qty": 5
+          }
+        ],
+        "outfit_unlock": "outfit-normal",
+        "key_item": "running-shoes"
+      }
+    },
+    {
+      "id": "MQ-02",
+      "category": "MAIN",
+      "chapter": 0,
+      "title": "Bưu Kiện Giáo Sư Oak, Pokédex & Thử Thách Route 22",
+      "zone_id": "viridian_city",
+      "npc_giver": "npc_mart_viridian",
+      "prereq_quests": [
+        "MQ-01"
+      ],
+      "solo_phased": true,
+      "summary": "Vượt Route 1 nhận Bưu kiện Oak tại Viridian Poké Mart, nhận Pokédex và thử sức cùng Rival Blue tại Route 22.",
+      "objectives": [
+        {
+          "id": "mq02_1",
+          "type": "VISIT_ZONE",
+          "target": "viridian_city",
+          "count": 1,
+          "description": "Đi qua Route 1 tới Viridian City"
+        },
+        {
+          "id": "mq02_2",
+          "type": "COLLECT_ITEM",
+          "target": "oaks-parcel",
+          "count": 1,
+          "description": "Nhận Bưu Kiện Oak tại Viridian Poké Mart"
+        },
+        {
+          "id": "mq02_3",
+          "type": "TALK_NPC",
+          "target": "npc_prof_oak",
+          "count": 1,
+          "description": "Giao Bưu Kiện cho Giáo sư Oak và nhận Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 1500,
+        "exp": 400,
+        "items": [
+          {
+            "item_id": "poke-ball",
+            "qty": 10
+          },
+          {
+            "item_id": "antidote",
+            "qty": 3
+          }
+        ],
+        "key_item": "pokedex"
+      }
+    },
+    {
+      "id": "MQ-03",
+      "category": "MAIN",
+      "chapter": 1,
+      "title": "Vượt Rừng Viridian & Bóng Ma Của Đội Hỏa Tiễn",
+      "zone_id": "viridian_forest",
+      "npc_giver": "npc_officer_jenny",
+      "prereq_quests": [
+        "MQ-02"
+      ],
+      "solo_phased": true,
+      "summary": "Tiến vào Rừng Viridian ngăn chặn Trinh Sát Team Rocket săn trộm Pikachu và mở đường tới Pewter City.",
+      "objectives": [
+        {
+          "id": "mq03_1",
+          "type": "VISIT_ZONE",
+          "target": "viridian_forest",
+          "count": 1,
+          "description": "Khám phá Rừng Viridian"
+        },
+        {
+          "id": "mq03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_scout_forest",
+          "count": 1,
+          "description": "Đánh bại Trinh Sát Team Rocket giải cứu Pikachu"
+        },
+        {
+          "id": "mq03_3",
+          "type": "VISIT_ZONE",
+          "target": "pewter_city",
+          "count": 1,
+          "description": "Tới Pewter City báo cáo Cảnh Sát Jenny"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 2200,
+        "exp": 650,
+        "tms": [
+          "TM39"
+        ],
+        "items": [
+          {
+            "item_id": "poke-ball",
+            "qty": 5
+          },
+          {
+            "item_id": "antidote",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-04",
+      "category": "MAIN",
+      "chapter": 1,
+      "title": "Huy Hiệu Đá Tảng Pewter",
+      "zone_id": "pewter_city",
+      "npc_giver": "gym_brock",
+      "prereq_quests": [
+        "MQ-03"
+      ],
+      "solo_phased": true,
+      "summary": "Khiêu chiến Gym Leader Brock tại Pewter City Gym để giành Huy hiệu Đá Tảng (Boulder Badge #1).",
+      "objectives": [
+        {
+          "id": "mq04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_brock",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Brock"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 3000,
+        "exp": 900,
+        "badge": "Boulder Badge",
+        "tms": [
+          "TM01"
+        ],
+        "outfit_unlock": "outfit-rock"
+      }
+    },
+    {
+      "id": "MQ-05",
+      "category": "MAIN",
+      "chapter": 2,
+      "title": "Âm Mưu Hóa Thạch Tại Núi Trăng",
+      "zone_id": "mt_moon",
+      "npc_giver": "npc_archaeologist",
+      "prereq_quests": [
+        "MQ-04"
+      ],
+      "solo_phased": true,
+      "summary": "Mở khóa BFS-03 Rock Smash, xuyên qua hang Mt. Moon và đánh bại Chỉ huy Proton bảo vệ Hóa thạch Cổ.",
+      "objectives": [
+        {
+          "id": "mq05_1",
+          "type": "VISIT_ZONE",
+          "target": "mt_moon",
+          "count": 1,
+          "description": "Tiến vào hang Mt. Moon"
+        },
+        {
+          "id": "mq05_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_proton",
+          "count": 1,
+          "description": "Đánh bại Chỉ huy Team Rocket Proton tại B2F"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 3800,
+        "exp": 1200,
+        "bfs_unlock": "BFS-03",
+        "tms": [
+          "TM28"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-17"
+        ]
+      }
+    },
+    {
+      "id": "MQ-06",
+      "category": "MAIN",
+      "chapter": 2,
+      "title": "Thử Thách Cầu Nugget & Tên Trộm Kỹ Năng Cerulean",
+      "zone_id": "route_24_25",
+      "npc_giver": "npc_officer_jenny",
+      "prereq_quests": [
+        "MQ-05"
+      ],
+      "solo_phased": true,
+      "summary": "Đánh bại Rival Blue tại Cầu Nugget, vượt thử thách 5 HLV và thu hồi Sách Truyền Chiêu Dig từ Team Rocket.",
+      "objectives": [
+        {
+          "id": "mq06_1",
+          "type": "VISIT_ZONE",
+          "target": "route_24_25",
+          "count": 1,
+          "description": "Tiến lên Cầu Nugget Route 24–25"
+        },
+        {
+          "id": "mq06_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_cerulean_bulba",
+          "count": 1,
+          "description": "Đánh bại Rival Blue tại Cầu Nugget"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 4500,
+        "exp": 1500,
+        "tutor_scrolls": [
+          "TUTOR-15"
+        ],
+        "items": [
+          {
+            "item_id": "great-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-07",
+      "category": "MAIN",
+      "chapter": 2,
+      "title": "Huy Hiệu Thác Nước Cerulean",
+      "zone_id": "cerulean_city",
+      "npc_giver": "gym_misty",
+      "prereq_quests": [
+        "MQ-06"
+      ],
+      "solo_phased": true,
+      "summary": "Khiêu chiến Gym Leader Misty tại Cerulean City Gym để giành Huy hiệu Thác Nước (Cascade Badge #2).",
+      "objectives": [
+        {
+          "id": "mq07_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_misty",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Misty"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 5200,
+        "exp": 1800,
+        "badge": "Cascade Badge",
+        "tms": [
+          "TM02"
+        ],
+        "outfit_unlock": "outfit-water"
+      }
+    },
+    {
+      "id": "MQ-08",
+      "category": "MAIN",
+      "chapter": 3,
+      "title": "Du Thuyền S.S. Anne & Kỹ Năng Chặt Cây",
+      "zone_id": "ss_anne",
+      "npc_giver": "npc_captain_anne",
+      "prereq_quests": [
+        "MQ-07"
+      ],
+      "solo_phased": true,
+      "summary": "Lên du thuyền S.S. Anne tại Cảng Vermilion, đấu Rival Blue và giúp Thuyền trưởng mở khóa BFS-01 Cut.",
+      "objectives": [
+        {
+          "id": "mq08_1",
+          "type": "VISIT_ZONE",
+          "target": "ss_anne",
+          "count": 1,
+          "description": "Lên boong du thuyền S.S. Anne"
+        },
+        {
+          "id": "mq08_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_ssanne_bulba",
+          "count": 1,
+          "description": "Đánh bại Rival Blue trên S.S. Anne"
+        },
+        {
+          "id": "mq08_3",
+          "type": "TALK_NPC",
+          "target": "npc_captain_anne",
+          "count": 1,
+          "description": "Chữa say sóng cho Thuyền trưởng S.S. Anne"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 6000,
+        "exp": 2200,
+        "bfs_unlock": "BFS-01",
+        "tms": [
+          "TM17"
+        ]
+      }
+    },
+    {
+      "id": "MQ-09",
+      "category": "MAIN",
+      "chapter": 3,
+      "title": "Huy Hiệu Sấm Sét Vermilion",
+      "zone_id": "vermilion_city",
+      "npc_giver": "gym_surge",
+      "prereq_quests": [
+        "MQ-08"
+      ],
+      "solo_phased": true,
+      "summary": "Dùng BFS-01 Cut mở lối vào Vermilion Gym và đánh bại Lt. Surge giành Thunder Badge (#3).",
+      "objectives": [
+        {
+          "id": "mq09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_surge",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Lt. Surge"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 7000,
+        "exp": 2600,
+        "badge": "Thunder Badge",
+        "tms": [
+          "TM03"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-16"
+        ],
+        "outfit_unlock": "outfit-electric"
+      }
+    },
+    {
+      "id": "MQ-10",
+      "category": "MAIN",
+      "chapter": 4,
+      "title": "Vượt Hầm Đá Tối & Tiếng Khóc Thành Phố Lavender",
+      "zone_id": "rock_tunnel",
+      "npc_giver": "npc_rock_tunnel_guide",
+      "prereq_quests": [
+        "MQ-09"
+      ],
+      "summary": "Băng qua đường hầm tối Rock Tunnel tới thị trấn ma quái Lavender Town và tìm hiểu bí mật Pokémon Tower.",
+      "objectives": [
+        {
+          "id": "mq10_1",
+          "type": "VISIT_ZONE",
+          "target": "rock_tunnel",
+          "count": 1,
+          "description": "Vượt qua Đường Hầm Đá Rock Tunnel"
+        },
+        {
+          "id": "mq10_2",
+          "type": "VISIT_ZONE",
+          "target": "lavender_town",
+          "count": 1,
+          "description": "Đặt chân tới Lavender Town"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 7800,
+        "exp": 3000,
+        "tms": [
+          "TM40"
+        ],
+        "items": [
+          {
+            "item_id": "super-potion",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-11",
+      "category": "MAIN",
+      "chapter": 4,
+      "title": "Sào Huyệt Ngầm Rocket Game Corner",
+      "zone_id": "rocket_hideout",
+      "npc_giver": "npc_looker",
+      "prereq_quests": [
+        "MQ-10"
+      ],
+      "solo_phased": true,
+      "summary": "Đột nhập Sào huyệt Team Rocket dưới Celadon Game Corner, hạ Petrel và Giovanni lần 1 để đoạt Silph Scope.",
+      "objectives": [
+        {
+          "id": "mq11_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_petrel",
+          "count": 1,
+          "description": "Đánh bại Chỉ huy Petrel lấy Lift Key"
+        },
+        {
+          "id": "mq11_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_giovanni_hideout",
+          "count": 1,
+          "description": "Đánh bại Thủ lĩnh Giovanni tại B4F"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 9500,
+        "exp": 3600,
+        "tms": [
+          "TM10"
+        ],
+        "outfit_unlock": "outfit-dark",
+        "key_item": "silph-scope"
+      }
+    },
+    {
+      "id": "MQ-12",
+      "category": "MAIN",
+      "chapter": 4,
+      "title": "Huy Hiệu Cầu Vồng Celadon",
+      "zone_id": "celadon_city",
+      "npc_giver": "gym_erika",
+      "prereq_quests": [
+        "MQ-11"
+      ],
+      "solo_phased": true,
+      "summary": "Khiêu chiến Gym Leader Erika tại Celadon City Gym để giành Huy hiệu Cầu Vồng (Rainbow Badge #4).",
+      "objectives": [
+        {
+          "id": "mq12_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_erika",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Erika"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 10500,
+        "exp": 4000,
+        "badge": "Rainbow Badge",
+        "tms": [
+          "TM04"
+        ],
+        "outfit_unlock": "outfit-grass"
+      }
+    },
+    {
+      "id": "MQ-13",
+      "category": "MAIN",
+      "chapter": 5,
+      "title": "Thanh Tẩy Tháp Ma Lavender & Giải Cứu Ông Fuji",
+      "zone_id": "pokemon_tower",
+      "npc_giver": "npc_mr_fuji",
+      "prereq_quests": [
+        "MQ-12"
+      ],
+      "solo_phased": true,
+      "summary": "Dùng Silph Scope hóa giải Linh hồn Marowak, hạ Nữ Chỉ huy Ariana, nhận Poké Flute và mở khóa BFS-04 Fly.",
+      "objectives": [
+        {
+          "id": "mq13_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_tower_bulba",
+          "count": 1,
+          "description": "Giao đấu Rival Blue tại Pokémon Tower"
+        },
+        {
+          "id": "mq13_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_ariana",
+          "count": 1,
+          "description": "Đánh bại Nữ Chỉ huy Ariana tại tầng 7F"
+        },
+        {
+          "id": "mq13_3",
+          "type": "TALK_NPC",
+          "target": "npc_mr_fuji",
+          "count": 1,
+          "description": "Nhận Poké Flute từ Ông Fuji"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 4600,
+        "bfs_unlock": "BFS-04",
+        "tms": [
+          "TM23",
+          "TM33"
+        ],
+        "outfit_unlock": "outfit-ghost",
+        "key_item": "poke-flute"
+      }
+    },
+    {
+      "id": "MQ-14",
+      "category": "MAIN",
+      "chapter": 5,
+      "title": "Đường Xe Đạp, Khu Bảo Tồn Safari & Huy Hiệu Linh Hồn Fuchsia",
+      "zone_id": "fuchsia_city",
+      "npc_giver": "gym_koga",
+      "prereq_quests": [
+        "MQ-13"
+      ],
+      "solo_phased": true,
+      "summary": "Chinh phục Safari Zone mở khóa BFS-05 Surf và đánh bại Ninja Koga tại Fuchsia Gym giành Soul Badge (#5).",
+      "objectives": [
+        {
+          "id": "mq14_1",
+          "type": "VISIT_ZONE",
+          "target": "safari_zone",
+          "count": 1,
+          "description": "Khám phá Ngôi Nhà Bí Mật trong Safari Zone"
+        },
+        {
+          "id": "mq14_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_koga",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Koga"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 14000,
+        "exp": 5400,
+        "badge": "Soul Badge",
+        "bfs_unlock": "BFS-05",
+        "tms": [
+          "TM05",
+          "TM46"
+        ],
+        "outfit_unlock": "outfit-poison"
+      }
+    },
+    {
+      "id": "MQ-15",
+      "category": "MAIN",
+      "chapter": 6,
+      "title": "Xâm Nhập Saffron City & Vòng Vây Đội Hỏa Tiễn",
+      "zone_id": "saffron_city",
+      "npc_giver": "npc_saffron_guard",
+      "prereq_quests": [
+        "MQ-14"
+      ],
+      "summary": "Mở cổng vào Saffron City đang bị Team Rocket phong tỏa và thâm nhập vào quảng trường Silph Co.",
+      "objectives": [
+        {
+          "id": "mq15_1",
+          "type": "VISIT_ZONE",
+          "target": "saffron_city",
+          "count": 1,
+          "description": "Tiến vào trung tâm Saffron City"
+        },
+        {
+          "id": "mq15_2",
+          "type": "TALK_NPC",
+          "target": "npc_saffron_guard",
+          "count": 1,
+          "description": "Nắm bắt tình hình vòng vây Silph Co."
+        }
+      ],
+      "rewards": {
+        "pokedollars": 11000,
+        "exp": 4800,
+        "tms": [
+          "TM18"
+        ],
+        "outfit_unlock": "outfit-flying"
+      }
+    },
+    {
+      "id": "MQ-16",
+      "category": "MAIN",
+      "chapter": 6,
+      "title": "Cuộc Giải Cứu Tập Đoàn Silph Co.",
+      "zone_id": "silph_co",
+      "npc_giver": "npc_silph_president",
+      "prereq_quests": [
+        "MQ-15"
+      ],
+      "solo_phased": true,
+      "summary": "Đột kích 11 tầng Silph Co., vượt Rival Blue, Archer và Giovanni lần 2 để nhận Master Ball #1, TM31 Psychic và Bulk Up.",
+      "objectives": [
+        {
+          "id": "mq16_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_silph_bulba",
+          "count": 1,
+          "description": "Đánh bại Rival Blue tại tầng 7F"
+        },
+        {
+          "id": "mq16_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_archer_silph",
+          "count": 1,
+          "description": "Đánh bại Phó Thủ Lĩnh Archer tại tầng 10F"
+        },
+        {
+          "id": "mq16_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_giovanni_silph",
+          "count": 1,
+          "description": "Đánh bại Thủ Lĩnh Giovanni tại tầng 11F"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 6800,
+        "items": [
+          {
+            "item_id": "master-ball",
+            "qty": 1
+          }
+        ],
+        "tms": [
+          "TM31"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-18"
+        ],
+        "outfit_unlock": "outfit-steel"
+      }
+    },
+    {
+      "id": "MQ-17",
+      "category": "MAIN",
+      "chapter": 6,
+      "title": "Huy Hiệu Đầm Lầy Saffron",
+      "zone_id": "saffron_city",
+      "npc_giver": "gym_sabrina",
+      "prereq_quests": [
+        "MQ-16"
+      ],
+      "solo_phased": true,
+      "summary": "Khiêu chiến Nữ Vương Siêu Linh Sabrina tại Saffron Gym để giành Huy hiệu Đầm Lầy (Marsh Badge #6).",
+      "objectives": [
+        {
+          "id": "mq17_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_sabrina",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Sabrina"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 16500,
+        "exp": 6400,
+        "badge": "Marsh Badge",
+        "tms": [
+          "TM06"
+        ],
+        "outfit_unlock": "outfit-psychic"
+      }
+    },
+    {
+      "id": "MQ-18",
+      "category": "MAIN",
+      "chapter": 7,
+      "title": "Bí Mật Dinh Thự Pokémon & Nhật Ký Mew",
+      "zone_id": "pokemon_mansion",
+      "npc_giver": "npc_cinnabar_historian",
+      "prereq_quests": [
+        "MQ-17"
+      ],
+      "solo_phased": true,
+      "summary": "Lướt sóng tới Cinnabar Island, khám phá 4 trang Nhật ký Mewtwo trong Pokémon Mansion và tìm Secret Key.",
+      "objectives": [
+        {
+          "id": "mq18_1",
+          "type": "VISIT_ZONE",
+          "target": "pokemon_mansion",
+          "count": 1,
+          "description": "Thâm nhập Dinh Thự Pokémon Cinnabar"
+        },
+        {
+          "id": "mq18_2",
+          "type": "COLLECT_ITEM",
+          "target": "secret-key",
+          "count": 1,
+          "description": "Thu hồi Chìa Khóa Bí Mật (Secret Key) tại tầng B1F"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 17000,
+        "exp": 7000,
+        "tms": [
+          "TM50"
+        ],
+        "key_item": "secret-key"
+      }
+    },
+    {
+      "id": "MQ-19",
+      "category": "MAIN",
+      "chapter": 7,
+      "title": "Huy Hiệu Núi Lửa Cinnabar & Thợ Lặn Đáy Biển",
+      "zone_id": "cinnabar_island",
+      "npc_giver": "gym_blaine",
+      "prereq_quests": [
+        "MQ-18"
+      ],
+      "solo_phased": true,
+      "summary": "Giải đố Gym Cinnabar, đánh bại Giáo sư Lửa Blaine giành Volcano Badge (#7) và mở sớm nhánh Dive của BFS-08.",
+      "objectives": [
+        {
+          "id": "mq19_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_blaine",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Blaine"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 19000,
+        "exp": 7800,
+        "badge": "Volcano Badge",
+        "bfs_unlock": "BFS-08",
+        "tms": [
+          "TM07"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-01"
+        ],
+        "outfit_unlock": "outfit-fire"
+      }
+    },
+    {
+      "id": "MQ-20",
+      "category": "MAIN",
+      "chapter": 8,
+      "title": "Huy Hiệu Trái Đất & Sự Sụp Đổ Của Giovanni",
+      "zone_id": "viridian_city",
+      "npc_giver": "gym_giovanni",
+      "prereq_quests": [
+        "MQ-19"
+      ],
+      "solo_phased": true,
+      "summary": "Quay về Viridian Gym đối đầu Thủ lĩnh Giovanni trận cuối tại Kanto để giành Earth Badge (#8) và giải thể Team Rocket.",
+      "objectives": [
+        {
+          "id": "mq20_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_giovanni",
+          "count": 1,
+          "description": "Đánh bại Gym Leader Giovanni"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 9000,
+        "badge": "Earth Badge",
+        "tms": [
+          "TM08"
+        ],
+        "outfit_unlock": "outfit-ground"
+      }
+    },
+    {
+      "id": "MQ-21",
+      "category": "MAIN",
+      "chapter": 9,
+      "title": "Cổng Kiểm Tra 8 Huy Hiệu, Thác Bạc & Mê Cung Victory Road",
+      "zone_id": "victory_road",
+      "npc_giver": "npc_league_inspector",
+      "prereq_quests": [
+        "MQ-20"
+      ],
+      "solo_phased": true,
+      "summary": "Đấu Rival Blue tại Route 22, mở khóa BFS-07 Waterfall và vượt qua Mê cung Victory Road tiến tới Indigo Plateau.",
+      "objectives": [
+        {
+          "id": "mq21_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_blue_league_bulba",
+          "count": 1,
+          "description": "Đánh bại Rival Blue trước Cổng Liên Minh"
+        },
+        {
+          "id": "mq21_2",
+          "type": "VISIT_ZONE",
+          "target": "indigo_plateau",
+          "count": 1,
+          "description": "Vượt Victory Road đặt chân lên Indigo Plateau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "exp": 10000,
+        "bfs_unlock": "BFS-07",
+        "tms": [
+          "TM42",
+          "TM45"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-11"
+        ],
+        "items": [
+          {
+            "item_id": "choice-band",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-22",
+      "category": "MAIN",
+      "chapter": 9,
+      "title": "Đột Phá Tứ Thiên Vương — Băng Giá & Quyền Thuật",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "npc_league_referee",
+      "prereq_quests": [
+        "MQ-21"
+      ],
+      "solo_phased": true,
+      "summary": "Vượt qua 2 ải đầu của Liên Minh Indigo: Thiên Vương Băng Lorelei và Thiên Vương Giác Đấu Bruno.",
+      "objectives": [
+        {
+          "id": "mq22_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_lorelei",
+          "count": 1,
+          "description": "Đánh bại Tứ Thiên Vương Lorelei"
+        },
+        {
+          "id": "mq22_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_bruno",
+          "count": 1,
+          "description": "Đánh bại Tứ Thiên Vương Bruno"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "exp": 11500,
+        "tms": [
+          "TM22"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-12"
+        ],
+        "outfit_unlock": "outfit-ice"
+      }
+    },
+    {
+      "id": "MQ-23",
+      "category": "MAIN",
+      "chapter": 9,
+      "title": "Đột Phá Tứ Thiên Vương — U Hồn & Long Tộc",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "e4_lance",
+      "prereq_quests": [
+        "MQ-22"
+      ],
+      "solo_phased": true,
+      "summary": "Chinh phục 2 ải tiếp theo tại Indigo League: Thiên Vương Ma Agatha và Thiên Vương Rồng Lance.",
+      "objectives": [
+        {
+          "id": "mq23_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_agatha",
+          "count": 1,
+          "description": "Đánh bại Tứ Thiên Vương Agatha"
+        },
+        {
+          "id": "mq23_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_lance",
+          "count": 1,
+          "description": "Đánh bại Tứ Thiên Vương Lance"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "exp": 13000,
+        "tms": [
+          "TM20",
+          "TM48"
+        ],
+        "outfit_unlock": "outfit-dragon"
+      }
+    },
+    {
+      "id": "MQ-24",
+      "category": "MAIN",
+      "chapter": 9,
+      "title": "Đỉnh Cao Nhà Vô Địch Kanto",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "champion_blue_bulba",
+      "prereq_quests": [
+        "MQ-23"
+      ],
+      "solo_phased": true,
+      "summary": "Đánh bại Nhà Vô Địch Blue, ghi danh Hall of Fame, mở khóa Expansion Pokédex 181 loài và nghi lễ Mega Ring!",
+      "objectives": [
+        {
+          "id": "mq24_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_blue_bulba",
+          "count": 1,
+          "description": "Đánh bại Nhà Vô Địch Blue tại Điện Vô Địch"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 50000,
+        "bp": 100,
+        "exp": 18000,
+        "tutor_scrolls": [
+          "TUTOR-10",
+          "TUTOR-30",
+          "TUTOR-31",
+          "TUTOR-32"
+        ],
+        "special_outfit": "special-red-leaf",
+        "key_item": "mega-ring"
+      }
+    },
+    {
+      "id": "MQ-25",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Lời Mời Của Bill & Hòn Đảo Núi Lửa One Island",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Giong buồm tới Quần đảo Sevii cùng Bill & Celio, khám phá Ember Spa & Mt. Ember thu thập Viên Đá Ruby.",
+      "objectives": [
+        {
+          "id": "mq25_1",
+          "type": "VISIT_ZONE",
+          "target": "sevii_islands",
+          "count": 1,
+          "description": "Đặt chân tới Quần Đảo Sevii"
+        },
+        {
+          "id": "mq25_2",
+          "type": "COLLECT_ITEM",
+          "target": "sevii-ruby",
+          "count": 1,
+          "description": "Thu hồi Đá Ruby trong hầm Mt. Ember"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 60,
+        "exp": 14000,
+        "tms": [
+          "TM25"
+        ],
+        "key_item": "rainbow-pass"
+      }
+    },
+    {
+      "id": "MQ-26",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Cuộc Giải Cứu Lostelle Tại Berry Forest",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_lostelle_dad",
+      "prereq_quests": [
+        "MQ-25"
+      ],
+      "solo_phased": true,
+      "summary": "Tiến sâu vào Rừng Mọng Berry Forest giải cứu bé Lostelle khỏi Alpha Hypno và hoàn thiện BFS-08 Dive & Whirlpool.",
+      "objectives": [
+        {
+          "id": "mq26_1",
+          "type": "DEFEAT_WILD",
+          "target": "97",
+          "count": 1,
+          "description": "Đánh bại Alpha Hypno trong Berry Forest"
+        },
+        {
+          "id": "mq26_2",
+          "type": "TALK_NPC",
+          "target": "npc_lostelle_dad",
+          "count": 1,
+          "description": "Đưa bé Lostelle trở về an toàn"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "bp": 60,
+        "exp": 14500,
+        "tutor_scrolls": [
+          "TUTOR-28"
+        ],
+        "outfit_unlock": "outfit-fairy"
+      }
+    },
+    {
+      "id": "MQ-27",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Tái Hợp Lorelei & Hang Băng Icefall Cave",
+      "zone_id": "sevii_islands",
+      "npc_giver": "e4_lorelei",
+      "prereq_quests": [
+        "MQ-26"
+      ],
+      "solo_phased": true,
+      "summary": "Sát cánh cùng Thiên Vương Lorelei tại Icefall Cave (Four Island) đẩy lùi tàn dư Rocket và nâng cấp Waterfall Tier 2.",
+      "objectives": [
+        {
+          "id": "mq27_1",
+          "type": "TALK_NPC",
+          "target": "e4_lorelei",
+          "count": 1,
+          "description": "Hội ngộ Thiên Vương Lorelei tại Icefall Cave"
+        },
+        {
+          "id": "mq27_2",
+          "type": "COLLECT_ITEM",
+          "target": "rocket-password-1",
+          "count": 1,
+          "description": "Thu thập Mật Khẩu #1 Nhà Kho Rocket"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "bp": 80,
+        "exp": 15500,
+        "tms": [
+          "TM16"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-02"
+        ]
+      }
+    },
+    {
+      "id": "MQ-28",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Nhà Kho Đội Hỏa Tiễn & Viên Đá Sapphire",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-27"
+      ],
+      "solo_phased": true,
+      "summary": "Đột kích Rocket Warehouse Five Island, hạ Phó Thủ Lĩnh Archer trận cuối và hoàn thiện Mạng lưới Ruby–Sapphire.",
+      "objectives": [
+        {
+          "id": "mq28_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_archer_sevii",
+          "count": 1,
+          "description": "Đánh bại Phó Thủ Lĩnh Archer tại Rocket Warehouse"
+        },
+        {
+          "id": "mq28_2",
+          "type": "COLLECT_ITEM",
+          "target": "sevii-sapphire",
+          "count": 1,
+          "description": "Thu hồi Đá Sapphire giao cho Kỹ sư Celio"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 35000,
+        "bp": 100,
+        "exp": 18000,
+        "tms": [
+          "TM21"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-29"
+        ]
+      }
+    },
+    {
+      "id": "MQ-29",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Di Tích Tanoby & Thử Thách Tháp Huấn Luyện Seven Island",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-28"
+      ],
+      "summary": "Giải mã Di Tích Tanoby tại Seven Island, vượt Trainer Tower và nhận Giấy Thông Hành Hang Cerulean.",
+      "objectives": [
+        {
+          "id": "mq29_1",
+          "type": "DEFEAT_WILD",
+          "target": "248",
+          "count": 1,
+          "description": "Chứng minh thực lực tại Sevault Canyon & Tanoby Ruins"
+        },
+        {
+          "id": "mq29_2",
+          "type": "TALK_NPC",
+          "target": "npc_cave_guard",
+          "count": 1,
+          "description": "Xuất trình Giấy Thông Hành tại cửa Cerulean Cave"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 38000,
+        "bp": 120,
+        "exp": 19000,
+        "tms": [
+          "TM40"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-04"
+        ],
+        "key_item": "cerulean-cave-pass"
+      }
+    },
+    {
+      "id": "MQ-30",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Xâm Nhập Hang Tối Cerulean",
+      "zone_id": "cerulean_cave",
+      "npc_giver": "npc_cave_guard",
+      "prereq_quests": [
+        "MQ-29"
+      ],
+      "summary": "Dùng Surf, Flash, Strength và Waterfall vượt qua mê cung 3 tầng của Cerulean Cave tiến tới Tế Đàn Ngoại Cảm.",
+      "objectives": [
+        {
+          "id": "mq30_1",
+          "type": "VISIT_ZONE",
+          "target": "cerulean_cave",
+          "count": 1,
+          "description": "Xâm nhập Cerulean Cave B1F"
+        },
+        {
+          "id": "mq30_2",
+          "type": "DEFEAT_WILD",
+          "target": "132",
+          "count": 3,
+          "description": "Vượt qua bầy Pokémon hoang dã cấp 60+ trong hang"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 120,
+        "exp": 20000,
+        "tms": [
+          "TM47",
+          "TM58"
+        ],
+        "items": [
+          {
+            "item_id": "dusk-ball",
+            "qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-31",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Cuộc Đối Đầu Định Mệnh — Mewtwo",
+      "zone_id": "cerulean_cave",
+      "npc_giver": "legendary_mewtwo",
+      "prereq_quests": [
+        "MQ-30"
+      ],
+      "solo_phased": true,
+      "summary": "Đối mặt Pokémon Huyền thoại tối thượng #150 Mewtwo Lv.70 tại tầng đáy B1F Hang Cerulean.",
+      "objectives": [
+        {
+          "id": "mq31_1",
+          "type": "CATCH_SPECIES",
+          "target": "150",
+          "count": 1,
+          "description": "Chiến đấu và thu phục Huyền Thoại Mewtwo (Lv.70)"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 60000,
+        "bp": 200,
+        "exp": 28000,
+        "tms": [
+          "TM26"
+        ],
+        "relic_unlock": "RLC-PSY-01"
+      }
+    },
+    {
+      "id": "MQ-32",
+      "category": "MAIN",
+      "chapter": 10,
+      "title": "Hành Trình Tới Đảo Xa & Gặp Gỡ Thủy Tổ Mew",
+      "zone_id": "faraway_island",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "MQ-31",
+        "RQ-08"
+      ],
+      "solo_phased": true,
+      "summary": "Dùng Bản Đồ Biển Cổ (Old Sea Map) căng buồm tới Faraway Island diện kiến Thủy Tổ #151 Mew.",
+      "objectives": [
+        {
+          "id": "mq32_1",
+          "type": "VISIT_ZONE",
+          "target": "faraway_island",
+          "count": 1,
+          "description": "Đặt chân lên Đảo Xa Faraway Island"
+        },
+        {
+          "id": "mq32_2",
+          "type": "CATCH_SPECIES",
+          "target": "151",
+          "count": 1,
+          "description": "Gặp gỡ và thu phục Thủy Tổ Mew"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 100000,
+        "bp": 300,
+        "exp": 40000,
+        "tutor_scrolls": [
+          "TUTOR-08",
+          "TUTOR-26"
+        ],
+        "special_outfit": "special-genesis-mew",
+        "items": [
+          {
+            "item_id": "luxury-ball",
+            "qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-01",
+      "category": "SIDE",
+      "chapter": 1,
+      "title": "Khóa Học Bắt Pokémon Của Ông Già Viridian",
+      "zone_id": "viridian_city",
+      "npc_giver": "npc_old_man_viridian",
+      "prereq_quests": [
+        "MQ-02"
+      ],
+      "summary": "Học kỹ thuật hạ máu và gây trạng thái bắt bóng chuẩn xác để nhận TM27 False Swipe.",
+      "objectives": [
+        {
+          "id": "sq01_1",
+          "type": "CATCH_COUNT",
+          "target": "any",
+          "count": 3,
+          "description": "Thu phục 3 Pokémon hoang dã bất kỳ"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 1500,
+        "exp": 500,
+        "tms": [
+          "TM27"
+        ],
+        "items": [
+          {
+            "item_id": "great-ball",
+            "qty": 5
+          },
+          {
+            "item_id": "premier-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-02",
+      "category": "SIDE",
+      "chapter": 2,
+      "title": "Hóa Thạch Cổ Đại Mt. Moon — Helix Hay Dome",
+      "zone_id": "mt_moon",
+      "npc_giver": "npc_super_nerd_miguel",
+      "prereq_quests": [
+        "MQ-04"
+      ],
+      "summary": "Đánh bại Super Nerd Miguel trong Mt. Moon B2F và lựa chọn 1 trong 2 Hóa thạch Cổ (Helix hoặc Dome Fossil).",
+      "objectives": [
+        {
+          "id": "sq02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "npc_super_nerd_miguel",
+          "count": 1,
+          "description": "Đánh bại Super Nerd Miguel tại Mt. Moon B2F"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 2400,
+        "exp": 900,
+        "key_item": "helix-or-dome-fossil",
+        "items": [
+          {
+            "item_id": "super-potion",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-03",
+      "category": "SIDE",
+      "chapter": 2,
+      "title": "Thương Vụ Magikarp 500 Pokédollar",
+      "zone_id": "cerulean_city",
+      "npc_giver": "npc_magikarp_salesman",
+      "prereq_quests": [
+        "MQ-04"
+      ],
+      "summary": "Mua chú Magikarp IV cao giá 500₽, nuôi tiến hóa thành Gyarados Lv.20 để nhận hoàn vốn gấp 10 lần và Tutor Scroll.",
+      "objectives": [
+        {
+          "id": "sq03_1",
+          "type": "EVOLVE",
+          "target": "130",
+          "count": 1,
+          "description": "Tiến hóa Magikarp thành Gyarados"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 5000,
+        "exp": 1400,
+        "tutor_scrolls": [
+          "TUTOR-27",
+          "TUTOR-24"
+        ]
+      }
+    },
+    {
+      "id": "SQ-04",
+      "category": "SIDE",
+      "chapter": 2,
+      "title": "Giải Cứu Bill Bị Biến Thành Pokémon",
+      "zone_id": "route_24_25",
+      "npc_giver": "npc_bill",
+      "prereq_quests": [
+        "MQ-06"
+      ],
+      "summary": "Hỗ trợ Kỹ sư Bill tách ADN tại Sea Cottage, mở rộng PC Box và nhận vé S.S. Ticket cùng manh mối TM37 Play Rough.",
+      "objectives": [
+        {
+          "id": "sq04_1",
+          "type": "TALK_NPC",
+          "target": "npc_bill",
+          "count": 1,
+          "description": "Vận hành Máy Tách Tế Bào giải cứu Kỹ sư Bill"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 4000,
+        "exp": 1600,
+        "key_item": "ss-ticket",
+        "tms": [
+          "TM37"
+        ]
+      }
+    },
+    {
+      "id": "SQ-05",
+      "category": "SIDE",
+      "chapter": 3,
+      "title": "Lấy Vé Xe Đạp & Chủ Tịch Pokémon Fan Club",
+      "zone_id": "vermilion_city",
+      "npc_giver": "npc_fanclub_chairman",
+      "prereq_quests": [
+        "MQ-07"
+      ],
+      "summary": "Lắng nghe câu chuyện Rapidash của Chủ tịch Fan Club tại Vermilion để nhận Bike Voucher đổi Xe Đạp miễn phí.",
+      "objectives": [
+        {
+          "id": "sq05_1",
+          "type": "TALK_NPC",
+          "target": "npc_fanclub_chairman",
+          "count": 1,
+          "description": "Nhận Bike Voucher từ Chủ Tịch Pokémon Fan Club"
+        },
+        {
+          "id": "sq05_2",
+          "type": "VISIT_ZONE",
+          "target": "cerulean_city",
+          "count": 1,
+          "description": "Đổi Xe Đạp tại Cửa hàng Miracle Cycle Cerulean"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 3000,
+        "exp": 1200,
+        "key_item": "bicycle"
+      }
+    },
+    {
+      "id": "SQ-06",
+      "category": "SIDE",
+      "chapter": 3,
+      "title": "Nghệ Thuật Câu Cá Kanto — 3 Chặng Old / Good / Super Rod",
+      "zone_id": "vermilion_city",
+      "npc_giver": "npc_fishing_guru",
+      "prereq_quests": [
+        "MQ-07"
+      ],
+      "summary": "Hoàn thành thử thách câu cá với Ba Anh Em Fishing Guru để sở hữu trọn bộ 3 cần câu, TM29 Roost và Tutor Liquidation.",
+      "objectives": [
+        {
+          "id": "sq06_1",
+          "type": "CATCH_COUNT",
+          "target": "water",
+          "count": 5,
+          "description": "Câu và thu phục 5 Pokémon hệ Water"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 6000,
+        "exp": 2000,
+        "tms": [
+          "TM29"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-14"
+        ],
+        "items": [
+          {
+            "item_id": "net-ball",
+            "qty": 5
+          },
+          {
+            "item_id": "dive-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-07",
+      "category": "SIDE",
+      "chapter": 5,
+      "title": "Bóng Ma Cubone & Chuyện Cũ Tháp Lavender",
+      "zone_id": "lavender_town",
+      "npc_giver": "npc_mr_fuji",
+      "prereq_quests": [
+        "MQ-13"
+      ],
+      "summary": "Giúp chú Cubone mồ côi an tâm tại Nhà Tưởng Niệm Ông Fuji và nhận Sách Truyền Chiêu Bulldoze.",
+      "objectives": [
+        {
+          "id": "sq07_1",
+          "type": "CATCH_SPECIES",
+          "target": "104",
+          "count": 1,
+          "description": "Chăm sóc và kết bạn với Cubone tại Pokémon Tower"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 7500,
+        "exp": 2600,
+        "tutor_scrolls": [
+          "TUTOR-22"
+        ],
+        "items": [
+          {
+            "item_id": "thick-club",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-08",
+      "category": "SIDE",
+      "chapter": 5,
+      "title": "Nhạc Sáo Đánh Thức Snorlax",
+      "zone_id": "celadon_city",
+      "npc_giver": "npc_mr_fuji",
+      "prereq_quests": [
+        "MQ-13"
+      ],
+      "summary": "Thổi Poké Flute đánh thức Snorlax đang chắn đường tại Route 12/16, nhận Leftovers, TM41 Facade và Body Slam.",
+      "objectives": [
+        {
+          "id": "sq08_1",
+          "type": "CATCH_SPECIES",
+          "target": "143",
+          "count": 1,
+          "description": "Đánh thức và chiến đấu/thu phục Snorlax"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 9000,
+        "exp": 3200,
+        "tms": [
+          "TM41"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-19"
+        ],
+        "items": [
+          {
+            "item_id": "leftovers",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-09",
+      "category": "SIDE",
+      "chapter": 4,
+      "title": "Quà Tặng Eevee Trên Sân Thượng Celadon",
+      "zone_id": "celadon_city",
+      "npc_giver": "npc_eevee_researcher",
+      "prereq_quests": [
+        "MQ-10"
+      ],
+      "summary": "Lên sân thượng Chung cư Celadon gặp Nhà Nghiên Cứu Di Truyền để nhận chú Eevee đặc biệt và chọn hướng tiến hóa.",
+      "objectives": [
+        {
+          "id": "sq09_1",
+          "type": "TALK_NPC",
+          "target": "npc_eevee_researcher",
+          "count": 1,
+          "description": "Gặp Nhà Nghiên Cứu trên sân thượng Celadon"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 5000,
+        "exp": 2200,
+        "items": [
+          {
+            "item_id": "fire-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "water-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "thunder-stone",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-10",
+      "category": "SIDE",
+      "chapter": 6,
+      "title": "Thử Thách Võ Đường Saffron — Hitmonlee Hay Hitmonchan",
+      "zone_id": "saffron_city",
+      "npc_giver": "npc_karate_master",
+      "prereq_quests": [
+        "MQ-15"
+      ],
+      "summary": "Đánh bại Võ Sư Koichi tại Võ Đường Fighting Dojo để chọn Hitmonlee hoặc Hitmonchan cùng TM32 Drain Punch.",
+      "objectives": [
+        {
+          "id": "sq10_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "npc_karate_master",
+          "count": 1,
+          "description": "Đánh bại Võ Sư Karate Koichi"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 10000,
+        "exp": 3800,
+        "tms": [
+          "TM32"
+        ],
+        "outfit_unlock": "outfit-fighting"
+      }
+    },
+    {
+      "id": "SQ-11",
+      "category": "SIDE",
+      "chapter": 6,
+      "title": "Giải Cứu Lapras Tại Tập Đoàn Silph Co.",
+      "zone_id": "silph_co",
+      "npc_giver": "npc_silph_lapras_staff",
+      "prereq_quests": [
+        "MQ-15"
+      ],
+      "summary": "Giải cứu chú Lapras quý hiếm khỏi phòng giam Silph Co. 7F trong chiến dịch giải phóng Saffron.",
+      "objectives": [
+        {
+          "id": "sq11_1",
+          "type": "TALK_NPC",
+          "target": "npc_silph_lapras_staff",
+          "count": 1,
+          "description": "Tiếp nhận và bảo vệ Lapras tại tầng 7F Silph Co."
+        }
+      ],
+      "rewards": {
+        "pokedollars": 8500,
+        "exp": 3400,
+        "items": [
+          {
+            "item_id": "dive-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-12",
+      "category": "SIDE",
+      "chapter": 5,
+      "title": "Tìm Răng Vàng Cho Quản Lý Safari Zone",
+      "zone_id": "safari_zone",
+      "npc_giver": "npc_safari_warden",
+      "prereq_quests": [
+        "MQ-12"
+      ],
+      "summary": "Tìm bộ Răng Vàng (Gold Teeth) trong Safari Zone Area 3 trả cho Quản Lý để mở khóa BFS-06 Strength, TM30 Toxic & Stomping Tantrum.",
+      "objectives": [
+        {
+          "id": "sq12_1",
+          "type": "COLLECT_ITEM",
+          "target": "gold-teeth",
+          "count": 1,
+          "description": "Tìm Gold Teeth trong Safari Zone"
+        },
+        {
+          "id": "sq12_2",
+          "type": "TALK_NPC",
+          "target": "npc_safari_warden",
+          "count": 1,
+          "description": "Trao trả Gold Teeth cho Quản Lý Safari Zone"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 9000,
+        "exp": 3600,
+        "bfs_unlock": "BFS-06",
+        "tms": [
+          "TM30"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-21"
+        ]
+      }
+    },
+    {
+      "id": "SQ-13",
+      "category": "SIDE",
+      "chapter": 7,
+      "title": "Phục Sinh Hóa Thạch Cổ Đại — Omanyte, Kabuto & Aerodactyl",
+      "zone_id": "cinnabar_island",
+      "npc_giver": "npc_fossil_scientist",
+      "prereq_quests": [
+        "SQ-02",
+        "MQ-18"
+      ],
+      "summary": "Mang Hóa thạch Helix/Dome và Old Amber tới Phòng Lab Cinnabar phục sinh Pokémon Tiền Sử và nhận TM53 Stealth Rock.",
+      "objectives": [
+        {
+          "id": "sq13_1",
+          "type": "TALK_NPC",
+          "target": "npc_fossil_scientist",
+          "count": 1,
+          "description": "Phục sinh hóa thạch tại Phòng Lab Cinnabar"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 4500,
+        "tms": [
+          "TM53"
+        ]
+      }
+    },
+    {
+      "id": "SQ-14",
+      "category": "SIDE",
+      "chapter": 8,
+      "title": "Nhà Máy Điện Bỏ Hoang & Bí Mật Zapdos",
+      "zone_id": "power_plant",
+      "npc_giver": "npc_power_engineer",
+      "prereq_quests": [
+        "MQ-14"
+      ],
+      "solo_phased": true,
+      "summary": "Lướt sóng dọc sông Route 10 khám phá Nhà Máy Điện Bỏ Hoang, gặp Huyền Thoại Zapdos Lv.50 và nhận TM34 & Tutor Thunder.",
+      "objectives": [
+        {
+          "id": "sq14_1",
+          "type": "VISIT_ZONE",
+          "target": "power_plant",
+          "count": 1,
+          "description": "Tiến vào Nhà Máy Điện Bỏ Hoang"
+        },
+        {
+          "id": "sq14_2",
+          "type": "CATCH_SPECIES",
+          "target": "145",
+          "count": 1,
+          "description": "Chiến đấu và thu phục Huyền Thoại Zapdos (Lv.50)"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "bp": 60,
+        "exp": 8000,
+        "tms": [
+          "TM34"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-03"
+        ],
+        "relic_unlock": "RLC-ELE-01"
+      }
+    },
+    {
+      "id": "SQ-15",
+      "category": "SIDE",
+      "chapter": 3,
+      "title": "Đường Hầm Diglett, Kỹ Năng Flash & Tiện Ích Thoát Hang Dig",
+      "zone_id": "viridian_forest",
+      "npc_giver": "npc_oak_aide_r2",
+      "prereq_quests": [
+        "MQ-08"
+      ],
+      "summary": "Vượt Hang Diglett sang Trạm Nghiên Cứu Đông Route 2 mở khóa BFS-02 Flash và đào khoang ngầm lấy TM44 Earth Power.",
+      "objectives": [
+        {
+          "id": "sq15_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 10,
+          "description": "Đăng ký tối thiểu 10 loài trong Pokédex"
+        },
+        {
+          "id": "sq15_2",
+          "type": "TALK_NPC",
+          "target": "npc_oak_aide_r2",
+          "count": 1,
+          "description": "Nhận thiết bị BFS-02 Flash từ Trợ Lý Giáo sư Oak"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 4500,
+        "exp": 1800,
+        "bfs_unlock": "BFS-02",
+        "tms": [
+          "TM44"
+        ]
+      }
+    },
+    {
+      "id": "SQ-16",
+      "category": "SIDE",
+      "chapter": 4,
+      "title": "Chuỗi 5 Nhiệm Vụ Giao Dịch NPC Kinh Điển Kanto",
+      "zone_id": "cerulean_city",
+      "npc_giver": "npc_trade_collector",
+      "prereq_quests": [
+        "MQ-07"
+      ],
+      "summary": "Hoàn thành 5 thương vụ giao dịch NPC kinh điển (Mr. Mime, Jynx, Farfetch'd, Lickitung, Nidoran) nhận TM11/TM12.",
+      "objectives": [
+        {
+          "id": "sq16_1",
+          "type": "TALK_NPC",
+          "target": "npc_trade_collector",
+          "count": 5,
+          "description": "Thực hiện 5 giao dịch NPC sưu tầm Kanto"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 10000,
+        "exp": 3500,
+        "tms": [
+          "TM11",
+          "TM12"
+        ],
+        "items": [
+          {
+            "item_id": "linking-cord",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-17",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Trang Trại Lai Tạo & Nghệ Thuật Ấp Trứng (Daycare)",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_daycare_couple",
+      "prereq_quests": [
+        "MQ-27"
+      ],
+      "summary": "Mở khóa Trang Trại Lai Tạo cặp đôi tại Four Island, ấp thành công 1 Quả Trứng Pokémon và nhận Tutor Soft-Boiled.",
+      "objectives": [
+        {
+          "id": "sq17_1",
+          "type": "TALK_NPC",
+          "target": "npc_daycare_couple",
+          "count": 1,
+          "description": "Gửi cặp Pokémon tại Daycare Four Island và ấp nở 1 quả trứng"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "bp": 40,
+        "exp": 6000,
+        "tutor_scrolls": [
+          "TUTOR-25"
+        ]
+      }
+    },
+    {
+      "id": "SQ-18",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Hồi Sinh Tiến Hóa Liên Thế Hệ (Cross-Gen Awakening)",
+      "zone_id": "celadon_city",
+      "npc_giver": "npc_prof_elm",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Hợp tác cùng Giáo sư Elm thức tỉnh 21 nhánh Tiến hóa Liên Thế Hệ của dàn Kanto (Scizor, Steelix, Crobat, Electivire...).",
+      "objectives": [
+        {
+          "id": "sq18_1",
+          "type": "EVOLVE",
+          "target": "cross_gen",
+          "count": 3,
+          "description": "Tiến hóa 3 loài thuộc nhóm 21 Tiến hóa Liên Thế Hệ"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 80,
+        "exp": 12000,
+        "tms": [
+          "TM24",
+          "TM54"
+        ],
+        "items": [
+          {
+            "item_id": "metal-coat",
+            "qty": 1
+          },
+          {
+            "item_id": "black-augurite",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-19",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Giải Bắt Bọ, Kho Báu Rừng Sâu Viridian & Bọ Ngựa Cổ Đại",
+      "zone_id": "viridian_forest",
+      "npc_giver": "npc_oak_aide_r2",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Dùng Cut & Rock Smash vào Khu Rừng Nguyên Sinh Tây Bắc Viridian đối đầu Alpha Kleavor Lv.63, nhận TM38 & TM51.",
+      "objectives": [
+        {
+          "id": "sq19_1",
+          "type": "CATCH_SPECIES",
+          "target": "900",
+          "count": 1,
+          "description": "Đối đầu và thu phục Alpha Kleavor trong Rừng Sâu Viridian"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "bp": 70,
+        "exp": 11000,
+        "tms": [
+          "TM38",
+          "TM51"
+        ],
+        "outfit_unlock": "outfit-bug"
+      }
+    },
+    {
+      "id": "SQ-20",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Bí Mật Mỏ Đá Cổ & Huyết Khí Của Annihilape",
+      "zone_id": "mt_moon",
+      "npc_giver": "npc_archaeologist",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Khám phá Khe Nứt Ngầm Mt. Moon B2F, chinh phục Alpha Annihilape Lv.65 và nhận TM55 Close Combat.",
+      "objectives": [
+        {
+          "id": "sq20_1",
+          "type": "CATCH_SPECIES",
+          "target": "979",
+          "count": 1,
+          "description": "Đối đầu và thu phục Alpha Annihilape tại Mt. Moon Hidden Chasm"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "bp": 80,
+        "exp": 12000,
+        "tms": [
+          "TM55"
+        ]
+      }
+    },
+    {
+      "id": "SQ-21",
+      "category": "SIDE",
+      "chapter": 7,
+      "title": "Hang Băng Seafoam, Huyền Thoại Articuno & Bí Mật Tuyết Trắng",
+      "zone_id": "seafoam_islands",
+      "npc_giver": "npc_seafoam_researcher",
+      "prereq_quests": [
+        "MQ-14"
+      ],
+      "solo_phased": true,
+      "summary": "Dùng Strength chặn dòng nước ngầm Seafoam Islands B4F, gặp Huyền Thoại Articuno Lv.50 và nhận TM35, TM49 & Aurora Veil.",
+      "objectives": [
+        {
+          "id": "sq21_1",
+          "type": "CATCH_SPECIES",
+          "target": "144",
+          "count": 1,
+          "description": "Chiến đấu và thu phục Huyền Thoại Articuno (Lv.50)"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "bp": 70,
+        "exp": 9500,
+        "tms": [
+          "TM35",
+          "TM49"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-13"
+        ],
+        "relic_unlock": "RLC-ICE-01"
+      }
+    },
+    {
+      "id": "SQ-22",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Đỉnh Lửa Mt. Ember, Huyền Thoại Moltres & Di Tích Hỏa Ngục",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-25"
+      ],
+      "solo_phased": true,
+      "summary": "Chinh phục Đỉnh Núi Lửa Mt. Ember đối đầu Phượng Hoàng Lửa Moltres Lv.50, nhận TM13 & TM50.",
+      "objectives": [
+        {
+          "id": "sq22_1",
+          "type": "CATCH_SPECIES",
+          "target": "146",
+          "count": 1,
+          "description": "Chiến đấu và thu phục Huyền Thoại Moltres (Lv.50)"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 80,
+        "exp": 12500,
+        "tms": [
+          "TM13",
+          "TM50"
+        ],
+        "relic_unlock": "RLC-FIR-01"
+      }
+    },
+    {
+      "id": "SQ-23",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Mạng Lưới Từ Trường Nhà Máy Điện & Ánh Sáng Magnezone",
+      "zone_id": "power_plant",
+      "npc_giver": "npc_power_engineer",
+      "prereq_quests": [
+        "SQ-14",
+        "MQ-24"
+      ],
+      "summary": "Tiến xuống Tầng Hầm Lõi Từ Trường Power Plant Sub-Core, khuất phục Alpha Magnezone và nhận TM56 Body Press.",
+      "objectives": [
+        {
+          "id": "sq23_1",
+          "type": "CATCH_SPECIES",
+          "target": "462",
+          "count": 1,
+          "description": "Thu phục hoặc đánh bại Alpha Magnezone tại Power Plant Sub-Core"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "bp": 80,
+        "exp": 12000,
+        "tms": [
+          "TM56"
+        ],
+        "items": [
+          {
+            "item_id": "electirizer",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-24",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Đáy Biển Sevii & Kho Báu San Hô Của Kingdra",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-26",
+        "MQ-29"
+      ],
+      "summary": "Dùng BFS-08 Dive & Whirlpool lặn xuống Rãnh Biển Tanoby chinh phục Alpha Kingdra & Gyarados, nhận TM43 & TM36.",
+      "objectives": [
+        {
+          "id": "sq24_1",
+          "type": "CATCH_SPECIES",
+          "target": "230",
+          "count": 1,
+          "description": "Thu phục Alpha Kingdra tại Rãnh Biển Tanoby"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "bp": 90,
+        "exp": 14000,
+        "tms": [
+          "TM43",
+          "TM36"
+        ],
+        "items": [
+          {
+            "item_id": "dragon-scale",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-25",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Thung Lũng Hoàng Hôn & Dấu Chân Sói Bóng Đêm",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_selphy",
+      "prereq_quests": [
+        "MQ-28"
+      ],
+      "summary": "Vào Ban đêm (20:00–05:59) khám phá Lost Cave & Sevault Canyon thu phục Alpha Mimikyu & Absol, nhận TM52 & Scope Lens.",
+      "objectives": [
+        {
+          "id": "sq25_1",
+          "type": "CATCH_SPECIES",
+          "target": "778",
+          "count": 1,
+          "description": "Thu phục Alpha Mimikyu tại Lost Cave vào ban đêm"
+        },
+        {
+          "id": "sq25_2",
+          "type": "CATCH_SPECIES",
+          "target": "359",
+          "count": 1,
+          "description": "Thu phục Alpha Absol tại Sevault Canyon"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 100,
+        "exp": 15000,
+        "tms": [
+          "TM52",
+          "TM37"
+        ],
+        "items": [
+          {
+            "item_id": "scope-lens",
+            "qty": 1
+          },
+          {
+            "item_id": "dusk-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-26",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Hầm Mỏ Thiên Thạch & Bản Thiết Kế Giáp Thép Metagross",
+      "zone_id": "mt_moon",
+      "npc_giver": "npc_museum_curator",
+      "prereq_quests": [
+        "MQ-28"
+      ],
+      "summary": "Tiến vào Hố Thiên Thạch Lõi Thép Mt. Moon đối đầu Alpha Metagross BST 600, nhận Meteor Mash & Assault Vest.",
+      "objectives": [
+        {
+          "id": "sq26_1",
+          "type": "CATCH_SPECIES",
+          "target": "376",
+          "count": 1,
+          "description": "Thu phục Alpha Metagross tại Mt. Moon Crater Core"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "bp": 100,
+        "exp": 16000,
+        "tms": [
+          "TM42",
+          "TM56"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-09"
+        ],
+        "items": [
+          {
+            "item_id": "assault-vest",
+            "qty": 1
+          },
+          {
+            "item_id": "heavy-ball",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-27",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Cơn Lốc Cát Hang Rồng & Thử Thách Sư Phụ Rồng Lance",
+      "zone_id": "victory_road",
+      "npc_giver": "e4_lance",
+      "prereq_quests": [
+        "MQ-29"
+      ],
+      "summary": "Vượt Thác Ngầm Victory Road 3F vào Động Rồng Bão Cát thu phục Garchomp & Tyranitar, nhận Outrage & Rocky Helmet.",
+      "objectives": [
+        {
+          "id": "sq27_1",
+          "type": "CATCH_SPECIES",
+          "target": "445",
+          "count": 1,
+          "description": "Thu phục Alpha Garchomp trong Victory Road Secret Grotto"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 36000,
+        "bp": 120,
+        "exp": 18000,
+        "tms": [
+          "TM36",
+          "TM44"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-05"
+        ],
+        "items": [
+          {
+            "item_id": "rocky-helmet",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-28",
+      "category": "SIDE",
+      "chapter": 10,
+      "title": "Đền Thờ Sóng Ba Động & Thử Thách Lucario – Gardevoir – Greninja – Dragapult",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_riley",
+      "prereq_quests": [
+        "MQ-31"
+      ],
+      "solo_phased": true,
+      "summary": "Vượt thử thách tối thượng của Đại Sư Riley tại Navel & Birth Sanctuary nhận TM60 Moonblast, Brave Bird và Bộ Lễ Phục Đại Sư 18 Hệ.",
+      "objectives": [
+        {
+          "id": "sq28_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "npc_riley",
+          "count": 1,
+          "description": "Đánh bại Đại Sư Riley tại Đền Thờ Sóng Ba Động"
+        },
+        {
+          "id": "sq28_2",
+          "type": "CATCH_SPECIES",
+          "target": "887",
+          "count": 1,
+          "description": "Thu phục Alpha Dragapult tại Khu Bảo Tồn Đền Thờ"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 50000,
+        "bp": 200,
+        "exp": 25000,
+        "tms": [
+          "TM60"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-06"
+        ],
+        "special_outfit": "special-prismatic-master"
+      }
+    },
+    {
+      "id": "RQ-01",
+      "category": "RESEARCH",
+      "chapter": 1,
+      "title": "Cấp 1 — Tập Sự Nghiên Cứu (15 Loài Pokédex)",
+      "zone_id": "viridian_forest",
+      "npc_giver": "npc_oak_aide_r2",
+      "prereq_quests": [
+        "MQ-02"
+      ],
+      "summary": "Đăng ký 15 loài Pokémon trong Pokédex để nhận Pokédex Scanner Lv.1 và TM27 False Swipe.",
+      "objectives": [
+        {
+          "id": "rq01_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 15,
+          "description": "Bắt đủ 15 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 5000,
+        "exp": 1000,
+        "tms": [
+          "TM27"
+        ],
+        "items": [
+          {
+            "item_id": "great-ball",
+            "qty": 10
+          }
+        ],
+        "key_item": "pokedex-scanner-1"
+      }
+    },
+    {
+      "id": "RQ-02",
+      "category": "RESEARCH",
+      "chapter": 3,
+      "title": "Cấp 2 — Quan Sát Viên Thực Địa (30 Loài Pokédex)",
+      "zone_id": "vermilion_city",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-01"
+      ],
+      "summary": "Đăng ký 30 loài Pokédex nhận Itemfinder, Exp. Share Module và TM19 Thunder Wave.",
+      "objectives": [
+        {
+          "id": "rq02_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 30,
+          "description": "Bắt đủ 30 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 8000,
+        "exp": 2200,
+        "tms": [
+          "TM19"
+        ],
+        "key_item": "exp-share"
+      }
+    },
+    {
+      "id": "RQ-03",
+      "category": "RESEARCH",
+      "chapter": 4,
+      "title": "Cấp 3 — Chuyên Viên Sinh Thái (50 Loài Pokédex)",
+      "zone_id": "celadon_city",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-02"
+      ],
+      "summary": "Đăng ký 50 loài Pokédex nhận Amulet Coin (nhân đôi ₽), Everstone và gói Ultra/Net/Dusk Ball.",
+      "objectives": [
+        {
+          "id": "rq03_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 50,
+          "description": "Bắt đủ 50 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 3500,
+        "key_item": "amulet-coin",
+        "items": [
+          {
+            "item_id": "ultra-ball",
+            "qty": 10
+          },
+          {
+            "item_id": "net-ball",
+            "qty": 5
+          },
+          {
+            "item_id": "dusk-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-04",
+      "category": "RESEARCH",
+      "chapter": 5,
+      "title": "Cấp 4 — Nhà Tiến Hóa Học (75 Loài Pokédex)",
+      "zone_id": "fuchsia_city",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-03"
+      ],
+      "summary": "Đăng ký 75 loài Pokédex nhận Hộp 5 Đá Tiến Hóa Kanto, Linking Cord và TM09 Protect.",
+      "objectives": [
+        {
+          "id": "rq04_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 75,
+          "description": "Bắt đủ 75 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 16000,
+        "exp": 5000,
+        "tms": [
+          "TM09"
+        ],
+        "items": [
+          {
+            "item_id": "fire-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "water-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "thunder-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "leaf-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "moon-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "linking-cord",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-05",
+      "category": "RESEARCH",
+      "chapter": 7,
+      "title": "Cấp 5 — Học Giả Khắc Hệ (100 Loài Pokédex)",
+      "zone_id": "pallet_town",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-04"
+      ],
+      "summary": "Đăng ký 100 loài Pokédex nhận Oval Charm, Pokédex Scanner Lv.2, TM49 Icy Wind và Frost Breath.",
+      "objectives": [
+        {
+          "id": "rq05_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 100,
+          "description": "Bắt đủ 100 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 7000,
+        "tms": [
+          "TM49"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-23"
+        ],
+        "key_item": "oval-charm"
+      }
+    },
+    {
+      "id": "RQ-06",
+      "category": "RESEARCH",
+      "chapter": 9,
+      "title": "Cấp 6 — Thợ Săn Dị Biến (120 Loài Pokédex)",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "npc_league_referee",
+      "prereq_quests": [
+        "RQ-05"
+      ],
+      "summary": "Đăng ký 120 loài Pokédex mở khóa Alpha Radar định vị Alpha Pokémon toàn bản đồ cùng Heavy/Dusk Ball.",
+      "objectives": [
+        {
+          "id": "rq06_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 120,
+          "description": "Bắt đủ 120 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 80,
+        "exp": 9500,
+        "key_item": "alpha-radar",
+        "items": [
+          {
+            "item_id": "heavy-ball",
+            "qty": 10
+          },
+          {
+            "item_id": "dusk-ball",
+            "qty": 10
+          },
+          {
+            "item_id": "ability-capsule",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-07",
+      "category": "RESEARCH",
+      "chapter": 10,
+      "title": "Cấp 7 — Chuyên Gia Liên Thế Hệ (135 Loài Pokédex)",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_prof_elm",
+      "prereq_quests": [
+        "RQ-06"
+      ],
+      "summary": "Đăng ký 135 loài Pokédex nhận Catching Charm (+25% Critical Capture), gói vật phẩm tiến hóa hiếm và Expanding Force.",
+      "objectives": [
+        {
+          "id": "rq07_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 135,
+          "description": "Bắt đủ 135 loài Pokémon khác nhau"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 100,
+        "exp": 12500,
+        "tutor_scrolls": [
+          "TUTOR-28"
+        ],
+        "key_item": "catching-charm",
+        "items": [
+          {
+            "item_id": "metal-coat",
+            "qty": 1
+          },
+          {
+            "item_id": "protector",
+            "qty": 1
+          },
+          {
+            "item_id": "electirizer",
+            "qty": 1
+          },
+          {
+            "item_id": "magmarizer",
+            "qty": 1
+          },
+          {
+            "item_id": "up-grade",
+            "qty": 1
+          },
+          {
+            "item_id": "dubious-disc",
+            "qty": 1
+          },
+          {
+            "item_id": "black-augurite",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-08",
+      "category": "RESEARCH",
+      "chapter": 10,
+      "title": "Cấp 8 — Viện Sĩ Kanto (150/150 Kanto Pokédex)",
+      "zone_id": "pallet_town",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-07"
+      ],
+      "summary": "Hoàn thành trọn 150 loài Kanto nhận Bản Đồ Biển Cổ (Old Sea Map mở khóa MQ-32 Mew), Shiny Charm & Áo Blouse Giáo Sư.",
+      "objectives": [
+        {
+          "id": "rq08_1",
+          "type": "CATCH_COUNT",
+          "target": "kanto_pokedex",
+          "count": 150,
+          "description": "Bắt đủ 150/150 loài vùng Kanto"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 60000,
+        "bp": 150,
+        "exp": 18000,
+        "key_item": "old-sea-map",
+        "special_outfit": "special-kanto-professor",
+        "items": [
+          {
+            "item_id": "ability-patch",
+            "qty": 1
+          },
+          {
+            "item_id": "rare-candy",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-09",
+      "category": "RESEARCH",
+      "chapter": 10,
+      "title": "Cấp 9 — Đại Học Giả Đa Vùng (175 Loài Pokédex)",
+      "zone_id": "pallet_town",
+      "npc_giver": "npc_prof_oak",
+      "prereq_quests": [
+        "RQ-08"
+      ],
+      "summary": "Đăng ký 175/181 loài Pokédex Mở Rộng nhận quả Master Ball #2 duy nhất còn lại cùng Gold Bottle Cap.",
+      "objectives": [
+        {
+          "id": "rq09_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 175,
+          "description": "Bắt đủ 175/181 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 85000,
+        "bp": 200,
+        "exp": 25000,
+        "items": [
+          {
+            "item_id": "master-ball",
+            "qty": 1
+          },
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 2
+          },
+          {
+            "item_id": "ability-patch",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-10",
+      "category": "RESEARCH",
+      "chapter": 10,
+      "title": "Cấp 10 — Giáo Sư Huyền Thoại (181/181 & Đấu Giáo Sư Oak)",
+      "zone_id": "pallet_town",
+      "npc_giver": "npc_prof_oak_battle",
+      "prereq_quests": [
+        "RQ-09"
+      ],
+      "solo_phased": true,
+      "summary": "Đạt 180+ loài Pokédex và chiến thắng trận giao hữu 6v6 đỉnh cao với Giáo sư Oak (Lv.76–80) để nhận Lễ Phục Giáo Sư Huyền Thoại.",
+      "objectives": [
+        {
+          "id": "rq10_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 180,
+          "description": "Đăng ký tối thiểu 180/181 loài Pokédex"
+        },
+        {
+          "id": "rq10_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "npc_prof_oak_battle",
+          "count": 1,
+          "description": "Chiến thắng trận giao hữu 6v6 trước Giáo sư Oak"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 120000,
+        "bp": 300,
+        "exp": 40000,
+        "special_outfit": "special-mythic-professor",
+        "key_item": "faraway-crest"
+      }
+    },
+    {
+      "id": "WE-01",
+      "category": "WORLD_EVENT",
+      "chapter": 10,
+      "title": "Co-op Raid — Mewtwo Thức Tỉnh: Giáp & Cuồng Nộ",
+      "zone_id": "cerulean_cave",
+      "npc_giver": "npc_cave_guard",
+      "prereq_quests": [
+        "MQ-31"
+      ],
+      "summary": "World Raid Boss 6★ (4P HP x12 / 12P HP x36): Mewtwo Lv.80 Unnerve + 2 Phân thân Alakazam tại Cerulean Rift.",
+      "objectives": [
+        {
+          "id": "we01_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-01",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Mewtwo Thức Tỉnh Lv.80"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 200,
+        "exp": 15000,
+        "tutor_scrolls": [
+          "TUTOR-33",
+          "TUTOR-08"
+        ],
+        "items": [
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 1
+          },
+          {
+            "item_id": "ability-patch",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-02",
+      "category": "WORLD_EVENT",
+      "chapter": 10,
+      "title": "Co-op Raid Hàng Tuần — Tam Đại Huyền Điểu Hợp Kích",
+      "zone_id": "sevii_islands",
+      "npc_giver": "npc_celio",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Raid Boss 5★ luân phiên hàng tuần (4P HP x12 / 12P HP x36): Articuno / Zapdos / Moltres Lv.70.",
+      "objectives": [
+        {
+          "id": "we02_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-02",
+          "count": 1,
+          "description": "Hạ gục 1 Huyền Điểu trong tuần luân phiên"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "bp": 150,
+        "exp": 12000,
+        "tms": [
+          "TM07",
+          "TM21",
+          "TM22"
+        ],
+        "items": [
+          {
+            "item_id": "bottle-cap",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-03",
+      "category": "WORLD_EVENT",
+      "chapter": 10,
+      "title": "Co-op Raid — Mega Gengar Tháp Ma",
+      "zone_id": "pokemon_tower",
+      "npc_giver": "npc_mr_fuji",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Raid Boss 5★ (4P HP x12 / 12P HP x36): Mega Gengar Lv.75 & Hộ vệ Mimikyu trên đỉnh Tháp Ma 7F.",
+      "objectives": [
+        {
+          "id": "we03_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-03",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Mega Gengar Tháp Ma Lv.75"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "bp": 160,
+        "exp": 13000,
+        "tms": [
+          "TM52"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-20"
+        ],
+        "relic_unlock": "RLC-POI-02"
+      }
+    },
+    {
+      "id": "WE-04",
+      "category": "WORLD_EVENT",
+      "chapter": 10,
+      "title": "Co-op Raid — Dragonite Bão Tố",
+      "zone_id": "route_24_25",
+      "npc_giver": "npc_bill",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Raid Boss 5★ (4P HP x12 / 12P HP x36): Dragonite Multiscale Lv.78 & Kingdra tại Hải Đăng Cerulean.",
+      "objectives": [
+        {
+          "id": "we04_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-04",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Dragonite Bão Tố Lv.78"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 180,
+        "exp": 14000,
+        "tms": [
+          "TM59"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-07"
+        ],
+        "items": [
+          {
+            "item_id": "weakness-policy",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-05",
+      "category": "WORLD_EVENT",
+      "chapter": 5,
+      "title": "Thời Tiết Toàn Server — Mưa Bão Kanto",
+      "zone_id": "cerulean_city",
+      "npc_giver": "npc_fishing_guru",
+      "prereq_quests": [
+        "MQ-07"
+      ],
+      "summary": "Mưa bão tràn qua tuyến ven biển Kanto; xuất hiện Alpha Politoed Drizzle và siêu hiếm Greninja.",
+      "objectives": [
+        {
+          "id": "we05_1",
+          "type": "CATCH_COUNT",
+          "target": "water",
+          "count": 5,
+          "description": "Bắt 5 Pokémon hệ Water/Electric trong Mưa Bão"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "bp": 60,
+        "exp": 6000,
+        "tms": [
+          "TM14"
+        ],
+        "items": [
+          {
+            "item_id": "net-ball",
+            "qty": 5
+          },
+          {
+            "item_id": "dive-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-06",
+      "category": "WORLD_EVENT",
+      "chapter": 5,
+      "title": "Thời Tiết Toàn Server — Nhật Thực Ma Quái",
+      "zone_id": "lavender_town",
+      "npc_giver": "npc_tower_medium",
+      "prereq_quests": [
+        "MQ-13"
+      ],
+      "summary": "Nhật thực bao trùm Kanto (tính Ban đêm 20:00–05:59, Dusk Ball x3 ngoài trời), xuất hiện Alpha Umbreon & siêu hiếm Dragapult.",
+      "objectives": [
+        {
+          "id": "we06_1",
+          "type": "CATCH_COUNT",
+          "target": "ghost_dark",
+          "count": 5,
+          "description": "Bắt 5 Pokémon Ghost/Dark/Fairy trong Nhật Thực"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "bp": 70,
+        "exp": 7500,
+        "tms": [
+          "TM54"
+        ],
+        "items": [
+          {
+            "item_id": "dusk-ball",
+            "qty": 8
+          },
+          {
+            "item_id": "luxury-ball",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-07",
+      "category": "WORLD_EVENT",
+      "chapter": 8,
+      "title": "Thời Tiết Toàn Server — Bão Cát Sa Mạc Kanto",
+      "zone_id": "victory_road",
+      "npc_giver": "npc_archaeologist",
+      "prereq_quests": [
+        "MQ-14"
+      ],
+      "summary": "Bão cát quét qua Route 3, Rock Tunnel, Victory Road & Sevault Canyon; xuất hiện Alpha Tyranitar & Rhyperior.",
+      "objectives": [
+        {
+          "id": "we07_1",
+          "type": "CATCH_COUNT",
+          "target": "rock_ground",
+          "count": 5,
+          "description": "Bắt 5 Pokémon Rock/Ground/Steel trong Bão Cát"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "bp": 70,
+        "exp": 7500,
+        "tms": [
+          "TM15",
+          "TM53"
+        ],
+        "items": [
+          {
+            "item_id": "heavy-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-08",
+      "category": "WORLD_EVENT",
+      "chapter": 7,
+      "title": "Thời Tiết Toàn Server — Cực Quang Băng Giá",
+      "zone_id": "seafoam_islands",
+      "npc_giver": "npc_seafoam_researcher",
+      "prereq_quests": [
+        "MQ-14"
+      ],
+      "summary": "Cực quang phủ tuyết Seafoam & Icefall Cave; xuất hiện Alpha Glaceon và siêu hiếm Metagross.",
+      "objectives": [
+        {
+          "id": "we08_1",
+          "type": "CATCH_COUNT",
+          "target": "ice_steel",
+          "count": 5,
+          "description": "Bắt 5 Pokémon Ice/Steel/Fairy trong Cực Quang"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "bp": 70,
+        "exp": 7500,
+        "tms": [
+          "TM16",
+          "TM56"
+        ],
+        "items": [
+          {
+            "item_id": "dive-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-09",
+      "category": "WORLD_EVENT",
+      "chapter": 4,
+      "title": "Giải Đấu Vô Địch Cuối Tuần (PvP Ranked Firewall)",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "npc_league_referee",
+      "prereq_quests": [
+        "MQ-12"
+      ],
+      "summary": "PvP Xếp Hạng Level Sync 50 (Tắt 100% chỉ số Trang phục PvE, chỉ dùng 36 RLC-* kèm Competitive Rental Box miễn phí).",
+      "objectives": [
+        {
+          "id": "we09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "pvp_ranked",
+          "count": 3,
+          "description": "Hoàn thành 3 trận PvP Xếp Hạng cuối tuần"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "bp": 400,
+        "exp": 10000
+      }
+    },
+    {
+      "id": "WE-10",
+      "category": "WORLD_EVENT",
+      "chapter": 6,
+      "title": "Chiếm Lĩnh Hội Quán Bang Hội (Guild Gym War — GvG)",
+      "zone_id": "saffron_city",
+      "npc_giver": "npc_league_referee",
+      "prereq_quests": [
+        "MQ-17"
+      ],
+      "summary": "Đại chiến Bang hội tranh đoạt quyền quản lý 8 Hội Quán Kanto (Level Sync 50, Zero-P2W Firewall, Mono-Core Theme).",
+      "objectives": [
+        {
+          "id": "we10_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gvg_match",
+          "count": 2,
+          "description": "Tham gia 2 trận chiếm lĩnh Hội Quán Bang Hội"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 350,
+        "exp": 12000,
+        "items": [
+          {
+            "item_id": "elemental-core",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-11",
+      "category": "WORLD_EVENT",
+      "chapter": 6,
+      "title": "Phòng Thủ Thành Phố Chống Đội Hỏa Tiễn (Rocket Siege)",
+      "zone_id": "saffron_city",
+      "npc_giver": "npc_officer_jenny",
+      "prereq_quests": [
+        "MQ-16"
+      ],
+      "summary": "Cùng toàn server đẩy lùi 3 đợt tập kích của Team Rocket tại Saffron, Celadon & Vermilion Harbor.",
+      "objectives": [
+        {
+          "id": "we11_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_siege",
+          "count": 3,
+          "description": "Đẩy lùi 3 đợt tiến công của Đội Hỏa Tiễn"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 120,
+        "exp": 11000,
+        "tms": [
+          "TM58"
+        ],
+        "items": [
+          {
+            "item_id": "metal-coat",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-12",
+      "category": "WORLD_EVENT",
+      "chapter": 9,
+      "title": "Tháp Bí Cảnh Roguelike Co-op (Indigo Battle Tower)",
+      "zone_id": "indigo_plateau",
+      "npc_giver": "npc_move_tutor_indigo",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Chinh phục 50 tầng Indigo Battle Tower Solo/Co-op cày 100–1000 BP/tuần, giành TM57 Trick Room (chuỗi 20 Đấu Đôi) & Trang phục Quán Quân.",
+      "objectives": [
+        {
+          "id": "we12_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "battle_tower_streak",
+          "count": 20,
+          "description": "Đạt chuỗi 20 trận thắng tại Indigo Battle Tower"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 500,
+        "exp": 16000,
+        "tms": [
+          "TM57"
+        ],
+        "special_outfit": "special-tower-sovereign",
+        "items": [
+          {
+            "item_id": "ability-patch",
+            "qty": 1
+          }
+        ]
+      }
+    }
+  ],
+  "raid_bosses": [
+    {
+      "event_id": "WE-01",
+      "name_vi": "Mewtwo Thức Tỉnh — Giáp & Cuồng Nộ",
+      "species_id": 150,
+      "level": 80,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 4,
+      "moves": [
+        "psystrike",
+        "aura-sphere",
+        "shadow-ball",
+        "calm-mind"
+      ],
+      "ability": "unnerve",
+      "reward_emblems": 250,
+      "reward_bp": 200,
+      "featured_relics": [
+        "RLC-PSY-01",
+        "RLC-PSY-02"
+      ],
+      "featured_tm": "TM26"
+    },
+    {
+      "event_id": "WE-02",
+      "name_vi": "Tam Đại Huyền Điểu Hợp Kích (Articuno / Zapdos / Moltres)",
+      "species_id": 145,
+      "level": 70,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 3,
+      "moves": [
+        "thunder",
+        "hurricane",
+        "heat-wave",
+        "roost"
+      ],
+      "ability": "static",
+      "reward_emblems": 180,
+      "reward_bp": 150,
+      "featured_relics": [
+        "RLC-ICE-01",
+        "RLC-ELE-01",
+        "RLC-FIR-02"
+      ],
+      "featured_tm": "TM21"
+    },
+    {
+      "event_id": "WE-03",
+      "name_vi": "Mega Gengar Tháp Ma",
+      "species_id": 94,
+      "level": 75,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 3,
+      "moves": [
+        "shadow-ball",
+        "sludge-wave",
+        "focus-blast",
+        "hypnosis"
+      ],
+      "ability": "cursed-body",
+      "reward_emblems": 200,
+      "reward_bp": 160,
+      "featured_relics": [
+        "RLC-GHO-01",
+        "RLC-POI-02"
+      ],
+      "featured_tm": "TM52"
+    },
+    {
+      "event_id": "WE-04",
+      "name_vi": "Dragonite Bão Tố",
+      "species_id": 149,
+      "level": 78,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 3,
+      "moves": [
+        "hurricane",
+        "outrage",
+        "extreme-speed",
+        "dragon-dance"
+      ],
+      "ability": "multiscale",
+      "reward_emblems": 220,
+      "reward_bp": 180,
+      "featured_relics": [
+        "RLC-DRA-01",
+        "RLC-FLY-01"
+      ],
+      "featured_tm": "TM59"
+    }
+  ]
+}

@@ -1,0 +1,906 @@
+import {
+  TILE_SIZE,
+  TYPE_PALETTE,
+  hashCoords,
+  parseHexRgb,
+  rgbToHex,
+  setPixelCrisp,
+  shiftHueRgb,
+} from './palette';
+import type { Direction, OutfitSlot, PokemonAnchorPoints, PokemonType, SpriteRect } from './types';
+
+export interface PokemonSheetManifestEntry {
+  file: string;
+  startId?: number;
+  endId?: number;
+  cols?: number;
+  rows?: number;
+  cellWidth?: number;
+  cellHeight?: number;
+  /** Optional explicit mapping of speciesId -> { x, y, w, h } */
+  frames?: Record<string, { x: number; y: number; w: number; h: number }>;
+}
+
+export interface AssetPackManifest {
+  pack?: string;
+  version?: string;
+  tileSize?: number;
+  tileset?: string;
+  tilesetCols?: number;
+  tileMap?: Record<string, number | { col: number; row: number }>;
+  trainerPaperdoll?: string;
+  trainerCellWidth?: number;
+  trainerCellHeight?: number;
+  uiIcons?: string;
+  uiIconMap?: Record<string, { x: number; y: number; w: number; h: number }>;
+  palettesShiny?: string;
+  pokemonAnchors?: string;
+  pokemonSheets?: Array<string | PokemonSheetManifestEntry>;
+  pokemon_sheets?: Array<string | PokemonSheetManifestEntry>;
+  pokemonCellSize?: number;
+  pokemonPerSheet?: number;
+  pokemonCols?: number;
+}
+
+export type ShinyPaletteEntry =
+  | Record<string, string>
+  | Array<[string, string]>
+  | { normal: string[]; shiny: string[] }
+  | { hueShift?: number; swaps?: Record<string, string> | Array<[string, string]> };
+
+export type ShinyPaletteTable = Record<string, ShinyPaletteEntry>;
+
+type RawAnchorEntry = {
+  head?: { x: number; y: number } | [number, number];
+  neck?: { x: number; y: number } | [number, number];
+  aura?: { x: number; y: number } | [number, number];
+  battle_size?: 64 | 96 | 128;
+  battleSize?: 64 | 96 | 128;
+  overworld_size?: 32 | 48;
+  overworldSize?: 32 | 48;
+};
+
+const DEFAULT_ANCHORS: PokemonAnchorPoints = {
+  head: { x: 32, y: 12 },
+  neck: { x: 32, y: 28 },
+  aura: { x: 32, y: 34 },
+  battleSize: 64,
+  overworldSize: 32,
+};
+
+const ALL_TYPES: readonly PokemonType[] = [
+  'normal', 'fire', 'water', 'grass', 'electric', 'ice',
+  'fighting', 'poison', 'ground', 'flying', 'psychic', 'bug',
+  'rock', 'ghost', 'dragon', 'dark', 'steel', 'fairy',
+];
+
+/**
+ * Pure helper to apply a shiny palette LUT to RGBA pixel data in-place.
+ * Works identically in browsers (OffscreenCanvas / Canvas 2D) and Node/Vitest tests.
+ */
+export function applyShinyPaletteToImageData(
+  pixels: Uint8ClampedArray,
+  lut: ShinyPaletteEntry | null | undefined,
+  speciesId: number
+): Uint8ClampedArray {
+  const swapMap = new Map<number, [number, number, number]>();
+  let explicitHueShift: number | null = null;
+
+  const registerPair = (fromHex: string, toHex: string) => {
+    const f = parseHexRgb(fromHex);
+    const t = parseHexRgb(toHex);
+    if (f && t) {
+      swapMap.set((f[0] << 16) | (f[1] << 8) | f[2], t);
+    }
+  };
+
+  if (lut) {
+    if (Array.isArray(lut)) {
+      for (const pair of lut) {
+        if (Array.isArray(pair) && pair.length >= 2) {
+          registerPair(pair[0], pair[1]);
+        }
+      }
+    } else if ('normal' in lut && 'shiny' in lut && Array.isArray(lut.normal) && Array.isArray(lut.shiny)) {
+      const len = Math.min(lut.normal.length, lut.shiny.length);
+      for (let i = 0; i < len; i++) {
+        registerPair(lut.normal[i], lut.shiny[i]);
+      }
+    } else if ('swaps' in lut || 'hueShift' in lut) {
+      const typed = lut as { hueShift?: number; swaps?: Record<string, string> | Array<[string, string]> };
+      if (typeof typed.hueShift === 'number') {
+        explicitHueShift = typed.hueShift;
+      }
+      if (Array.isArray(typed.swaps)) {
+        for (const [f, t] of typed.swaps) registerPair(f, t);
+      } else if (typed.swaps && typeof typed.swaps === 'object') {
+        for (const [f, t] of Object.entries(typed.swaps)) registerPair(f, t);
+      }
+    } else {
+      for (const [f, t] of Object.entries(lut)) {
+        if (typeof t === 'string') registerPair(f, t);
+      }
+    }
+  }
+
+  // Deterministic appealing hue shift if no explicit LUT swaps exist for this species
+  const fallbackHue = explicitHueShift ?? (75 + ((speciesId * 53) % 210));
+  const useLookup = swapMap.size > 0;
+
+  for (let i = 0; i < pixels.length; i += 4) {
+    const a = pixels[i + 3];
+    if (a === 0) continue;
+    const r = pixels[i];
+    const g = pixels[i + 1];
+    const b = pixels[i + 2];
+
+    if (useLookup) {
+      const key = (r << 16) | (g << 8) | b;
+      const mapped = swapMap.get(key);
+      if (mapped) {
+        pixels[i] = mapped[0];
+        pixels[i + 1] = mapped[1];
+        pixels[i + 2] = mapped[2];
+        continue;
+      }
+      // Tolerance match (±6 per channel) for PNG slight differences
+      let matched = false;
+      for (const [k, target] of swapMap) {
+        const kr = (k >> 16) & 255;
+        const kg = (k >> 8) & 255;
+        const kb = k & 255;
+        if (Math.abs(r - kr) <= 6 && Math.abs(g - kg) <= 6 && Math.abs(b - kb) <= 6) {
+          pixels[i] = target[0];
+          pixels[i + 1] = target[1];
+          pixels[i + 2] = target[2];
+          matched = true;
+          break;
+        }
+      }
+      if (matched) continue;
+    }
+
+    // Preserve near-black outlines and pure white eye highlights
+    const maxC = Math.max(r, g, b);
+    const minC = Math.min(r, g, b);
+    if (maxC < 32 || (minC > 235 && maxC - minC < 15)) continue;
+
+    if (!useLookup) {
+      const [sr, sg, sb] = shiftHueRgb(r, g, b, fallbackHue);
+      pixels[i] = sr;
+      pixels[i + 1] = sg;
+      pixels[i + 2] = sb;
+    }
+  }
+
+  return pixels;
+}
+
+function createScratchCanvas(w: number, h: number): HTMLCanvasElement | OffscreenCanvas | null {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    return new OffscreenCanvas(w, h);
+  }
+  if (typeof document !== 'undefined') {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+  return null;
+}
+
+function parseCoord(raw: { x: number; y: number } | [number, number] | undefined, fallback: { x: number; y: number }): { x: number; y: number } {
+  if (!raw) return fallback;
+  if (Array.isArray(raw) && raw.length >= 2) {
+    return { x: Number(raw[0]) || fallback.x, y: Number(raw[1]) || fallback.y };
+  }
+  if (typeof raw === 'object' && 'x' in raw && 'y' in raw) {
+    return { x: Number(raw.x) || fallback.x, y: Number(raw.y) || fallback.y };
+  }
+  return fallback;
+}
+
+interface PokemonManifestFile {
+  spriteSize?: number;
+  framesPerSpecies?: number;
+  sheets?: Array<{ file: string; width?: number; height?: number }>;
+  species?: Record<
+    string,
+    {
+      id: number;
+      sheet: string;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      frames?: Array<{ x: number; y: number; w: number; h: number }>;
+    }
+  >;
+}
+
+interface RawAnchorsWrapper {
+  spriteSize?: number;
+  anchors?: Record<string, RawAnchorEntry>;
+}
+
+interface RawShinyWrapper {
+  format?: string;
+  palettes?: ShinyPaletteTable;
+}
+
+/**
+ * Manages hot-swappable HD-Pixel asset packs (`/assets/packs/${pack}/`),
+ * O(1) Shiny Palette-Swap OffscreenCanvas caching, anchor points, and
+ * clean procedural pixel fallbacks when sheets are loading or unavailable.
+ */
+export class PixelAssetManager {
+  public pack: string;
+  public basePath: string;
+  public manifest: AssetPackManifest | null = null;
+  public tilesetImage: HTMLImageElement | null = null;
+  public trainerPaperdollImage: HTMLImageElement | null = null;
+  public uiIconsImage: HTMLImageElement | null = null;
+  public pokemonSheets: Array<{ meta: PokemonSheetManifestEntry; image: HTMLImageElement }> = [];
+  public pokemonSheetImagesByFile: Map<string, HTMLImageElement> = new Map();
+  public pokemonSpeciesFrames: Map<
+    number,
+    { sheet: string; frames: Array<{ x: number; y: number; w: number; h: number }> }
+  > = new Map();
+  public shinyPalettes: ShinyPaletteTable = {};
+  public pokemonAnchors: Map<number, PokemonAnchorPoints> = new Map();
+  /** Base path for real official Pokemon Normal/Shiny PNG sprites (`{base}/{normal|shiny}/{0001..1025}.png`). */
+  public pokemonSpritesBasePath = '/assets/pokemon';
+  /** Optional callback fired whenever an on-demand official Pokemon sprite finishes loading. */
+  public onSpriteLoaded: (() => void) | null = null;
+
+  private shinyCache: Map<string, HTMLCanvasElement | OffscreenCanvas> = new Map();
+  private hdPokemonCache: Map<string, HTMLImageElement> = new Map();
+  private hdPokemonPending: Set<string> = new Set();
+  private hdPokemonFailed: Set<string> = new Set();
+  private loadingPromise: Promise<void> | null = null;
+  private loadedCount = 0;
+  private totalCount = 1;
+  private _isLoaded = false;
+  public readonly errors: string[] = [];
+
+  constructor(pack = 'default', basePath = '/assets/packs') {
+    this.pack = pack;
+    this.basePath = basePath.replace(/\/+$/, '');
+  }
+
+  public get packUrl(): string {
+    return `${this.basePath}/${this.pack}`;
+  }
+
+  public get isLoaded(): boolean {
+    return this._isLoaded;
+  }
+
+  public get loadProgress(): number {
+    return this.totalCount > 0 ? Math.min(1, this.loadedCount / this.totalCount) : 1;
+  }
+
+  public get shinyCacheSize(): number {
+    return this.shinyCache.size;
+  }
+
+  /** Switch to another asset pack (e.g., custom Aseprite pack) and reset caches. */
+  public async setPack(pack: string): Promise<void> {
+    this.pack = pack;
+    this.dispose();
+    await this.loadAll();
+  }
+
+  /** Clear cached images and shiny offscreen canvases. */
+  public dispose(): void {
+    this.manifest = null;
+    this.tilesetImage = null;
+    this.trainerPaperdollImage = null;
+    this.uiIconsImage = null;
+    this.pokemonSheets = [];
+    this.pokemonSheetImagesByFile.clear();
+    this.pokemonSpeciesFrames.clear();
+    this.shinyPalettes = {};
+    this.pokemonAnchors.clear();
+    this.shinyCache.clear();
+    this.hdPokemonCache.clear();
+    this.hdPokemonPending.clear();
+    this.hdPokemonFailed.clear();
+    this.loadingPromise = null;
+    this._isLoaded = false;
+    this.loadedCount = 0;
+    this.totalCount = 1;
+    this.errors.length = 0;
+  }
+
+  /** Load manifest, JSON tables, and all spritesheets from `/assets/packs/${pack}/`. */
+  public loadAll(): Promise<void> {
+    if (this.loadingPromise) return this.loadingPromise;
+    this.loadingPromise = this.performLoad();
+    return this.loadingPromise;
+  }
+
+  private async performLoad(): Promise<void> {
+    this._isLoaded = false;
+    this.loadedCount = 0;
+    this.errors.length = 0;
+
+    // 1. Load manifest.json AND pokemon_manifest.json in parallel
+    const [manifestData, pokeManifest] = await Promise.all([
+      this.fetchJson<AssetPackManifest>(`${this.packUrl}/manifest.json`),
+      this.fetchJson<PokemonManifestFile>(`${this.packUrl}/pokemon_manifest.json`),
+    ]);
+
+    this.manifest = manifestData ?? {
+      pack: this.pack,
+      tileSize: TILE_SIZE,
+      tileset: 'tileset_16x16.png',
+      trainerPaperdoll: 'trainer_paperdoll.png',
+      uiIcons: 'ui_icons.png',
+      palettesShiny: 'palettes_shiny.json',
+      pokemonAnchors: 'pokemon_anchors.json',
+      pokemonSheets: [
+        'pokemon_sheet_0.png',
+        'pokemon_sheet_1.png',
+        'pokemon_sheet_2.png',
+        'pokemon_sheet_3.png',
+      ],
+      pokemonCellSize: 32,
+      pokemonCols: 16,
+      pokemonPerSheet: 48,
+    };
+
+    // Index exact per-species frames from pokemon_manifest.json when present (100% pixel-perfect 32x32 crop!)
+    this.pokemonSpeciesFrames.clear();
+    if (pokeManifest?.species) {
+      for (const [key, entry] of Object.entries(pokeManifest.species)) {
+        const id = Number(entry.id ?? key);
+        if (!Number.isFinite(id) || !entry.sheet) continue;
+        const frames =
+          entry.frames && entry.frames.length > 0
+            ? entry.frames
+            : [{ x: entry.x, y: entry.y, w: entry.w, h: entry.h }];
+        this.pokemonSpeciesFrames.set(id, { sheet: entry.sheet, frames });
+      }
+    }
+
+    const rawSheets: Array<string | PokemonSheetManifestEntry> =
+      pokeManifest?.sheets && pokeManifest.sheets.length > 0
+        ? pokeManifest.sheets.map((s) => s.file)
+        : (this.manifest.pokemonSheets ??
+            this.manifest.pokemon_sheets ?? [
+              'pokemon_sheet_0.png',
+              'pokemon_sheet_1.png',
+              'pokemon_sheet_2.png',
+              'pokemon_sheet_3.png',
+            ]);
+    const perSheet = this.manifest.pokemonPerSheet ?? 48;
+    const cellSize = pokeManifest?.spriteSize ?? this.manifest.pokemonCellSize ?? 32;
+    const cols = this.manifest.pokemonCols ?? 16;
+
+    const sheetEntries: PokemonSheetManifestEntry[] = rawSheets.map((item, idx) => {
+      if (typeof item === 'string') {
+        return {
+          file: item,
+          startId: idx * perSheet + 1,
+          endId: (idx + 1) * perSheet,
+          cols,
+          cellWidth: cellSize,
+          cellHeight: cellSize,
+        };
+      }
+      return {
+        startId: item.startId ?? idx * perSheet + 1,
+        endId: item.endId ?? (idx + 1) * perSheet,
+        cols: item.cols ?? cols,
+        cellWidth: item.cellWidth ?? cellSize,
+        cellHeight: item.cellHeight ?? cellSize,
+        ...item,
+      };
+    });
+
+    this.totalCount = 5 + sheetEntries.length;
+
+    const tilesetFile = this.manifest.tileset ?? 'tileset_16x16.png';
+    const paperdollFile = this.manifest.trainerPaperdoll ?? 'trainer_paperdoll.png';
+    const uiIconsFile = this.manifest.uiIcons ?? 'ui_icons.png';
+    const shinyFile = this.manifest.palettesShiny ?? 'palettes_shiny.json';
+    const anchorsFile = this.manifest.pokemonAnchors ?? 'pokemon_anchors.json';
+
+    const tasks: Array<Promise<void>> = [
+      this.loadImage(`${this.packUrl}/${tilesetFile}`).then((img) => {
+        this.tilesetImage = img;
+        this.loadedCount++;
+      }),
+      this.loadImage(`${this.packUrl}/${paperdollFile}`).then((img) => {
+        this.trainerPaperdollImage = img;
+        this.loadedCount++;
+      }),
+      this.loadImage(`${this.packUrl}/${uiIconsFile}`).then((img) => {
+        this.uiIconsImage = img;
+        this.loadedCount++;
+      }),
+      this.fetchJson<RawShinyWrapper | ShinyPaletteTable>(`${this.packUrl}/${shinyFile}`).then((raw) => {
+        if (raw) {
+          const unwrapped =
+            'palettes' in raw && raw.palettes && typeof raw.palettes === 'object'
+              ? (raw.palettes as ShinyPaletteTable)
+              : (raw as ShinyPaletteTable);
+          this.shinyPalettes = unwrapped;
+        }
+        this.loadedCount++;
+      }),
+      this.fetchJson<RawAnchorsWrapper | Record<string, RawAnchorEntry>>(`${this.packUrl}/${anchorsFile}`).then(
+        (raw) => {
+          if (raw) {
+            if ('anchors' in raw && raw.anchors && typeof raw.anchors === 'object') {
+              const srcSize = Number(raw.spriteSize) || 32;
+              this.ingestAnchors(raw.anchors as Record<string, RawAnchorEntry>, srcSize);
+            } else {
+              this.ingestAnchors(raw as Record<string, RawAnchorEntry>, 64);
+            }
+          }
+          this.loadedCount++;
+        },
+      ),
+      ...sheetEntries.map((meta) =>
+        this.loadImage(`${this.packUrl}/${meta.file}`).then((img) => {
+          if (img) {
+            this.pokemonSheets.push({ meta, image: img });
+            this.pokemonSheetImagesByFile.set(meta.file, img);
+          }
+          this.loadedCount++;
+        }),
+      ),
+    ];
+
+    await Promise.all(tasks);
+    this.pokemonSheets.sort((a, b) => (a.meta.startId ?? 0) - (b.meta.startId ?? 0));
+    this._isLoaded = true;
+  }
+
+  private ingestAnchors(raw: Record<string, RawAnchorEntry>, sourceSpriteSize = 64): void {
+    this.pokemonAnchors.clear();
+    const scaleTo64 = sourceSpriteSize > 0 ? 64 / sourceSpriteSize : 1;
+    const scalePt = (pt: { x: number; y: number }) => ({
+      x: Math.round(pt.x * scaleTo64),
+      y: Math.round(pt.y * scaleTo64),
+    });
+    for (const [key, entry] of Object.entries(raw)) {
+      const id = Number(key);
+      if (!Number.isFinite(id) || !entry) continue;
+      this.pokemonAnchors.set(id, {
+        head: scalePt(parseCoord(entry.head, DEFAULT_ANCHORS.head)),
+        neck: scalePt(parseCoord(entry.neck, DEFAULT_ANCHORS.neck)),
+        aura: scalePt(parseCoord(entry.aura, DEFAULT_ANCHORS.aura)),
+        battleSize: entry.battleSize ?? entry.battle_size ?? 64,
+        overworldSize: entry.overworldSize ?? entry.overworld_size ?? 32,
+      });
+    }
+  }
+
+  private async fetchJson<T>(url: string): Promise<T | null> {
+    if (typeof fetch !== 'function') return null;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        this.errors.push(`HTTP ${res.status}: ${url}`);
+        return null;
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      this.errors.push(`Fetch failed (${url}): ${String(err)}`);
+      return null;
+    }
+  }
+
+  private loadImage(url: string): Promise<HTMLImageElement | null> {
+    if (typeof Image === 'undefined') return Promise.resolve(null);
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => {
+        this.errors.push(`Image load failed: ${url}`);
+        resolve(null);
+      };
+      img.src = url;
+    });
+  }
+
+  /** Retrieve anchor points for attaching COS-* cosmetics to any Pokemon species. */
+  public getPokemonAnchors(speciesId: number): PokemonAnchorPoints {
+    return this.pokemonAnchors.get(speciesId) ?? DEFAULT_ANCHORS;
+  }
+
+  /** Look up tile source rectangle in `tileset_16x16.png` if loaded. */
+  public getTileRect(tileId: number, tileKey?: string): SpriteRect | null {
+    if (!this.tilesetImage) return null;
+    const size = this.manifest?.tileSize ?? TILE_SIZE;
+    const cols = this.manifest?.tilesetCols ?? Math.max(1, Math.floor(this.tilesetImage.width / size));
+
+    if (tileKey && this.manifest?.tileMap && tileKey in this.manifest.tileMap) {
+      const entry = this.manifest.tileMap[tileKey];
+      if (typeof entry === 'number') {
+        const col = entry % cols;
+        const row = Math.floor(entry / cols);
+        return { image: this.tilesetImage, sx: col * size, sy: row * size, sw: size, sh: size };
+      }
+      return { image: this.tilesetImage, sx: entry.col * size, sy: entry.row * size, sw: size, sh: size };
+    }
+
+    const col = tileId % cols;
+    const row = Math.floor(tileId / cols);
+    if ((row + 1) * size > this.tilesetImage.height) return null;
+    return { image: this.tilesetImage, sx: col * size, sy: row * size, sw: size, sh: size };
+  }
+
+  /** Look up Trainer Paper-Doll sprite cell in `trainer_paperdoll.png` if loaded. */
+  public getPaperDollRect(
+    layer: 'BASE' | OutfitSlot,
+    styleIndex: number,
+    facing: Direction,
+    walkFrame: number
+  ): SpriteRect | null {
+    if (!this.trainerPaperdollImage) return null;
+    const cw = this.manifest?.trainerCellWidth ?? 16;
+    const ch = this.manifest?.trainerCellHeight ?? 24;
+    const dirRow = facing === 'down' ? 0 : facing === 'left' ? 1 : facing === 'right' ? 2 : 3;
+    const layerOffset =
+      layer === 'BASE' ? 0 : layer === 'LEGS_BOOTS' ? 1 : layer === 'BODY' ? 2 : layer === 'HEAD' ? 3 : 4;
+    const frameCol = (walkFrame % 4) + layerOffset * 4;
+    const row = dirRow + styleIndex * 4;
+    const sx = frameCol * cw;
+    const sy = row * ch;
+    if (sx + cw > this.trainerPaperdollImage.width || sy + ch > this.trainerPaperdollImage.height) {
+      return null;
+    }
+    return { image: this.trainerPaperdollImage, sx, sy, sw: cw, sh: ch };
+  }
+
+  /** Look up UI icon rectangle in `ui_icons.png` if loaded. */
+  public getUiIconRect(iconKey: string): SpriteRect | null {
+    if (!this.uiIconsImage) return null;
+    const mapped = this.manifest?.uiIconMap?.[iconKey];
+    if (!mapped) return null;
+    return {
+      image: this.uiIconsImage,
+      sx: mapped.x,
+      sy: mapped.y,
+      sw: mapped.w,
+      sh: mapped.h,
+    };
+  }
+
+  /**
+   * Lazily load and cache official Normal/Shiny Pokemon PNG sprites
+   * (`/assets/pokemon/{normal|shiny|back-normal|back-shiny}/{0001..1025}.png`).
+   */
+  public getHdPokemonImage(
+    speciesId: number,
+    isShiny = false,
+    side: 'front' | 'back' = 'front'
+  ): HTMLImageElement | null {
+    if (!Number.isFinite(speciesId) || speciesId < 1 || speciesId > 1025) return null;
+    if (side === 'back' && speciesId > 649) return null;
+    const folder =
+      side === 'back'
+        ? isShiny
+          ? 'back-shiny'
+          : 'back-normal'
+        : isShiny
+          ? 'shiny'
+          : 'normal';
+    const key = `${speciesId}_${folder}`;
+    const cached = this.hdPokemonCache.get(key);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      return cached;
+    }
+    if (typeof Image === 'undefined' || this.hdPokemonPending.has(key) || this.hdPokemonFailed.has(key)) {
+      return null;
+    }
+    this.hdPokemonPending.add(key);
+    const padded = String(speciesId).padStart(4, '0');
+    const url = `${this.pokemonSpritesBasePath}/${folder}/${padded}.png`;
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      this.hdPokemonPending.delete(key);
+      this.hdPokemonCache.set(key, img);
+      this.onSpriteLoaded?.();
+    };
+    img.onerror = () => {
+      this.hdPokemonPending.delete(key);
+      this.hdPokemonFailed.add(key);
+    };
+    img.src = url;
+    return null;
+  }
+
+  /**
+   * Look up a Pokemon sprite rect. Supports authentic official Back-Sprites (`side === 'back'`)
+   * for Gen 1-5 (649 species) and official Normal/Shiny sprites for all 1,025 species!
+   */
+  public getPokemonSpriteRect(
+    speciesId: number,
+    isShiny = false,
+    frameIndex = 0,
+    side: 'front' | 'back' = 'front'
+  ): (SpriteRect & { isTrueBack?: boolean }) | null {
+    if (side === 'back') {
+      const backImg = this.getHdPokemonImage(speciesId, isShiny, 'back');
+      if (backImg) {
+        return {
+          image: backImg,
+          sx: 0,
+          sy: 0,
+          sw: backImg.naturalWidth,
+          sh: backImg.naturalHeight,
+          isTrueBack: true,
+        };
+      }
+    }
+
+    const hdImg = this.getHdPokemonImage(speciesId, isShiny, 'front');
+    if (hdImg) {
+      return {
+        image: hdImg,
+        sx: 0,
+        sy: 0,
+        sw: hdImg.naturalWidth,
+        sh: hdImg.naturalHeight,
+        isTrueBack: false,
+      };
+    }
+
+    const baseRect = this.findBasePokemonRect(speciesId, frameIndex);
+    if (!baseRect) return null;
+    if (!isShiny) return baseRect;
+
+    const cacheKey = `${speciesId}_shiny_${frameIndex}`;
+    const cached = this.shinyCache.get(cacheKey);
+    if (cached) {
+      return { image: cached, sx: 0, sy: 0, sw: baseRect.sw, sh: baseRect.sh };
+    }
+
+    const swapped = this.buildShinyCachedCanvas(speciesId, baseRect);
+    if (!swapped) return baseRect;
+    this.shinyCache.set(cacheKey, swapped);
+    return { image: swapped, sx: 0, sy: 0, sw: baseRect.sw, sh: baseRect.sh };
+  }
+
+  private findBasePokemonRect(speciesId: number, frameIndex = 0): SpriteRect | null {
+    // 1. Exact lookup from pokemon_manifest.json (100% pixel-accurate single 32x32 frame!)
+    const exact = this.pokemonSpeciesFrames.get(speciesId);
+    if (exact) {
+      const img = this.pokemonSheetImagesByFile.get(exact.sheet);
+      if (img && exact.frames.length > 0) {
+        const frame = exact.frames[((frameIndex % exact.frames.length) + exact.frames.length) % exact.frames.length];
+        if (frame.x + frame.w <= img.width && frame.y + frame.h <= img.height) {
+          return { image: img, sx: frame.x, sy: frame.y, sw: frame.w, sh: frame.h };
+        }
+      }
+    }
+
+    // 2. Fallback sheet-grid lookup
+    for (const sheet of this.pokemonSheets) {
+      const { meta, image } = sheet;
+      const frame = meta.frames?.[String(speciesId)];
+      if (frame) {
+        return { image, sx: frame.x, sy: frame.y, sw: frame.w, sh: frame.h };
+      }
+      const start = meta.startId ?? 1;
+      const end = meta.endId ?? start + 47;
+      if (speciesId >= start && speciesId <= end) {
+        const index = speciesId - start;
+        const cw = meta.cellWidth ?? 32;
+        const ch = meta.cellHeight ?? 32;
+        const cols = meta.cols ?? Math.max(1, Math.floor(image.width / cw));
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+        const sx = col * cw;
+        const sy = row * ch;
+        if (sx + cw <= image.width && sy + ch <= image.height) {
+          return { image, sx, sy, sw: cw, sh: ch };
+        }
+      }
+    }
+    return null;
+  }
+
+  private buildShinyCachedCanvas(
+    speciesId: number,
+    baseRect: SpriteRect
+  ): HTMLCanvasElement | OffscreenCanvas | null {
+    const canvas = createScratchCanvas(baseRect.sw, baseRect.sh);
+    if (!canvas) return null;
+    const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    if (!ctx) return null;
+    setPixelCrisp(ctx);
+    ctx.drawImage(
+      baseRect.image,
+      baseRect.sx,
+      baseRect.sy,
+      baseRect.sw,
+      baseRect.sh,
+      0,
+      0,
+      baseRect.sw,
+      baseRect.sh
+    );
+    try {
+      const imgData = ctx.getImageData(0, 0, baseRect.sw, baseRect.sh);
+      const lut = this.shinyPalettes[String(speciesId)] ?? null;
+      applyShinyPaletteToImageData(imgData.data, lut, speciesId);
+      ctx.putImageData(imgData, 0, 0);
+      return canvas;
+    } catch {
+      // Cross-origin tainted canvas fallback
+      return canvas;
+    }
+  }
+
+  /**
+   * Clean procedural HD-Pixel fallback for any Pokemon species (1..181+)
+   * when spritesheets are not yet loaded, ensuring zero blank canvases.
+   */
+  public drawFallbackPokemon(
+    ctx: CanvasRenderingContext2D,
+    speciesId: number,
+    dx: number,
+    dy: number,
+    size: number,
+    opts?: { isShiny?: boolean; isBack?: boolean; primaryType?: PokemonType; facing?: Direction }
+  ): void {
+    setPixelCrisp(ctx);
+    const isShiny = opts?.isShiny ?? false;
+    const isBack = opts?.isBack ?? false;
+
+    const h = hashCoords(speciesId * 97 + 13, speciesId, 7);
+    const derivedType: PokemonType = opts?.primaryType ?? ALL_TYPES[speciesId % ALL_TYPES.length];
+    const basePal = TYPE_PALETTE[derivedType];
+
+    let bodyColor = basePal.main;
+    let darkColor = basePal.dark;
+    let lightColor = basePal.light;
+    if (isShiny) {
+      const parsedMain = parseHexRgb(bodyColor);
+      const parsedDark = parseHexRgb(darkColor);
+      const parsedLight = parseHexRgb(lightColor);
+      const shift = 95 + ((speciesId * 41) % 170);
+      if (parsedMain) bodyColor = rgbToHex(...shiftHueRgb(parsedMain[0], parsedMain[1], parsedMain[2], shift));
+      if (parsedDark) darkColor = rgbToHex(...shiftHueRgb(parsedDark[0], parsedDark[1], parsedDark[2], shift));
+      if (parsedLight) lightColor = rgbToHex(...shiftHueRgb(parsedLight[0], parsedLight[1], parsedLight[2], shift));
+    }
+
+    // Draw on a crisp 16x16 pixel grid scaled evenly to `size`
+    const px = Math.max(1, Math.floor(size / 16));
+    const ox = Math.round(dx + (size - px * 16) / 2);
+    const oy = Math.round(dy + (size - px * 16) / 2);
+
+    const rect = (gx: number, gy: number, gw: number, gh: number, color: string) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(ox + gx * px, oy + gy * px, gw * px, gh * px);
+    };
+
+    const bodyShape = h % 4; // 0: round/biped, 1: quadruped, 2: winged, 3: tall/serpent
+
+    // Ground shadow
+    rect(4, 14, 8, 1, 'rgba(15, 23, 42, 0.35)');
+
+    if (bodyShape === 0) {
+      // Cute biped/starter silhouette with colored outline
+      rect(4, 3, 8, 10, darkColor);
+      rect(3, 5, 10, 7, darkColor);
+      rect(5, 4, 6, 8, bodyColor);
+      rect(4, 6, 8, 5, bodyColor);
+      // Belly highlight
+      rect(6, 8, 4, 3, lightColor);
+      // Ears / crest
+      rect(3, 2, 2, 3, darkColor);
+      rect(4, 2, 1, 2, bodyColor);
+      rect(11, 2, 2, 3, darkColor);
+      rect(11, 2, 1, 2, bodyColor);
+      // Feet
+      rect(4, 12, 3, 2, darkColor);
+      rect(9, 12, 3, 2, darkColor);
+      // Tail
+      rect(12, 9, 2, 2, lightColor);
+    } else if (bodyShape === 1) {
+      // Quadruped beast silhouette
+      rect(2, 6, 11, 6, darkColor);
+      rect(3, 7, 9, 4, bodyColor);
+      rect(4, 8, 5, 2, lightColor);
+      // Head
+      rect(2, 3, 6, 5, darkColor);
+      rect(3, 4, 4, 3, bodyColor);
+      rect(2, 2, 2, 2, darkColor);
+      rect(6, 2, 2, 2, darkColor);
+      // Legs
+      rect(3, 12, 2, 2, darkColor);
+      rect(10, 12, 2, 2, darkColor);
+      // Tail
+      rect(13, 5, 2, 3, lightColor);
+    } else if (bodyShape === 2) {
+      // Winged creature silhouette
+      rect(1, 4, 4, 5, darkColor);
+      rect(2, 5, 3, 3, lightColor);
+      rect(11, 4, 4, 5, darkColor);
+      rect(11, 5, 3, 3, lightColor);
+      // Core body
+      rect(5, 3, 6, 9, darkColor);
+      rect(6, 4, 4, 7, bodyColor);
+      rect(7, 7, 2, 3, lightColor);
+      // Talons
+      rect(5, 12, 2, 2, '#EAB308');
+      rect(9, 12, 2, 2, '#EAB308');
+    } else {
+      // Tall/Dragonic guardian silhouette
+      rect(5, 2, 6, 11, darkColor);
+      rect(6, 3, 4, 9, bodyColor);
+      rect(4, 7, 8, 5, darkColor);
+      rect(5, 8, 6, 3, bodyColor);
+      rect(6, 6, 4, 5, lightColor);
+      // Horns
+      rect(4, 1, 2, 2, lightColor);
+      rect(10, 1, 2, 2, lightColor);
+      // Claws
+      rect(4, 12, 3, 2, darkColor);
+      rect(9, 12, 3, 2, darkColor);
+    }
+
+    // Eyes (hidden on back sprite or facing up)
+    if (!isBack && opts?.facing !== 'up') {
+      const eyeY = bodyShape === 1 ? 5 : 5;
+      const eyeLeft = bodyShape === 1 ? 3 : 5;
+      const eyeRight = bodyShape === 1 ? 6 : 9;
+      rect(eyeLeft, eyeY, 2, 2, '#1E293B');
+      rect(eyeLeft, eyeY, 1, 1, '#FFFFFF');
+      rect(eyeRight, eyeY, 2, 2, '#1E293B');
+      rect(eyeRight, eyeY, 1, 1, '#FFFFFF');
+    }
+  }
+
+  /** Clean procedural fallback for UI icons (Pokeball, swords, heart, BFS badges). */
+  public drawFallbackUiIcon(
+    ctx: CanvasRenderingContext2D,
+    iconKey: string,
+    dx: number,
+    dy: number,
+    size = 16
+  ): void {
+    setPixelCrisp(ctx);
+    const x = Math.round(dx);
+    const y = Math.round(dy);
+    const s = Math.max(8, Math.round(size));
+    const half = Math.floor(s / 2);
+
+    if (iconKey === 'battle' || iconKey === 'swords') {
+      // Crossed pixel swords
+      ctx.fillStyle = '#F8FAFC';
+      for (let i = 2; i < s - 2; i++) {
+        ctx.fillRect(x + i, y + i, 2, 2);
+        ctx.fillRect(x + (s - 2 - i), y + i, 2, 2);
+      }
+      ctx.fillStyle = '#F59E0B';
+      ctx.fillRect(x + 2, y + s - 5, 4, 2);
+      ctx.fillRect(x + s - 6, y + s - 5, 4, 2);
+      return;
+    }
+
+    // Default: crisp pixel Poké Ball icon
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(x + 2, y + 1, s - 4, s - 2);
+    ctx.fillRect(x + 1, y + 2, s - 2, s - 4);
+    ctx.fillStyle = '#EF4444';
+    ctx.fillRect(x + 2, y + 2, s - 4, half - 2);
+    ctx.fillStyle = '#F8FAFC';
+    ctx.fillRect(x + 2, y + half, s - 4, half - 2);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(x + 1, y + half - 1, s - 2, 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x + half - 2, y + half - 2, 4, 4);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(x + half - 1, y + half - 1, 2, 2);
+  }
+}

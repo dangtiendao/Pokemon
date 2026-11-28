@@ -1,0 +1,929 @@
+import { MOVES_LIST } from '@pokemon/game-data';
+import { describe, expect, it } from 'vitest';
+import {
+  ALL_MOVE_VFX_STYLES,
+  CANONICAL_MOVE_VFX_OVERRIDES,
+  OFFENSIVE_VFX_STYLES,
+  PixelAssetManager,
+  PixelBattleRenderer,
+  PixelOverworldRenderer,
+  STATUS_VFX_STYLES,
+  TILE_SIZE,
+  TileId,
+  UnifiedInputController,
+  VIRTUAL_HEIGHT,
+  VIRTUAL_WIDTH,
+  applyShinyPaletteToImageData,
+  buildZoneTilemap,
+  computeViewportLayout,
+  detectContextBfs,
+  drawCanonicalOffensiveVfx,
+  drawCanonicalStatusVfx,
+  drawCombatantStatusAura,
+  drawElementalMoveVfx,
+  findGridPath,
+  getTimeLightingConfig,
+  getWeatherParticleCount,
+  isStatusVfxStyle,
+  isTileWalkable,
+  resolveMoveVfxSpec,
+  type BattleSnapshot,
+  type InputActionEvent,
+  type MapZoneDef,
+  type MoveVfxStyle,
+  type OverworldPlayerState,
+  type PrimaryStatus,
+  type TimePeriod,
+  type VfxRenderContext,
+  type WeatherType,
+} from './index';
+
+function makeZone(overrides: Partial<MapZoneDef> = {}): MapZoneDef {
+  return {
+    id: 'test-zone',
+    name: 'Test Zone',
+    name_vi: 'Khu Thử Nghiệm',
+    region: 'kanto',
+    chapter: 1,
+    tier_min_level: 3,
+    tier_max_level: 8,
+    biome: 'town',
+    width: 28,
+    height: 20,
+    spawn_x: 14,
+    spawn_y: 10,
+    has_pokecenter: true,
+    has_pokemart: true,
+    gym_id: 'gym-pewter',
+    portals: [
+      { x: 14, y: 0, target_zone: 'route-north', target_x: 10, target_y: 18, label: 'North Gate' },
+      { x: 27, y: 10, target_zone: 'route-east', target_x: 1, target_y: 10, label: 'East Gate' },
+      { x: 0, y: 10, target_zone: 'route-west', target_x: 26, target_y: 10, label: 'West Gate' },
+      { x: 14, y: 19, target_zone: 'route-south', target_x: 10, target_y: 1, label: 'South Gate' },
+    ],
+    obstacles: [
+      { x: 6, y: 15, bfs_id: 'BFS-01', label: 'Cut Tree' },
+      { x: 22, y: 15, bfs_id: 'BFS-03', label: 'Cracked Rock' },
+    ],
+    spawns: [
+      { species_id: 16, min_level: 3, max_level: 5, weight: 50, method: 'grass' },
+      { species_id: 25, min_level: 4, max_level: 6, weight: 10, method: 'grass' },
+    ],
+    npcs: ['npc-oak', 'npc-brock'],
+    layout_seed: 202604,
+    accent_color: '#B6A136',
+    ...overrides,
+  };
+}
+
+describe('buildZoneTilemap', () => {
+  it('is 100% deterministic for the same layout_seed', () => {
+    const zone = makeZone();
+    const mapA = buildZoneTilemap(zone);
+    const mapB = buildZoneTilemap(zone);
+
+    expect(mapA.ground).toEqual(mapB.ground);
+    expect(mapA.decor).toEqual(mapB.decor);
+    expect(mapA.collision).toEqual(mapB.collision);
+    expect(mapA.encounter).toEqual(mapB.encounter);
+    expect(mapA.buildings).toEqual(mapB.buildings);
+  });
+
+  it('places PokéCenter, PokéMart, Gym, and wild tall-grass encounters when configured', () => {
+    const zone = makeZone({
+      has_pokecenter: true,
+      has_pokemart: true,
+      gym_id: 'gym-brock',
+      width: 32,
+      height: 24,
+    });
+    const map = buildZoneTilemap(zone);
+
+    const kinds = new Set(map.buildings.map((b) => b.kind));
+    expect(kinds.has('pokecenter')).toBe(true);
+    expect(kinds.has('pokemart')).toBe(true);
+    expect(kinds.has('gym')).toBe(true);
+
+    let encounterTiles = 0;
+    for (let y = 0; y < map.height; y++) {
+      for (let x = 0; x < map.width; x++) {
+        if (map.encounter[y][x]) encounterTiles++;
+      }
+    }
+    expect(encounterTiles).toBeGreaterThan(0);
+    expect(map.lightSources.length).toBeGreaterThan(0);
+  });
+
+  it('guarantees spawn, all portals, NPCs, and BFS obstacles are walkable and connected across all 10 biomes', () => {
+    const biomes: MapZoneDef['biome'][] = [
+      'town',
+      'route',
+      'forest',
+      'cave',
+      'water',
+      'indoor',
+      'volcano',
+      'ice',
+      'island',
+      'league',
+    ];
+
+    for (let i = 0; i < biomes.length; i++) {
+      const biome = biomes[i];
+      const zone = makeZone({
+        id: `zone-${biome}`,
+        biome,
+        layout_seed: 1000 + i * 77,
+        has_pokecenter: biome === 'town',
+        has_pokemart: biome === 'town',
+        gym_id: biome === 'town' ? 'gym-test' : undefined,
+        portals: [
+          { x: 0, y: 9, target_zone: 'west', target_x: 1, target_y: 9, label: 'West' },
+          { x: 27, y: 12, target_zone: 'east', target_x: 1, target_y: 12, label: 'East' },
+          { x: 14, y: 0, target_zone: 'north', target_x: 14, target_y: 18, label: 'North' },
+          { x: 2, y: 19, target_zone: 'south-corner', target_x: 2, target_y: 1, label: 'South Corner' },
+        ],
+        obstacles: [{ x: 20, y: 6, bfs_id: 'BFS-06', label: 'Strength Boulder' }],
+      });
+
+      const npcs = [
+        { x: 8, y: 8 },
+        { x: 22, y: 14 },
+      ];
+      const tilemap = buildZoneTilemap(zone, npcs);
+
+      // Spawn MUST be walkable
+      expect(tilemap.collision[tilemap.spawnY][tilemap.spawnX]).toBe(false);
+
+      // Every portal MUST be walkable and reachable from spawn via A*
+      for (const portal of tilemap.portals) {
+        expect(tilemap.collision[portal.y][portal.x]).toBe(false);
+        const path = findGridPath(tilemap, tilemap.spawnX, tilemap.spawnY, portal.x, portal.y);
+        expect(path.length).toBeGreaterThan(0);
+        expect(path[path.length - 1]).toEqual({ x: portal.x, y: portal.y });
+      }
+
+      // Every obstacle MUST be reachable from spawn
+      for (const obs of tilemap.obstacles) {
+        const path = findGridPath(tilemap, tilemap.spawnX, tilemap.spawnY, obs.x, obs.y);
+        expect(path.length).toBeGreaterThan(0);
+        // Locked BFS blocks dynamic walkability check; unlocked allows it
+        expect(isTileWalkable(tilemap, obs.x, obs.y, [])).toBe(false);
+        expect(isTileWalkable(tilemap, obs.x, obs.y, [obs.bfs_id])).toBe(true);
+      }
+
+      // Every NPC MUST be reachable from spawn
+      for (const npc of npcs) {
+        const path = findGridPath(tilemap, tilemap.spawnX, tilemap.spawnY, npc.x, npc.y);
+        expect(path.length).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
+describe('findGridPath (A* Pathfinder)', () => {
+  it('finds shortest path around a U-shaped wall barrier', () => {
+    // 7x7 grid with a U-shaped wall separating (1,3) and (5,3)
+    const grid = Array.from({ length: 7 }, () => Array(7).fill(false));
+    grid[2][3] = true;
+    grid[3][3] = true;
+    grid[4][3] = true;
+    grid[2][2] = true;
+    grid[4][2] = true;
+
+    const path = findGridPath(grid, 1, 3, 5, 3);
+    expect(path.length).toBeGreaterThan(4);
+    expect(path[path.length - 1]).toEqual({ x: 5, y: 3 });
+
+    // Every step must be orthogonally adjacent and walkable
+    let prev = { x: 1, y: 3 };
+    for (const step of path) {
+      expect(Math.abs(step.x - prev.x) + Math.abs(step.y - prev.y)).toBe(1);
+      expect(grid[step.y][step.x]).toBe(false);
+      prev = step;
+    }
+  });
+
+  it('returns empty array when already at goal or goal is completely walled off', () => {
+    const grid = Array.from({ length: 5 }, () => Array(5).fill(false));
+    expect(findGridPath(grid, 2, 2, 2, 2)).toEqual([]);
+
+    // Enclose (4,4) completely
+    grid[3][4] = true;
+    grid[4][3] = true;
+    expect(findGridPath(grid, 0, 0, 4, 4)).toEqual([]);
+  });
+
+  it('walks to closest walkable neighbor when tapping a blocked NPC with allowGoalBlocked', () => {
+    const grid = Array.from({ length: 6 }, () => Array(6).fill(false));
+    grid[3][3] = true; // NPC standing here
+
+    const path = findGridPath(grid, 1, 3, 3, 3, { allowGoalBlocked: true });
+    expect(path.length).toBeGreaterThan(0);
+    const last = path[path.length - 1];
+    expect(Math.abs(last.x - 3) + Math.abs(last.y - 3)).toBe(1);
+    expect(grid[last.y][last.x]).toBe(false);
+  });
+});
+
+describe('computeViewportLayout (PC Integer Scaling & Mobile Safe-Area Tile Expansion)', () => {
+  it('uses strict integer scaling of 480x270 on PC viewports', () => {
+    const fullHd = computeViewportLayout({ containerWidth: 1920, containerHeight: 1080, mode: 'pc' });
+    expect(fullHd.virtualWidth).toBe(VIRTUAL_WIDTH);
+    expect(fullHd.virtualHeight).toBe(VIRTUAL_HEIGHT);
+    expect(fullHd.scale).toBe(4);
+    expect(fullHd.displayWidth).toBe(1920);
+    expect(fullHd.displayHeight).toBe(1080);
+    expect(fullHd.extraTilesX).toBe(0);
+
+    const qhd = computeViewportLayout({ containerWidth: 1440, containerHeight: 810, mode: 'pc' });
+    expect(qhd.scale).toBe(3);
+    expect(qhd.displayWidth).toBe(1440);
+    expect(qhd.displayHeight).toBe(810);
+
+    const hd720 = computeViewportLayout({ containerWidth: 1280, containerHeight: 720, mode: 'pc' });
+    expect(hd720.scale).toBe(2);
+    expect(hd720.displayWidth).toBe(960);
+    expect(hd720.displayHeight).toBe(540);
+    expect(hd720.offsetX).toBe(160);
+    expect(hd720.offsetY).toBe(90);
+  });
+
+  it('expands horizontal tiles on ultrawide 20:9 / 19.5:9 Mobile screens without stretching pixels', () => {
+    // 20:9 phone in landscape (e.g. 900x405 CSS @ DPR 3) with notch safe-area insets
+    const mob = computeViewportLayout({
+      containerWidth: 900,
+      containerHeight: 405,
+      devicePixelRatio: 3,
+      mode: 'mobile',
+      safeAreaInsets: { left: 32, right: 16, top: 0, bottom: 12 },
+    });
+
+    expect(mob.isPortrait).toBe(false);
+    expect(mob.virtualHeight).toBe(VIRTUAL_HEIGHT);
+    expect(mob.virtualWidth).toBeGreaterThan(VIRTUAL_WIDTH);
+    expect(mob.virtualWidth % 16).toBe(0);
+    expect(mob.extraTilesX).toBeGreaterThan(0);
+
+    // Square pixel check: X scale === Y scale (zero non-uniform distortion)
+    const ratioX = mob.displayWidth / mob.virtualWidth;
+    const ratioY = mob.displayHeight / mob.virtualHeight;
+    expect(Math.abs(ratioX - ratioY)).toBeLessThan(0.02);
+  });
+
+  it('handles Mobile portrait orientation cleanly with square pixels', () => {
+    const portrait = computeViewportLayout({
+      containerWidth: 390,
+      containerHeight: 844,
+      devicePixelRatio: 3,
+      mode: 'mobile',
+    });
+    expect(portrait.isPortrait).toBe(true);
+    expect(portrait.virtualHeight).toBeGreaterThan(VIRTUAL_HEIGHT);
+    expect(portrait.scale).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('Lighting & Weather (4 SSOT-3 Time Periods + 50% Mobile Low-Power Mode)', () => {
+  it('defines distinct lighting presets for all 4 time periods', () => {
+    const periods: TimePeriod[] = ['MORNING_06_10', 'DAY_10_18', 'DUSK_18_20', 'NIGHT_20_06'];
+    const configs = periods.map((p) => getTimeLightingConfig(p));
+
+    // All 4 tints must be distinct
+    const uniqueTints = new Set(configs.map((c) => c.tintColor));
+    expect(uniqueTints.size).toBe(4);
+
+    // Day has zero darkness & zero streetlamp glow; Night has maximum darkness & full streetlamp glow
+    expect(getTimeLightingConfig('DAY_10_18').darknessAlpha).toBe(0);
+    expect(getTimeLightingConfig('DAY_10_18').lampIntensity).toBe(0);
+    expect(getTimeLightingConfig('DUSK_18_20').lampIntensity).toBeGreaterThan(0.4);
+    expect(getTimeLightingConfig('NIGHT_20_06').lampIntensity).toBe(1);
+    expect(getTimeLightingConfig('NIGHT_20_06').darknessAlpha).toBeGreaterThan(
+      getTimeLightingConfig('DUSK_18_20').darknessAlpha
+    );
+  });
+
+  it('reduces weather particle density by 50% in lowPowerMode', () => {
+    const weathers: WeatherType[] = ['rain', 'sun', 'sandstorm', 'snow', 'heavy_fog'];
+    for (const w of weathers) {
+      const normal = getWeatherParticleCount(w, false);
+      const low = getWeatherParticleCount(w, true);
+      expect(normal).toBeGreaterThan(0);
+      expect(low).toBe(Math.ceil(normal * 0.5));
+      expect(low).toBeLessThan(normal);
+    }
+  });
+});
+
+describe('Shiny Palette-Swap & UnifiedInputController', () => {
+  it('applies exact shiny palette LUT swaps while preserving transparency', () => {
+    // 3 pixels: red (#FF0000), transparent, black outline (#101010)
+    const pixels = new Uint8ClampedArray([
+      255, 0, 0, 255,
+      0, 255, 0, 0,
+      16, 16, 16, 255,
+    ]);
+    applyShinyPaletteToImageData(pixels, { '#FF0000': '#FFD700' }, 6);
+    expect([pixels[0], pixels[1], pixels[2], pixels[3]]).toEqual([255, 215, 0, 255]);
+    expect(pixels[7]).toBe(0); // transparent pixel unchanged
+    expect([pixels[8], pixels[9], pixels[10]]).toEqual([16, 16, 16]); // dark outline preserved
+
+    // Fallback default anchors exist even before sheets are loaded
+    const assets = new PixelAssetManager('default');
+    const anchors = assets.getPokemonAnchors(25);
+    expect(anchors.head.x).toBeGreaterThan(0);
+    expect(anchors.neck.y).toBeGreaterThan(anchors.head.y);
+  });
+
+  it('handles PC hotkeys (WASD, 1-4, F1-F8), Mobile virtual D-Pad, Tap-to-Move, and Context BFS', () => {
+    const input = new UnifiedInputController();
+    const events: InputActionEvent[] = [];
+    input.onAction((e) => events.push(e));
+
+    input.handleKeyDown({ code: 'KeyW', repeat: false, target: null, preventDefault: () => {} });
+    input.handleKeyDown({ code: 'ShiftLeft', repeat: false, target: null, preventDefault: () => {} });
+    expect(input.getNextDirection()).toBe('up');
+    expect(input.isSprinting()).toBe(true);
+
+    input.handleKeyDown({ code: 'Digit2', repeat: false, target: null, preventDefault: () => {} });
+    input.handleKeyDown({ code: 'F5', repeat: false, target: null, preventDefault: () => {} });
+    input.handleKeyDown({ code: 'KeyZ', repeat: false, target: null, preventDefault: () => {} });
+    input.handleKeyUp({ code: 'KeyW' });
+    input.handleKeyUp({ code: 'ShiftLeft' });
+
+    expect(events).toEqual([
+      { type: 'BATTLE_MOVE', moveIndex: 1 },
+      { type: 'TRIGGER_BFS', bfsId: 'BFS-05' },
+      { type: 'INTERACT' },
+    ]);
+
+    // Tap-to-Move A* queue + Context BFS detection
+    const zone = makeZone({
+      obstacles: [{ x: 14, y: 9, bfs_id: 'BFS-01', label: 'Cut Bush' }],
+    });
+    const tilemap = buildZoneTilemap(zone);
+    const ctxBfs = detectContextBfs(tilemap, 14, 10, 'up', ['BFS-01']);
+    expect(ctxBfs?.bfsId).toBe('BFS-01');
+    expect(ctxBfs?.unlocked).toBe(true);
+
+    // Ensure TileId.BFS_CUT was placed on obstacle tile
+    expect(tilemap.decor[9][14]).toBe(TileId.BFS_CUT);
+
+    // Tap-to-Move steps forward, then gets cancelled immediately by virtual D-Pad
+    input.planPathToTile(tilemap, tilemap.spawnX, tilemap.spawnY, tilemap.portals[0].x, tilemap.portals[0].y);
+    expect(input.getActivePath().length).toBeGreaterThan(0);
+    expect(input.getNextDirection(tilemap.spawnX, tilemap.spawnY)).not.toBeNull();
+
+    input.setVirtualDirection('right');
+    expect(input.getActivePath().length).toBe(0);
+    expect(input.getNextDirection()).toBe('right');
+  });
+});
+
+function createMockCanvas2dContext(): { ctx: CanvasRenderingContext2D; saveDepth: () => number } {
+  let depth = 0;
+  const noop = () => {};
+  const mockGradient = { addColorStop: noop };
+  const ctx = {
+    fillStyle: '#000000',
+    strokeStyle: '#000000',
+    lineWidth: 1,
+    lineCap: 'butt',
+    lineJoin: 'miter',
+    globalAlpha: 1,
+    globalCompositeOperation: 'source-over',
+    font: '10px sans-serif',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    imageSmoothingEnabled: false,
+    imageSmoothingQuality: 'low',
+    save: () => {
+      depth += 1;
+    },
+    restore: () => {
+      depth -= 1;
+    },
+    scale: noop,
+    translate: noop,
+    rotate: noop,
+    clip: noop,
+    beginPath: noop,
+    closePath: noop,
+    moveTo: noop,
+    lineTo: noop,
+    quadraticCurveTo: noop,
+    bezierCurveTo: noop,
+    arc: noop,
+    ellipse: noop,
+    rect: noop,
+    fill: noop,
+    stroke: noop,
+    fillRect: noop,
+    strokeRect: noop,
+    clearRect: noop,
+    fillText: noop,
+    strokeText: noop,
+    measureText: (text: string) => ({ width: text.length * 6 }),
+    setLineDash: noop,
+    drawImage: noop,
+    createLinearGradient: () => mockGradient,
+    createRadialGradient: () => mockGradient,
+  };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, saveDepth: () => depth };
+}
+
+function makeBattleSnapshot(overrides: Partial<BattleSnapshot> = {}): BattleSnapshot {
+  const emptyHazards = {
+    stealth_rock: false,
+    spikes: 0,
+    toxic_spikes: 0,
+    sticky_web: false,
+    reflect_turns: 0,
+    light_screen_turns: 0,
+    aurora_veil_turns: 0,
+    tailwind_turns: 0,
+  };
+  const emptyStages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 };
+
+  return {
+    battle_id: 'battle-vfx-test-1',
+    mode: 'WILD',
+    turn: 1,
+    weather: 'clear',
+    weather_turns: 0,
+    terrain: 'none',
+    terrain_turns: 0,
+    pvp_firewall_active: false,
+    normalized_lv50: false,
+    can_catch: true,
+    can_run: true,
+    can_mega: true,
+    mega_used: false,
+    opponent_name: 'Wild Bulbasaur',
+    player_active: {
+      uid: 'p-charmander',
+      species_id: 4,
+      name: 'Charmander',
+      level: 10,
+      types: ['fire'],
+      current_hp: 30,
+      max_hp: 30,
+      status: 'none',
+      ability: 'blaze',
+      is_shiny: false,
+      is_alpha: false,
+      is_mega: false,
+      held_item_id: null,
+      cosmetic_id: null,
+      stages: { ...emptyStages },
+    },
+    opponent_active: {
+      uid: 'o-bulbasaur',
+      species_id: 1,
+      name: 'Bulbasaur',
+      level: 9,
+      types: ['grass', 'poison'],
+      current_hp: 28,
+      max_hp: 28,
+      status: 'none',
+      ability: 'overgrow',
+      is_shiny: false,
+      is_alpha: false,
+      is_mega: false,
+      held_item_id: null,
+      cosmetic_id: null,
+      stages: { ...emptyStages },
+    },
+    player_party_summary: [
+      {
+        uid: 'p-charmander',
+        species_id: 4,
+        name: 'Charmander',
+        hp: 30,
+        max_hp: 30,
+        status: 'none',
+        fainted: false,
+      },
+    ],
+    opponent_party_remaining: 1,
+    player_hazards: { ...emptyHazards },
+    opponent_hazards: { ...emptyHazards },
+    status: 'ACTIVE',
+    logs: [],
+    ...overrides,
+  };
+}
+
+describe('Canonical Move VFX Catalog, Renderers & Battle Choreography', () => {
+  it('resolves 100% of all 551 moves in MOVES_LIST to valid canonical specs with accurate iconic styles', () => {
+    expect(MOVES_LIST.length).toBe(551);
+    expect(Object.keys(CANONICAL_MOVE_VFX_OVERRIDES).length).toBeGreaterThanOrEqual(180);
+
+    const validStyles = new Set<string>(ALL_MOVE_VFX_STYLES);
+    expect(OFFENSIVE_VFX_STYLES.length).toBe(29);
+    expect(STATUS_VFX_STYLES.length).toBe(9);
+    expect(ALL_MOVE_VFX_STYLES.length).toBe(38);
+
+    for (const move of MOVES_LIST) {
+      const spec = resolveMoveVfxSpec({
+        moveName: move.display_name,
+        moveType: move.type,
+        moveCategory: move.category,
+      });
+      expect(validStyles.has(spec.style)).toBe(true);
+      expect(spec.isStatusStyle).toBe(isStatusVfxStyle(spec.style));
+      expect(spec.durationMs).toBeGreaterThan(0);
+      expect(spec.impactRatio).toBeGreaterThan(0);
+      expect(spec.impactRatio).toBeLessThanOrEqual(1);
+      expect(spec.primaryColor).toBeTruthy();
+
+      // Vietnamese localized name resolves identically to canonical English display_name
+      if (move.name_vi) {
+        const viSpec = resolveMoveVfxSpec({
+          moveName: move.name_vi,
+          moveType: move.type,
+          moveCategory: move.category,
+        });
+        expect(viSpec.style).toBe(spec.style);
+      }
+    }
+
+    // Verify iconic canonical move mappings
+    const iconicExpected: Array<[string, MoveVfxStyle]> = [
+      ['Flamethrower', 'flame_stream'],
+      ['Fire Blast', 'fire_blast_kanji'],
+      ['Thunderbolt', 'electric_bolt'],
+      ['Hydro Pump', 'water_jet'],
+      ['Surf', 'surf_wave'],
+      ['Razor Leaf', 'leaf_barrage'],
+      ['Vine Whip', 'whip_tail'],
+      ['Scratch', 'claw_slash'],
+      ['Slash', 'claw_slash'],
+      ['Bite', 'fang_bite'],
+      ['Crunch', 'fang_bite'],
+      ['Earthquake', 'earth_quake'],
+      ['Growl', 'sound_wave'],
+      ['Swords Dance', 'stat_boost'],
+      ['Protect', 'barrier_shield'],
+      ['Recover', 'heal_drain'],
+      ['Giga Drain', 'heal_drain'],
+      ['Shadow Ball', 'orb_projectile'],
+      ['Psychic', 'wave_pulse'],
+      ['Draco Meteor', 'meteor_rain'],
+      ['Hyper Beam', 'energy_beam'],
+      ['Solar Beam', 'energy_beam'],
+      ['Ice Beam', 'energy_beam'],
+    ];
+
+    for (const [moveName, expectedStyle] of iconicExpected) {
+      const spec = resolveMoveVfxSpec({ moveName });
+      expect(spec.style, `${moveName} should resolve to ${expectedStyle}`).toBe(expectedStyle);
+    }
+  });
+
+  it('renders all 38 distinct MoveVfxStyle values and all persistent PrimaryStatus auras with zero errors', () => {
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    const sampleProgresses = [0, 0.25, 0.5, 0.85, 1];
+
+    for (const style of ALL_MOVE_VFX_STYLES) {
+      const isStatus = isStatusVfxStyle(style);
+      for (const progress of sampleProgresses) {
+        const rc: VfxRenderContext = {
+          ctx,
+          spec: {
+            style,
+            isStatusStyle: isStatus,
+            primaryColor: '#F97316',
+            secondaryColor: '#38BDF8',
+            accentColor: '#FEF08A',
+            durationMs: 650,
+            impactRatio: 0.5,
+            shakeMagnitude: isStatus ? 0 : 3.5,
+            actorMotion: isStatus ? 'rise' : 'lunge',
+            targetMotion: isStatus ? 'none' : 'shake',
+          },
+          moveType: 'fire',
+          actorX: 132,
+          actorY: 194,
+          targetX: 350,
+          targetY: 92,
+          actorSide: 'player',
+          targetSide: 'opponent',
+          progress,
+          timeMs: 1200 + progress * 650,
+          lowPowerMode: false,
+        };
+
+        expect(() => {
+          if (isStatus) {
+            drawCanonicalStatusVfx(rc);
+          } else {
+            drawCanonicalOffensiveVfx(rc);
+          }
+        }).not.toThrow();
+        expect(saveDepth()).toBe(0);
+      }
+    }
+
+    // All persistent primary status auras (burn, paralysis, poison, bad_poison, sleep, freeze, none)
+    const statuses: PrimaryStatus[] = ['none', 'burn', 'paralysis', 'poison', 'bad_poison', 'sleep', 'freeze'];
+    for (const status of statuses) {
+      expect(() => {
+        drawCombatantStatusAura(ctx, status, 350, 92, 30, 2400, false);
+        drawCombatantStatusAura(ctx, status, 132, 194, 30, 2850, true);
+      }).not.toThrow();
+      expect(saveDepth()).toBe(0);
+    }
+
+    // Legacy drawElementalMoveVfx wrapper remains backwards-compatible
+    expect(() => {
+      drawElementalMoveVfx(ctx, 'fire', 350, 92, 0.5, 1500);
+      drawElementalMoveVfx(ctx, 'electric', 132, 194, 0.6, 1600);
+    }).not.toThrow();
+    expect(saveDepth()).toBe(0);
+  });
+
+  it('schedules sequential canonical move VFX cleanly in PixelBattleRenderer.setSnapshot and renders all frames', () => {
+    const renderer = new PixelBattleRenderer({
+      biome: 'route',
+      timePeriod: 'DAY_10_18',
+      showHud: true,
+    });
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+
+    // Initial battle snapshot
+    const initialSnap = makeBattleSnapshot();
+    renderer.setSnapshot(initialSnap, 1000);
+
+    // Turn 1: Player uses Ember (with Burn inflict), Opponent uses Growl (with stat drop)
+    const turn1Snap = makeBattleSnapshot({
+      turn: 2,
+      player_active: {
+        ...initialSnap.player_active,
+        current_hp: 24,
+        status: 'paralysis',
+      },
+      opponent_active: {
+        ...initialSnap.opponent_active,
+        current_hp: 10,
+        status: 'burn',
+      },
+      logs: [
+        {
+          turn: 1,
+          text: 'Charmander sử dụng Tia Lửa!',
+          kind: 'info',
+          move_name: 'Ember',
+          move_category: 'Special',
+          actor_side: 'player',
+          target_side: 'opponent',
+          vfx_type: 'fire',
+          vfx_event: 'move',
+        },
+        {
+          turn: 1,
+          text: 'Bulbasaur chịu 18 sát thương! Siêu hiệu quả!',
+          kind: 'super',
+          move_name: 'Ember',
+          move_category: 'Special',
+          actor_side: 'player',
+          target_side: 'opponent',
+        },
+        {
+          turn: 1,
+          text: 'Bulbasaur bị bỏng!',
+          kind: 'status',
+          target_side: 'opponent',
+          vfx_type: 'fire',
+          vfx_event: 'status_inflict',
+        },
+        {
+          turn: 1,
+          text: 'Bulbasaur sử dụng Gầm Gừ!',
+          kind: 'info',
+          move_name: 'Growl',
+          move_category: 'Status',
+          actor_side: 'opponent',
+          target_side: 'player',
+          vfx_type: 'normal',
+          vfx_event: 'move',
+        },
+        {
+          turn: 1,
+          text: 'Tấn công của Charmander giảm xuống!',
+          kind: 'status',
+          target_side: 'player',
+          vfx_type: 'normal',
+          vfx_event: 'stat_down',
+        },
+      ],
+    });
+
+    expect(() => renderer.setSnapshot(turn1Snap, 2000)).not.toThrow();
+
+    // Also test backwards-compatible 3-arg and 4-arg triggerMoveVfx calls
+    expect(() => renderer.triggerMoveVfx('electric', 'opponent', 3800)).not.toThrow();
+    expect(() =>
+      renderer.triggerMoveVfx('water', 'opponent', 4500, {
+        moveName: 'Hydro Pump',
+        moveCategory: 'Special',
+        actorSide: 'player',
+        vfxEvent: 'move',
+      })
+    ).not.toThrow();
+
+    // Render across the full staggered timeline (Ember -> impact -> Burn -> Growl -> stat_down -> Thunderbolt -> Hydro Pump)
+    for (const t of [2000, 2150, 2320, 2550, 2900, 3200, 3600, 4050, 4800, 5600]) {
+      expect(() => renderer.render(ctx, t)).not.toThrow();
+      expect(saveDepth()).toBe(0);
+    }
+  });
+});
+
+function makeOverworldPlayer(overrides: Partial<OverworldPlayerState> = {}): OverworldPlayerState {
+  return {
+    player_id: 'player-local-1',
+    display_name: 'Red',
+    zone_id: 'test-zone',
+    channel: 1,
+    x: 10,
+    y: 10,
+    facing: 'right',
+    platform: 'pc',
+    outfit_visual: {
+      HEAD: null,
+      BODY: null,
+      LEGS_BOOTS: null,
+      ACCESSORY_CLOAK: null,
+    },
+    outfit_tier: 1,
+    partner_species_id: 25,
+    partner_is_shiny: false,
+    partner_is_alpha: false,
+    partner_cosmetic_id: null,
+    in_battle: false,
+    ...overrides,
+  };
+}
+
+describe('PixelOverworldRenderer Smooth 60 FPS Movement, Partner Trail & Camera', () => {
+  it('produces strictly monotonic velocity-matched sub-pixel motion with zero pause gaps across chained steps', () => {
+    const renderer = new PixelOverworldRenderer({ mode: 'pc', targetFps: 60 });
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    const map = buildZoneTilemap(makeZone({ width: 40, height: 30, spawn_x: 10, spawn_y: 10 }));
+    const stepMs = PixelOverworldRenderer.WALK_STEP_MS;
+    const dtMs = 1000 / 60;
+    const expectedDeltaPerFrame = (TILE_SIZE / stepMs) * dtMs;
+
+    renderer.setTilemap(map);
+    renderer.setLocalPlayerId('player-local-1');
+    renderer.setLocalStepSpeed(stepMs);
+
+    let logicalX = 10;
+    const player = makeOverworldPlayer({ x: logicalX, y: 10, facing: 'right' });
+    renderer.setPlayers([player]);
+    renderer.renderFrame(0, 0, ctx);
+
+    // Chain 4 consecutive tiles using exact fractional step-progress carryover (same as PC/Mobile RAF loop)
+    let stepProgress = 0;
+    logicalX += 1;
+    renderer.upsertPlayer({ ...player, x: logicalX });
+
+    const sampledX: number[] = [];
+    const frameDeltas: number[] = [];
+    let prevX = renderer.getActorVisualState('player-local-1')!.visualX;
+
+    // Simulate 38 frames (~633ms -> crosses 3+ full tile boundaries smoothly!)
+    for (let frame = 1; frame <= 38; frame++) {
+      stepProgress += dtMs / stepMs;
+      if (stepProgress >= 1 && logicalX < 14) {
+        stepProgress -= 1;
+        logicalX += 1;
+        renderer.upsertPlayer({ ...player, x: logicalX });
+        // Also simulate React store echo calling setPlayers right after step
+        renderer.setPlayers([{ ...player, x: logicalX }]);
+      }
+
+      renderer.renderFrame(frame * dtMs, dtMs, ctx);
+      expect(saveDepth()).toBe(0);
+
+      const state = renderer.getActorVisualState('player-local-1')!;
+      const dx = state.visualX - prevX;
+      sampledX.push(state.visualX);
+      frameDeltas.push(dx);
+      prevX = state.visualX;
+    }
+
+    // Strictly monotonic sub-pixel positions across every single 16.67ms frame (ZERO pause gaps!)
+    for (let i = 1; i < sampledX.length; i++) {
+      expect(sampledX[i]).toBeGreaterThan(sampledX[i - 1]);
+    }
+    for (const dx of frameDeltas) {
+      expect(dx).toBeGreaterThan(0);
+      expect(Math.abs(dx - expectedDeltaPerFrame)).toBeLessThan(0.08);
+    }
+
+    // Sprint speed smoothly accelerates velocity to match SPRINT_STEP_MS
+    const sprintMs = PixelOverworldRenderer.SPRINT_STEP_MS;
+    const expectedSprintDelta = (TILE_SIZE / sprintMs) * dtMs;
+    renderer.setLocalStepSpeed(sprintMs);
+    logicalX += 1;
+    renderer.upsertPlayer({ ...player, x: logicalX });
+    const beforeSprintX = renderer.getActorVisualState('player-local-1')!.visualX;
+    renderer.renderFrame(40 * dtMs, dtMs, ctx);
+    const sprintDx = renderer.getActorVisualState('player-local-1')!.visualX - beforeSprintX;
+    expect(Math.abs(sprintDx - expectedSprintDelta)).toBeLessThan(0.08);
+    expect(sprintDx).toBeGreaterThan(expectedDeltaPerFrame * 1.4);
+  });
+
+  it('smoothly interpolates Partner Pokémon toward prevTile instead of snapping instantaneously', () => {
+    const renderer = new PixelOverworldRenderer({ mode: 'mobile', targetFps: 60 });
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    const map = buildZoneTilemap(makeZone({ width: 32, height: 24, spawn_x: 10, spawn_y: 10 }));
+
+    renderer.setTilemap(map);
+    renderer.setLocalPlayerId('player-local-1');
+    renderer.setLocalStepSpeed(PixelOverworldRenderer.WALK_STEP_MS);
+
+    const startPlayer = makeOverworldPlayer({ x: 10, y: 10, facing: 'right', partner_species_id: 25 });
+    renderer.setPlayers([startPlayer]);
+    renderer.renderFrame(0, 0, ctx);
+
+    const initial = renderer.getActorVisualState('player-local-1')!;
+    // Partner begins 1 tile behind trainer (tile 9 -> 144px)
+    expect(initial.partnerVisualX).toBe(9 * TILE_SIZE);
+    expect(initial.partnerVisualY).toBe(10 * TILE_SIZE);
+
+    // Trainer steps right from (10,10) -> (11,10); partner target becomes prevTile (10,10) = 160px
+    renderer.upsertPlayer({ ...startPlayer, x: 11, y: 10, facing: 'right' });
+
+    // Immediately after upsert (before frame advances), partner must NOT have snapped to 160px!
+    const beforeAdvance = renderer.getActorVisualState('player-local-1')!;
+    expect(beforeAdvance.partnerVisualX).toBe(9 * TILE_SIZE);
+
+    const partnerTrailX: number[] = [beforeAdvance.partnerVisualX];
+    const dtMs = 1000 / 60;
+    for (let f = 1; f <= 11; f++) {
+      renderer.renderFrame(f * dtMs, dtMs, ctx);
+      expect(saveDepth()).toBe(0);
+      partnerTrailX.push(renderer.getActorVisualState('player-local-1')!.partnerVisualX);
+    }
+
+    // Intermediate frames must show continuous fractional progression (not an instant jump)
+    expect(partnerTrailX[1]).toBeGreaterThan(9 * TILE_SIZE);
+    expect(partnerTrailX[1]).toBeLessThan(10 * TILE_SIZE);
+    expect(partnerTrailX[5]).toBeGreaterThan(partnerTrailX[1]);
+    expect(partnerTrailX[5]).toBeLessThan(10 * TILE_SIZE);
+    // Final frame arrives cleanly at prevTile (10, 10)
+    expect(partnerTrailX[partnerTrailX.length - 1]).toBeCloseTo(10 * TILE_SIZE, 2);
+
+    // Idle grace window prevents leg-twitch on immediate arrival, then resets to idle frame 0 after > 85ms
+    renderer.renderFrame(12 * dtMs, 16.67, ctx);
+    expect(renderer.getActorVisualState('player-local-1')!.isMoving).toBe(true);
+    for (let f = 0; f < 6; f++) {
+      renderer.renderFrame((13 + f) * dtMs, 20, ctx);
+    }
+    const rested = renderer.getActorVisualState('player-local-1')!;
+    expect(rested.isMoving).toBe(false);
+    expect(rested.walkFrame).toBe(0);
+  });
+
+  it('preserves camera state without snapping when setTilemap is called with the same zoneId', () => {
+    const renderer = new PixelOverworldRenderer({ mode: 'mobile', targetFps: 60 });
+    const { ctx } = createMockCanvas2dContext();
+    const zoneDef = makeZone({ id: 'pallet_town', width: 50, height: 40, spawn_x: 20, spawn_y: 18 });
+    const mapV1 = buildZoneTilemap(zoneDef);
+    const mapV2SameZone = buildZoneTilemap(zoneDef);
+
+    renderer.setTilemap(mapV1);
+    renderer.setLocalPlayerId('player-local-1');
+    const player = makeOverworldPlayer({ zone_id: 'pallet_town', x: 20, y: 18, facing: 'right' });
+    renderer.setPlayers([player]);
+    renderer.renderFrame(0, 16.67, ctx);
+
+    const startCam = renderer.getCameraPosition();
+    expect(startCam.initialized).toBe(true);
+
+    // Move trainer 2 tiles right and render partway so camera is actively smoothly tracking
+    renderer.upsertPlayer({ ...player, x: 21, y: 18 });
+    for (let f = 1; f <= 6; f++) {
+      renderer.renderFrame(f * 16.67, 16.67, ctx);
+    }
+    const midCam = renderer.getCameraPosition();
+    expect(midCam.x).toBeGreaterThan(startCam.x);
+
+    // Calling setTilemap with the SAME zoneId (e.g. NPC/quest re-memoization) MUST preserve camera cleanly!
+    renderer.setTilemap(mapV2SameZone);
+    const afterSameZone = renderer.getCameraPosition();
+    expect(afterSameZone.initialized).toBe(true);
+    expect(afterSameZone.x).toBeCloseTo(midCam.x, 5);
+    expect(afterSameZone.y).toBeCloseTo(midCam.y, 5);
+
+    // Switching to a DIFFERENT zoneId resets camera initialization so it centers on the new zone
+    const nextZone = buildZoneTilemap(
+      makeZone({ id: 'route_1', width: 50, height: 40, spawn_x: 12, spawn_y: 12 })
+    );
+    renderer.setTilemap(nextZone);
+    expect(renderer.getCameraPosition().initialized).toBe(false);
+  });
+});

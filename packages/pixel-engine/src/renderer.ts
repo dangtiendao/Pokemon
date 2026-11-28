@@ -1,0 +1,1278 @@
+import type { PixelAssetManager } from './assetLoader';
+import { drawLightingAndWeather } from './lightingWeather';
+import { TILE_SIZE, VIRTUAL_HEIGHT, VIRTUAL_WIDTH, setPixelCrisp } from './palette';
+import { drawTrainerPaperDoll } from './paperDoll';
+import { drawPokemonOverworld } from './pokemonSprite';
+import {
+  type YSortedRenderItem,
+  type ZoneTilemap,
+  renderTilemapDecorAndEntities,
+  renderTilemapGround,
+} from './tilemap';
+import type {
+  ChatBubbleState,
+  Direction,
+  GridPoint,
+  OverworldNpcEntity,
+  OverworldPlayerState,
+  WorldClockState,
+} from './types';
+
+export interface SafeAreaInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
+export interface ViewportConfig {
+  /** Container width in CSS pixels. */
+  containerWidth: number;
+  /** Container height in CSS pixels. */
+  containerHeight: number;
+  /** Device pixel ratio (default 1). */
+  devicePixelRatio?: number;
+  /** 'pc' uses strict 480x270 Integer Pixel Scaling; 'mobile' adds Safe-Area Tile Expansion for ultrawide screens. */
+  mode: 'pc' | 'mobile';
+  /** Notch / Dynamic Island / gesture bar safe-area insets in CSS pixels. */
+  safeAreaInsets?: Partial<SafeAreaInsets>;
+}
+
+export interface ViewportLayout {
+  virtualWidth: number;
+  virtualHeight: number;
+  /** Strict integer pixel scale factor (1x, 2x, 3x, 4x...) ensuring zero pixel stretching. */
+  scale: number;
+  /** CSS display width of the canvas. */
+  displayWidth: number;
+  /** CSS display height of the canvas. */
+  displayHeight: number;
+  /** Letterbox horizontal offset in CSS pixels. */
+  offsetX: number;
+  /** Letterbox vertical offset in CSS pixels. */
+  offsetY: number;
+  /** Extra 16px tiles added horizontally beyond 480px on wide Mobile viewports. */
+  extraTilesX: number;
+  /** Whether viewport is currently portrait orientation. */
+  isPortrait: boolean;
+}
+
+/**
+ * Compute pixel-crisp viewport dimensions for PC & Mobile:
+ * - PC: Strict Integer Pixel Scaling of the native `480x270` (16:9) virtual canvas (`1x/2x/3x/4x`).
+ * - Mobile Landscape (`19.5:9` / `20:9`): Safe-Area Tile Expansion — keeps square pixels
+ *   (zero non-uniform stretching) while expanding `virtualWidth` in `16px` tile increments
+ *   (`512..608 x 270`) to gracefully fill wide phone screens.
+ * - Mobile Portrait: Keeps square pixels and expands vertical tile visibility cleanly.
+ */
+export function computeViewportLayout(config: ViewportConfig): ViewportLayout {
+  const safeTop = Math.max(0, config.safeAreaInsets?.top ?? 0);
+  const safeRight = Math.max(0, config.safeAreaInsets?.right ?? 0);
+  const safeBottom = Math.max(0, config.safeAreaInsets?.bottom ?? 0);
+  const safeLeft = Math.max(0, config.safeAreaInsets?.left ?? 0);
+
+  const availW = Math.max(160, config.containerWidth - safeLeft - safeRight);
+  const availH = Math.max(160, config.containerHeight - safeTop - safeBottom);
+  const dpr = Math.max(1, config.devicePixelRatio ?? 1);
+  const isPortrait = availH > availW;
+
+  if (config.mode === 'pc') {
+    const scale = Math.max(1, Math.floor(Math.min(availW / VIRTUAL_WIDTH, availH / VIRTUAL_HEIGHT)));
+    const displayWidth = VIRTUAL_WIDTH * scale;
+    const displayHeight = VIRTUAL_HEIGHT * scale;
+    return {
+      virtualWidth: VIRTUAL_WIDTH,
+      virtualHeight: VIRTUAL_HEIGHT,
+      scale,
+      displayWidth,
+      displayHeight,
+      offsetX: Math.floor(safeLeft + (availW - displayWidth) / 2),
+      offsetY: Math.floor(safeTop + (availH - displayHeight) / 2),
+      extraTilesX: 0,
+      isPortrait,
+    };
+  }
+
+  // Mobile Mode: keep uniform square pixel scale on device pixels, expand tiles instead of stretching!
+  const aspect = availW / availH;
+  if (!isPortrait) {
+    // Landscape mobile (16:9, 19.5:9, 20:9, 21:9)
+    const virtualHeight = VIRTUAL_HEIGHT;
+    const rawVirtualW = Math.round(virtualHeight * aspect);
+    // Snap horizontal expansion to 16px tiles, clamped cleanly between 480 (16:9) and 640 (~21.3:9)
+    const snappedW = Math.max(
+      VIRTUAL_WIDTH,
+      Math.min(640, Math.floor(rawVirtualW / TILE_SIZE) * TILE_SIZE)
+    );
+    const extraTilesX = Math.max(0, Math.round((snappedW - VIRTUAL_WIDTH) / TILE_SIZE));
+
+    // Compute exact integer physical scale so canvas pixels remain 100% square
+    const physW = availW * dpr;
+    const physH = availH * dpr;
+    const physScale = Math.max(1, Math.floor(Math.min(physW / snappedW, physH / virtualHeight)));
+    const cssScale = physScale / dpr;
+    const displayWidth = Math.round(snappedW * cssScale);
+    const displayHeight = Math.round(virtualHeight * cssScale);
+
+    return {
+      virtualWidth: snappedW,
+      virtualHeight,
+      scale: physScale,
+      displayWidth,
+      displayHeight,
+      offsetX: Math.floor(safeLeft + (availW - displayWidth) / 2),
+      offsetY: Math.floor(safeTop + (availH - displayHeight) / 2),
+      extraTilesX,
+      isPortrait: false,
+    };
+  }
+
+  // Portrait mobile (1-handed mode): crisp zoomed GBA portrait width (176px = 11 tiles)
+  // and height capped to standard 24-tile zone height (384px) so Pallet Town fills edge-to-edge cleanly
+  const virtualWidth = 176;
+  const rawVirtualH = Math.round(virtualWidth / aspect);
+  const virtualHeight = Math.max(
+    VIRTUAL_HEIGHT + TILE_SIZE,
+    Math.min(384, Math.floor(rawVirtualH / TILE_SIZE) * TILE_SIZE)
+  );
+  const physScale = Math.max(
+    1,
+    Math.floor(Math.min((availW * dpr) / virtualWidth, (availH * dpr) / virtualHeight))
+  );
+  const cssScale = physScale / dpr;
+  const displayWidth = Math.round(virtualWidth * cssScale);
+  const displayHeight = Math.round(virtualHeight * cssScale);
+
+  return {
+    virtualWidth,
+    virtualHeight,
+    scale: physScale,
+    displayWidth,
+    displayHeight,
+    offsetX: Math.floor(safeLeft + (availW - displayWidth) / 2),
+    offsetY: Math.floor(safeTop + (availH - displayHeight) / 2),
+    extraTilesX: 0,
+    isPortrait: true,
+  };
+}
+
+export const WALK_STEP_MS = 165;
+export const SPRINT_STEP_MS = 105;
+
+const ARRIVAL_EPS = 0.05;
+const IDLE_GRACE_MS = 85;
+const STRIDE_DISTANCE_PX = TILE_SIZE / 2;
+
+interface WorldPoint {
+  x: number;
+  y: number;
+}
+
+interface InterpolatedActor {
+  zoneId: string;
+  visualX: number;
+  visualY: number;
+  lastTileX: number;
+  lastTileY: number;
+  prevTileX: number;
+  prevTileY: number;
+  partnerVisualX: number;
+  partnerVisualY: number;
+  partnerFacing: Direction;
+  waypoints: WorldPoint[];
+  partnerWaypoints: WorldPoint[];
+  stepDurationMs: number;
+  lastStepUpdateMs: number;
+  walkFrame: number;
+  stepDistAccum: number;
+  idleGraceMs: number;
+  isMoving: boolean;
+  partnerIdleGraceMs: number;
+  partnerIsMoving: boolean;
+}
+
+export interface ActorVisualSnapshot {
+  visualX: number;
+  visualY: number;
+  partnerVisualX: number;
+  partnerVisualY: number;
+  partnerFacing: Direction;
+  walkFrame: number;
+  isMoving: boolean;
+  partnerIsMoving: boolean;
+}
+
+export interface CameraPositionSnapshot {
+  x: number;
+  y: number;
+  initialized: boolean;
+}
+
+export interface OverworldRendererOptions {
+  assets?: PixelAssetManager | null;
+  mode?: 'pc' | 'mobile';
+  targetFps?: 60 | 30;
+  batterySaver?: boolean;
+  safeAreaInsets?: Partial<SafeAreaInsets>;
+}
+
+/**
+ * Main HD-Pixel Overworld Renderer managing the `requestAnimationFrame` loop
+ * (60 FPS Performance / 30 FPS Mobile Battery Saver), PC Integer Pixel Scaling,
+ * Mobile Safe-Area Tile Expansion, smooth damped camera, Y-sorted Paper-Doll
+ * trainers + Partner Followers, Lighting/Weather, Online Nameplates,
+ * In-Battle icons, and Chat Bubbles.
+ */
+export class PixelOverworldRenderer {
+  /** Unified canonical step duration (ms per 16px tile) for smooth walking (~6.06 tiles/sec). */
+  public static readonly WALK_STEP_MS = WALK_STEP_MS;
+  /** Unified canonical step duration (ms per 16px tile) for smooth sprinting (~9.52 tiles/sec). */
+  public static readonly SPRINT_STEP_MS = SPRINT_STEP_MS;
+
+  private canvas: HTMLCanvasElement | null = null;
+  private ctx: CanvasRenderingContext2D | null = null;
+  private assets: PixelAssetManager | null;
+  private mode: 'pc' | 'mobile';
+  private targetFps: 60 | 30;
+  private batterySaver: boolean;
+  private safeAreaInsets: Partial<SafeAreaInsets>;
+
+  private tilemap: ZoneTilemap | null = null;
+  private localPlayerId: string | null = null;
+  private localStepDurationMs: number = WALK_STEP_MS;
+  private players: Map<string, OverworldPlayerState> = new Map();
+  private actors: Map<string, InterpolatedActor> = new Map();
+  private npcs: OverworldNpcEntity[] = [];
+  private chatBubbles: Map<string, ChatBubbleState> = new Map();
+  private activePath: GridPoint[] = [];
+  private worldClock: WorldClockState = {
+    game_hour: 12,
+    game_minute: 0,
+    period: 'DAY_10_18',
+    weather: 'clear',
+    active_world_event: null,
+    server_time_ms: Date.now(),
+  };
+
+  private layout: ViewportLayout = {
+    virtualWidth: VIRTUAL_WIDTH,
+    virtualHeight: VIRTUAL_HEIGHT,
+    scale: 1,
+    displayWidth: VIRTUAL_WIDTH,
+    displayHeight: VIRTUAL_HEIGHT,
+    offsetX: 0,
+    offsetY: 0,
+    extraTilesX: 0,
+    isPortrait: false,
+  };
+
+  private cameraX = 0;
+  private cameraY = 0;
+  private cameraInitialized = false;
+  private hdScale = 1;
+  private rafId: number | null = null;
+  private lastFrameMs = 0;
+  private beforeFrameCb: ((nowMs: number, dtMs: number) => void) | null = null;
+
+  constructor(opts?: OverworldRendererOptions) {
+    this.assets = opts?.assets ?? null;
+    this.mode = opts?.mode ?? 'pc';
+    this.batterySaver = opts?.batterySaver ?? false;
+    this.targetFps = opts?.targetFps ?? (this.batterySaver ? 30 : 60);
+    this.safeAreaInsets = opts?.safeAreaInsets ?? {};
+  }
+
+  public attach(canvas: HTMLCanvasElement): void {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    if (this.ctx) {
+      setPixelCrisp(this.ctx);
+    }
+    this.applyCanvasLayout();
+  }
+
+  public setAssets(assets: PixelAssetManager | null): void {
+    this.assets = assets;
+  }
+
+  /**
+   * Match local actor visual interpolation speed to the exact logical step cadence
+   * (`TILE_SIZE / stepDurationMs`) so continuous tile-to-tile movement glides at
+   * constant linear velocity with zero stop-and-go pauses.
+   */
+  public setLocalStepSpeed(stepDurationMs: number): void {
+    const clamped = Math.max(40, Math.min(500, stepDurationMs));
+    this.localStepDurationMs = clamped;
+    if (this.localPlayerId) {
+      const localActor = this.actors.get(this.localPlayerId);
+      if (localActor) {
+        localActor.stepDurationMs = clamped;
+      }
+    }
+  }
+
+  /**
+   * Register a synchronized pre-frame tick invoked inside the renderer's own
+   * `requestAnimationFrame` loop immediately BEFORE actor & camera integration.
+   * Guarantees zero 1-frame input-to-render lag and zero RAF ordering races.
+   */
+  public setBeforeFrameCallback(cb: ((nowMs: number, dtMs: number) => void) | null): void {
+    this.beforeFrameCb = cb;
+  }
+
+  /** Read-only snapshot of an actor's smooth visual coordinates (useful for diagnostics & tests). */
+  public getActorVisualState(playerId: string): ActorVisualSnapshot | null {
+    const actor = this.actors.get(playerId);
+    if (!actor) return null;
+    return {
+      visualX: actor.visualX,
+      visualY: actor.visualY,
+      partnerVisualX: actor.partnerVisualX,
+      partnerVisualY: actor.partnerVisualY,
+      partnerFacing: actor.partnerFacing,
+      walkFrame: actor.walkFrame,
+      isMoving: actor.isMoving,
+      partnerIsMoving: actor.partnerIsMoving,
+    };
+  }
+
+  /** Read-only snapshot of the current camera position in virtual pixels. */
+  public getCameraPosition(): CameraPositionSnapshot {
+    return {
+      x: this.cameraX,
+      y: this.cameraY,
+      initialized: this.cameraInitialized,
+    };
+  }
+
+  public setTilemap(tilemap: ZoneTilemap): void {
+    const zoneChanged = this.tilemap?.zoneId !== tilemap.zoneId;
+    this.tilemap = tilemap;
+    if (zoneChanged) {
+      this.cameraInitialized = false;
+      this.activePath = [];
+    }
+    if (this.ctx) {
+      this.renderFrame(performanceNow(), 0);
+    }
+  }
+
+  public setLocalPlayerId(playerId: string | null): void {
+    if (this.localPlayerId === playerId) return;
+    const wasNull = this.localPlayerId === null;
+    this.localPlayerId = playerId;
+    if (playerId !== null) {
+      const localActor = this.actors.get(playerId);
+      if (localActor) {
+        localActor.stepDurationMs = this.localStepDurationMs;
+      }
+      if (wasNull) {
+        this.cameraInitialized = false;
+      }
+    }
+  }
+
+  public setPlayers(players: ReadonlyArray<OverworldPlayerState>): void {
+    const incomingIds = new Set<string>();
+    for (const p of players) {
+      incomingIds.add(p.player_id);
+      this.upsertPlayer(p);
+    }
+    for (const id of [...this.players.keys()]) {
+      if (!incomingIds.has(id)) {
+        this.players.delete(id);
+        this.actors.delete(id);
+      }
+    }
+  }
+
+  public upsertPlayer(player: OverworldPlayerState): void {
+    const existing = this.actors.get(player.player_id);
+    const nowMs = performanceNow();
+    if (!existing) {
+      const behind = offsetBehind(player.x, player.y, player.facing);
+      this.actors.set(player.player_id, {
+        zoneId: player.zone_id,
+        visualX: player.x * TILE_SIZE,
+        visualY: player.y * TILE_SIZE,
+        lastTileX: player.x,
+        lastTileY: player.y,
+        prevTileX: behind.x,
+        prevTileY: behind.y,
+        partnerVisualX: behind.x * TILE_SIZE,
+        partnerVisualY: behind.y * TILE_SIZE,
+        partnerFacing: player.facing,
+        waypoints: [],
+        partnerWaypoints: [],
+        stepDurationMs:
+          player.player_id === this.localPlayerId ? this.localStepDurationMs : WALK_STEP_MS,
+        lastStepUpdateMs: nowMs,
+        walkFrame: 0,
+        stepDistAccum: 0,
+        idleGraceMs: 0,
+        isMoving: false,
+        partnerIdleGraceMs: 0,
+        partnerIsMoving: false,
+      });
+    } else {
+      const zoneChanged = existing.zoneId !== player.zone_id;
+      const tileChanged = existing.lastTileX !== player.x || existing.lastTileY !== player.y;
+
+      if (zoneChanged || tileChanged) {
+        // Teleport check (zone switch or big jump > 3 tiles) vs smooth tile step
+        const dist = Math.abs(player.x - existing.lastTileX) + Math.abs(player.y - existing.lastTileY);
+        if (zoneChanged || dist > 3) {
+          const behind = offsetBehind(player.x, player.y, player.facing);
+          existing.zoneId = player.zone_id;
+          existing.visualX = player.x * TILE_SIZE;
+          existing.visualY = player.y * TILE_SIZE;
+          existing.prevTileX = behind.x;
+          existing.prevTileY = behind.y;
+          existing.partnerVisualX = behind.x * TILE_SIZE;
+          existing.partnerVisualY = behind.y * TILE_SIZE;
+          existing.partnerFacing = player.facing;
+          existing.waypoints = [];
+          existing.partnerWaypoints = [];
+          existing.walkFrame = 0;
+          existing.stepDistAccum = 0;
+          existing.idleGraceMs = 0;
+          existing.isMoving = false;
+          existing.partnerIdleGraceMs = 0;
+          existing.partnerIsMoving = false;
+          if (player.player_id === this.localPlayerId) {
+            this.cameraInitialized = false;
+          }
+        } else {
+          // Queue exact tile waypoints so chained steps & 90-degree turns keep constant velocity
+          const prevTargetX = existing.lastTileX * TILE_SIZE;
+          const prevTargetY = existing.lastTileY * TILE_SIZE;
+          const nextTargetX = player.x * TILE_SIZE;
+          const nextTargetY = player.y * TILE_SIZE;
+
+          if (Math.hypot(prevTargetX - existing.visualX, prevTargetY - existing.visualY) > ARRIVAL_EPS) {
+            const lastWp = existing.waypoints[existing.waypoints.length - 1];
+            if (!lastWp || lastWp.x !== prevTargetX || lastWp.y !== prevTargetY) {
+              existing.waypoints.push({ x: prevTargetX, y: prevTargetY });
+            }
+          }
+          existing.waypoints.push({ x: nextTargetX, y: nextTargetY });
+          if (existing.waypoints.length > 4) {
+            existing.waypoints = existing.waypoints.slice(-2);
+          }
+
+          // Queue partner trail waypoint (1 tile behind trainer along exact path)
+          const partnerPrevTargetX = existing.prevTileX * TILE_SIZE;
+          const partnerPrevTargetY = existing.prevTileY * TILE_SIZE;
+          if (
+            Math.hypot(
+              partnerPrevTargetX - existing.partnerVisualX,
+              partnerPrevTargetY - existing.partnerVisualY
+            ) > ARRIVAL_EPS
+          ) {
+            const lastPwp = existing.partnerWaypoints[existing.partnerWaypoints.length - 1];
+            if (!lastPwp || lastPwp.x !== partnerPrevTargetX || lastPwp.y !== partnerPrevTargetY) {
+              existing.partnerWaypoints.push({ x: partnerPrevTargetX, y: partnerPrevTargetY });
+            }
+          }
+          existing.partnerWaypoints.push({ x: prevTargetX, y: prevTargetY });
+          if (existing.partnerWaypoints.length > 4) {
+            existing.partnerWaypoints = existing.partnerWaypoints.slice(-2);
+          }
+
+          if (player.player_id !== this.localPlayerId) {
+            const interval = nowMs - existing.lastStepUpdateMs;
+            if (interval >= 60 && interval <= 350) {
+              existing.stepDurationMs = existing.stepDurationMs * 0.5 + interval * 0.5;
+            }
+          }
+          existing.lastStepUpdateMs = nowMs;
+
+          existing.prevTileX = existing.lastTileX;
+          existing.prevTileY = existing.lastTileY;
+        }
+        existing.lastTileX = player.x;
+        existing.lastTileY = player.y;
+      }
+    }
+    this.players.set(player.player_id, player);
+  }
+
+  public removePlayer(playerId: string): void {
+    this.players.delete(playerId);
+    this.actors.delete(playerId);
+    this.chatBubbles.delete(playerId);
+  }
+
+  public setNpcs(npcs: ReadonlyArray<OverworldNpcEntity>): void {
+    this.npcs = [...npcs];
+  }
+
+  public setWorldClock(clock: WorldClockState): void {
+    this.worldClock = clock;
+  }
+
+  public setActivePath(path: ReadonlyArray<GridPoint>): void {
+    this.activePath = [...path];
+  }
+
+  public showChatBubble(playerId: string, text: string, durationMs = 4500, nowMs = performanceNow()): void {
+    const trimmed = text.trim().slice(0, 64);
+    if (!trimmed) return;
+    this.chatBubbles.set(playerId, {
+      playerId,
+      text: trimmed,
+      expiresAtMs: nowMs + durationMs,
+    });
+  }
+
+  public setTargetFps(fps: 60 | 30): void {
+    this.targetFps = fps;
+  }
+
+  public setBatterySaver(enabled: boolean): void {
+    this.batterySaver = enabled;
+    this.targetFps = enabled ? 30 : 60;
+  }
+
+  public getViewportLayout(): ViewportLayout {
+    return this.layout;
+  }
+
+  public resize(
+    containerWidth: number,
+    containerHeight: number,
+    devicePixelRatio = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
+    safeAreaInsets?: Partial<SafeAreaInsets>
+  ): ViewportLayout {
+    if (safeAreaInsets) this.safeAreaInsets = safeAreaInsets;
+    this.layout = computeViewportLayout({
+      containerWidth,
+      containerHeight,
+      devicePixelRatio,
+      mode: this.mode,
+      safeAreaInsets: this.safeAreaInsets,
+    });
+    this.applyCanvasLayout();
+    return this.layout;
+  }
+
+  private applyCanvasLayout(): void {
+    if (!this.canvas) return;
+    // Dual-resolution HD-2D backing store: 3x world resolution (e.g. 1440x810 PC, 528x1104 Mobile)
+    // so 2.5D tiles, Chibi 32x48 characters, official 128x128 Pokemon sprites, gradients, AND
+    // native HiDPI Vietnamese nameplates/chat bubbles render razor-sharp with zero blurry scaling!
+    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const targetScale =
+      this.mode === 'mobile'
+        ? Math.max(2, Math.min(3, Math.ceil(dpr)))
+        : Math.max(2, Math.min(3, Math.ceil((Math.max(this.layout.displayWidth, 960) * dpr) / Math.max(1, this.layout.virtualWidth))));
+    this.hdScale = targetScale;
+
+    const backingW = Math.round(this.layout.virtualWidth * this.hdScale);
+    const backingH = Math.round(this.layout.virtualHeight * this.hdScale);
+
+    if (this.canvas.width !== backingW) {
+      this.canvas.width = backingW;
+    }
+    if (this.canvas.height !== backingH) {
+      this.canvas.height = backingH;
+    }
+    this.canvas.style.width = `${this.layout.displayWidth}px`;
+    this.canvas.style.height = `${this.layout.displayHeight}px`;
+    this.canvas.style.imageRendering = 'auto';
+    if (this.ctx) {
+      if (this.tilemap) {
+        this.renderFrame(performanceNow(), 0);
+      }
+    }
+  }
+
+  /**
+   * Convert a mouse click or mobile touch `(clientX, clientY)` on the canvas
+   * into exact map tile coordinates `(x, y)` for Tap-to-Move / Click-to-Walk.
+   */
+  public screenToTile(clientX: number, clientY: number): GridPoint | null {
+    if (!this.canvas || !this.tilemap) return null;
+    const rect = this.canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return null;
+    const vx = ((clientX - rect.left) / rect.width) * this.layout.virtualWidth;
+    const vy = ((clientY - rect.top) / rect.height) * this.layout.virtualHeight;
+    const worldX = vx + this.cameraX;
+    const worldY = vy + this.cameraY;
+    const tileX = Math.floor(worldX / TILE_SIZE);
+    const tileY = Math.floor(worldY / TILE_SIZE);
+    if (tileX < 0 || tileY < 0 || tileX >= this.tilemap.width || tileY >= this.tilemap.height) {
+      return null;
+    }
+    return { x: tileX, y: tileY };
+  }
+
+  public start(): void {
+    if (this.rafId !== null || typeof requestAnimationFrame !== 'function') return;
+    const loop = (now: number) => {
+      const minInterval = 1000 / this.targetFps;
+      const isFirst = this.lastFrameMs === 0;
+      const rawDt = isFirst ? Math.min(16.67, minInterval) : now - this.lastFrameMs;
+      // Full native display refresh rate when targetFps >= 60 (zero accidental vsync frame drops!);
+      // only throttle in 30 FPS Mobile Battery Saver mode.
+      const shouldRender =
+        isFirst ||
+        (!this.batterySaver && this.targetFps >= 60
+          ? rawDt > 0
+          : rawDt < 0 || rawDt >= minInterval - 2);
+      if (shouldRender) {
+        const clampedDt = rawDt <= 0 ? 16.67 : Math.min(50, rawDt);
+        this.lastFrameMs = now;
+        this.beforeFrameCb?.(now, clampedDt);
+        this.renderFrame(now, clampedDt);
+      }
+      this.rafId = requestAnimationFrame(loop);
+    };
+    this.lastFrameMs = 0;
+    this.rafId = requestAnimationFrame(loop);
+  }
+
+  public stop(): void {
+    if (this.rafId !== null && typeof cancelAnimationFrame === 'function') {
+      cancelAnimationFrame(this.rafId);
+      this.rafId = null;
+    }
+  }
+
+  public destroy(): void {
+    this.stop();
+    this.beforeFrameCb = null;
+    this.players.clear();
+    this.actors.clear();
+    this.chatBubbles.clear();
+    this.canvas = null;
+    this.ctx = null;
+  }
+
+  /** Render one complete overworld frame onto the attached canvas (or supplied ctx). */
+  public renderFrame(nowMs = performanceNow(), dtMs = 16.67, overrideCtx?: CanvasRenderingContext2D): void {
+    const ctx = overrideCtx ?? this.ctx;
+    const tilemap = this.tilemap;
+    if (!ctx || !tilemap) return;
+
+    const s = overrideCtx ? 1 : this.hdScale;
+    const snap = (v: number) => Math.round(v * s) / s;
+    const viewW = this.layout.virtualWidth;
+    const viewH = this.layout.virtualHeight;
+
+    // 1. Update smooth velocity-matched visual interpolation for all actors & partner followers
+    if (dtMs > 0) {
+      this.updateActors(dtMs);
+    }
+
+    // 2. Smooth damped camera tracking local player, snapped to physical HD backing pixels
+    this.updateCamera(tilemap, viewW, viewH, dtMs);
+    const camX = snap(this.cameraX);
+    const camY = snap(this.cameraY);
+
+    // ==================== WORLD LAYER (Scaled cleanly by hdScale) ====================
+    ctx.save();
+    if (s !== 1) {
+      ctx.scale(s, s);
+    }
+
+    // 3. Clear viewport
+    ctx.fillStyle = '#0B1120';
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // 4. Layer 1: Ground, Auto-Tiled paths/water, animated tall grass, portals
+    renderTilemapGround(ctx, tilemap, this.assets, camX, camY, viewW, viewH, nowMs);
+
+    // 5. Tap-to-Move A* path preview breadcrumbs
+    if (this.activePath.length > 0) {
+      drawTapPathOverlay(ctx, this.activePath, camX, camY, nowMs);
+    }
+
+    // 6. Layer 2: Collect Y-sorted dynamic entities (NPCs, Online Players, Partner Followers)
+    const dynamicItems: YSortedRenderItem[] = [];
+
+    for (const npc of this.npcs) {
+      const worldFeetY = (npc.y + 1) * TILE_SIZE;
+      const sx = snap(npc.x * TILE_SIZE - camX);
+      const sy = snap(npc.y * TILE_SIZE - 8 - camY);
+      dynamicItems.push({
+        sortY: worldFeetY,
+        draw: (c) => {
+          drawTrainerPaperDoll(c, this.assets, {
+            x: sx,
+            y: sy,
+            facing: npc.facing,
+            walkFrame: 0,
+            npcRole: npc.role,
+            fallbackType: npc.outfitType,
+            npcName: npc.name,
+            timeMs: nowMs,
+          });
+        },
+      });
+    }
+
+    for (const player of this.players.values()) {
+      const actor = this.actors.get(player.player_id);
+      const vx = actor ? actor.visualX : player.x * TILE_SIZE;
+      const vy = actor ? actor.visualY : player.y * TILE_SIZE;
+      const sx = snap(vx - camX);
+      const sy = snap(vy - 8 - camY);
+      const walkFrame = actor ? actor.walkFrame : 0;
+
+      // Partner Follower Pokemon glides smoothly along the exact trail 1 tile behind trainer
+      if (player.partner_species_id !== null && player.partner_species_id > 0) {
+        const pWorldX = actor
+          ? actor.partnerVisualX + TILE_SIZE / 2
+          : player.x * TILE_SIZE - 10;
+        const pWorldY = actor
+          ? actor.partnerVisualY + TILE_SIZE
+          : (player.y + 1) * TILE_SIZE;
+        const pxScreen = snap(pWorldX - camX);
+        const pyScreen = snap(pWorldY - camY);
+        const pIntX = Math.floor(pxScreen);
+        const pIntY = Math.floor(pyScreen);
+        const pFracX = pxScreen - pIntX;
+        const pFracY = pyScreen - pIntY;
+        const pFacing = actor ? actor.partnerFacing : player.facing;
+        const pWalkFrame = actor?.partnerIsMoving ? walkFrame : 0;
+
+        dynamicItems.push({
+          sortY: pWorldY - 0.5,
+          draw: (c) => {
+            c.save();
+            if (pFracX !== 0 || pFracY !== 0) {
+              c.translate(pFracX, pFracY);
+            }
+            drawPokemonOverworld(c, this.assets, {
+              speciesId: player.partner_species_id!,
+              x: pIntX,
+              y: pIntY,
+              facing: pFacing,
+              walkFrame: pWalkFrame,
+              timeMs: nowMs,
+              isShiny: player.partner_is_shiny,
+              isAlpha: player.partner_is_alpha,
+              cosmeticId: player.partner_cosmetic_id,
+            });
+            c.restore();
+          },
+        });
+      }
+
+      // Trainer Paper-Doll (Chibi 32x48 sub-pixel art + 18 Elemental Outfits + Tier IV aura)
+      dynamicItems.push({
+        sortY: vy + TILE_SIZE,
+        draw: (c) => {
+          drawTrainerPaperDoll(c, this.assets, {
+            x: sx,
+            y: sy,
+            facing: player.facing,
+            walkFrame,
+            outfitVisual: player.outfit_visual,
+            outfitTier: player.outfit_tier,
+            timeMs: nowMs,
+          });
+        },
+      });
+    }
+
+    renderTilemapDecorAndEntities(ctx, tilemap, this.assets, camX, camY, viewW, viewH, nowMs, dynamicItems);
+
+    // 7. Layer 3: HD-2D Day/Night Atmospheric Gradient, Warm Streetlamp/Window Blooms & Weather
+    drawLightingAndWeather(
+      ctx,
+      viewW,
+      viewH,
+      this.worldClock,
+      nowMs,
+      this.batterySaver,
+      {
+        lightSources: tilemap.lightSources,
+        cameraX: camX,
+        cameraY: camY,
+        tileSize: TILE_SIZE,
+      }
+    );
+
+    ctx.restore();
+
+    // ==================== NATIVE HiDPI OVERLAY LAYER (Crisp Anti-Aliased Typography!) ====================
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    this.drawNpcLabels(ctx, camX, camY, nowMs, s);
+    this.drawPlayerOverlays(ctx, camX, camY, nowMs, s);
+    ctx.restore();
+  }
+
+  private updateActors(dtMs: number): void {
+    if (dtMs <= 0) return;
+
+    for (const [id, player] of this.players) {
+      const actor = this.actors.get(id);
+      if (!actor) continue;
+
+      const stepMs = id === this.localPlayerId ? this.localStepDurationMs : actor.stepDurationMs;
+      const baseSpeed = TILE_SIZE / Math.max(40, stepMs);
+      const catchupThreshold = Math.max(TILE_SIZE * 1.25, TILE_SIZE + dtMs * baseSpeed + 0.5);
+
+      // 1. Trainer velocity-matched waypoint motion
+      const targetX = player.x * TILE_SIZE;
+      const targetY = player.y * TILE_SIZE;
+      const trainerRemaining = computePathDistance(
+        actor.visualX,
+        actor.visualY,
+        actor.waypoints,
+        targetX,
+        targetY
+      );
+      const trainerCatchup =
+        trainerRemaining > catchupThreshold
+          ? Math.min(2.4, 1 + ((trainerRemaining - catchupThreshold) / TILE_SIZE) * 0.85)
+          : 1;
+
+      const wasMoving = actor.isMoving;
+      const trainerMove = advanceAlongWaypoints(
+        actor.visualX,
+        actor.visualY,
+        actor.waypoints,
+        targetX,
+        targetY,
+        dtMs * baseSpeed * trainerCatchup
+      );
+      actor.visualX = trainerMove.x;
+      actor.visualY = trainerMove.y;
+
+      if (trainerMove.movedPx > 0) {
+        // Pre-seed stride accumulator when starting from idle so first step lifts foot responsively
+        if (!wasMoving && actor.walkFrame === 0 && actor.stepDistAccum < STRIDE_DISTANCE_PX * 0.65) {
+          actor.stepDistAccum = STRIDE_DISTANCE_PX * 0.65;
+        }
+        actor.stepDistAccum += trainerMove.movedPx;
+        while (actor.stepDistAccum >= STRIDE_DISTANCE_PX) {
+          actor.stepDistAccum -= STRIDE_DISTANCE_PX;
+          actor.walkFrame = (actor.walkFrame + 1) % 4;
+        }
+        actor.idleGraceMs = IDLE_GRACE_MS;
+        actor.isMoving = true;
+      } else if (trainerMove.arrived) {
+        actor.idleGraceMs = Math.max(0, actor.idleGraceMs - dtMs);
+        if (actor.idleGraceMs <= 0) {
+          actor.walkFrame = 0;
+          actor.stepDistAccum = 0;
+          actor.isMoving = false;
+        }
+      }
+
+      // 2. Partner Follower smooth trail motion (1 tile behind trainer at matched velocity)
+      const pTargetX = actor.prevTileX * TILE_SIZE;
+      const pTargetY = actor.prevTileY * TILE_SIZE;
+      const partnerRemaining = computePathDistance(
+        actor.partnerVisualX,
+        actor.partnerVisualY,
+        actor.partnerWaypoints,
+        pTargetX,
+        pTargetY
+      );
+      const partnerCatchup =
+        partnerRemaining > catchupThreshold
+          ? Math.min(2.4, 1 + ((partnerRemaining - catchupThreshold) / TILE_SIZE) * 0.85)
+          : 1;
+
+      const partnerMove = advanceAlongWaypoints(
+        actor.partnerVisualX,
+        actor.partnerVisualY,
+        actor.partnerWaypoints,
+        pTargetX,
+        pTargetY,
+        dtMs * baseSpeed * partnerCatchup
+      );
+      actor.partnerVisualX = partnerMove.x;
+      actor.partnerVisualY = partnerMove.y;
+
+      if (partnerMove.movedPx > 0) {
+        if (Math.abs(partnerMove.lastDx) >= Math.abs(partnerMove.lastDy)) {
+          actor.partnerFacing = partnerMove.lastDx >= 0 ? 'right' : 'left';
+        } else {
+          actor.partnerFacing = partnerMove.lastDy >= 0 ? 'down' : 'up';
+        }
+        actor.partnerIdleGraceMs = IDLE_GRACE_MS;
+        actor.partnerIsMoving = true;
+      } else if (partnerMove.arrived) {
+        actor.partnerIdleGraceMs = Math.max(0, actor.partnerIdleGraceMs - dtMs);
+        if (actor.partnerIdleGraceMs <= 0) {
+          actor.partnerIsMoving = false;
+        }
+      }
+    }
+  }
+
+  private updateCamera(tilemap: ZoneTilemap, viewW: number, viewH: number, dtMs: number): void {
+    const mapPixelW = tilemap.width * TILE_SIZE;
+    const mapPixelH = tilemap.height * TILE_SIZE;
+
+    let focusX = tilemap.spawnX * TILE_SIZE + TILE_SIZE / 2;
+    let focusY = tilemap.spawnY * TILE_SIZE + TILE_SIZE / 2;
+
+    if (this.localPlayerId) {
+      const actor = this.actors.get(this.localPlayerId);
+      const player = this.players.get(this.localPlayerId);
+      if (actor) {
+        focusX = actor.visualX + TILE_SIZE / 2;
+        focusY = actor.visualY + TILE_SIZE / 2;
+      } else if (player) {
+        focusX = player.x * TILE_SIZE + TILE_SIZE / 2;
+        focusY = player.y * TILE_SIZE + TILE_SIZE / 2;
+      }
+    }
+
+    let targetX = focusX - viewW / 2;
+    let targetY = focusY - viewH / 2;
+
+    if (mapPixelW <= viewW) {
+      targetX = -(viewW - mapPixelW) / 2;
+    } else {
+      targetX = Math.max(0, Math.min(mapPixelW - viewW, targetX));
+    }
+
+    if (mapPixelH <= viewH) {
+      targetY = -(viewH - mapPixelH) / 2;
+    } else {
+      targetY = Math.max(0, Math.min(mapPixelH - viewH, targetY));
+    }
+
+    if (!this.cameraInitialized) {
+      this.cameraX = targetX;
+      this.cameraY = targetY;
+      this.cameraInitialized = true;
+    } else if (dtMs > 0) {
+      // Responsive frame-rate independent exponential smoothing (zero rubber-band lag, zero step-kick)
+      const smooth = 1 - Math.exp(-dtMs * 0.022);
+      const dx = targetX - this.cameraX;
+      const dy = targetY - this.cameraY;
+      this.cameraX = Math.abs(dx) < 0.02 ? targetX : this.cameraX + dx * smooth;
+      this.cameraY = Math.abs(dy) < 0.02 ? targetY : this.cameraY + dy * smooth;
+    }
+  }
+
+  private drawNpcLabels(ctx: CanvasRenderingContext2D, camX: number, camY: number, nowMs: number, s: number): void {
+    const bob = Math.sin(nowMs * 0.0065) * 2.2 * s;
+    const viewW = this.layout.virtualWidth * s;
+    const viewH = this.layout.virtualHeight * s;
+    for (const npc of this.npcs) {
+      const cx = Math.round((npc.x * TILE_SIZE + TILE_SIZE / 2 - camX) * s);
+      const topY = Math.round((npc.y * TILE_SIZE - 11 - camY) * s);
+      if (cx < -120 || cx > viewW + 120 || topY < -40 || topY > viewH + 40) continue;
+
+      if (npc.questMarker) {
+        const qSize = Math.round(9 * s);
+        const qy = Math.round(topY - 12 * s + bob);
+        drawRoundedPill(
+          ctx,
+          cx - qSize / 2,
+          qy - qSize / 2,
+          qSize,
+          qSize,
+          Math.round(3 * s),
+          npc.questMarker === '!' ? '#FACC15' : '#38BDF8',
+          '#0F172A',
+          Math.max(1, Math.round(0.8 * s))
+        );
+        ctx.fillStyle = '#0F172A';
+        ctx.font = `800 ${Math.round(6.5 * s)}px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(npc.questMarker, cx, qy + 0.5 * s);
+      }
+
+      drawNameplate(ctx, npc.name, cx, topY, '#FEF08A', 'rgba(250, 204, 21, 0.45)', s);
+    }
+  }
+
+  private drawPlayerOverlays(ctx: CanvasRenderingContext2D, camX: number, camY: number, nowMs: number, s: number): void {
+    const bob = Math.sin(nowMs * 0.0075) * 2 * s;
+
+    for (const player of this.players.values()) {
+      const actor = this.actors.get(player.player_id);
+      const cx = Math.round(((actor ? actor.visualX : player.x * TILE_SIZE) + TILE_SIZE / 2 - camX) * s);
+      const topY = Math.round(((actor ? actor.visualY : player.y * TILE_SIZE) - 11 - camY) * s);
+      const isLocal = player.player_id === this.localPlayerId;
+
+      const label = player.platform === 'mobile' ? `${player.display_name} [M]` : player.display_name;
+      drawNameplate(
+        ctx,
+        label,
+        cx,
+        topY,
+        isLocal ? '#86EFAC' : '#F1F5F9',
+        isLocal ? 'rgba(74, 222, 128, 0.55)' : 'rgba(148, 163, 184, 0.4)',
+        s
+      );
+
+      // In-Battle status badge
+      if (player.in_battle) {
+        const bw = Math.round(28 * s);
+        const bh = Math.round(10 * s);
+        const by = Math.round(topY - 19 * s + bob);
+        drawRoundedPill(ctx, cx - bw / 2, by, bw, bh, Math.round(4 * s), 'rgba(185, 28, 28, 0.92)', '#FACC15', Math.max(1, s * 0.6));
+        ctx.fillStyle = '#FEF08A';
+        ctx.font = `800 ${Math.round(5.5 * s)}px "Be Vietnam Pro", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('⚔ ĐẤU', cx, by + bh / 2 + 0.5);
+      }
+
+      // Active Chat Bubble
+      const bubble = this.chatBubbles.get(player.player_id);
+      if (bubble) {
+        if (nowMs > bubble.expiresAtMs) {
+          this.chatBubbles.delete(player.player_id);
+        } else {
+          const bubbleY = player.in_battle ? topY - Math.round(24 * s) : topY - Math.round(13 * s);
+          drawChatBubble(ctx, bubble.text, cx, bubbleY, s);
+        }
+      }
+    }
+  }
+}
+
+function performanceNow(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
+
+function offsetBehind(x: number, y: number, facing: Direction): GridPoint {
+  switch (facing) {
+    case 'up': return { x, y: y + 1 };
+    case 'down': return { x, y: y - 1 };
+    case 'left': return { x: x + 1, y };
+    case 'right': return { x: x - 1, y };
+  }
+}
+
+function computePathDistance(
+  startX: number,
+  startY: number,
+  waypoints: ReadonlyArray<WorldPoint>,
+  fallbackX: number,
+  fallbackY: number
+): number {
+  if (waypoints.length === 0) {
+    return Math.hypot(fallbackX - startX, fallbackY - startY);
+  }
+  let total = 0;
+  let cx = startX;
+  let cy = startY;
+  for (const wp of waypoints) {
+    total += Math.hypot(wp.x - cx, wp.y - cy);
+    cx = wp.x;
+    cy = wp.y;
+  }
+  return total;
+}
+
+function advanceAlongWaypoints(
+  posX: number,
+  posY: number,
+  waypoints: WorldPoint[],
+  fallbackX: number,
+  fallbackY: number,
+  budgetPx: number
+): { x: number; y: number; movedPx: number; lastDx: number; lastDy: number; arrived: boolean } {
+  let x = posX;
+  let y = posY;
+  let budget = Math.max(0, budgetPx);
+  let movedPx = 0;
+  let lastDx = 0;
+  let lastDy = 0;
+
+  if (waypoints.length === 0) {
+    const dx = fallbackX - x;
+    const dy = fallbackY - y;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= ARRIVAL_EPS) {
+      return { x: fallbackX, y: fallbackY, movedPx: 0, lastDx: 0, lastDy: 0, arrived: true };
+    }
+    const step = Math.min(dist, budget);
+    x += (dx / dist) * step;
+    y += (dy / dist) * step;
+    movedPx += step;
+    lastDx = dx;
+    lastDy = dy;
+    if (dist - step <= ARRIVAL_EPS) {
+      return { x: fallbackX, y: fallbackY, movedPx, lastDx, lastDy, arrived: true };
+    }
+    return { x, y, movedPx, lastDx, lastDy, arrived: false };
+  }
+
+  while (waypoints.length > 0 && budget > 0) {
+    const target = waypoints[0];
+    const dx = target.x - x;
+    const dy = target.y - y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist <= ARRIVAL_EPS) {
+      x = target.x;
+      y = target.y;
+      waypoints.shift();
+      continue;
+    }
+
+    if (budget >= dist - ARRIVAL_EPS) {
+      x = target.x;
+      y = target.y;
+      movedPx += dist;
+      budget = Math.max(0, budget - dist);
+      lastDx = dx;
+      lastDy = dy;
+      waypoints.shift();
+    } else {
+      x += (dx / dist) * budget;
+      y += (dy / dist) * budget;
+      movedPx += budget;
+      lastDx = dx;
+      lastDy = dy;
+      budget = 0;
+    }
+  }
+
+  while (
+    waypoints.length > 0 &&
+    Math.hypot(waypoints[0].x - x, waypoints[0].y - y) <= ARRIVAL_EPS
+  ) {
+    x = waypoints[0].x;
+    y = waypoints[0].y;
+    waypoints.shift();
+  }
+
+  return {
+    x,
+    y,
+    movedPx,
+    lastDx,
+    lastDy,
+    arrived: waypoints.length === 0,
+  };
+}
+
+function drawTapPathOverlay(
+  ctx: CanvasRenderingContext2D,
+  path: ReadonlyArray<GridPoint>,
+  camX: number,
+  camY: number,
+  nowMs: number
+): void {
+  const pulse = 0.5 + 0.35 * Math.sin(nowMs * 0.009);
+  for (let i = 0; i < path.length; i++) {
+    const pt = path[i];
+    const cx = pt.x * TILE_SIZE + TILE_SIZE / 2 - camX;
+    const cy = pt.y * TILE_SIZE + TILE_SIZE / 2 - camY;
+    if (i === path.length - 1) {
+      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse + 0.15})`;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(224, 242, 254, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawRoundedPill(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+  stroke?: string,
+  lineWidth = 1
+): void {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+}
+
+function drawNameplate(
+  ctx: CanvasRenderingContext2D,
+  name: string,
+  cx: number,
+  y: number,
+  textColor: string,
+  borderColor: string,
+  s: number
+): void {
+  const fontSize = Math.max(8, Math.round(5.8 * s));
+  ctx.font = `700 ${fontSize}px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = Math.ceil(ctx.measureText(name).width);
+  const padX = Math.round(4.5 * s);
+  const pw = tw + padX * 2;
+  const ph = Math.round(fontSize + 4 * s);
+  const px = Math.round(cx - pw / 2);
+  const py = Math.round(y - ph);
+
+  // Subtle drop shadow + sleek translucent pill
+  drawRoundedPill(ctx, px, py + Math.max(1, Math.round(0.7 * s)), pw, ph, Math.round(3.5 * s), 'rgba(2, 6, 23, 0.45)');
+  drawRoundedPill(ctx, px, py, pw, ph, Math.round(3.5 * s), 'rgba(15, 23, 42, 0.84)', borderColor, Math.max(1, s * 0.45));
+
+  ctx.fillStyle = textColor;
+  ctx.fillText(name, cx, py + ph / 2 + 0.4);
+}
+
+function drawChatBubble(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  bottomY: number,
+  s: number
+): void {
+  const fontSize = Math.max(8, Math.round(5.6 * s));
+  ctx.font = `600 ${fontSize}px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const display = text.length > 30 ? `${text.slice(0, 29)}…` : text;
+  const tw = Math.ceil(ctx.measureText(display).width);
+  const bw = Math.max(Math.round(28 * s), tw + Math.round(10 * s));
+  const bh = Math.round(fontSize + 5.5 * s);
+  const left = Math.round(cx - bw / 2);
+  const top = Math.round(bottomY - bh);
+
+  drawRoundedPill(ctx, left, top, bw, bh, Math.round(4 * s), '#FFFFFF', '#0F172A', Math.max(1, s * 0.55));
+  // Pointer triangle
+  ctx.beginPath();
+  ctx.moveTo(cx - 2.5 * s, top + bh - 0.5);
+  ctx.lineTo(cx + 2.5 * s, top + bh - 0.5);
+  ctx.lineTo(cx, top + bh + 3 * s);
+  ctx.closePath();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+
+  ctx.fillStyle = '#0F172A';
+  ctx.fillText(display, cx, top + bh / 2 + 0.3);
+}

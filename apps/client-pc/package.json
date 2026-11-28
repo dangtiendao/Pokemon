@@ -1,0 +1,22 @@
+{
+  "name": "@pokemon/client-pc",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5173 --host",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@pokemon/game-data": "*",
+    "@pokemon/pixel-engine": "*",
+    "@pokemon/shared": "*",
+    "@pokemon/ui-pixel-kit": "*",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zustand": "^5.0.2"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "status": "PASS",
+  "shards_merged": 8,
+  "index_range_checked": "0000..1025",
+  "total_index_slots": 1026,
+  "base_species_valid": 1025,
+  "base_indices_404": [
+    "0000"
+  ],
+  "alternate_forms_valid": 225,
+  "total_valid_entries_with_forms": 1250,
+  "missing_indices": [],
+  "shard_errors_count": 0,
+  "images_verified_ok": 1250,
+  "images_broken_or_missing": 0,
+  "broken_images_sample": [],
+  "total_images_mb": 110.36,
+  "image_dimensions_distribution": {
+    "630x630": 1250
+  },
+  "type_svgs_count": 18,
+  "regions_base_species_breakdown": {
+    "-": 2,
+    "alola": 86,
+    "galar": 89,
+    "hisui": 7,
+    "hoenn": 135,
+    "johto": 100,
+    "kalos": 72,
+    "kanto": 151,
+    "paldea": 120,
+    "sinnoh": 107,
+    "unova": 156
+  },
+  "types_base_species_breakdown": {
+    "bug": 92,
+    "dark": 69,
+    "dragon": 70,
+    "electric": 69,
+    "fairy": 64,
+    "fighting": 73,
+    "fire": 81,
+    "flying": 109,
+    "ghost": 65,
+    "grass": 127,
+    "ground": 75,
+    "ice": 48,
+    "normal": 131,
+    "poison": 83,
+    "psychic": 102,
+    "rock": 74,
+    "steel": 65,
+    "water": 154
+  }
+}

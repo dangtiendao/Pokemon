@@ -1,0 +1,2308 @@
+import type { PixelAssetManager } from './assetLoader';
+import {
+  TILE_SIZE,
+  createSeededRng,
+  hashCoords,
+  setPixelCrisp,
+} from './palette';
+import type {
+  BFSId,
+  BfsObstacle,
+  GridPoint,
+  LightSource,
+  MapPortal,
+  MapZoneDef,
+} from './types';
+
+export const TileId = {
+  // Ground layer (0..31)
+  GRASS: 0,
+  GRASS_ALT: 1,
+  DIRT_PATH: 2,
+  STONE_PATH: 3,
+  WATER: 4,
+  DEEP_WATER: 5,
+  SAND: 6,
+  CAVE_FLOOR: 7,
+  VOLCANO_FLOOR: 8,
+  LAVA: 9,
+  ICE_FLOOR: 10,
+  SNOW: 11,
+  INDOOR_FLOOR: 12,
+  LEAGUE_CARPET: 13,
+  BRIDGE: 14,
+  TALL_GRASS: 15,
+  FLOWERS: 16,
+  PLAZA_TILE: 17,
+
+  // Decor / Structure / Obstacle layer (32+)
+  NONE: 32,
+  TREE: 33,
+  PINE_TREE: 34,
+  PALM_TREE: 35,
+  ROCK: 36,
+  FENCE: 37,
+  SIGN: 38,
+  LAMP_POST: 39,
+  CAVE_WALL: 40,
+  VOLCANO_ROCK: 41,
+  ICE_PILLAR: 42,
+  INDOOR_WALL: 43,
+  STATUE: 44,
+  BUSH: 45,
+  PORTAL_MAT: 46,
+
+  // Buildings
+  POKECENTER_ROOF: 50,
+  POKECENTER_WALL: 51,
+  POKECENTER_DOOR: 52,
+  POKEMART_ROOF: 53,
+  POKEMART_WALL: 54,
+  POKEMART_DOOR: 55,
+  GYM_ROOF: 56,
+  GYM_WALL: 57,
+  GYM_DOOR: 58,
+  HOUSE_ROOF: 59,
+  HOUSE_WALL: 60,
+  HOUSE_DOOR: 61,
+
+  // BFS Field Skill Obstacles
+  BFS_CUT: 70,
+  BFS_FLASH: 71,
+  BFS_ROCK_SMASH: 72,
+  BFS_FLY_PAD: 73,
+  BFS_SURF_EDGE: 74,
+  BFS_STRENGTH: 75,
+  BFS_WATERFALL: 76,
+  BFS_DIVE_WHIRLPOOL: 77,
+} as const;
+
+export type TileIdValue = (typeof TileId)[keyof typeof TileId];
+
+export interface ZoneBuilding {
+  kind: 'pokecenter' | 'pokemart' | 'gym' | 'house';
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  doorX: number;
+  doorY: number;
+  label: string;
+  accentColor: string;
+}
+
+export interface ZoneTilemap {
+  zoneId: string;
+  biome: MapZoneDef['biome'];
+  accentColor: string;
+  width: number;
+  height: number;
+  spawnX: number;
+  spawnY: number;
+  ground: TileIdValue[][];
+  decor: TileIdValue[][];
+  collision: boolean[][];
+  encounter: boolean[][];
+  portals: MapPortal[];
+  obstacles: BfsObstacle[];
+  obstacleMap: Map<string, BfsObstacle>;
+  buildings: ZoneBuilding[];
+  lightSources: LightSource[];
+  seed: number;
+}
+
+export interface YSortedRenderItem {
+  /** World Y sorting key in virtual pixels (typically feet Y). */
+  sortY: number;
+  draw: (ctx: CanvasRenderingContext2D) => void;
+}
+
+export interface PathfinderOptions {
+  /** Maximum expanded nodes before aborting (default 4000). */
+  maxNodes?: number;
+  /** If true and goal is blocked, walks to the nearest walkable tile adjacent to goal. */
+  allowGoalBlocked?: boolean;
+  /** Extra dynamically blocked `"x,y"` tile coordinates (e.g. locked BFS obstacles or NPCs). */
+  extraBlocked?: Set<string>;
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, v));
+}
+
+function coordKey(x: number, y: number): string {
+  return `${x},${y}`;
+}
+
+function bfsTileForId(bfsId: BFSId): TileIdValue {
+  switch (bfsId) {
+    case 'BFS-01': return TileId.BFS_CUT;
+    case 'BFS-02': return TileId.BFS_FLASH;
+    case 'BFS-03': return TileId.BFS_ROCK_SMASH;
+    case 'BFS-04': return TileId.BFS_FLY_PAD;
+    case 'BFS-05': return TileId.BFS_SURF_EDGE;
+    case 'BFS-06': return TileId.BFS_STRENGTH;
+    case 'BFS-07': return TileId.BFS_WATERFALL;
+    case 'BFS-08': return TileId.BFS_DIVE_WHIRLPOOL;
+  }
+}
+
+/**
+ * Check if a tile is walkable taking into account static terrain collision
+ * and optional unlocked Buddy Field Skills (`unlockedBfs`).
+ */
+export function isTileWalkable(
+  tilemap: ZoneTilemap,
+  x: number,
+  y: number,
+  unlockedBfs?: ReadonlySet<BFSId> | readonly BFSId[]
+): boolean {
+  if (x < 0 || y < 0 || x >= tilemap.width || y >= tilemap.height) return false;
+  if (tilemap.collision[y][x]) return false;
+
+  const obs = tilemap.obstacleMap.get(coordKey(x, y));
+  if (obs && unlockedBfs) {
+    const hasSkill = Array.isArray(unlockedBfs)
+      ? unlockedBfs.includes(obs.bfs_id)
+      : (unlockedBfs as ReadonlySet<BFSId>).has(obs.bfs_id);
+    if (!hasSkill) return false;
+  }
+  return true;
+}
+
+/**
+ * Deterministic generator building a rich, visually varied, 100% navigable
+ * 2D tilemap for ANY `MapZoneDef`.
+ *
+ * Guarantees:
+ * - Same `zone.layout_seed` always yields the exact same tilemap.
+ * - `spawn_x/spawn_y` and EVERY `portal` are walkable (`collision === false`).
+ * - EVERY `portal`, building door, `npc` adjacent tile, and `obstacle` is guaranteed
+ *   connected to `(spawn_x, spawn_y)` via a BFS connectivity pass (never wall-trapped).
+ * - Automatically places PokéCenter (`has_pokecenter`), PokéMart (`has_pokemart`),
+ *   Gym (`gym_id`), tall grass/encounter tiles (`spawns.length > 0`), and biome landmarks.
+ */
+export function buildZoneTilemap(
+  zone: MapZoneDef,
+  npcs?: ReadonlyArray<{ x: number; y: number }>
+): ZoneTilemap {
+  const width = Math.max(8, Math.floor(zone.width));
+  const height = Math.max(8, Math.floor(zone.height));
+  const spawnX = clamp(Math.floor(zone.spawn_x), 1, width - 2);
+  const spawnY = clamp(Math.floor(zone.spawn_y), 1, height - 2);
+  const seed = (zone.layout_seed || 1337) >>> 0;
+  const rng = createSeededRng(seed);
+
+  const ground: TileIdValue[][] = [];
+  const decor: TileIdValue[][] = [];
+  const collision: boolean[][] = [];
+  const encounter: boolean[][] = [];
+
+  // 1. Initialize biome base terrain
+  const baseGround = getBiomeBaseGround(zone.biome);
+  const borderDecor = getBiomeBorderDecor(zone.biome);
+
+  for (let y = 0; y < height; y++) {
+    const gRow: TileIdValue[] = [];
+    const dRow: TileIdValue[] = [];
+    const cRow: boolean[] = [];
+    const eRow: boolean[] = [];
+    for (let x = 0; x < width; x++) {
+      let g: TileIdValue = baseGround;
+      let d: TileIdValue = TileId.NONE;
+      let solid = false;
+
+      const h = hashCoords(seed, x, y) % 100;
+      if (zone.biome === 'town' || zone.biome === 'route' || zone.biome === 'forest') {
+        if (h < 22) g = TileId.GRASS_ALT;
+        else if (h < 27 && zone.biome !== 'forest') g = TileId.FLOWERS;
+      } else if (zone.biome === 'island') {
+        const edgeDist = Math.min(x, y, width - 1 - x, height - 1 - y);
+        if (edgeDist === 0) {
+          g = TileId.DEEP_WATER;
+          solid = true;
+        } else if (edgeDist === 1) {
+          g = TileId.WATER;
+          solid = true;
+        } else if (edgeDist <= 3) {
+          g = TileId.SAND;
+        } else {
+          g = h < 25 ? TileId.GRASS_ALT : TileId.GRASS;
+        }
+      } else if (zone.biome === 'water') {
+        const edgeDist = Math.min(x, y, width - 1 - x, height - 1 - y);
+        if (edgeDist === 0) {
+          g = TileId.DEEP_WATER;
+          solid = true;
+        } else {
+          g = TileId.WATER;
+          // Create navigable boardwalk / sandbar islands across water routes
+          const wave = Math.sin(x * 0.45 + seed * 0.01) + Math.cos(y * 0.45);
+          if (wave > 0.65) {
+            g = TileId.SAND;
+            solid = false;
+          } else {
+            solid = true;
+          }
+        }
+      } else if (zone.biome === 'ice') {
+        g = h < 45 ? TileId.SNOW : TileId.ICE_FLOOR;
+      } else if (zone.biome === 'volcano') {
+        g = TileId.VOLCANO_FLOOR;
+      } else if (zone.biome === 'league') {
+        g = TileId.PLAZA_TILE;
+      }
+
+      // Perimeter border framing
+      const isBorder = x === 0 || y === 0 || x === width - 1 || y === height - 1;
+      if (isBorder && zone.biome !== 'water' && zone.biome !== 'island') {
+        d = borderDecor;
+        solid = true;
+      }
+
+      gRow.push(g);
+      dRow.push(d);
+      cRow.push(solid);
+      eRow.push(false);
+    }
+    ground.push(gRow);
+    decor.push(dRow);
+    collision.push(cRow);
+    encounter.push(eRow);
+  }
+
+  // Track reserved coordinates (portals, spawn, NPCs, obstacles) so buildings/decor never clobber them
+  const reserved = new Set<string>();
+  const reserveRadius = (cx: number, cy: number, r: number) => {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx >= 0 && ny >= 0 && nx < width && ny < height) {
+          reserved.add(coordKey(nx, ny));
+        }
+      }
+    }
+  };
+
+  reserveRadius(spawnX, spawnY, 1);
+
+  const clampedPortals: MapPortal[] = zone.portals.map((p) => ({
+    ...p,
+    x: clamp(Math.floor(p.x), 0, width - 1),
+    y: clamp(Math.floor(p.y), 0, height - 1),
+  }));
+  for (const p of clampedPortals) {
+    reserveRadius(p.x, p.y, 1);
+  }
+
+  const clampedObstacles: BfsObstacle[] = zone.obstacles.map((o) => ({
+    ...o,
+    x: clamp(Math.floor(o.x), 1, width - 2),
+    y: clamp(Math.floor(o.y), 1, height - 2),
+  }));
+  const obstacleMap = new Map<string, BfsObstacle>();
+  for (const o of clampedObstacles) {
+    obstacleMap.set(coordKey(o.x, o.y), o);
+    reserveRadius(o.x, o.y, 1);
+  }
+
+  const npcCoords: GridPoint[] = (npcs ?? []).map((n) => ({
+    x: clamp(Math.floor(n.x), 1, width - 2),
+    y: clamp(Math.floor(n.y), 1, height - 2),
+  }));
+  for (const n of npcCoords) {
+    reserveRadius(n.x, n.y, 1);
+  }
+
+  const buildings: ZoneBuilding[] = [];
+  const lightSources: LightSource[] = [];
+
+  // 2. Place required landmark buildings (PokéCenter, PokéMart, Gym, plus decorative town house)
+  const tryPlaceBuilding = (
+    kind: ZoneBuilding['kind'],
+    prefW: number,
+    prefH: number,
+    label: string,
+    accentColor: string,
+    preferSide: 'left' | 'right' | 'center'
+  ): ZoneBuilding | null => {
+    const sizes: Array<[number, number]> = [
+      [prefW, prefH],
+      [Math.min(prefW, 4), Math.min(prefH, 3)],
+      [3, 3],
+    ];
+    for (const [bw, bh] of sizes) {
+      if (bw > width - 4 || bh > height - 4) continue;
+
+      const xOrder: number[] = [];
+      const minX = 2;
+      const maxX = width - bw - 2;
+      if (preferSide === 'left') {
+        for (let x = minX; x <= maxX; x++) xOrder.push(x);
+      } else if (preferSide === 'right') {
+        for (let x = maxX; x >= minX; x--) xOrder.push(x);
+      } else {
+        const mid = Math.floor((minX + maxX) / 2);
+        for (let offset = 0; offset <= maxX - minX; offset++) {
+          if (mid - offset >= minX) xOrder.push(mid - offset);
+          if (offset > 0 && mid + offset <= maxX) xOrder.push(mid + offset);
+        }
+      }
+
+      for (let by = 2; by <= height - bh - 3; by++) {
+        for (const bx of xOrder) {
+          let ok = true;
+          // Require 1-tile apron around building + open front entrance row
+          for (let dy = -1; dy <= bh + 1 && ok; dy++) {
+            for (let dx = -1; dx <= bw && ok; dx++) {
+              const cx = bx + dx;
+              const cy = by + dy;
+              if (cx < 1 || cy < 1 || cx >= width - 1 || cy >= height - 1) {
+                ok = false;
+                break;
+              }
+              if (reserved.has(coordKey(cx, cy))) {
+                ok = false;
+                break;
+              }
+            }
+          }
+          if (!ok) continue;
+
+          // Commit building tiles
+          const roofTile =
+            kind === 'pokecenter'
+              ? TileId.POKECENTER_ROOF
+              : kind === 'pokemart'
+                ? TileId.POKEMART_ROOF
+                : kind === 'gym'
+                  ? TileId.GYM_ROOF
+                  : TileId.HOUSE_ROOF;
+          const wallTile =
+            kind === 'pokecenter'
+              ? TileId.POKECENTER_WALL
+              : kind === 'pokemart'
+                ? TileId.POKEMART_WALL
+                : kind === 'gym'
+                  ? TileId.GYM_WALL
+                  : TileId.HOUSE_WALL;
+          const doorTile =
+            kind === 'pokecenter'
+              ? TileId.POKECENTER_DOOR
+              : kind === 'pokemart'
+                ? TileId.POKEMART_DOOR
+                : kind === 'gym'
+                  ? TileId.GYM_DOOR
+                  : TileId.HOUSE_DOOR;
+
+          const doorX = bx + Math.floor(bw / 2);
+          const doorY = by + bh - 1;
+
+          for (let dy = 0; dy < bh; dy++) {
+            for (let dx = 0; dx < bw; dx++) {
+              const cx = bx + dx;
+              const cy = by + dy;
+              ground[cy][cx] = TileId.PLAZA_TILE;
+              if (dy < Math.ceil(bh / 2)) {
+                decor[cy][cx] = roofTile;
+                collision[cy][cx] = true;
+              } else if (cx === doorX && cy === doorY) {
+                decor[cy][cx] = doorTile;
+                collision[cy][cx] = false;
+              } else {
+                decor[cy][cx] = wallTile;
+                collision[cy][cx] = true;
+              }
+              reserved.add(coordKey(cx, cy));
+            }
+          }
+          // Front mat walkable & lit
+          ground[doorY + 1][doorX] = TileId.STONE_PATH;
+          decor[doorY + 1][doorX] = TileId.NONE;
+          collision[doorY + 1][doorX] = false;
+          reserved.add(coordKey(doorX, doorY + 1));
+
+          // Gym flanking statues
+          if (kind === 'gym') {
+            if (bx >= 2 && !reserved.has(coordKey(doorX - 2, doorY + 1))) {
+              decor[doorY + 1][doorX - 2] = TileId.STATUE;
+              collision[doorY + 1][doorX - 2] = true;
+            }
+            if (bx + bw < width - 2 && !reserved.has(coordKey(doorX + 2, doorY + 1))) {
+              decor[doorY + 1][doorX + 2] = TileId.STATUE;
+              collision[doorY + 1][doorX + 2] = true;
+            }
+          }
+
+          lightSources.push({
+            x: doorX + 0.5,
+            y: doorY + 0.2,
+            color: kind === 'pokecenter' ? '#FFB88C' : kind === 'pokemart' ? '#93C5FD' : '#FDE68A',
+            radius: 44,
+            intensity: 1.0,
+          });
+
+          const b: ZoneBuilding = { kind, x: bx, y: by, w: bw, h: bh, doorX, doorY, label, accentColor };
+          buildings.push(b);
+          return b;
+        }
+      }
+    }
+    return null;
+  };
+
+  if (zone.has_pokecenter) {
+    tryPlaceBuilding('pokecenter', 5, 4, 'POKÉ CENTER', '#EF4444', 'left');
+  }
+  if (zone.has_pokemart) {
+    tryPlaceBuilding('pokemart', 4, 4, 'POKÉ MART', '#3B82F6', 'right');
+  }
+  if (zone.gym_id) {
+    tryPlaceBuilding('gym', 6, 4, 'GYM', zone.accent_color || '#F59E0B', 'center');
+  }
+  if (zone.biome === 'town' && width >= 18 && height >= 14) {
+    tryPlaceBuilding('house', 4, 3, 'HOUSE', zone.accent_color || '#8B5CF6', 'right');
+  }
+
+  // 3. Biome-specific scenic environmental features (ponds, lava pools, tree groves, ice crystals)
+  addBiomeScenicFeatures(zone.biome, width, height, rng, ground, decor, collision, reserved, lightSources);
+
+  // 4. Wild encounter patches when zone has wild spawns
+  if (zone.spawns.length > 0) {
+    placeWildEncounterZones(zone, width, height, rng, ground, decor, collision, encounter, reserved);
+  }
+
+  // 5. Carve attractive biome paths from spawn to all portals, building doors, NPCs, and obstacles
+  const pathTile = getBiomePathTile(zone.biome);
+  const carveTileWalkable = (x: number, y: number, layPath: boolean) => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return;
+    if (ground[y][x] === TileId.WATER || ground[y][x] === TileId.DEEP_WATER || ground[y][x] === TileId.LAVA) {
+      ground[y][x] = TileId.BRIDGE;
+    } else if (layPath && ground[y][x] !== TileId.TALL_GRASS) {
+      ground[y][x] = pathTile;
+    }
+    // Preserve building doors & portals, clear blocking walls/trees/rocks
+    const d = decor[y][x];
+    if (
+      d !== TileId.POKECENTER_DOOR &&
+      d !== TileId.POKEMART_DOOR &&
+      d !== TileId.GYM_DOOR &&
+      d !== TileId.HOUSE_DOOR &&
+      d !== TileId.PORTAL_MAT
+    ) {
+      decor[y][x] = TileId.NONE;
+    }
+    collision[y][x] = false;
+  };
+
+  // Clear central spawn area
+  carveTileWalkable(spawnX, spawnY, zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'indoor');
+  if (zone.biome === 'town' || zone.biome === 'league') {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = spawnX + dx;
+        const ny = spawnY + dy;
+        if (nx >= 1 && ny >= 1 && nx < width - 1 && ny < height - 1 && !collision[ny][nx]) {
+          ground[ny][nx] = zone.biome === 'league' ? TileId.LEAGUE_CARPET : TileId.PLAZA_TILE;
+        }
+      }
+    }
+  }
+
+  // Helper to carve an L-shaped organic path from (ax, ay) to (bx, by)
+  const carveCorridor = (ax: number, ay: number, bx: number, by: number, layPath: boolean) => {
+    let cx = ax;
+    let cy = ay;
+    const horizFirst = ((ax + by + seed) & 1) === 0;
+    const stepX = () => {
+      while (cx !== bx) {
+        cx += cx < bx ? 1 : -1;
+        // Avoid punching through building interiors when routing around them
+        if (!isBuildingSolidTile(decor[cy][cx])) {
+          carveTileWalkable(cx, cy, layPath);
+        }
+      }
+    };
+    const stepY = () => {
+      while (cy !== by) {
+        cy += cy < by ? 1 : -1;
+        if (!isBuildingSolidTile(decor[cy][cx])) {
+          carveTileWalkable(cx, cy, layPath);
+        }
+      }
+    };
+    if (horizFirst) {
+      stepX();
+      stepY();
+    } else {
+      stepY();
+      stepX();
+    }
+    carveTileWalkable(bx, by, layPath);
+  };
+
+  for (const p of clampedPortals) {
+    carveCorridor(spawnX, spawnY, p.x, p.y, true);
+    decor[p.y][p.x] = TileId.PORTAL_MAT;
+    collision[p.y][p.x] = false;
+    encounter[p.y][p.x] = false;
+    // Also ensure an interior entry tile next to border portals is open
+    const inX = clamp(p.x, 1, width - 2);
+    const inY = clamp(p.y, 1, height - 2);
+    carveTileWalkable(inX, inY, true);
+  }
+
+  for (const b of buildings) {
+    carveCorridor(spawnX, spawnY, b.doorX, Math.min(height - 2, b.doorY + 1), true);
+    collision[b.doorY][b.doorX] = false;
+  }
+
+  for (const n of npcCoords) {
+    carveCorridor(spawnX, spawnY, n.x, n.y, false);
+    encounter[n.y][n.x] = false;
+  }
+
+  for (const o of clampedObstacles) {
+    carveCorridor(spawnX, spawnY, o.x, o.y, false);
+    decor[o.y][o.x] = bfsTileForId(o.bfs_id);
+    // Keep static terrain collision false so the tile is guaranteed reachable;
+    // dynamic BFS locking is handled by `isTileWalkable(tilemap, x, y, unlockedBfs)`.
+    collision[o.y][o.x] = false;
+    encounter[o.y][o.x] = false;
+  }
+
+  // 6. Place decorative street lamps along town/league/route roads (never blocking paths)
+  if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'route') {
+    const lampTarget = zone.biome === 'town' ? 6 : 4;
+    let placedLamps = 0;
+    for (let attempt = 0; attempt < 40 && placedLamps < lampTarget; attempt++) {
+      const lx = 2 + Math.floor(rng() * (width - 4));
+      const ly = 2 + Math.floor(rng() * (height - 4));
+      if (reserved.has(coordKey(lx, ly)) || collision[ly][lx] || decor[ly][lx] !== TileId.NONE) continue;
+      const nearPath =
+        ground[ly][lx - 1] === pathTile ||
+        ground[ly][lx + 1] === pathTile ||
+        ground[ly - 1][lx] === pathTile ||
+        ground[ly + 1][lx] === pathTile;
+      if (!nearPath || ground[ly][lx] === pathTile) continue;
+      decor[ly][lx] = TileId.LAMP_POST;
+      collision[ly][lx] = true;
+      lightSources.push({
+        x: lx + 0.5,
+        y: ly + 0.25,
+        color: '#FFD27D',
+        radius: 40,
+        intensity: 0.95,
+      });
+      placedLamps++;
+    }
+  }
+
+  // 7. STRICT CONNECTIVITY GUARANTEE PASS (BFS flood-fill from spawn)
+  // Guarantees spawn, every portal, every building front mat, every NPC, and every obstacle
+  // are 100% reachable via walkable tiles with ZERO possibility of getting stuck in walls!
+  const mustReach: GridPoint[] = [
+    ...clampedPortals.map((p) => ({ x: p.x, y: p.y })),
+    ...buildings.map((b) => ({ x: b.doorX, y: Math.min(height - 1, b.doorY + 1) })),
+    ...npcCoords,
+    ...clampedObstacles.map((o) => ({ x: o.x, y: o.y })),
+  ];
+
+  // Ensure all required targets themselves are walkable first
+  collision[spawnY][spawnX] = false;
+  if (isBuildingSolidTile(decor[spawnY][spawnX])) decor[spawnY][spawnX] = TileId.NONE;
+  for (const pt of mustReach) {
+    collision[pt.y][pt.x] = false;
+    if (
+      decor[pt.y][pt.x] !== TileId.PORTAL_MAT &&
+      !isBfsTile(decor[pt.y][pt.x]) &&
+      !isDoorTile(decor[pt.y][pt.x])
+    ) {
+      decor[pt.y][pt.x] = TileId.NONE;
+    }
+  }
+
+  ensureConnectivity(width, height, spawnX, spawnY, mustReach, ground, decor, collision, pathTile);
+
+  // Re-assert portal mats & BFS obstacle visuals on top of carved paths
+  for (const p of clampedPortals) {
+    decor[p.y][p.x] = TileId.PORTAL_MAT;
+    collision[p.y][p.x] = false;
+  }
+  for (const o of clampedObstacles) {
+    decor[o.y][o.x] = bfsTileForId(o.bfs_id);
+    collision[o.y][o.x] = false;
+  }
+
+  return {
+    zoneId: zone.id,
+    biome: zone.biome,
+    accentColor: zone.accent_color || '#7AC74C',
+    width,
+    height,
+    spawnX,
+    spawnY,
+    ground,
+    decor,
+    collision,
+    encounter,
+    portals: clampedPortals,
+    obstacles: clampedObstacles,
+    obstacleMap,
+    buildings,
+    lightSources,
+    seed,
+  };
+}
+
+function getBiomeBaseGround(biome: MapZoneDef['biome']): TileIdValue {
+  switch (biome) {
+    case 'cave': return TileId.CAVE_FLOOR;
+    case 'volcano': return TileId.VOLCANO_FLOOR;
+    case 'ice': return TileId.SNOW;
+    case 'water': return TileId.WATER;
+    case 'indoor': return TileId.INDOOR_FLOOR;
+    case 'league': return TileId.PLAZA_TILE;
+    case 'island': return TileId.SAND;
+    default: return TileId.GRASS;
+  }
+}
+
+function getBiomeBorderDecor(biome: MapZoneDef['biome']): TileIdValue {
+  switch (biome) {
+    case 'forest': return TileId.PINE_TREE;
+    case 'cave': return TileId.CAVE_WALL;
+    case 'volcano': return TileId.VOLCANO_ROCK;
+    case 'ice': return TileId.ICE_PILLAR;
+    case 'indoor':
+    case 'league': return TileId.INDOOR_WALL;
+    case 'island': return TileId.PALM_TREE;
+    default: return TileId.TREE;
+  }
+}
+
+function getBiomePathTile(biome: MapZoneDef['biome']): TileIdValue {
+  switch (biome) {
+    case 'town': return TileId.STONE_PATH;
+    case 'league': return TileId.LEAGUE_CARPET;
+    case 'indoor': return TileId.INDOOR_FLOOR;
+    case 'cave': return TileId.CAVE_FLOOR;
+    case 'volcano': return TileId.VOLCANO_FLOOR;
+    case 'ice': return TileId.ICE_FLOOR;
+    case 'water': return TileId.BRIDGE;
+    case 'island': return TileId.SAND;
+    default: return TileId.DIRT_PATH;
+  }
+}
+
+function isBuildingSolidTile(tile: TileIdValue): boolean {
+  return (
+    tile === TileId.POKECENTER_ROOF ||
+    tile === TileId.POKECENTER_WALL ||
+    tile === TileId.POKEMART_ROOF ||
+    tile === TileId.POKEMART_WALL ||
+    tile === TileId.GYM_ROOF ||
+    tile === TileId.GYM_WALL ||
+    tile === TileId.HOUSE_ROOF ||
+    tile === TileId.HOUSE_WALL
+  );
+}
+
+function isDoorTile(tile: TileIdValue): boolean {
+  return (
+    tile === TileId.POKECENTER_DOOR ||
+    tile === TileId.POKEMART_DOOR ||
+    tile === TileId.GYM_DOOR ||
+    tile === TileId.HOUSE_DOOR
+  );
+}
+
+function isBfsTile(tile: TileIdValue): boolean {
+  return tile >= TileId.BFS_CUT && tile <= TileId.BFS_DIVE_WHIRLPOOL;
+}
+
+function addBiomeScenicFeatures(
+  biome: MapZoneDef['biome'],
+  width: number,
+  height: number,
+  rng: () => number,
+  ground: TileIdValue[][],
+  decor: TileIdValue[][],
+  collision: boolean[][],
+  reserved: Set<string>,
+  lightSources: LightSource[]
+): void {
+  const canPlace = (x: number, y: number) =>
+    x >= 2 &&
+    y >= 2 &&
+    x < width - 2 &&
+    y < height - 2 &&
+    !reserved.has(coordKey(x, y)) &&
+    decor[y][x] === TileId.NONE &&
+    !collision[y][x];
+
+  // Add small scenic water pond or lava pool
+  if (biome === 'town' || biome === 'route' || biome === 'cave' || biome === 'volcano' || biome === 'ice') {
+    const poolCount = biome === 'volcano' ? 3 : 1;
+    for (let p = 0; p < poolCount; p++) {
+      const px = 3 + Math.floor(rng() * Math.max(1, width - 8));
+      const py = 3 + Math.floor(rng() * Math.max(1, height - 7));
+      const pw = 2 + Math.floor(rng() * 3);
+      const ph = 2 + Math.floor(rng() * 2);
+      const liquid = biome === 'volcano' ? TileId.LAVA : TileId.WATER;
+      for (let dy = 0; dy < ph; dy++) {
+        for (let dx = 0; dx < pw; dx++) {
+          const x = px + dx;
+          const y = py + dy;
+          if (!canPlace(x, y)) continue;
+          ground[y][x] = liquid;
+          collision[y][x] = true;
+        }
+      }
+      if (biome === 'volcano') {
+        lightSources.push({ x: px + pw / 2, y: py + ph / 2, color: '#FF6B35', radius: 48, intensity: 1.1 });
+      }
+    }
+  }
+
+  // Scatter biome trees, rocks, pillars, palms, or bushes
+  const obstacleTile =
+    biome === 'forest'
+      ? TileId.PINE_TREE
+      : biome === 'cave'
+        ? TileId.ROCK
+        : biome === 'volcano'
+          ? TileId.VOLCANO_ROCK
+          : biome === 'ice'
+            ? TileId.ICE_PILLAR
+            : biome === 'island'
+              ? TileId.PALM_TREE
+              : biome === 'league'
+                ? TileId.STATUE
+                : biome === 'indoor'
+                  ? TileId.BUSH
+                  : TileId.TREE;
+
+  const density =
+    biome === 'forest'
+      ? 0.14
+      : biome === 'cave' || biome === 'volcano'
+        ? 0.09
+        : biome === 'route' || biome === 'ice' || biome === 'island'
+          ? 0.06
+          : 0.03;
+
+  const targetCount = Math.floor(width * height * density);
+  for (let i = 0; i < targetCount; i++) {
+    const x = 2 + Math.floor(rng() * (width - 4));
+    const y = 2 + Math.floor(rng() * (height - 4));
+    if (!canPlace(x, y)) continue;
+    decor[y][x] = obstacleTile;
+    collision[y][x] = true;
+  }
+
+  // Add wooden signposts in towns & routes
+  if (biome === 'town' || biome === 'route' || biome === 'forest') {
+    for (let i = 0; i < 2; i++) {
+      const sx = 2 + Math.floor(rng() * (width - 4));
+      const sy = 2 + Math.floor(rng() * (height - 4));
+      if (canPlace(sx, sy)) {
+        decor[sy][sx] = TileId.SIGN;
+        collision[sy][sx] = true;
+      }
+    }
+  }
+}
+
+function placeWildEncounterZones(
+  zone: MapZoneDef,
+  width: number,
+  height: number,
+  rng: () => number,
+  ground: TileIdValue[][],
+  decor: TileIdValue[][],
+  collision: boolean[][],
+  encounter: boolean[][],
+  reserved: Set<string>
+): void {
+  const isGrassBiome =
+    zone.biome === 'route' ||
+    zone.biome === 'forest' ||
+    zone.biome === 'town' ||
+    zone.biome === 'island';
+
+  if (isGrassBiome) {
+    const patchCount = zone.biome === 'forest' ? 5 : zone.biome === 'route' ? 4 : 2;
+    for (let p = 0; p < patchCount; p++) {
+      const cx = 2 + Math.floor(rng() * Math.max(1, width - 6));
+      const cy = 2 + Math.floor(rng() * Math.max(1, height - 6));
+      const pw = 3 + Math.floor(rng() * 4);
+      const ph = 2 + Math.floor(rng() * 3);
+      for (let dy = 0; dy < ph; dy++) {
+        for (let dx = 0; dx < pw; dx++) {
+          const x = cx + dx;
+          const y = cy + dy;
+          if (x < 1 || y < 1 || x >= width - 1 || y >= height - 1) continue;
+          if (reserved.has(coordKey(x, y)) || collision[y][x] || decor[y][x] !== TileId.NONE) continue;
+          if (ground[y][x] === TileId.GRASS || ground[y][x] === TileId.GRASS_ALT || ground[y][x] === TileId.FLOWERS) {
+            ground[y][x] = TileId.TALL_GRASS;
+            encounter[y][x] = true;
+          }
+        }
+      }
+    }
+  } else {
+    // Cave / Volcano / Ice / Water: walkable encounter tiles scattered across open terrain
+    for (let y = 2; y < height - 2; y++) {
+      for (let x = 2; x < width - 2; x++) {
+        if (collision[y][x] || decor[y][x] !== TileId.NONE || reserved.has(coordKey(x, y))) continue;
+        if ((hashCoords(zone.layout_seed + 77, x, y) % 100) < 40) {
+          encounter[y][x] = true;
+        }
+      }
+    }
+  }
+}
+
+function ensureConnectivity(
+  width: number,
+  height: number,
+  spawnX: number,
+  spawnY: number,
+  targets: GridPoint[],
+  ground: TileIdValue[][],
+  decor: TileIdValue[][],
+  collision: boolean[][],
+  pathTile: TileIdValue
+): void {
+  const floodFill = (): Set<number> => {
+    const visited = new Set<number>();
+    const queue: number[] = [spawnY * width + spawnX];
+    visited.add(spawnY * width + spawnX);
+    let head = 0;
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ];
+    while (head < queue.length) {
+      const idx = queue[head++];
+      const x = idx % width;
+      const y = (idx - x) / width;
+      for (const [dx, dy] of dirs) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        if (collision[ny][nx]) continue;
+        const nIdx = ny * width + nx;
+        if (!visited.has(nIdx)) {
+          visited.add(nIdx);
+          queue.push(nIdx);
+        }
+      }
+    }
+    return visited;
+  };
+
+  let reachable = floodFill();
+
+  for (const t of targets) {
+    const tIdx = t.y * width + t.x;
+    if (reachable.has(tIdx)) continue;
+
+    // Find closest tile already in the reachable component
+    let bestX = spawnX;
+    let bestY = spawnY;
+    let bestDist = Infinity;
+    for (const rIdx of reachable) {
+      const rx = rIdx % width;
+      const ry = (rIdx - rx) / width;
+      const dist = Math.abs(rx - t.x) + Math.abs(ry - t.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestX = rx;
+        bestY = ry;
+      }
+    }
+
+    // Carve direct walkable connection from target to (bestX, bestY)
+    let cx = t.x;
+    let cy = t.y;
+    while (cx !== bestX || cy !== bestY) {
+      if (cx !== bestX) cx += cx < bestX ? 1 : -1;
+      else if (cy !== bestY) cy += cy < bestY ? 1 : -1;
+
+      if (collision[cy][cx]) {
+        collision[cy][cx] = false;
+        if (
+          ground[cy][cx] === TileId.WATER ||
+          ground[cy][cx] === TileId.DEEP_WATER ||
+          ground[cy][cx] === TileId.LAVA
+        ) {
+          ground[cy][cx] = TileId.BRIDGE;
+        } else if (ground[cy][cx] !== TileId.TALL_GRASS) {
+          ground[cy][cx] = pathTile;
+        }
+        if (decor[cy][cx] !== TileId.PORTAL_MAT && !isBfsTile(decor[cy][cx]) && !isDoorTile(decor[cy][cx])) {
+          decor[cy][cx] = TileId.NONE;
+        }
+      }
+    }
+    reachable = floodFill();
+  }
+}
+
+// =============================================================================
+// FAST BINARY-HEAP A* PATHFINDER (Mobile Tap-to-Move & PC Click-to-Walk)
+// =============================================================================
+
+interface AStarNode {
+  x: number;
+  y: number;
+  g: number;
+  f: number;
+}
+
+class MinHeap {
+  private items: AStarNode[] = [];
+
+  public get size(): number {
+    return this.items.length;
+  }
+
+  public push(node: AStarNode): void {
+    this.items.push(node);
+    let idx = this.items.length - 1;
+    while (idx > 0) {
+      const parent = (idx - 1) >> 1;
+      if (this.items[parent].f <= this.items[idx].f) break;
+      const tmp = this.items[parent];
+      this.items[parent] = this.items[idx];
+      this.items[idx] = tmp;
+      idx = parent;
+    }
+  }
+
+  public pop(): AStarNode | undefined {
+    const top = this.items[0];
+    const last = this.items.pop();
+    if (this.items.length > 0 && last) {
+      this.items[0] = last;
+      let idx = 0;
+      const len = this.items.length;
+      while (true) {
+        const left = (idx << 1) + 1;
+        const right = left + 1;
+        let smallest = idx;
+        if (left < len && this.items[left].f < this.items[smallest].f) smallest = left;
+        if (right < len && this.items[right].f < this.items[smallest].f) smallest = right;
+        if (smallest === idx) break;
+        const tmp = this.items[idx];
+        this.items[idx] = this.items[smallest];
+        this.items[smallest] = tmp;
+        idx = smallest;
+      }
+    }
+    return top;
+  }
+}
+
+/**
+ * Fast 4-directional A* grid pathfinder for Mobile Tap-to-Move and PC Click-to-Walk.
+ *
+ * Accepts either a `boolean[][]` collision grid (`true` = blocked) or a `ZoneTilemap`.
+ * Returns an ordered array of steps from the tile AFTER `(startX, startY)` up to the goal,
+ * or `[]` when already at goal or no valid path exists.
+ */
+export function findGridPath(
+  gridOrTilemap: boolean[][] | ZoneTilemap,
+  startX: number,
+  startY: number,
+  goalX: number,
+  goalY: number,
+  options?: PathfinderOptions
+): GridPoint[] {
+  const collision = Array.isArray(gridOrTilemap) ? gridOrTilemap : gridOrTilemap.collision;
+  const height = collision.length;
+  const width = height > 0 ? collision[0].length : 0;
+  if (width === 0 || height === 0) return [];
+
+  const sx = Math.floor(startX);
+  const sy = Math.floor(startY);
+  let gx = Math.floor(goalX);
+  let gy = Math.floor(goalY);
+
+  if (sx < 0 || sy < 0 || sx >= width || sy >= height) return [];
+  if (gx < 0 || gy < 0 || gx >= width || gy >= height) return [];
+  if (sx === gx && sy === gy) return [];
+
+  const extraBlocked = options?.extraBlocked;
+  const isBlocked = (x: number, y: number): boolean => {
+    if (x < 0 || y < 0 || x >= width || y >= height) return true;
+    if (collision[y][x]) return true;
+    if (extraBlocked && extraBlocked.has(coordKey(x, y))) return true;
+    return false;
+  };
+
+  // If tapping a blocked NPC/obstacle with allowGoalBlocked, pick closest walkable neighbor
+  if (isBlocked(gx, gy)) {
+    if (!options?.allowGoalBlocked) return [];
+    const neighbors: GridPoint[] = [
+      { x: gx, y: gy + 1 },
+      { x: gx, y: gy - 1 },
+      { x: gx - 1, y: gy },
+      { x: gx + 1, y: gy },
+    ].filter((pt) => !isBlocked(pt.x, pt.y));
+    if (neighbors.length === 0) return [];
+    neighbors.sort(
+      (a, b) =>
+        Math.abs(a.x - sx) + Math.abs(a.y - sy) - (Math.abs(b.x - sx) + Math.abs(b.y - sy))
+    );
+    gx = neighbors[0].x;
+    gy = neighbors[0].y;
+    if (sx === gx && sy === gy) return [];
+  }
+
+  const maxNodes = options?.maxNodes ?? 4000;
+  const total = width * height;
+  const gScore = new Float32Array(total);
+  gScore.fill(Infinity);
+  const cameFrom = new Int32Array(total);
+  cameFrom.fill(-1);
+  const closed = new Uint8Array(total);
+
+  const startIdx = sy * width + sx;
+  const goalIdx = gy * width + gx;
+  gScore[startIdx] = 0;
+
+  const open = new MinHeap();
+  open.push({ x: sx, y: sy, g: 0, f: Math.abs(gx - sx) + Math.abs(gy - sy) });
+
+  const dirs = [
+    [0, 1],
+    [0, -1],
+    [1, 0],
+    [-1, 0],
+  ];
+
+  let expanded = 0;
+  while (open.size > 0 && expanded < maxNodes) {
+    const current = open.pop()!;
+    const cIdx = current.y * width + current.x;
+    if (closed[cIdx]) continue;
+    closed[cIdx] = 1;
+    expanded++;
+
+    if (cIdx === goalIdx) {
+      const path: GridPoint[] = [];
+      let trace = goalIdx;
+      while (trace !== startIdx && trace !== -1) {
+        const tx = trace % width;
+        const ty = (trace - tx) / width;
+        path.push({ x: tx, y: ty });
+        trace = cameFrom[trace];
+      }
+      path.reverse();
+      return path;
+    }
+
+    for (const [dx, dy] of dirs) {
+      const nx = current.x + dx;
+      const ny = current.y + dy;
+      if (isBlocked(nx, ny)) continue;
+      const nIdx = ny * width + nx;
+      if (closed[nIdx]) continue;
+
+      const tentativeG = current.g + 1;
+      if (tentativeG < gScore[nIdx]) {
+        cameFrom[nIdx] = cIdx;
+        gScore[nIdx] = tentativeG;
+        // Slight cross-product tie-breaker prefers crisp straight corridors
+        const h = Math.abs(gx - nx) + Math.abs(gy - ny);
+        open.push({ x: nx, y: ny, g: tentativeG, f: tentativeG + h * 1.001 });
+      }
+    }
+  }
+
+  return [];
+}
+
+// =============================================================================
+// HD-PIXEL TILEMAP LAYER RENDERER (Frustum-Culled, Animated, Y-Sorted)
+// =============================================================================
+
+/**
+ * Render ground tiles with 4-bit cardinal Auto-Tiling (smooth path borders,
+ * animated water shorelines with foam, sunlit meadow grass, cast ambient-occlusion
+ * shadows, swaying tall grass/flowers, and glowing portal chevrons).
+ */
+export function renderTilemapGround(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  assets: PixelAssetManager | null,
+  cameraX: number,
+  cameraY: number,
+  viewW: number,
+  viewH: number,
+  timeMs: number
+): void {
+  const startCol = Math.max(0, Math.floor(cameraX / TILE_SIZE));
+  const endCol = Math.min(tilemap.width - 1, Math.ceil((cameraX + viewW) / TILE_SIZE));
+  const startRow = Math.max(0, Math.floor(cameraY / TILE_SIZE));
+  const endRow = Math.min(tilemap.height - 1, Math.ceil((cameraY + viewH) / TILE_SIZE));
+
+  const animFrame = Math.floor(timeMs / 220) % 4;
+
+  for (let row = startRow; row <= endRow; row++) {
+    const sy = row * TILE_SIZE - cameraY;
+    for (let col = startCol; col <= endCol; col++) {
+      const sx = col * TILE_SIZE - cameraX;
+      const tile = tilemap.ground[row][col];
+
+      const hasExplicitTileMap = Boolean(
+        assets?.manifest?.tileMap && assets.manifest.tileMap[String(tile)] !== undefined
+      );
+      const rect = hasExplicitTileMap ? (assets?.getTileRect(tile) ?? null) : null;
+      if (rect && tile !== TileId.WATER && tile !== TileId.TALL_GRASS && tile !== TileId.LAVA) {
+        ctx.drawImage(
+          rect.image,
+          rect.sx,
+          rect.sy,
+          rect.sw,
+          rect.sh,
+          sx,
+          sy,
+          TILE_SIZE + 0.08,
+          TILE_SIZE + 0.08
+        );
+      } else {
+        drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs);
+      }
+
+      // Subtle cast ambient-occlusion shadow directly south of trees, walls & buildings
+      if (row > 0) {
+        const northDecor = tilemap.decor[row - 1][col];
+        if (
+          northDecor !== TileId.NONE &&
+          northDecor !== TileId.PORTAL_MAT &&
+          northDecor !== TileId.SIGN &&
+          northDecor !== TileId.LAMP_POST &&
+          tilemap.decor[row][col] === TileId.NONE
+        ) {
+          ctx.fillStyle = 'rgba(12, 24, 38, 0.16)';
+          ctx.fillRect(sx, sy, TILE_SIZE + 0.08, 3.5);
+          ctx.fillStyle = 'rgba(12, 24, 38, 0.07)';
+          ctx.fillRect(sx, sy + 3.5, TILE_SIZE + 0.08, 2);
+        }
+      }
+
+      // Glowing portal directional travel mat
+      if (tilemap.decor[row][col] === TileId.PORTAL_MAT) {
+        drawPortalMat(ctx, sx, sy, col, row, tilemap, timeMs);
+      }
+    }
+  }
+}
+
+/**
+ * Render multi-tile composite landmark buildings (PokéCenter, PokéMart, Gym, Kanto Houses),
+ * lush overlapping 2.5D trees, BFS obstacles, and dynamic entities in strict Y-sorted order.
+ */
+export function renderTilemapDecorAndEntities(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  assets: PixelAssetManager | null,
+  cameraX: number,
+  cameraY: number,
+  viewW: number,
+  viewH: number,
+  timeMs: number,
+  dynamicEntities: YSortedRenderItem[]
+): void {
+  const startCol = Math.max(0, Math.floor(cameraX / TILE_SIZE) - 2);
+  const endCol = Math.min(tilemap.width - 1, Math.ceil((cameraX + viewW) / TILE_SIZE) + 2);
+  const startRow = Math.max(0, Math.floor(cameraY / TILE_SIZE) - 2);
+  const endRow = Math.min(tilemap.height - 1, Math.ceil((cameraY + viewH) / TILE_SIZE) + 2);
+
+  const drawList: YSortedRenderItem[] = [...dynamicEntities];
+
+  // Track cells owned by composite ZoneBuildings so we draw ONE cohesive architectural
+  // landmark per building instead of disconnected repetitive 16x16 blocks!
+  const buildingCells = new Set<string>();
+  for (const b of tilemap.buildings) {
+    for (let by = b.y; by < b.y + b.h; by++) {
+      for (let bx = b.x; bx < b.x + b.w; bx++) {
+        buildingCells.add(`${bx},${by}`);
+      }
+    }
+    const bxPx = b.x * TILE_SIZE - cameraX;
+    const byPx = b.y * TILE_SIZE - cameraY;
+    const bwPx = b.w * TILE_SIZE;
+    const bhPx = b.h * TILE_SIZE;
+    if (bxPx + bwPx < -32 || byPx + bhPx < -32 || bxPx > viewW + 32 || byPx > viewH + 32) {
+      continue;
+    }
+    drawList.push({
+      sortY: (b.y + b.h) * TILE_SIZE,
+      draw: (c) => drawCompositeBuilding(c, b, bxPx, byPx, bwPx, bhPx, timeMs),
+    });
+  }
+
+  for (let row = startRow; row <= endRow; row++) {
+    const sy = row * TILE_SIZE - cameraY;
+    const sortY = (row + 1) * TILE_SIZE;
+    for (let col = startCol; col <= endCol; col++) {
+      const tile = tilemap.decor[row][col];
+      if (tile === TileId.NONE || tile === TileId.PORTAL_MAT) continue;
+      if (buildingCells.has(`${col},${row}`) && isBuildingTile(tile)) continue;
+      const sx = col * TILE_SIZE - cameraX;
+      const accent = tilemap.accentColor;
+
+      drawList.push({
+        sortY,
+        draw: (c) => drawHdDecorTile(c, tile, sx, sy, col, row, timeMs, accent, assets),
+      });
+    }
+  }
+
+  drawList.sort((a, b) => a.sortY - b.sortY);
+  for (const item of drawList) {
+    item.draw(ctx);
+  }
+}
+
+function isBuildingTile(tile: TileIdValue): boolean {
+  return (
+    tile === TileId.POKECENTER_ROOF ||
+    tile === TileId.POKECENTER_WALL ||
+    tile === TileId.POKECENTER_DOOR ||
+    tile === TileId.POKEMART_ROOF ||
+    tile === TileId.POKEMART_WALL ||
+    tile === TileId.POKEMART_DOOR ||
+    tile === TileId.GYM_ROOF ||
+    tile === TileId.GYM_WALL ||
+    tile === TileId.GYM_DOOR ||
+    tile === TileId.HOUSE_ROOF ||
+    tile === TileId.HOUSE_WALL ||
+    tile === TileId.HOUSE_DOOR
+  );
+}
+
+function isPathTile(t: TileIdValue | undefined): boolean {
+  return t === TileId.DIRT_PATH || t === TileId.STONE_PATH || t === TileId.PLAZA_TILE || t === TileId.BRIDGE;
+}
+
+function isWaterTile(t: TileIdValue | undefined): boolean {
+  return t === TileId.WATER || t === TileId.DEEP_WATER;
+}
+
+function getGroundNeighbor(tilemap: ZoneTilemap, col: number, row: number): TileIdValue | undefined {
+  if (row < 0 || row >= tilemap.height || col < 0 || col >= tilemap.width) return undefined;
+  return tilemap.ground[row][col];
+}
+
+function drawHdGroundTile(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  tile: TileIdValue,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  animFrame: number,
+  timeMs: number
+): void {
+  const h = hashCoords(tilemap.seed, col, row);
+  // Tiny sub-pixel overlap prevents hairline seams at fractional camera offsets across all DPRs
+  const tileFill = TILE_SIZE + 0.08;
+
+  switch (tile) {
+    case TileId.GRASS:
+    case TileId.GRASS_ALT: {
+      // Harmonious sunlit HeartGold/SoulSilver meadow palette (ZERO harsh checkerboard!)
+      const subtleWave = Math.sin(col * 0.35 + row * 0.25);
+      ctx.fillStyle = tile === TileId.GRASS_ALT ? '#67BC52' : subtleWave > 0.3 ? '#6EC358' : '#69BE54';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+
+      // Organic sunlit grass tufts & tiny clover dots
+      const gx = 2 + (h % 10);
+      const gy = 3 + ((h >> 4) % 9);
+      if ((h & 3) !== 0) {
+        ctx.fillStyle = '#57A544';
+        ctx.fillRect(sx + gx, sy + gy + 1.5, 3, 1.2);
+        ctx.fillStyle = '#84D96A';
+        ctx.fillRect(sx + gx + 0.4, sy + gy, 1.0, 2.0);
+        ctx.fillRect(sx + gx + 2.0, sy + gy + 0.4, 1.0, 1.8);
+      }
+      if ((h & 7) === 1) {
+        ctx.fillStyle = '#97E67A';
+        ctx.fillRect(sx + ((h >> 8) % 12) + 1.5, sy + ((h >> 11) % 11) + 2, 1.2, 1.2);
+      }
+      break;
+    }
+
+    case TileId.TALL_GRASS: {
+      // Lush emerald wild encounter meadow with wind-swaying layered blades
+      ctx.fillStyle = '#4B9E3E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#3B8432';
+      ctx.fillRect(sx, sy + 11, tileFill, 5.08);
+      const sway = Math.sin(timeMs * 0.004 + col * 0.6 + row * 0.3) * 1.1;
+      for (let i = 0; i < 4; i++) {
+        const bx = sx + 1.8 + i * 3.7;
+        // Back blade
+        ctx.beginPath();
+        ctx.moveTo(bx, sy + 14);
+        ctx.lineTo(bx + 1.4 + sway * 0.7, sy + 4);
+        ctx.lineTo(bx + 2.8, sy + 14);
+        ctx.closePath();
+        ctx.fillStyle = '#296324';
+        ctx.fill();
+        // Front sunlit blade
+        ctx.beginPath();
+        ctx.moveTo(bx + 0.6, sy + 13.5);
+        ctx.lineTo(bx + 1.8 + sway, sy + 2.5);
+        ctx.lineTo(bx + 2.9, sy + 13.5);
+        ctx.closePath();
+        ctx.fillStyle = '#6BD151';
+        ctx.fill();
+        // Dew tip highlight
+        ctx.fillStyle = '#C7F9A3';
+        ctx.fillRect(bx + 1.4 + sway, sy + 2.6, 1.0, 1.8);
+      }
+      break;
+    }
+
+    case TileId.FLOWERS: {
+      // Sunlit meadow + swaying colorful wildflower cluster
+      ctx.fillStyle = '#6AC054';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      const sway = Math.sin(timeMs * 0.0045 + col + row) * 0.65;
+      const palette =
+        h % 3 === 0
+          ? ['#F472B6', '#FBCFE8', '#FEF08A']
+          : h % 3 === 1
+            ? ['#FACC15', '#FEF08A', '#FB923C']
+            : ['#60A5FA', '#DBEAFE', '#FEF08A'];
+      const spots = [
+        [4.5, 5.5],
+        [11.2, 4.8],
+        [8.0, 11.2],
+      ];
+      for (const [fx, fy] of spots) {
+        ctx.fillStyle = '#387A2C';
+        ctx.fillRect(sx + fx - 0.4, sy + fy + 1.2, 0.9, 2.8);
+        ctx.fillStyle = palette[0];
+        ctx.beginPath();
+        ctx.arc(sx + fx + sway, sy + fy, 2.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette[1];
+        ctx.beginPath();
+        ctx.arc(sx + fx + sway - 0.5, sy + fy - 0.5, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = palette[2];
+        ctx.beginPath();
+        ctx.arc(sx + fx + sway, sy + fy, 0.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+
+    case TileId.DIRT_PATH:
+    case TileId.STONE_PATH:
+    case TileId.PLAZA_TILE: {
+      // 4-bit Auto-Tiled Warm Kanto Roads & Cobblestone Plazas
+      const isStone = tile === TileId.STONE_PATH || tile === TileId.PLAZA_TILE;
+      const nPath = isPathTile(getGroundNeighbor(tilemap, col, row - 1));
+      const sPath = isPathTile(getGroundNeighbor(tilemap, col, row + 1));
+      const wPath = isPathTile(getGroundNeighbor(tilemap, col - 1, row));
+      const ePath = isPathTile(getGroundNeighbor(tilemap, col + 1, row));
+
+      // Underlay grass where edges pull back
+      ctx.fillStyle = '#68BE53';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+
+      const insetL = wPath ? 0 : 1.8;
+      const insetR = ePath ? -0.08 : 1.8;
+      const insetT = nPath ? 0 : 1.8;
+      const insetB = sPath ? -0.08 : 1.8;
+
+      const baseFill =
+        tile === TileId.PLAZA_TILE
+          ? '#E4DFD3'
+          : isStone
+            ? '#DCD6C8'
+            : '#E5CA98';
+      const rimFill = isStone ? '#B5ADA0' : '#C3A26E';
+      const hiFill = isStone ? '#F3EFE6' : '#F4DFB4';
+
+      const rimL = wPath ? 0 : Math.max(0, insetL - 0.9);
+      const rimR = ePath ? -0.08 : Math.max(0, insetR - 0.9);
+      const rimT = nPath ? 0 : Math.max(0, insetT - 0.9);
+      const rimB = sPath ? -0.08 : Math.max(0, insetB - 0.9);
+
+      // Soft earth/stone border rim
+      drawRoundRect(
+        ctx,
+        sx + rimL,
+        sy + rimT,
+        16 - rimL - rimR,
+        16 - rimT - rimB,
+        wPath || ePath || nPath || sPath ? 2.2 : 4,
+        rimFill
+      );
+
+      // Main warm road surface
+      drawRoundRect(
+        ctx,
+        sx + insetL,
+        sy + insetT,
+        16 - insetL - insetR,
+        16 - insetT - insetB,
+        2.0,
+        baseFill
+      );
+
+      if (isStone) {
+        // Warm cozy cobblestone flagstone pattern (soft rounded tiles, NOT raw grey bricks!)
+        ctx.strokeStyle = 'rgba(120, 113, 108, 0.28)';
+        ctx.lineWidth = 0.65;
+        drawRoundRectStroke(ctx, sx + 1.5, sy + 1.5, 6.2, 5.8, 1.2);
+        drawRoundRectStroke(ctx, sx + 8.6, sy + 1.5, 5.9, 5.8, 1.2);
+        drawRoundRectStroke(ctx, sx + 1.5, sy + 8.4, 8.2, 6.1, 1.2);
+        drawRoundRectStroke(ctx, sx + 10.6, sy + 8.4, 3.9, 6.1, 1.2);
+        ctx.fillStyle = hiFill;
+        ctx.fillRect(sx + 2.4, sy + 2.2, 3.8, 0.9);
+        ctx.fillRect(sx + 9.4, sy + 2.2, 3.4, 0.9);
+        ctx.fillRect(sx + 2.4, sy + 9.2, 4.8, 0.9);
+      } else {
+        // Warm sandy Kanto trail with soft pebbles
+        ctx.fillStyle = rimFill;
+        ctx.beginPath();
+        ctx.arc(sx + 3 + (h % 9), sy + 3 + ((h >> 4) % 9), 1.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = hiFill;
+        ctx.beginPath();
+        ctx.arc(sx + 4 + ((h >> 7) % 8), sy + 4 + ((h >> 10) % 8), 0.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Grassy edge tufts overhanging road margins for lush organic blending
+      ctx.fillStyle = '#4E9E3E';
+      if (!nPath) ctx.fillRect(sx + 2 + (h % 7), sy + 0.8, 3, 1.2);
+      if (!sPath) ctx.fillRect(sx + 4 + ((h >> 3) % 7), sy + 14.2, 3, 1.2);
+      if (!wPath) ctx.fillRect(sx + 0.8, sy + 3 + ((h >> 5) % 7), 1.2, 3);
+      if (!ePath) ctx.fillRect(sx + 14.2, sy + 3 + ((h >> 6) % 7), 1.2, 3);
+      break;
+    }
+
+    case TileId.WATER:
+    case TileId.DEEP_WATER: {
+      // Shimmering animated water with auto-tiled shoreline embankments & foam!
+      const isDeep = tile === TileId.DEEP_WATER;
+      const nWater = isWaterTile(getGroundNeighbor(tilemap, col, row - 1));
+      const sWater = isWaterTile(getGroundNeighbor(tilemap, col, row + 1));
+      const wWater = isWaterTile(getGroundNeighbor(tilemap, col - 1, row));
+      const eWater = isWaterTile(getGroundNeighbor(tilemap, col + 1, row));
+
+      ctx.fillStyle = isDeep ? '#1A5296' : '#2E8AE0';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+
+      // Subtle depth tint near upper shore
+      if (!nWater) {
+        ctx.fillStyle = '#2169B8';
+        ctx.fillRect(sx, sy, tileFill, 4.5);
+        // Grassy/sandy bank rim at top shoreline
+        ctx.fillStyle = '#C8B07A';
+        ctx.fillRect(sx, sy, tileFill, 2.2);
+        ctx.fillStyle = '#539E43';
+        ctx.fillRect(sx, sy, tileFill, 1.1);
+      }
+      if (!sWater) {
+        ctx.fillStyle = '#C8B07A';
+        ctx.fillRect(sx, sy + 14.2, tileFill, 1.88);
+      }
+      if (!wWater) {
+        ctx.fillStyle = '#C8B07A';
+        ctx.fillRect(sx, sy, 1.8, tileFill);
+      }
+      if (!eWater) {
+        ctx.fillStyle = '#C8B07A';
+        ctx.fillRect(sx + 14.2, sy, 1.88, tileFill);
+      }
+
+      // Gently oscillating translucent shoreline foam & specular sunlight ripples
+      const waveOffset = Math.sin(timeMs * 0.003 + col * 0.9 + row * 0.6) * 1.4;
+      if (!nWater) {
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.58)';
+        ctx.fillRect(sx + 1, sy + 2.6 + waveOffset * 0.35, 14, 1.1);
+      }
+      const shimmerX = ((col * 5 + animFrame * 3) % 10) + 1.5;
+      ctx.fillStyle = isDeep ? 'rgba(96, 165, 250, 0.35)' : 'rgba(186, 230, 253, 0.52)';
+      drawRoundRect(ctx, sx + shimmerX, sy + 6.5, 4.8, 1.3, 0.6, ctx.fillStyle as string);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      drawRoundRect(ctx, sx + ((shimmerX + 6) % 11) + 1, sy + 11.2, 3.2, 1.1, 0.5, ctx.fillStyle as string);
+      break;
+    }
+
+    case TileId.SAND:
+      ctx.fillStyle = '#F3DA9E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#DFBC74';
+      ctx.beginPath();
+      ctx.arc(sx + 3 + (h % 10), sy + 4 + ((h >> 3) % 9), 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FEF3D4';
+      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 3 + ((h >> 10) % 10), 2.5, 0.9);
+      break;
+
+    case TileId.CAVE_FLOOR:
+      ctx.fillStyle = '#62584E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#4E453D';
+      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 2 + ((h >> 4) % 9), 3.6, 2.2, 0.8, '#4E453D');
+      ctx.fillStyle = '#7D7165';
+      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.2, 1.0);
+      break;
+
+    case TileId.VOLCANO_FLOOR:
+      ctx.fillStyle = '#3F3338';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#2B2226';
+      drawRoundRect(ctx, sx + 1.5 + (h % 9), sy + 2 + ((h >> 4) % 9), 4.5, 2.4, 0.9, '#2B2226');
+      ctx.fillStyle = '#7C4842';
+      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 2 + ((h >> 10) % 10), 2.4, 1.0);
+      break;
+
+    case TileId.LAVA: {
+      const pulse = 0.75 + 0.25 * Math.sin(timeMs * 0.005 + col + row);
+      ctx.fillStyle = '#C92A2A';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      const shift = (animFrame * 2.5) % 12;
+      ctx.fillStyle = `rgba(249, 115, 22, ${pulse})`;
+      drawRoundRect(ctx, sx + ((1 + shift) % 10), sy + 3, 6.2, 3.2, 1.4, ctx.fillStyle as string);
+      drawRoundRect(ctx, sx + ((6 + shift) % 10), sy + 10, 6.0, 3.0, 1.4, ctx.fillStyle as string);
+      ctx.fillStyle = '#FEF08A';
+      drawRoundRect(ctx, sx + ((2 + shift) % 10), sy + 3.8, 2.6, 1.3, 0.6, '#FEF08A');
+      break;
+    }
+
+    case TileId.SNOW:
+      ctx.fillStyle = '#EDF6FC';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#CBE4F4';
+      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 3 + ((h >> 4) % 9), 4.0, 1.6, 0.8, '#CBE4F4');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.4, 1.1);
+      break;
+
+    case TileId.ICE_FLOOR:
+      ctx.fillStyle = '#99DCF0';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(sx + 2, sy + 11);
+      ctx.lineTo(sx + 10, sy + 2);
+      ctx.lineTo(sx + 13, sy + 2);
+      ctx.lineTo(sx + 5, sy + 11);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
+      ctx.fillRect(sx, sy + 15, tileFill, 1.08);
+      break;
+
+    case TileId.INDOOR_FLOOR:
+      ctx.fillStyle = ((col + row) & 1) === 0 ? '#EAE3D5' : '#DFD6C5';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.strokeStyle = 'rgba(148, 138, 122, 0.22)';
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(sx + 0.25, sy + 0.25, 15.5, 15.5);
+      break;
+
+    case TileId.LEAGUE_CARPET:
+      ctx.fillStyle = '#991B1B';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#B91C1C';
+      ctx.fillRect(sx + 1.5, sy + 1.5, 13, 13);
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(sx, sy + 0.4, tileFill, 1.2);
+      ctx.fillRect(sx, sy + 14.4, tileFill, 1.2);
+      break;
+
+    case TileId.BRIDGE:
+      ctx.fillStyle = '#7C4F28';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      for (let py = 1; py < 16; py += 4) {
+        drawRoundRect(ctx, sx + 1.2, sy + py, 13.6, 3.0, 0.6, '#A67244');
+        ctx.fillStyle = '#C49160';
+        ctx.fillRect(sx + 2, sy + py + 0.4, 12, 0.7);
+      }
+      ctx.fillStyle = '#4B2E16';
+      ctx.fillRect(sx, sy, 1.4, tileFill);
+      ctx.fillRect(sx + 14.6, sy, 1.48, tileFill);
+      break;
+
+    default:
+      ctx.fillStyle = '#6AC054';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+  }
+}
+
+function drawPortalMat(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  tilemap: ZoneTilemap,
+  timeMs: number
+): void {
+  const pulse = 0.5 + 0.35 * Math.sin(timeMs * 0.005);
+  const cx = sx + 8;
+  const cy = sy + 8;
+  // Soft glowing golden-cyan travel pad
+  if (typeof ctx.createRadialGradient === 'function') {
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 8.5);
+    g.addColorStop(0, `rgba(125, 211, 252, ${pulse * 0.85})`);
+    g.addColorStop(0.65, `rgba(56, 189, 248, ${pulse * 0.4})`);
+    g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Directional chevron pointing toward map exit
+  let angle = 0;
+  if (row === 0) angle = -Math.PI / 2;
+  else if (row === tilemap.height - 1) angle = Math.PI / 2;
+  else if (col === 0) angle = Math.PI;
+  else if (col === tilemap.width - 1) angle = 0;
+  else angle = -Math.PI / 2;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  const shift = Math.sin(timeMs * 0.007) * 1.3;
+  ctx.strokeStyle = '#FEF08A';
+  ctx.lineWidth = 1.6;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-2.5 + shift, -3.5);
+  ctx.lineTo(1.5 + shift, 0);
+  ctx.lineTo(-2.5 + shift, 3.5);
+  ctx.stroke();
+  ctx.restore();
+}
+
+/**
+ * Hand-crafted architectural 2.5D landmark buildings (PokéCenter, PokéMart, Gym, Kanto Houses/Lab)
+ * rendered cohesively across their full multi-tile footprint with sloped roofs, roof overhangs,
+ * Poké Ball emblems, glowing paned windows, awnings, and doorstep flowers!
+ */
+function drawCompositeBuilding(
+  ctx: CanvasRenderingContext2D,
+  b: ZoneBuilding,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  timeMs: number
+): void {
+  ctx.save();
+
+  const roofH = Math.round(h * 0.52);
+  const wallY = y + roofH - 3;
+  const wallH = h - roofH + 3;
+  const doorCenterX = x + (b.doorX - b.x) * TILE_SIZE + TILE_SIZE / 2;
+  const doorW = 14;
+  const doorH = Math.min(17, wallH - 3);
+  const doorX = Math.max(x + 6, Math.min(x + w - doorW - 6, doorCenterX - doorW / 2));
+  const doorY = y + h - doorH;
+
+  // Ground ambient drop shadow around base
+  ctx.fillStyle = 'rgba(12, 22, 38, 0.28)';
+  drawRoundRect(ctx, x - 2, y + h - 4, w + 5, 7, 3, 'rgba(12, 22, 38, 0.28)');
+
+  // --- WALL FACADE ---
+  const wallBase =
+    b.kind === 'gym'
+      ? '#E2E8F0'
+      : b.kind === 'pokecenter'
+        ? '#FFF7ED'
+        : b.kind === 'pokemart'
+          ? '#F8FAFC'
+          : '#FEFCE8';
+  const wallBottom =
+    b.kind === 'gym' ? '#94A3B8' : b.kind === 'pokecenter' ? '#E2D4C4' : '#CBD5E1';
+
+  drawRoundRect(ctx, x + 2, wallY, w - 4, wallH, 2.5, wallBase, '#1E293B', 1.1);
+  // Stone foundation wainscot
+  ctx.fillStyle = wallBottom;
+  ctx.fillRect(x + 2.6, y + h - 4.5, w - 5.2, 4.0);
+  // Eaves shadow directly beneath overhanging roof
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.fillRect(x + 2.6, wallY, w - 5.2, 4.5);
+
+  // --- SLOPED 2.5D ROOF ---
+  const roofMain =
+    b.kind === 'pokecenter'
+      ? '#DC2626'
+      : b.kind === 'pokemart'
+        ? '#2563EB'
+        : b.kind === 'gym'
+          ? b.accentColor || '#7C3AED'
+          : '#C25B3E';
+  const roofLight =
+    b.kind === 'pokecenter'
+      ? '#F87171'
+      : b.kind === 'pokemart'
+        ? '#60A5FA'
+        : b.kind === 'gym'
+          ? '#FDE047'
+          : '#E07A5F';
+  const roofDark =
+    b.kind === 'pokecenter'
+      ? '#991B1B'
+      : b.kind === 'pokemart'
+        ? '#1D4ED8'
+        : b.kind === 'gym'
+          ? '#1E293B'
+          : '#8C3B26';
+
+  // Sloped trapezoid roof silhouette overhanging 3px above & sides
+  ctx.beginPath();
+  ctx.moveTo(x + 6, y - 4);
+  ctx.lineTo(x + w - 6, y - 4);
+  ctx.lineTo(x + w + 2, wallY + 2);
+  ctx.lineTo(x - 2, wallY + 2);
+  ctx.closePath();
+  ctx.fillStyle = roofMain;
+  ctx.fill();
+  ctx.strokeStyle = '#1E293B';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+
+  // Shingle / roof rib texture lines
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+  ctx.lineWidth = 0.7;
+  for (let ry = y + 2; ry < wallY - 1; ry += 5) {
+    ctx.beginPath();
+    ctx.moveTo(x + 2, ry);
+    ctx.lineTo(x + w - 2, ry);
+    ctx.stroke();
+  }
+  // Roof upper sunlight ridge
+  ctx.fillStyle = roofLight;
+  ctx.globalAlpha = 0.55;
+  ctx.fillRect(x + 8, y - 2.5, w - 16, 3.2);
+  ctx.globalAlpha = 1;
+  // Roof fascia trim along bottom edge
+  ctx.fillStyle = roofDark;
+  ctx.fillRect(x - 1, wallY - 1.5, w + 2, 3.2);
+
+  // --- LANDMARK EMBLEMS & SIGNS ---
+  if (b.kind === 'pokecenter') {
+    // Iconic Poké Ball emblem centered on roof peak!
+    const pcx = x + w / 2;
+    const pcy = y + roofH * 0.42;
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, 7.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = '#1E293B';
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, 6.2, Math.PI, Math.PI * 2);
+    ctx.fillStyle = '#EF4444';
+    ctx.fill();
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(pcx - 6.8, pcy - 0.9, 13.6, 1.8);
+    ctx.beginPath();
+    ctx.arc(pcx, pcy, 2.3, 0, Math.PI * 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.stroke();
+  } else if (b.kind === 'pokemart') {
+    // Crisp blue MART roof sign plaque
+    drawRoundRect(ctx, x + w / 2 - 15, y + 3, 30, 11, 2.5, '#EFF6FF', '#1E3A8A', 1.1);
+    ctx.fillStyle = '#1D4ED8';
+    ctx.font = '900 7px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('MART', x + w / 2, y + 8.8);
+  } else if (b.kind === 'gym') {
+    // Golden Gym League Emblem + Twin Pillars
+    drawRoundRect(ctx, x + w / 2 - 14, y + 3, 28, 11, 2.5, '#1E293B', '#FACC15', 1.2);
+    ctx.fillStyle = '#FEF08A';
+    ctx.font = '900 7px "Be Vietnam Pro", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('GYM', x + w / 2, y + 8.8);
+    // Classical flanking pillars
+    drawRoundRect(ctx, x + 5, wallY + 1, 5, wallH - 2, 1, '#F8FAFC', '#64748B', 0.8);
+    drawRoundRect(ctx, x + w - 10, wallY + 1, 5, wallH - 2, 1, '#F8FAFC', '#64748B', 0.8);
+  } else {
+    // Cozy Kanto house chimney
+    drawRoundRect(ctx, x + w - 15, y - 9, 7, 10, 1, '#9A3412', '#1E293B', 0.9);
+    ctx.fillStyle = '#CBD5E1';
+    ctx.fillRect(x + w - 16, y - 10, 9, 2.2);
+  }
+
+  // --- WARM LIT WINDOWS ON BOTH SIDES OF DOOR ---
+  const winGlow = 0.88 + 0.12 * Math.sin(timeMs * 0.003 + b.x);
+  const winPositions = [x + 7, x + w - 19];
+  for (const wx of winPositions) {
+    if (wx + 12 > doorX - 2 && wx < doorX + doorW + 2) continue;
+    const wy = wallY + 6;
+    drawRoundRect(ctx, wx, wy, 12, 10, 1.5, '#1E293B');
+    ctx.fillStyle = b.kind === 'pokemart' ? '#BAE6FD' : `rgba(254, 240, 138, ${winGlow})`;
+    ctx.fillRect(wx + 1.2, wy + 1.2, 9.6, 7.6);
+    // Window cross muntins + glass specular reflection
+    ctx.fillStyle = '#475569';
+    ctx.fillRect(wx + 5.6, wy + 1.2, 0.9, 7.6);
+    ctx.fillRect(wx + 1.2, wy + 4.7, 9.6, 0.9);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+    ctx.fillRect(wx + 2.0, wy + 2.0, 2.2, 1.8);
+    // Cute flower planter box below house windows
+    if (b.kind === 'house' || b.kind === 'pokecenter') {
+      drawRoundRect(ctx, wx - 0.5, wy + 10.2, 13, 3.2, 0.8, '#92400E', '#451A03', 0.5);
+      ctx.fillStyle = '#22C55E';
+      ctx.fillRect(wx + 0.8, wy + 9.2, 10.4, 1.8);
+      ctx.fillStyle = '#F472B6';
+      ctx.fillRect(wx + 2.2, wy + 8.6, 1.8, 1.5);
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(wx + 8.0, wy + 8.6, 1.8, 1.5);
+    }
+  }
+
+  // --- ENTRANCE DOOR & AWNING ---
+  drawRoundRect(ctx, doorX - 1, doorY - 1, doorW + 2, doorH + 1, 2, '#1E293B');
+  if (b.kind === 'pokecenter' || b.kind === 'pokemart') {
+    // Glowing automatic glass sliding doors
+    ctx.fillStyle = b.kind === 'pokecenter' ? '#BAE6FD' : '#93C5FD';
+    ctx.fillRect(doorX + 0.8, doorY + 0.8, doorW - 1.6, doorH - 1.2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillRect(doorX + 1.8, doorY + 1.5, 3.2, doorH - 3.5);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(doorX + doorW / 2 - 0.4, doorY + 0.8, 0.9, doorH - 1.2);
+  } else {
+    // Rich paneled wooden / bronze door + gold handle
+    ctx.fillStyle = b.kind === 'gym' ? '#92400E' : '#854D0E';
+    ctx.fillRect(doorX + 0.8, doorY + 0.8, doorW - 1.6, doorH - 1.2);
+    ctx.fillStyle = b.kind === 'gym' ? '#B45309' : '#A16207';
+    ctx.fillRect(doorX + 2.2, doorY + 2.2, doorW - 4.4, doorH * 0.4);
+    ctx.fillStyle = '#FACC15';
+    ctx.beginPath();
+    ctx.arc(doorX + doorW - 3.2, doorY + doorH * 0.56, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // Welcoming stone doorstep mat
+  drawRoundRect(ctx, doorX - 1, y + h - 0.8, doorW + 2, 2.8, 1, b.kind === 'pokecenter' ? '#EF4444' : '#CBD5E1', '#1E293B', 0.5);
+
+  ctx.restore();
+}
+
+function drawHdDecorTile(
+  ctx: CanvasRenderingContext2D,
+  tile: TileIdValue,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  timeMs: number,
+  accentColor: string,
+  assets: PixelAssetManager | null
+): void {
+  // ONLY use custom tileset sheet if manifest explicitly maps TileId keys
+  const hasExplicitTileMap = Boolean(
+    assets?.manifest?.tileMap && assets.manifest.tileMap[String(tile)] !== undefined
+  );
+  const rect = hasExplicitTileMap ? (assets?.getTileRect(tile) ?? null) : null;
+  if (rect && !isBfsTile(tile)) {
+    ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, sx, sy, TILE_SIZE, TILE_SIZE);
+    return;
+  }
+
+  switch (tile) {
+    case TileId.TREE:
+    case TileId.PINE_TREE: {
+      // Lush oversized 2.5D rounded Pokémon canopy (22x26) that overlaps seamlessly into dense forests!
+      const isPine = tile === TileId.PINE_TREE;
+      const sway = Math.sin(timeMs * 0.002 + col * 0.7 + row * 0.5) * 0.45;
+      const cx = sx + 8;
+
+      // Soft elliptical ground shadow
+      ctx.fillStyle = 'rgba(10, 24, 32, 0.30)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.2, 8.2, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sturdy shaded wooden trunk
+      drawRoundRect(ctx, cx - 2.6, sy + 7.5, 5.2, 7.2, 1.2, '#6E4427', '#2E1A0E', 0.75);
+      ctx.fillStyle = '#8E5B37';
+      ctx.fillRect(cx - 1.5, sy + 8.5, 1.5, 5.2);
+
+      if (isPine) {
+        // Layered evergreen pine tiers
+        const tiers = [
+          { y: sy + 9.5, hw: 8.8, h: 7.5, col: '#164E35', hi: '#22724D' },
+          { y: sy + 4.0, hw: 7.4, h: 7.2, col: '#1E6644', hi: '#309062' },
+          { y: sy - 1.5, hw: 5.4, h: 6.8, col: '#288256', hi: '#52B778' },
+        ];
+        for (const t of tiers) {
+          ctx.beginPath();
+          ctx.moveTo(cx + sway, t.y - t.h);
+          ctx.lineTo(cx + t.hw + sway * 0.5, t.y);
+          ctx.quadraticCurveTo(cx, t.y + 1.8, cx - t.hw + sway * 0.5, t.y);
+          ctx.closePath();
+          ctx.fillStyle = t.col;
+          ctx.fill();
+          ctx.strokeStyle = '#0D3020';
+          ctx.lineWidth = 0.75;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cx + sway, t.y - t.h + 1.0);
+          ctx.lineTo(cx + t.hw * 0.55 + sway * 0.5, t.y - 1.5);
+          ctx.lineTo(cx - t.hw * 0.35 + sway * 0.5, t.y - 1.8);
+          ctx.closePath();
+          ctx.fillStyle = t.hi;
+          ctx.fill();
+        }
+      } else {
+        // Iconic rounded Kanto broadleaf tree crown (3-tone cel-shaded foliage clusters)
+        // Deep underside shadow blob
+        ctx.fillStyle = '#18512A';
+        ctx.beginPath();
+        ctx.ellipse(cx + sway * 0.5, sy + 4.8, 9.6, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0E331B';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        // Main mid-green foliage puffs
+        ctx.fillStyle = '#2B8340';
+        ctx.beginPath();
+        ctx.arc(cx - 4.2 + sway, sy + 2.6, 5.4, 0, Math.PI * 2);
+        ctx.arc(cx + 4.2 + sway, sy + 2.6, 5.4, 0, Math.PI * 2);
+        ctx.arc(cx + sway, sy - 1.5, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Sunlit warm emerald-lime top crown clusters
+        ctx.fillStyle = '#53B753';
+        ctx.beginPath();
+        ctx.arc(cx - 2.6 + sway, sy - 0.6, 3.8, 0, Math.PI * 2);
+        ctx.arc(cx + 2.4 + sway, sy - 1.2, 3.6, 0, Math.PI * 2);
+        ctx.arc(cx + sway, sy - 3.6, 3.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright sunlight specular leaf highlights
+        ctx.fillStyle = '#8FE36B';
+        ctx.beginPath();
+        ctx.arc(cx - 1.4 + sway, sy - 3.8, 1.8, 0, Math.PI * 2);
+        ctx.arc(cx + 2.2 + sway, sy - 2.8, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+
+    case TileId.PALM_TREE: {
+      const cx = sx + 8;
+      ctx.fillStyle = 'rgba(10, 24, 32, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.5, 7, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Curved tropical palm trunk
+      ctx.strokeStyle = '#8B5A2B';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx, sy + 14);
+      ctx.quadraticCurveTo(cx - 2, sy + 6, cx + 1, sy - 1);
+      ctx.stroke();
+      // Sweeping palm fronds
+      const frondAngles = [-2.5, -1.9, -1.1, -0.4, 0.3];
+      for (const a of frondAngles) {
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(cx + 1, sy - 1);
+        ctx.quadraticCurveTo(cx + Math.cos(a) * 6, sy - 5 + Math.sin(a) * 3, cx + Math.cos(a) * 10, sy + 2 + Math.sin(a) * 4);
+        ctx.stroke();
+        ctx.strokeStyle = '#4ADE80';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      break;
+    }
+
+    case TileId.FENCE: {
+      // Crisp white wooden Kanto picket fence
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      ctx.fillRect(sx, sy + 12.5, 16, 2.5);
+      drawRoundRect(ctx, sx, sy + 5.5, 16, 2.6, 0.6, '#E2E8F0', '#475569', 0.6);
+      drawRoundRect(ctx, sx, sy + 10.0, 16, 2.2, 0.6, '#CBD5E1', '#475569', 0.6);
+      drawRoundRect(ctx, sx + 2, sy + 2.5, 3.2, 11.5, 0.8, '#FFFFFF', '#334155', 0.7);
+      drawRoundRect(ctx, sx + 10.8, sy + 2.5, 3.2, 11.5, 0.8, '#FFFFFF', '#334155', 0.7);
+      break;
+    }
+
+    case TileId.ROCK:
+    case TileId.VOLCANO_ROCK:
+    case TileId.CAVE_WALL: {
+      const dark = tile === TileId.VOLCANO_ROCK ? '#241B1E' : '#3E3834';
+      const main = tile === TileId.VOLCANO_ROCK ? '#533D42' : '#73685F';
+      const hi = tile === TileId.VOLCANO_ROCK ? '#855E66' : '#A6998E';
+      ctx.fillStyle = 'rgba(10, 16, 28, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14, 7.5, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 1, sy + 1.5, 14, 13, 4.2, main, dark, 1.0);
+      drawRoundRect(ctx, sx + 2.8, sy + 2.8, 7.5, 4.2, 2, hi);
+      break;
+    }
+
+    case TileId.ICE_PILLAR:
+      drawRoundRect(ctx, sx + 2.5, sy - 3, 11, 18, 2.5, '#7DD3FC', '#0284C7', 1.0);
+      ctx.fillStyle = '#E0F2FE';
+      ctx.fillRect(sx + 4.2, sy - 1, 2.6, 13);
+      break;
+
+    case TileId.INDOOR_WALL:
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(sx, sy, 16, 16);
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(sx + 0.8, sy + 1, 14.4, 11.5);
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(sx + 0.8, sy + 1, 14.4, 2.2);
+      break;
+
+    case TileId.LAMP_POST: {
+      const cx = sx + 8;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.5, 4.5, 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, cx - 1.2, sy + 3.5, 2.4, 11, 0.6, '#334155', '#0F172A', 0.6);
+      drawRoundRect(ctx, cx - 3.2, sy + 12.8, 6.4, 2.4, 0.8, '#1E293B');
+      // Glowing Victorian lantern head
+      drawRoundRect(ctx, cx - 3.2, sy - 1.5, 6.4, 5.5, 1.6, '#FEF08A', '#0F172A', 0.75);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(cx - 1.4, sy - 0.2, 2.8, 2.8);
+      break;
+    }
+
+    case TileId.SIGN:
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14.5, 4.5, 1.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 6.8, sy + 8.5, 2.4, 6.2, 0.6, '#6B4226', '#2D1A0E', 0.6);
+      drawRoundRect(ctx, sx + 1.8, sy + 1.5, 12.4, 8.2, 1.8, '#D9A76A', '#4B2E16', 0.9);
+      ctx.fillStyle = '#5C3A21';
+      ctx.fillRect(sx + 3.8, sy + 4.0, 8.4, 1.1);
+      ctx.fillRect(sx + 3.8, sy + 6.3, 6.2, 1.1);
+      break;
+
+    case TileId.STATUE:
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14.5, 6, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 2.5, sy + 10, 11, 5, 1.2, '#64748B', '#1E293B', 0.8);
+      drawRoundRect(ctx, sx + 4, sy + 1, 8, 10, 2.2, '#CBD5E1', '#334155', 0.8);
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy + 5.5, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case TileId.BUSH:
+      ctx.fillStyle = 'rgba(10, 24, 32, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 13.5, 6.5, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath();
+      ctx.arc(sx + 5.5, sy + 9.2, 4.4, 0, Math.PI * 2);
+      ctx.arc(sx + 10.5, sy + 9.2, 4.4, 0, Math.PI * 2);
+      ctx.arc(sx + 8, sy + 6.8, 4.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4ADE80';
+      ctx.beginPath();
+      ctx.arc(sx + 7, sy + 6.0, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    // Fallback individual building tiles (only if outside ZoneBuilding list)
+    case TileId.POKECENTER_ROOF:
+    case TileId.POKEMART_ROOF:
+    case TileId.GYM_ROOF:
+    case TileId.HOUSE_ROOF: {
+      const roof =
+        tile === TileId.POKECENTER_ROOF
+          ? '#DC2626'
+          : tile === TileId.POKEMART_ROOF
+            ? '#2563EB'
+            : tile === TileId.GYM_ROOF
+              ? accentColor
+              : '#C25B3E';
+      drawRoundRect(ctx, sx, sy, 16, 16, 1.5, roof, '#1E293B', 0.8);
+      break;
+    }
+
+    case TileId.POKECENTER_WALL:
+    case TileId.POKEMART_WALL:
+    case TileId.GYM_WALL:
+    case TileId.HOUSE_WALL:
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(sx, sy, 16, 16);
+      drawRoundRect(ctx, sx + 3, sy + 3, 10, 8, 1.2, '#FEF08A', '#334155', 0.9);
+      break;
+
+    case TileId.POKECENTER_DOOR:
+    case TileId.POKEMART_DOOR:
+    case TileId.GYM_DOOR:
+    case TileId.HOUSE_DOOR:
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(sx, sy, 16, 16);
+      drawRoundRect(ctx, sx + 3, sy + 2, 10, 14, 1.5, '#93C5FD', '#1E293B', 1.0);
+      break;
+
+    // 8 Buddy Field Skills (BFS-01..BFS-08) Obstacles
+    case TileId.BFS_CUT:
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 13.5, 6, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#166534';
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy + 8, 6.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4ADE80';
+      ctx.beginPath();
+      ctx.arc(sx + 7.2, sy + 6.8, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case TileId.BFS_ROCK_SMASH:
+      drawRoundRect(ctx, sx + 2, sy + 3, 12, 11, 3.5, '#A8A29E', '#44403C', 1.0);
+      ctx.strokeStyle = '#1C1917';
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(sx + 7, sy + 4);
+      ctx.lineTo(sx + 8.5, sy + 8.5);
+      ctx.lineTo(sx + 11, sy + 9.5);
+      ctx.moveTo(sx + 8, sy + 8);
+      ctx.lineTo(sx + 5.5, sy + 10.5);
+      ctx.stroke();
+      break;
+
+    case TileId.BFS_STRENGTH:
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14, 7, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#64748B';
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy + 8.5, 6.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+      ctx.fillStyle = '#CBD5E1';
+      ctx.beginPath();
+      ctx.arc(sx + 6.2, sy + 6.2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case TileId.BFS_WATERFALL:
+    case TileId.BFS_DIVE_WHIRLPOOL:
+    case TileId.BFS_SURF_EDGE: {
+      const f = Math.floor(timeMs / 140) % 4;
+      drawRoundRect(ctx, sx + 1, sy + 1, 14, 14, 3, '#1D4ED8', '#0F172A', 0.8);
+      ctx.fillStyle = '#93C5FD';
+      ctx.fillRect(sx + 3, sy + ((f * 3) % 10) + 2, 10, 2.6);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(sx + 5, sy + ((f * 3 + 5) % 10) + 2, 6, 1.8);
+      break;
+    }
+
+    case TileId.BFS_FLASH:
+    case TileId.BFS_FLY_PAD: {
+      const pulse = 0.55 + 0.35 * Math.sin(timeMs * 0.007);
+      ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy + 8, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FEF9C3';
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy + 8, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
+    default:
+      break;
+  }
+}
+
+function drawRoundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+  stroke?: string,
+  lineWidth = 1
+): void {
+  if (w <= 0 || h <= 0) return;
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lineWidth;
+    ctx.stroke();
+  }
+}
+
+function drawRoundRectStroke(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+): void {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+  ctx.stroke();
+}

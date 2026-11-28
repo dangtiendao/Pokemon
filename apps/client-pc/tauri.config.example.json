@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pokemon Online Adventure",
+  "version": "1.0.0",
+  "identifier": "com.pokemon.online.adventure.pc",
+  "build": {
+    "beforeDevCommand": "npm run dev -w @pokemon/client-pc",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build -w @pokemon/client-pc",
+    "frontendDist": "./dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Pokémon Online Adventure — Bản PC (HD-Pixel)",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 960,
+        "minHeight": 540,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "backgroundColor": "#090d16"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "app"],
+    "category": "Game",
+    "shortDescription": "Pokémon Online Adventure MMORPG — Kanto & Sevii HD-Pixel Art",
+    "longDescription": "Cross-Play & Cross-Save HD-Pixel Art Pokémon MMORPG featuring 181 Pokémon, 551 Moves, 18 Elemental Outfits, Co-op Raids, and Zero-P2W Ranked PvP.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

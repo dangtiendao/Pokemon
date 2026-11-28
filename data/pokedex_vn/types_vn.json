@@ -1,0 +1,128 @@
+[
+  {
+    "type_id": "bug",
+    "name_vi": "hệ Côn Trùng",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type12.svg",
+    "local_icon": "assets/pokedex_vn/types/type12.svg",
+    "base_species_count": 92
+  },
+  {
+    "type_id": "dark",
+    "name_vi": "hệ Bóng Tối",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type16.svg",
+    "local_icon": "assets/pokedex_vn/types/type16.svg",
+    "base_species_count": 69
+  },
+  {
+    "type_id": "dragon",
+    "name_vi": "hệ Rồng",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type15.svg",
+    "local_icon": "assets/pokedex_vn/types/type15.svg",
+    "base_species_count": 70
+  },
+  {
+    "type_id": "electric",
+    "name_vi": "hệ Điện",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type4.svg",
+    "local_icon": "assets/pokedex_vn/types/type4.svg",
+    "base_species_count": 69
+  },
+  {
+    "type_id": "fairy",
+    "name_vi": "hệ Tiên",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type18.svg",
+    "local_icon": "assets/pokedex_vn/types/type18.svg",
+    "base_species_count": 64
+  },
+  {
+    "type_id": "fighting",
+    "name_vi": "hệ Giác Đấu",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type7.svg",
+    "local_icon": "assets/pokedex_vn/types/type7.svg",
+    "base_species_count": 73
+  },
+  {
+    "type_id": "fire",
+    "name_vi": "hệ Lửa",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type2.svg",
+    "local_icon": "assets/pokedex_vn/types/type2.svg",
+    "base_species_count": 81
+  },
+  {
+    "type_id": "flying",
+    "name_vi": "hệ Bay",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type10.svg",
+    "local_icon": "assets/pokedex_vn/types/type10.svg",
+    "base_species_count": 109
+  },
+  {
+    "type_id": "ghost",
+    "name_vi": "hệ Ma",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type14.svg",
+    "local_icon": "assets/pokedex_vn/types/type14.svg",
+    "base_species_count": 65
+  },
+  {
+    "type_id": "grass",
+    "name_vi": "hệ Cỏ",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type5.svg",
+    "local_icon": "assets/pokedex_vn/types/type5.svg",
+    "base_species_count": 127
+  },
+  {
+    "type_id": "ground",
+    "name_vi": "hệ Đất",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type9.svg",
+    "local_icon": "assets/pokedex_vn/types/type9.svg",
+    "base_species_count": 75
+  },
+  {
+    "type_id": "ice",
+    "name_vi": "hệ Băng",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type6.svg",
+    "local_icon": "assets/pokedex_vn/types/type6.svg",
+    "base_species_count": 48
+  },
+  {
+    "type_id": "normal",
+    "name_vi": "hệ Thường",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type1.svg",
+    "local_icon": "assets/pokedex_vn/types/type1.svg",
+    "base_species_count": 131
+  },
+  {
+    "type_id": "poison",
+    "name_vi": "hệ Độc",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type8.svg",
+    "local_icon": "assets/pokedex_vn/types/type8.svg",
+    "base_species_count": 83
+  },
+  {
+    "type_id": "psychic",
+    "name_vi": "hệ Siêu Linh",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type11.svg",
+    "local_icon": "assets/pokedex_vn/types/type11.svg",
+    "base_species_count": 102
+  },
+  {
+    "type_id": "rock",
+    "name_vi": "hệ Đá",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type13.svg",
+    "local_icon": "assets/pokedex_vn/types/type13.svg",
+    "base_species_count": 74
+  },
+  {
+    "type_id": "steel",
+    "name_vi": "hệ Thép",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type17.svg",
+    "local_icon": "assets/pokedex_vn/types/type17.svg",
+    "base_species_count": 65
+  },
+  {
+    "type_id": "water",
+    "name_vi": "hệ Nước",
+    "remote_icon": "https://vn.portal-pokemon.com/public_assets/images/type/type3.svg",
+    "local_icon": "assets/pokedex_vn/types/type3.svg",
+    "base_species_count": 154
+  }
+]

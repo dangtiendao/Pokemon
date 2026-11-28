@@ -1,0 +1,891 @@
+[
+  {
+    "id": 91,
+    "name": "adaptability",
+    "display_name": "Adaptability",
+    "effect_en": "Increases the same-type attack bonus from 1.5× to 2×.",
+    "name_vi": "Thích Nghi Tối Thượng"
+  },
+  {
+    "id": 106,
+    "name": "aftermath",
+    "display_name": "Aftermath",
+    "effect_en": "Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
+    "name_vi": "Hậu Chấn Tự Bạo"
+  },
+  {
+    "id": 148,
+    "name": "analytic",
+    "display_name": "Analytic",
+    "effect_en": "Strengthens moves to 1.3× their power when moving last.",
+    "name_vi": "Phân Tích Phản Kích"
+  },
+  {
+    "id": 83,
+    "name": "anger-point",
+    "display_name": "Anger Point",
+    "effect_en": "Raises Attack to the maximum of six stages upon receiving a critical hit.",
+    "name_vi": "Điểm Bùng Nộ"
+  },
+  {
+    "id": 107,
+    "name": "anticipation",
+    "display_name": "Anticipation",
+    "effect_en": "Notifies all trainers upon entering battle if an opponent has a super-effective move, Self-Destruct, Explosion, or a one-hit KO move.",
+    "name_vi": "Linh Cảm Nguy Hiểm"
+  },
+  {
+    "id": 71,
+    "name": "arena-trap",
+    "display_name": "Arena Trap",
+    "effect_en": "Prevents opponents from fleeing or switching out. Eluded by Flying-types and Pokémon in the air.",
+    "name_vi": "Bẫy Đấu Trường"
+  },
+  {
+    "id": 4,
+    "name": "battle-armor",
+    "display_name": "Battle Armor",
+    "effect_en": "Protects against critical hits.",
+    "name_vi": "Giáp Chiến Bất Bại"
+  },
+  {
+    "id": 145,
+    "name": "big-pecks",
+    "display_name": "Big Pecks",
+    "effect_en": "Protects against Defense drops.",
+    "name_vi": "Ngực Ưỡn Bất Khuất"
+  },
+  {
+    "id": 66,
+    "name": "blaze",
+    "display_name": "Blaze",
+    "effect_en": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "name_vi": "Bùng Cháy Tuyệt Đỉnh"
+  },
+  {
+    "id": 34,
+    "name": "chlorophyll",
+    "display_name": "Chlorophyll",
+    "effect_en": "Doubles Speed during strong sunlight.",
+    "name_vi": "Diệp Lục Tốc Hành"
+  },
+  {
+    "id": 29,
+    "name": "clear-body",
+    "display_name": "Clear Body",
+    "effect_en": "Prevents stats from being lowered by other Pokémon.",
+    "name_vi": "Thân Thể Tinh Khiết"
+  },
+  {
+    "id": 13,
+    "name": "cloud-nine",
+    "display_name": "Cloud Nine",
+    "effect_en": "Negates all effects of weather, but does not prevent the weather itself.",
+    "name_vi": "Vô Hiệu Thời Tiết"
+  },
+  {
+    "id": 172,
+    "name": "competitive",
+    "display_name": "Competitive",
+    "effect_en": "Raises Special Attack by two stages upon having any stat lowered.",
+    "name_vi": "Hiếu Thắng Phản Phép"
+  },
+  {
+    "id": 14,
+    "name": "compound-eyes",
+    "display_name": "Compound Eyes",
+    "effect_en": "Increases moves' accuracy to 1.3×.",
+    "name_vi": "Mắt Kép Chuẩn Xác"
+  },
+  {
+    "id": 130,
+    "name": "cursed-body",
+    "display_name": "Cursed Body",
+    "effect_en": "Has a 30% chance of Disabling any move that hits the Pokémon.",
+    "name_vi": "Thân Xác Nguyền Rủa"
+  },
+  {
+    "id": 56,
+    "name": "cute-charm",
+    "display_name": "Cute Charm",
+    "effect_en": "Has a 30% chance of infatuating attacking Pokémon on contact.",
+    "name_vi": "Duyên Dáng Mê Hoặc"
+  },
+  {
+    "id": 6,
+    "name": "damp",
+    "display_name": "Damp",
+    "effect_en": "Prevents Self-Destruct, Explosion, and Aftermath from working while the Pokémon is in battle.",
+    "name_vi": "Ẩm Ướt Khắc Nổ"
+  },
+  {
+    "id": 128,
+    "name": "defiant",
+    "display_name": "Defiant",
+    "effect_en": "Raises Attack two stages upon having any stat lowered.",
+    "name_vi": "Bất Khuất Phản Công"
+  },
+  {
+    "id": 209,
+    "name": "disguise",
+    "display_name": "Disguise",
+    "effect_en": "Prevents the first instance of battle damage.",
+    "name_vi": "Lớp Vỏ Hóa Trang"
+  },
+  {
+    "id": 88,
+    "name": "download",
+    "display_name": "Download",
+    "effect_en": "Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
+    "name_vi": "Tải Dữ Liệu Thích Ứng"
+  },
+  {
+    "id": 2,
+    "name": "drizzle",
+    "display_name": "Drizzle",
+    "effect_en": "Summons rain that lasts indefinitely upon entering battle.",
+    "name_vi": "Gọi Mưa Rào"
+  },
+  {
+    "id": 70,
+    "name": "drought",
+    "display_name": "Drought",
+    "effect_en": "Summons strong sunlight that lasts indefinitely upon entering battle.",
+    "name_vi": "Gọi Nắng Hạn"
+  },
+  {
+    "id": 87,
+    "name": "dry-skin",
+    "display_name": "Dry Skin",
+    "effect_en": "Causes 1/8 max HP in damage each turn during strong sunlight, but heals for 1/8 max HP during rain. Increases damage from Fire moves to 1.25×, but absorbs Water moves, healing for 1/4 max HP.",
+    "name_vi": "Da Khô Khát Nước"
+  },
+  {
+    "id": 48,
+    "name": "early-bird",
+    "display_name": "Early Bird",
+    "effect_en": "Makes sleep pass twice as quickly.",
+    "name_vi": "Dậy Sớm Tỉnh Táo"
+  },
+  {
+    "id": 27,
+    "name": "effect-spore",
+    "display_name": "Effect Spore",
+    "effect_en": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
+    "name_vi": "Bào Tử Phản Đòn"
+  },
+  {
+    "id": 111,
+    "name": "filter",
+    "display_name": "Filter",
+    "effect_en": "Decreases damage taken from super-effective moves by 1/4.",
+    "name_vi": "Bộ Lọc Kháng Khắc"
+  },
+  {
+    "id": 49,
+    "name": "flame-body",
+    "display_name": "Flame Body",
+    "effect_en": "Has a 30% chance of burning attacking Pokémon on contact.",
+    "name_vi": "Thân Nhiệt Rực Lửa"
+  },
+  {
+    "id": 18,
+    "name": "flash-fire",
+    "display_name": "Flash Fire",
+    "effect_en": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
+    "name_vi": "Hấp Hỏa Cường Công"
+  },
+  {
+    "id": 108,
+    "name": "forewarn",
+    "display_name": "Forewarn",
+    "effect_en": "Reveals the opponents' strongest move upon entering battle.",
+    "name_vi": "Tiên Tri Đòn Mạnh"
+  },
+  {
+    "id": 132,
+    "name": "friend-guard",
+    "display_name": "Friend Guard",
+    "effect_en": "Decreases all direct damage taken by friendly Pokémon to 0.75×.",
+    "name_vi": "Hộ Vệ Đồng Minh"
+  },
+  {
+    "id": 119,
+    "name": "frisk",
+    "display_name": "Frisk",
+    "effect_en": "Reveals an opponent's held item upon entering battle.",
+    "name_vi": "Soi Xét Vật Phẩm"
+  },
+  {
+    "id": 82,
+    "name": "gluttony",
+    "display_name": "Gluttony",
+    "effect_en": "Makes the Pokémon eat any held Berry triggered by low HP below 1/2 its max HP.",
+    "name_vi": "Háu Ăn Tức Thì"
+  },
+  {
+    "id": 62,
+    "name": "guts",
+    "display_name": "Guts",
+    "effect_en": "Increases Attack to 1.5× with a major status ailment.",
+    "name_vi": "Ý Chí Bất Khuất"
+  },
+  {
+    "id": 139,
+    "name": "harvest",
+    "display_name": "Harvest",
+    "effect_en": "Has a 50% chance of restoring a used Berry after each turn if the Pokémon has held no items in the meantime.",
+    "name_vi": "Thu Hoạch Vô Tận"
+  },
+  {
+    "id": 131,
+    "name": "healer",
+    "display_name": "Healer",
+    "effect_en": "Has a 30% chance of curing each adjacent ally of any major status ailment after each turn.",
+    "name_vi": "Y Sĩ Trị Liệu"
+  },
+  {
+    "id": 55,
+    "name": "hustle",
+    "display_name": "Hustle",
+    "effect_en": "Strengthens physical moves to inflict 1.5× damage, but decreases their accuracy to 0.8×.",
+    "name_vi": "Hăng Hái Liều Lĩnh"
+  },
+  {
+    "id": 93,
+    "name": "hydration",
+    "display_name": "Hydration",
+    "effect_en": "Cures any major status ailment after each turn during rain.",
+    "name_vi": "Thủy Liệu Thanh Tẩy"
+  },
+  {
+    "id": 52,
+    "name": "hyper-cutter",
+    "display_name": "Hyper Cutter",
+    "effect_en": "Prevents Attack from being lowered by other Pokémon.",
+    "name_vi": "Siêu Càng Bất Khả Phá"
+  },
+  {
+    "id": 115,
+    "name": "ice-body",
+    "display_name": "Ice Body",
+    "effect_en": "Heals for 1/16 max HP after each turn during hail. Protects against hail damage.",
+    "name_vi": "Thân Băng Tái Tạo"
+  },
+  {
+    "id": 35,
+    "name": "illuminate",
+    "display_name": "Illuminate",
+    "effect_en": "Doubles the wild encounter rate.",
+    "name_vi": "Phát Sáng Dẫn Dụ"
+  },
+  {
+    "id": 17,
+    "name": "immunity",
+    "display_name": "Immunity",
+    "effect_en": "Prevents poison.",
+    "name_vi": "Miễn Nhiễm Kịch Độc"
+  },
+  {
+    "id": 150,
+    "name": "imposter",
+    "display_name": "Imposter",
+    "effect_en": "Transforms upon entering battle.",
+    "name_vi": "Kẻ Mạo Danh Tức Thì"
+  },
+  {
+    "id": 151,
+    "name": "infiltrator",
+    "display_name": "Infiltrator",
+    "effect_en": "Bypasses Light Screen, Reflect, and Safeguard.",
+    "name_vi": "Thâm Nhập Xuyên Khiên"
+  },
+  {
+    "id": 39,
+    "name": "inner-focus",
+    "display_name": "Inner Focus",
+    "effect_en": "Prevents flinching.",
+    "name_vi": "Tập Trung Nội Tâm"
+  },
+  {
+    "id": 15,
+    "name": "insomnia",
+    "display_name": "Insomnia",
+    "effect_en": "Prevents sleep.",
+    "name_vi": "Mất Ngủ Bất Diệt"
+  },
+  {
+    "id": 22,
+    "name": "intimidate",
+    "display_name": "Intimidate",
+    "effect_en": "Lowers opponents' Attack one stage upon entering battle.",
+    "name_vi": "Uy Hiếp Trấn Áp"
+  },
+  {
+    "id": 89,
+    "name": "iron-fist",
+    "display_name": "Iron Fist",
+    "effect_en": "Strengthens punch-based moves to 1.2× their power.",
+    "name_vi": "Thiết Quyền Đả Kích"
+  },
+  {
+    "id": 154,
+    "name": "justified",
+    "display_name": "Justified",
+    "effect_en": "Raises Attack one stage upon taking damage from a Dark move.",
+    "name_vi": "Chính Nghĩa Quật Khởi"
+  },
+  {
+    "id": 51,
+    "name": "keen-eye",
+    "display_name": "Keen Eye",
+    "effect_en": "Prevents accuracy from being lowered.",
+    "name_vi": "Mắt Đại Bàng Tinh Tường"
+  },
+  {
+    "id": 102,
+    "name": "leaf-guard",
+    "display_name": "Leaf Guard",
+    "effect_en": "Protects against major status ailments during strong sunlight.",
+    "name_vi": "Lá Chắn Thanh Sạch"
+  },
+  {
+    "id": 26,
+    "name": "levitate",
+    "display_name": "Levitate",
+    "effect_en": "Evades Ground moves.",
+    "name_vi": "Lơ Lửng Không Trọng Lực"
+  },
+  {
+    "id": 135,
+    "name": "light-metal",
+    "display_name": "Light Metal",
+    "effect_en": "Halves the Pokémon's weight.",
+    "name_vi": "Kim Loại Nhẹ Nhàng"
+  },
+  {
+    "id": 31,
+    "name": "lightning-rod",
+    "display_name": "Lightning Rod",
+    "effect_en": "Redirects single-target Electric moves to this Pokémon where possible. Absorbs Electric moves, raising Special Attack one stage.",
+    "name_vi": "Cột Thu Lôi Hấp Điện"
+  },
+  {
+    "id": 7,
+    "name": "limber",
+    "display_name": "Limber",
+    "effect_en": "Prevents paralysis.",
+    "name_vi": "Dẻo Dai Kháng Tê"
+  },
+  {
+    "id": 64,
+    "name": "liquid-ooze",
+    "display_name": "Liquid Ooze",
+    "effect_en": "Damages opponents using leeching moves for as much as they would heal.",
+    "name_vi": "Dịch Độc Phản Hấp"
+  },
+  {
+    "id": 156,
+    "name": "magic-bounce",
+    "display_name": "Magic Bounce",
+    "effect_en": "Reflects most non-damaging moves back at their user.",
+    "name_vi": "Gương Phép Phản Đòn"
+  },
+  {
+    "id": 98,
+    "name": "magic-guard",
+    "display_name": "Magic Guard",
+    "effect_en": "Protects against damage not directly caused by a move.",
+    "name_vi": "Hộ Thuẫn Ma Pháp"
+  },
+  {
+    "id": 42,
+    "name": "magnet-pull",
+    "display_name": "Magnet Pull",
+    "effect_en": "Prevents Steel opponents from fleeing or switching out.",
+    "name_vi": "Nam Châm Khóa Thép"
+  },
+  {
+    "id": 63,
+    "name": "marvel-scale",
+    "display_name": "Marvel Scale",
+    "effect_en": "Increases Defense to 1.5× with a major status ailment.",
+    "name_vi": "Lân Giáp Kỳ Diệu"
+  },
+  {
+    "id": 104,
+    "name": "mold-breaker",
+    "display_name": "Mold Breaker",
+    "effect_en": "Bypasses targets' abilities if they could hinder or prevent a move.",
+    "name_vi": "Phá Vỡ Khuôn Mẫu"
+  },
+  {
+    "id": 78,
+    "name": "motor-drive",
+    "display_name": "Motor Drive",
+    "effect_en": "Absorbs Electric moves, raising Speed one stage.",
+    "name_vi": "Động Cơ Gia Tốc Điện"
+  },
+  {
+    "id": 153,
+    "name": "moxie",
+    "display_name": "Moxie",
+    "effect_en": "Raises Attack one stage upon KOing a Pokémon.",
+    "name_vi": "Ngạo Khí Lăn Cầu Tuyết"
+  },
+  {
+    "id": 136,
+    "name": "multiscale",
+    "display_name": "Multiscale",
+    "effect_en": "Halves damage taken from full HP.",
+    "name_vi": "Đa Lân Giáp Huyền Thoại"
+  },
+  {
+    "id": 30,
+    "name": "natural-cure",
+    "display_name": "Natural Cure",
+    "effect_en": "Cures any major status ailment upon switching out.",
+    "name_vi": "Tự Nhiên Phục Hồi"
+  },
+  {
+    "id": 256,
+    "name": "neutralizing-gas",
+    "display_name": "Neutralizing Gas",
+    "effect_en": "Neutralizes abilities of all Pokémon in battle.",
+    "name_vi": "Khí Trung Hòa Nội Tại"
+  },
+  {
+    "id": 99,
+    "name": "no-guard",
+    "display_name": "No Guard",
+    "effect_en": "Ensures all moves used by and against the Pokémon hit.",
+    "name_vi": "Vô Thủ Chuẩn Tuyệt Đối"
+  },
+  {
+    "id": 12,
+    "name": "oblivious",
+    "display_name": "Oblivious",
+    "effect_en": "Prevents infatuation and protects against Captivate.",
+    "name_vi": "Vô Tư Miễn Nhiễu"
+  },
+  {
+    "id": 142,
+    "name": "overcoat",
+    "display_name": "Overcoat",
+    "effect_en": "Protects against damage from weather.",
+    "name_vi": "Áo Choàng Kháng Bụi"
+  },
+  {
+    "id": 65,
+    "name": "overgrow",
+    "display_name": "Overgrow",
+    "effect_en": "Strengthens Grass moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "name_vi": "Mầm Xanh Bộc Phát"
+  },
+  {
+    "id": 20,
+    "name": "own-tempo",
+    "display_name": "Own Tempo",
+    "effect_en": "Prevents confusion.",
+    "name_vi": "Nhịp Độ Riêng Biệt"
+  },
+  {
+    "id": 53,
+    "name": "pickup",
+    "display_name": "Pickup",
+    "effect_en": "Picks up other Pokémon's used and Flung held items. May also pick up an item after battle.",
+    "name_vi": "Nhặt Nhạnh Kho Báu"
+  },
+  {
+    "id": 182,
+    "name": "pixilate",
+    "display_name": "Pixilate",
+    "effect_en": "Turns the bearer's Normal moves into Fairy moves and strengthens them to 1.3× their power.",
+    "name_vi": "Tiên Hóa Âm Thanh"
+  },
+  {
+    "id": 38,
+    "name": "poison-point",
+    "display_name": "Poison Point",
+    "effect_en": "Has a 30% chance of poisoning attacking Pokémon on contact.",
+    "name_vi": "Gai Độc Phản Đòn"
+  },
+  {
+    "id": 143,
+    "name": "poison-touch",
+    "display_name": "Poison Touch",
+    "effect_en": "Has a 30% chance of poisoning target Pokémon upon contact.",
+    "name_vi": "Độc Thủ Tiếp Xúc"
+  },
+  {
+    "id": 46,
+    "name": "pressure",
+    "display_name": "Pressure",
+    "effect_en": "Increases the PP cost of moves targetting the Pokémon by one.",
+    "name_vi": "Áp Lực Đốt PP"
+  },
+  {
+    "id": 168,
+    "name": "protean",
+    "display_name": "Protean",
+    "effect_en": "Changes the bearer's type to match each move it uses.",
+    "name_vi": "Biến Sắc Nguyên Hệ"
+  },
+  {
+    "id": 95,
+    "name": "quick-feet",
+    "display_name": "Quick Feet",
+    "effect_en": "Increases Speed to 1.5× with a major status ailment.",
+    "name_vi": "Tốc Bộ Bất Chấp"
+  },
+  {
+    "id": 44,
+    "name": "rain-dish",
+    "display_name": "Rain Dish",
+    "effect_en": "Heals for 1/16 max HP after each turn during rain.",
+    "name_vi": "Đón Mưa Hồi Sinh"
+  },
+  {
+    "id": 155,
+    "name": "rattled",
+    "display_name": "Rattled",
+    "effect_en": "Raises Speed one stage upon being hit by a Dark, Ghost, or Bug move.",
+    "name_vi": "Hoảng Sợ Bứt Tốc"
+  },
+  {
+    "id": 120,
+    "name": "reckless",
+    "display_name": "Reckless",
+    "effect_en": "Strengthens recoil moves to 1.2× their power.",
+    "name_vi": "Liều Mình Tăng Lực"
+  },
+  {
+    "id": 144,
+    "name": "regenerator",
+    "display_name": "Regenerator",
+    "effect_en": "Heals for 1/3 max HP upon switching out.",
+    "name_vi": "Tái Sinh Khi Rút Lui"
+  },
+  {
+    "id": 79,
+    "name": "rivalry",
+    "display_name": "Rivalry",
+    "effect_en": "Increases damage inflicted to 1.25× against Pokémon of the same gender, but decreases damage to 0.75× against the opposite gender.",
+    "name_vi": "Cạnh Tranh Đồng Giới"
+  },
+  {
+    "id": 69,
+    "name": "rock-head",
+    "display_name": "Rock Head",
+    "effect_en": "Protects against recoil damage.",
+    "name_vi": "Thiết Đầu Miễn Phản"
+  },
+  {
+    "id": 24,
+    "name": "rough-skin",
+    "display_name": "Rough Skin",
+    "effect_en": "Damages attacking Pokémon for 1/8 their max HP on contact.",
+    "name_vi": "Da Nhám Phản Sát"
+  },
+  {
+    "id": 50,
+    "name": "run-away",
+    "display_name": "Run Away",
+    "effect_en": "Ensures success fleeing from wild battles.",
+    "name_vi": "Đào Tẩu Chắc Chắn"
+  },
+  {
+    "id": 159,
+    "name": "sand-force",
+    "display_name": "Sand Force",
+    "effect_en": "Strengthens Rock, Ground, and Steel moves to 1.3× their power during a sandstorm. Protects against sandstorm damage.",
+    "name_vi": "Nội Lực Bão Cát"
+  },
+  {
+    "id": 146,
+    "name": "sand-rush",
+    "display_name": "Sand Rush",
+    "effect_en": "Doubles Speed during a sandstorm. Protects against sandstorm damage.",
+    "name_vi": "Tốc Hành Bão Cát"
+  },
+  {
+    "id": 45,
+    "name": "sand-stream",
+    "display_name": "Sand Stream",
+    "effect_en": "Summons a sandstorm that lasts indefinitely upon entering battle.",
+    "name_vi": "Khởi Tạo Bão Cát"
+  },
+  {
+    "id": 8,
+    "name": "sand-veil",
+    "display_name": "Sand Veil",
+    "effect_en": "Increases evasion to 1.25× during a sandstorm. Protects against sandstorm damage.",
+    "name_vi": "Màn Cát Ẩn Mình"
+  },
+  {
+    "id": 113,
+    "name": "scrappy",
+    "display_name": "Scrappy",
+    "effect_en": "Lets the Pokémon's Normal and Fighting moves hit Ghost Pokémon.",
+    "name_vi": "Gan Lì Xuyên Ma"
+  },
+  {
+    "id": 32,
+    "name": "serene-grace",
+    "display_name": "Serene Grace",
+    "effect_en": "Doubles the chance of moves' extra effects occurring.",
+    "name_vi": "Ân Điển Nhân Đôi Hiệu Ứng"
+  },
+  {
+    "id": 292,
+    "name": "sharpness",
+    "display_name": "Sharpness",
+    "effect_en": "Powers up slicing moves.",
+    "name_vi": "Sắc Bén Trảm Kích"
+  },
+  {
+    "id": 61,
+    "name": "shed-skin",
+    "display_name": "Shed Skin",
+    "effect_en": "Has a 33% chance of curing any major status ailment after each turn.",
+    "name_vi": "Lột Xác Thanh Tẩy"
+  },
+  {
+    "id": 125,
+    "name": "sheer-force",
+    "display_name": "Sheer Force",
+    "effect_en": "Strengthens moves with extra effects to 1.3× their power, but prevents their extra effects.",
+    "name_vi": "Bạo Lực Thuần Túy"
+  },
+  {
+    "id": 75,
+    "name": "shell-armor",
+    "display_name": "Shell Armor",
+    "effect_en": "Protects against critical hits.",
+    "name_vi": "Mai Giáp Kiên Cố"
+  },
+  {
+    "id": 19,
+    "name": "shield-dust",
+    "display_name": "Shield Dust",
+    "effect_en": "Protects against incoming moves' extra effects.",
+    "name_vi": "Bụi Phấn Kháng Hiệu Ứng"
+  },
+  {
+    "id": 92,
+    "name": "skill-link",
+    "display_name": "Skill Link",
+    "effect_en": "Extends two-to-five-hit moves and Triple Kick to their full length every time.",
+    "name_vi": "Liên Hoàn Chuẩn Kỹ"
+  },
+  {
+    "id": 97,
+    "name": "sniper",
+    "display_name": "Sniper",
+    "effect_en": "Strengthens critical hits to inflict 3× damage rather than 2×.",
+    "name_vi": "Xạ Thủ Chí Mạng"
+  },
+  {
+    "id": 81,
+    "name": "snow-cloak",
+    "display_name": "Snow Cloak",
+    "effect_en": "Increases evasion to 1.25× during hail. Protects against hail damage.",
+    "name_vi": "Áo Choàng Tuyết Ẩn"
+  },
+  {
+    "id": 94,
+    "name": "solar-power",
+    "display_name": "Solar Power",
+    "effect_en": "Increases Special Attack to 1.5× but costs 1/8 max HP after each turn during strong sunlight.",
+    "name_vi": "Nhật Quang Siêu Công"
+  },
+  {
+    "id": 116,
+    "name": "solid-rock",
+    "display_name": "Solid Rock",
+    "effect_en": "Decreases damage taken from super-effective moves by 1/4.",
+    "name_vi": "Nham Thạch Kiên Cường"
+  },
+  {
+    "id": 43,
+    "name": "soundproof",
+    "display_name": "Soundproof",
+    "effect_en": "Protects against sound-based moves.",
+    "name_vi": "Cách Âm Tuyệt Đối"
+  },
+  {
+    "id": 9,
+    "name": "static",
+    "display_name": "Static",
+    "effect_en": "Has a 30% chance of paralyzing attacking Pokémon on contact.",
+    "name_vi": "Tĩnh Điện Phản Kích"
+  },
+  {
+    "id": 80,
+    "name": "steadfast",
+    "display_name": "Steadfast",
+    "effect_en": "Raises Speed one stage upon flinching.",
+    "name_vi": "Kiên Định Tăng Tốc"
+  },
+  {
+    "id": 1,
+    "name": "stench",
+    "display_name": "Stench",
+    "effect_en": "Has a 10% chance of making target Pokémon flinch with each hit.",
+    "name_vi": "Mùi Hôi Gây Choáng"
+  },
+  {
+    "id": 60,
+    "name": "sticky-hold",
+    "display_name": "Sticky Hold",
+    "effect_en": "Prevents a held item from being removed by other Pokémon.",
+    "name_vi": "Bám Dính Giữ Đồ"
+  },
+  {
+    "id": 5,
+    "name": "sturdy",
+    "display_name": "Sturdy",
+    "effect_en": "Prevents being KOed from full HP, leaving 1 HP instead. Protects against the one-hit KO moves regardless of HP.",
+    "name_vi": "Bền Bỉ Bất Tử 1 Máu"
+  },
+  {
+    "id": 105,
+    "name": "super-luck",
+    "display_name": "Super Luck",
+    "effect_en": "Raises moves' critical hit rates one stage.",
+    "name_vi": "Siêu Vận Chí Mạng"
+  },
+  {
+    "id": 68,
+    "name": "swarm",
+    "display_name": "Swarm",
+    "effect_en": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "name_vi": "Đàn Côn Trùng Cuồng Nộ"
+  },
+  {
+    "id": 33,
+    "name": "swift-swim",
+    "display_name": "Swift Swim",
+    "effect_en": "Doubles Speed during rain.",
+    "name_vi": "Bơi Siêu Tốc"
+  },
+  {
+    "id": 28,
+    "name": "synchronize",
+    "display_name": "Synchronize",
+    "effect_en": "Copies burns, paralysis, and poison received onto the Pokémon that inflicted them.",
+    "name_vi": "Đồng Bộ Trạng Thái"
+  },
+  {
+    "id": 77,
+    "name": "tangled-feet",
+    "display_name": "Tangled Feet",
+    "effect_en": "Doubles evasion when confused.",
+    "name_vi": "Bước Chân Loạng Choạng"
+  },
+  {
+    "id": 101,
+    "name": "technician",
+    "display_name": "Technician",
+    "effect_en": "Strengthens moves of 60 base power or less to 1.5× their power.",
+    "name_vi": "Kỹ Thuật Gia Tinh Nhuệ"
+  },
+  {
+    "id": 140,
+    "name": "telepathy",
+    "display_name": "Telepathy",
+    "effect_en": "Protects against friendly Pokémon's damaging moves.",
+    "name_vi": "Thần Giao Cách Cảm"
+  },
+  {
+    "id": 47,
+    "name": "thick-fat",
+    "display_name": "Thick Fat",
+    "effect_en": "Halves damage from Fire and Ice moves.",
+    "name_vi": "Mỡ Dày Kháng Nhiệt"
+  },
+  {
+    "id": 110,
+    "name": "tinted-lens",
+    "display_name": "Tinted Lens",
+    "effect_en": "Doubles damage inflicted with not-very-effective moves.",
+    "name_vi": "Kính Lọc Xuyên Kháng"
+  },
+  {
+    "id": 67,
+    "name": "torrent",
+    "display_name": "Torrent",
+    "effect_en": "Strengthens Water moves to inflict 1.5× damage at 1/3 max HP or less.",
+    "name_vi": "Thủy Triều Bộc Phát"
+  },
+  {
+    "id": 36,
+    "name": "trace",
+    "display_name": "Trace",
+    "effect_en": "Copies an opponent's ability upon entering battle.",
+    "name_vi": "Sao Chép Nội Tại"
+  },
+  {
+    "id": 109,
+    "name": "unaware",
+    "display_name": "Unaware",
+    "effect_en": "Ignores other Pokémon's stat modifiers for damage and accuracy calculation.",
+    "name_vi": "Vô Tri Phá Setup"
+  },
+  {
+    "id": 84,
+    "name": "unburden",
+    "display_name": "Unburden",
+    "effect_en": "Doubles Speed upon using or losing a held item.",
+    "name_vi": "Trút Gánh Siêu Tốc"
+  },
+  {
+    "id": 127,
+    "name": "unnerve",
+    "display_name": "Unnerve",
+    "effect_en": "Prevents opposing Pokémon from eating held Berries.",
+    "name_vi": "Áp Đảo Cấm Quả Mọng"
+  },
+  {
+    "id": 72,
+    "name": "vital-spirit",
+    "display_name": "Vital Spirit",
+    "effect_en": "Prevents sleep.",
+    "name_vi": "Tinh Thần Bất Diệt"
+  },
+  {
+    "id": 10,
+    "name": "volt-absorb",
+    "display_name": "Volt Absorb",
+    "effect_en": "Absorbs Electric moves, healing for 1/4 max HP.",
+    "name_vi": "Hấp Thụ Điện Năng"
+  },
+  {
+    "id": 11,
+    "name": "water-absorb",
+    "display_name": "Water Absorb",
+    "effect_en": "Absorbs Water moves, healing for 1/4 max HP.",
+    "name_vi": "Hấp Thụ Thủy Năng"
+  },
+  {
+    "id": 41,
+    "name": "water-veil",
+    "display_name": "Water Veil",
+    "effect_en": "Prevents burns.",
+    "name_vi": "Màn Nước Kháng Bỏng"
+  },
+  {
+    "id": 133,
+    "name": "weak-armor",
+    "display_name": "Weak Armor",
+    "effect_en": "Raises Speed and lowers Defense by one stage each upon being hit by a physical move.",
+    "name_vi": "Giáp Mỏng Đổi Tốc"
+  },
+  {
+    "id": 147,
+    "name": "wonder-skin",
+    "display_name": "Wonder Skin",
+    "effect_en": "Lowers incoming non-damaging moves' base accuracy to exactly 50%.",
+    "name_vi": "Làn Da Kỳ Diệu"
+  }
+]

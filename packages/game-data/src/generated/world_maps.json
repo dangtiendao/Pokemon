@@ -1,0 +1,7292 @@
+{
+  "zones": [
+    {
+      "id": "pallet_town",
+      "name": "Pallet Town",
+      "name_vi": "Thị Trấn Pallet",
+      "region": "kanto",
+      "chapter": 0,
+      "tier_min_level": 1,
+      "tier_max_level": 5,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "fly_unlocked_by_default": true,
+      "has_pokecenter": true,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 16,
+          "min_level": 2,
+          "max_level": 4,
+          "weight": 40,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 19,
+          "min_level": 2,
+          "max_level": 4,
+          "weight": 40,
+          "method": "grass"
+        },
+        {
+          "species_id": 129,
+          "min_level": 3,
+          "max_level": 5,
+          "weight": 25,
+          "method": "fish"
+        },
+        {
+          "species_id": 72,
+          "min_level": 5,
+          "max_level": 8,
+          "weight": 15,
+          "method": "water"
+        }
+      ],
+      "layout_seed": 101,
+      "accent_color": "#7AC74C",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "route_1",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Route 1 (Bắc)"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "cinnabar_island",
+          "target_x": 15,
+          "target_y": 0,
+          "required_bfs": "BFS-05",
+          "label": "Biển Route 21 → Đảo Cinnabar"
+        }
+      ],
+      "npcs": [
+        "npc_prof_oak",
+        "npc_mom",
+        "npc_prof_oak_battle",
+        "rival_blue_pallet_bulba",
+        "rival_blue_pallet_char",
+        "rival_blue_pallet_squirt"
+      ]
+    },
+    {
+      "id": "route_1",
+      "name": "Route 1",
+      "name_vi": "Tuyến Đường 1",
+      "region": "kanto",
+      "chapter": 0,
+      "tier_min_level": 2,
+      "tier_max_level": 5,
+      "biome": "route",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 16,
+          "min_level": 2,
+          "max_level": 5,
+          "weight": 45,
+          "method": "grass"
+        },
+        {
+          "species_id": 19,
+          "min_level": 2,
+          "max_level": 5,
+          "weight": 45,
+          "method": "grass"
+        },
+        {
+          "species_id": 43,
+          "min_level": 3,
+          "max_level": 5,
+          "weight": 10,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 102,
+      "accent_color": "#65A30D",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "pallet_town",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Pallet Town (Nam)"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "viridian_city",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Viridian City (Bắc)"
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "viridian_city",
+      "name": "Viridian City",
+      "name_vi": "Thành Phố Viridian",
+      "region": "kanto",
+      "chapter": 0,
+      "tier_min_level": 3,
+      "tier_max_level": 6,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "fly_unlocked_by_default": true,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_giovanni",
+      "obstacles": [
+        {
+          "x": 6,
+          "y": 8,
+          "bfs_id": "BFS-01",
+          "label": "Bụi cây chắn lối tắt Tây"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 60,
+          "min_level": 4,
+          "max_level": 7,
+          "weight": 35,
+          "method": "fish"
+        },
+        {
+          "species_id": 118,
+          "min_level": 4,
+          "max_level": 7,
+          "weight": 30,
+          "method": "fish"
+        },
+        {
+          "species_id": 129,
+          "min_level": 3,
+          "max_level": 6,
+          "weight": 35,
+          "method": "fish"
+        },
+        {
+          "species_id": 54,
+          "min_level": 5,
+          "max_level": 8,
+          "weight": 15,
+          "method": "water"
+        }
+      ],
+      "layout_seed": 103,
+      "accent_color": "#16A34A",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "route_1",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Route 1 (Nam)"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "route_22",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 22 (Tây)"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "viridian_forest",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Route 2 → Rừng Viridian"
+        }
+      ],
+      "npcs": [
+        "npc_officer_jenny",
+        "npc_old_man_viridian",
+        "npc_nurse_viridian",
+        "npc_mart_viridian",
+        "gym_giovanni"
+      ]
+    },
+    {
+      "id": "route_22",
+      "name": "Route 22",
+      "name_vi": "Tuyến Đường 22 (Cổng Liên Minh)",
+      "region": "kanto",
+      "chapter": 0,
+      "tier_min_level": 3,
+      "tier_max_level": 9,
+      "biome": "route",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 5,
+          "y": 4,
+          "bfs_id": "BFS-04",
+          "label": "Đỉnh Vách Gió Hú Route 23"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 56,
+          "min_level": 3,
+          "max_level": 6,
+          "weight": 35,
+          "method": "grass"
+        },
+        {
+          "species_id": 21,
+          "min_level": 3,
+          "max_level": 6,
+          "weight": 30,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 29,
+          "min_level": 3,
+          "max_level": 6,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 32,
+          "min_level": 3,
+          "max_level": 6,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 19,
+          "min_level": 3,
+          "max_level": 5,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 57,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 22,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 12,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 104,
+      "accent_color": "#84CC16",
+      "portals": [
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "viridian_city",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Viridian City (Đông)"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "victory_road",
+          "target_x": 29,
+          "target_y": 12,
+          "required_quest": "MQ-20",
+          "label": "Cổng Liên Minh → Victory Road"
+        }
+      ],
+      "npcs": [
+        "rival_blue_r22_bulba",
+        "rival_blue_r22_char",
+        "rival_blue_r22_squirt",
+        "rival_blue_league_bulba",
+        "rival_blue_league_char",
+        "rival_blue_league_squirt"
+      ]
+    },
+    {
+      "id": "viridian_forest",
+      "name": "Viridian Forest",
+      "name_vi": "Rừng Viridian",
+      "region": "kanto",
+      "chapter": 1,
+      "tier_min_level": 4,
+      "tier_max_level": 10,
+      "biome": "forest",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 20,
+      "obstacles": [
+        {
+          "x": 24,
+          "y": 10,
+          "bfs_id": "BFS-01",
+          "label": "Lối Rừng Ẩn TM39 Bullet Seed"
+        },
+        {
+          "x": 4,
+          "y": 5,
+          "bfs_id": "BFS-03",
+          "label": "Tảng Đá Rừng Nguyên Sinh Kleavor"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 10,
+          "min_level": 4,
+          "max_level": 7,
+          "weight": 30,
+          "method": "grass"
+        },
+        {
+          "species_id": 11,
+          "min_level": 5,
+          "max_level": 8,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 12,
+          "min_level": 10,
+          "max_level": 14,
+          "weight": 6,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 13,
+          "min_level": 4,
+          "max_level": 7,
+          "weight": 30,
+          "method": "grass"
+        },
+        {
+          "species_id": 14,
+          "min_level": 5,
+          "max_level": 8,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 15,
+          "min_level": 10,
+          "max_level": 14,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 25,
+          "min_level": 5,
+          "max_level": 8,
+          "weight": 12,
+          "method": "grass"
+        },
+        {
+          "species_id": 1,
+          "min_level": 7,
+          "max_level": 9,
+          "weight": 3,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 2,
+          "min_level": 16,
+          "max_level": 20,
+          "weight": 2,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 900,
+          "min_level": 60,
+          "max_level": 65,
+          "weight": 2,
+          "time_periods": [
+            "DUSK_18_20",
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 105,
+      "accent_color": "#15803D",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "viridian_city",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Route 2 → Viridian City"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "pewter_city",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Pewter City (Bắc)"
+        }
+      ],
+      "npcs": [
+        "npc_oak_aide_r2",
+        "rocket_scout_forest"
+      ]
+    },
+    {
+      "id": "pewter_city",
+      "name": "Pewter City",
+      "name_vi": "Thành Phố Pewter",
+      "region": "kanto",
+      "chapter": 1,
+      "tier_min_level": 8,
+      "tier_max_level": 14,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_brock",
+      "obstacles": [
+        {
+          "x": 24,
+          "y": 5,
+          "bfs_id": "BFS-01",
+          "label": "Cửa Phụ Bảo Tàng Khoa Học Pewter"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 16,
+          "min_level": 6,
+          "max_level": 9,
+          "weight": 30,
+          "method": "grass"
+        },
+        {
+          "species_id": 17,
+          "min_level": 12,
+          "max_level": 16,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 39,
+          "min_level": 6,
+          "max_level": 9,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 23,
+          "min_level": 7,
+          "max_level": 10,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 27,
+          "min_level": 7,
+          "max_level": 10,
+          "weight": 20,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 106,
+      "accent_color": "#B6A136",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "viridian_forest",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Rừng Viridian (Nam)"
+        },
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "mt_moon",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 3 → Hang Mt. Moon"
+        }
+      ],
+      "npcs": [
+        "npc_museum_curator",
+        "npc_nurse_pewter",
+        "npc_mart_pewter",
+        "gym_brock"
+      ]
+    },
+    {
+      "id": "mt_moon",
+      "name": "Mt. Moon",
+      "name_vi": "Núi Trăng Mt. Moon",
+      "region": "kanto",
+      "chapter": 2,
+      "tier_min_level": 9,
+      "tier_max_level": 16,
+      "biome": "cave",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 4,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 14,
+          "y": 8,
+          "bfs_id": "BFS-03",
+          "label": "Tảng Đá Nứt Khai Quật Hóa Thạch"
+        },
+        {
+          "x": 22,
+          "y": 18,
+          "bfs_id": "BFS-06",
+          "label": "Tảng Đá Lớn Hố Thiên Thạch Crater Core"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 41,
+          "min_level": 8,
+          "max_level": 12,
+          "weight": 35,
+          "method": "cave"
+        },
+        {
+          "species_id": 74,
+          "min_level": 8,
+          "max_level": 12,
+          "weight": 30,
+          "method": "cave"
+        },
+        {
+          "species_id": 46,
+          "min_level": 9,
+          "max_level": 13,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 35,
+          "min_level": 9,
+          "max_level": 13,
+          "weight": 12,
+          "time_periods": [
+            "DUSK_18_20",
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 36,
+          "min_level": 30,
+          "max_level": 36,
+          "weight": 4,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 4,
+          "min_level": 10,
+          "max_level": 13,
+          "weight": 3,
+          "weathers": [
+            "sun"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 5,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 2,
+          "weathers": [
+            "sun"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 138,
+          "min_level": 25,
+          "max_level": 30,
+          "weight": 3,
+          "method": "cave"
+        },
+        {
+          "species_id": 140,
+          "min_level": 25,
+          "max_level": 30,
+          "weight": 3,
+          "method": "cave"
+        },
+        {
+          "species_id": 142,
+          "min_level": 35,
+          "max_level": 42,
+          "weight": 2,
+          "method": "cave"
+        },
+        {
+          "species_id": 376,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 2,
+          "weathers": [
+            "snow"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 979,
+          "min_level": 60,
+          "max_level": 66,
+          "weight": 2,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 107,
+      "accent_color": "#64748B",
+      "portals": [
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "pewter_city",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 3 → Pewter City"
+        },
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "cerulean_city",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 4 → Cerulean City"
+        }
+      ],
+      "npcs": [
+        "npc_archaeologist",
+        "npc_super_nerd_miguel",
+        "rocket_proton"
+      ]
+    },
+    {
+      "id": "cerulean_city",
+      "name": "Cerulean City",
+      "name_vi": "Thành Phố Cerulean",
+      "region": "kanto",
+      "chapter": 2,
+      "tier_min_level": 14,
+      "tier_max_level": 21,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_misty",
+      "obstacles": [
+        {
+          "x": 4,
+          "y": 3,
+          "bfs_id": "BFS-05",
+          "label": "Mặt Sông Dẫn Vào Hang Cerulean"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 120,
+          "min_level": 14,
+          "max_level": 18,
+          "weight": 25,
+          "method": "water"
+        },
+        {
+          "species_id": 98,
+          "min_level": 13,
+          "max_level": 17,
+          "weight": 25,
+          "method": "fish"
+        },
+        {
+          "species_id": 118,
+          "min_level": 12,
+          "max_level": 16,
+          "weight": 25,
+          "method": "fish"
+        },
+        {
+          "species_id": 7,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 3,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 8,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 2,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 52,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 50,
+          "min_level": 14,
+          "max_level": 19,
+          "weight": 18,
+          "method": "cave"
+        },
+        {
+          "species_id": 51,
+          "min_level": 26,
+          "max_level": 31,
+          "weight": 6,
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 108,
+      "accent_color": "#6390F0",
+      "portals": [
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "mt_moon",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 4 → Hang Mt. Moon"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "route_24_25",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Cầu Nugget (Route 24–25)"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "vermilion_city",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Đường Hầm Route 5–6 → Vermilion"
+        },
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "rock_tunnel",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 9 → Rock Tunnel"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "target_zone": "cerulean_cave",
+          "target_x": 15,
+          "target_y": 23,
+          "required_bfs": "BFS-05",
+          "required_quest": "MQ-29",
+          "label": "Hang Tối Cerulean Cave"
+        }
+      ],
+      "npcs": [
+        "npc_magikarp_salesman",
+        "npc_trade_collector",
+        "npc_cave_guard",
+        "npc_nurse_cerulean",
+        "npc_mart_cerulean",
+        "gym_misty"
+      ]
+    },
+    {
+      "id": "route_24_25",
+      "name": "Route 24 & 25 (Nugget Bridge)",
+      "name_vi": "Cầu Nugget & Mũi Biển Cerulean",
+      "region": "kanto",
+      "chapter": 2,
+      "tier_min_level": 12,
+      "tier_max_level": 19,
+      "biome": "route",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 18,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 63,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 18,
+          "method": "grass"
+        },
+        {
+          "species_id": 43,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 69,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 16,
+          "min_level": 12,
+          "max_level": 15,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 17,
+          "min_level": 16,
+          "max_level": 19,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 10,
+          "min_level": 11,
+          "max_level": 14,
+          "weight": 12,
+          "method": "grass"
+        },
+        {
+          "species_id": 13,
+          "min_level": 11,
+          "max_level": 14,
+          "weight": 12,
+          "method": "grass"
+        },
+        {
+          "species_id": 121,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 5,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 186,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 3,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 658,
+          "min_level": 56,
+          "max_level": 62,
+          "weight": 2,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        }
+      ],
+      "layout_seed": 109,
+      "accent_color": "#38BDF8",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "cerulean_city",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Cerulean City (Nam)"
+        }
+      ],
+      "npcs": [
+        "npc_bill",
+        "rival_blue_cerulean_bulba",
+        "rival_blue_cerulean_char",
+        "rival_blue_cerulean_squirt"
+      ]
+    },
+    {
+      "id": "vermilion_city",
+      "name": "Vermilion City",
+      "name_vi": "Cảng Thành Phố Vermilion",
+      "region": "kanto",
+      "chapter": 3,
+      "tier_min_level": 17,
+      "tier_max_level": 24,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_surge",
+      "obstacles": [
+        {
+          "x": 10,
+          "y": 16,
+          "bfs_id": "BFS-01",
+          "label": "Cây Gai Chắn Lối Vào Vermilion Gym"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 96,
+          "min_level": 15,
+          "max_level": 19,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 23,
+          "min_level": 14,
+          "max_level": 18,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 27,
+          "min_level": 14,
+          "max_level": 18,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 90,
+          "min_level": 15,
+          "max_level": 20,
+          "weight": 20,
+          "method": "fish"
+        },
+        {
+          "species_id": 98,
+          "min_level": 15,
+          "max_level": 20,
+          "weight": 20,
+          "method": "fish"
+        },
+        {
+          "species_id": 99,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 6,
+          "method": "fish"
+        },
+        {
+          "species_id": 83,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 8,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 110,
+      "accent_color": "#F7D02C",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "cerulean_city",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Đường Hầm Route 5–6 → Cerulean"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "ss_anne",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Cầu Cảng → Du Thuyền S.S. Anne"
+        },
+        {
+          "x": 8,
+          "y": 0,
+          "target_zone": "saffron_city",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Trạm Route 6 → Saffron City"
+        },
+        {
+          "x": 26,
+          "y": 22,
+          "target_zone": "sevii_islands",
+          "target_x": 15,
+          "target_y": 23,
+          "required_quest": "MQ-24",
+          "label": "Phà Seagallop → Quần Đảo Sevii"
+        },
+        {
+          "x": 28,
+          "y": 22,
+          "target_zone": "faraway_island",
+          "target_x": 15,
+          "target_y": 23,
+          "required_quest": "RQ-08",
+          "label": "Tàu Biển Cổ → Faraway Island"
+        }
+      ],
+      "npcs": [
+        "npc_fishing_guru",
+        "npc_fanclub_chairman",
+        "npc_harbor_sailor",
+        "npc_nurse_vermilion",
+        "npc_mart_vermilion",
+        "gym_surge"
+      ]
+    },
+    {
+      "id": "ss_anne",
+      "name": "S.S. Anne",
+      "name_vi": "Du Thuyền S.S. Anne",
+      "region": "kanto",
+      "chapter": 3,
+      "tier_min_level": 16,
+      "tier_max_level": 22,
+      "biome": "indoor",
+      "width": 28,
+      "height": 20,
+      "spawn_x": 14,
+      "spawn_y": 3,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 52,
+          "min_level": 16,
+          "max_level": 20,
+          "weight": 35,
+          "method": "grass"
+        },
+        {
+          "species_id": 20,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 30,
+          "method": "grass"
+        },
+        {
+          "species_id": 66,
+          "min_level": 16,
+          "max_level": 20,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 72,
+          "min_level": 16,
+          "max_level": 20,
+          "weight": 20,
+          "method": "water"
+        }
+      ],
+      "layout_seed": 111,
+      "accent_color": "#0EA5E9",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "vermilion_city",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Rời S.S. Anne → Cảng Vermilion"
+        }
+      ],
+      "npcs": [
+        "npc_captain_anne",
+        "rival_blue_ssanne_bulba",
+        "rival_blue_ssanne_char",
+        "rival_blue_ssanne_squirt"
+      ]
+    },
+    {
+      "id": "rock_tunnel",
+      "name": "Rock Tunnel",
+      "name_vi": "Đường Hầm Đá Rock Tunnel",
+      "region": "kanto",
+      "chapter": 4,
+      "tier_min_level": 18,
+      "tier_max_level": 26,
+      "biome": "cave",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 4,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 10,
+          "y": 10,
+          "bfs_id": "BFS-02",
+          "label": "Khoang Hầm Tối Đen Cần Flash"
+        },
+        {
+          "x": 18,
+          "y": 14,
+          "bfs_id": "BFS-03",
+          "label": "Tảng Đá Nứt Rương TM40 Rock Slide"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 74,
+          "min_level": 18,
+          "max_level": 23,
+          "weight": 25,
+          "method": "cave"
+        },
+        {
+          "species_id": 75,
+          "min_level": 24,
+          "max_level": 28,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 95,
+          "min_level": 19,
+          "max_level": 25,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 66,
+          "min_level": 18,
+          "max_level": 23,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 67,
+          "min_level": 25,
+          "max_level": 29,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 41,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 42,
+          "min_level": 24,
+          "max_level": 28,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 100,
+          "min_level": 18,
+          "max_level": 22,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 208,
+          "min_level": 48,
+          "max_level": 54,
+          "weight": 3,
+          "weathers": [
+            "sandstorm"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 112,
+      "accent_color": "#78716C",
+      "portals": [
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "cerulean_city",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 9 → Cerulean City"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "lavender_town",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Route 10 → Lavender Town"
+        },
+        {
+          "x": 29,
+          "y": 6,
+          "target_zone": "power_plant",
+          "target_x": 0,
+          "target_y": 12,
+          "required_bfs": "BFS-05",
+          "label": "Sông Route 10 → Power Plant"
+        }
+      ],
+      "npcs": [
+        "npc_rock_tunnel_guide"
+      ]
+    },
+    {
+      "id": "lavender_town",
+      "name": "Lavender Town",
+      "name_vi": "Thị Trấn Lavender",
+      "region": "kanto",
+      "chapter": 4,
+      "tier_min_level": 22,
+      "tier_max_level": 28,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 37,
+          "min_level": 20,
+          "max_level": 25,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 58,
+          "min_level": 20,
+          "max_level": 25,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 92,
+          "min_level": 21,
+          "max_level": 26,
+          "weight": 25,
+          "time_periods": [
+            "DUSK_18_20",
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 97,
+          "min_level": 26,
+          "max_level": 30,
+          "weight": 15,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 197,
+          "min_level": 50,
+          "max_level": 56,
+          "weight": 3,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "weathers": [
+            "heavy_fog"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 113,
+      "accent_color": "#735797",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "rock_tunnel",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Route 10 → Rock Tunnel"
+        },
+        {
+          "x": 24,
+          "y": 6,
+          "target_zone": "pokemon_tower",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Vào Tháp Ma Pokémon Tower"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "saffron_city",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 8 → Saffron City"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "fuchsia_city",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Cầu Yên Tĩnh Route 12–15 → Fuchsia"
+        }
+      ],
+      "npcs": [
+        "npc_mr_fuji",
+        "npc_nurse_lavender",
+        "npc_mart_lavender"
+      ]
+    },
+    {
+      "id": "pokemon_tower",
+      "name": "Pokémon Tower",
+      "name_vi": "Tháp Ma Pokémon Tower",
+      "region": "kanto",
+      "chapter": 5,
+      "tier_min_level": 22,
+      "tier_max_level": 32,
+      "biome": "indoor",
+      "width": 26,
+      "height": 24,
+      "spawn_x": 13,
+      "spawn_y": 20,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 92,
+          "min_level": 20,
+          "max_level": 26,
+          "weight": 40,
+          "method": "cave"
+        },
+        {
+          "species_id": 93,
+          "min_level": 25,
+          "max_level": 31,
+          "weight": 25,
+          "method": "cave"
+        },
+        {
+          "species_id": 94,
+          "min_level": 38,
+          "max_level": 45,
+          "weight": 5,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 104,
+          "min_level": 21,
+          "max_level": 26,
+          "weight": 25,
+          "method": "cave"
+        },
+        {
+          "species_id": 105,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 778,
+          "min_level": 52,
+          "max_level": 60,
+          "weight": 4,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 114,
+      "accent_color": "#581C87",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "lavender_town",
+          "target_x": 24,
+          "target_y": 6,
+          "label": "Rời Pokémon Tower → Lavender"
+        }
+      ],
+      "npcs": [
+        "npc_tower_medium",
+        "rocket_ariana",
+        "rival_blue_tower_bulba",
+        "rival_blue_tower_char",
+        "rival_blue_tower_squirt"
+      ]
+    },
+    {
+      "id": "celadon_city",
+      "name": "Celadon City",
+      "name_vi": "Đô Thị Celadon",
+      "region": "kanto",
+      "chapter": 4,
+      "tier_min_level": 24,
+      "tier_max_level": 31,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 12,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_erika",
+      "obstacles": [
+        {
+          "x": 10,
+          "y": 18,
+          "bfs_id": "BFS-01",
+          "label": "Cây Gai Chắn Lối Vào Celadon Gym"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 44,
+          "min_level": 24,
+          "max_level": 29,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 70,
+          "min_level": 24,
+          "max_level": 29,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 88,
+          "min_level": 22,
+          "max_level": 27,
+          "weight": 20,
+          "method": "water"
+        },
+        {
+          "species_id": 109,
+          "min_level": 22,
+          "max_level": 27,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 133,
+          "min_level": 25,
+          "max_level": 28,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 134,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 3,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 135,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 3,
+          "method": "grass"
+        },
+        {
+          "species_id": 136,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 3,
+          "weathers": [
+            "sun"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 137,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 4,
+          "method": "grass"
+        },
+        {
+          "species_id": 233,
+          "min_level": 45,
+          "max_level": 52,
+          "weight": 2,
+          "method": "grass"
+        },
+        {
+          "species_id": 474,
+          "min_level": 55,
+          "max_level": 62,
+          "weight": 2,
+          "method": "grass"
+        },
+        {
+          "species_id": 143,
+          "min_level": 30,
+          "max_level": 35,
+          "weight": 4,
+          "method": "grass"
+        },
+        {
+          "species_id": 84,
+          "min_level": 22,
+          "max_level": 27,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 85,
+          "min_level": 31,
+          "max_level": 36,
+          "weight": 8,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 115,
+      "accent_color": "#7AC74C",
+      "portals": [
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "saffron_city",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 7 → Saffron City"
+        },
+        {
+          "x": 22,
+          "y": 16,
+          "target_zone": "rocket_hideout",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Sào Huyệt Ngầm Game Corner"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "fuchsia_city",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Đường Xe Đạp Route 16–18 → Fuchsia"
+        }
+      ],
+      "npcs": [
+        "npc_looker",
+        "npc_eevee_researcher",
+        "npc_prof_elm",
+        "npc_move_tutor_celadon",
+        "npc_nurse_celadon",
+        "npc_mart_celadon",
+        "gym_erika"
+      ]
+    },
+    {
+      "id": "rocket_hideout",
+      "name": "Rocket Hideout",
+      "name_vi": "Sào Huyệt Ngầm Team Rocket",
+      "region": "kanto",
+      "chapter": 4,
+      "tier_min_level": 22,
+      "tier_max_level": 30,
+      "biome": "indoor",
+      "width": 28,
+      "height": 22,
+      "spawn_x": 14,
+      "spawn_y": 3,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 24,
+          "min_level": 24,
+          "max_level": 29,
+          "weight": 25,
+          "method": "cave"
+        },
+        {
+          "species_id": 28,
+          "min_level": 24,
+          "max_level": 29,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 53,
+          "min_level": 26,
+          "max_level": 30,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 88,
+          "min_level": 22,
+          "max_level": 27,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 109,
+          "min_level": 22,
+          "max_level": 27,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 169,
+          "min_level": 46,
+          "max_level": 54,
+          "weight": 4,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 116,
+      "accent_color": "#3F3F46",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "celadon_city",
+          "target_x": 22,
+          "target_y": 16,
+          "label": "Rời Rocket Hideout → Celadon"
+        }
+      ],
+      "npcs": [
+        "rocket_petrel",
+        "rocket_giovanni_hideout"
+      ]
+    },
+    {
+      "id": "fuchsia_city",
+      "name": "Fuchsia City",
+      "name_vi": "Thành Phố Fuchsia",
+      "region": "kanto",
+      "chapter": 5,
+      "tier_min_level": 32,
+      "tier_max_level": 43,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_koga",
+      "obstacles": [
+        {
+          "x": 15,
+          "y": 21,
+          "bfs_id": "BFS-05",
+          "label": "Bến Bãi Route 19 Lướt Sóng Ra Biển"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 48,
+          "min_level": 26,
+          "max_level": 31,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 49,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 89,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 110,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 114,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 119,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 15,
+          "method": "fish"
+        },
+        {
+          "species_id": 132,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 465,
+          "min_level": 50,
+          "max_level": 56,
+          "weight": 3,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 117,
+      "accent_color": "#A33EA1",
+      "portals": [
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "lavender_town",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Route 12–15 → Lavender Town"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "celadon_city",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Đường Xe Đạp → Celadon City"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "safari_zone",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Cổng Khu Bảo Tồn Safari Zone"
+        },
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "seafoam_islands",
+          "target_x": 29,
+          "target_y": 12,
+          "required_bfs": "BFS-05",
+          "label": "Eo Biển Route 19–20 → Seafoam Islands"
+        }
+      ],
+      "npcs": [
+        "npc_safari_warden",
+        "npc_nurse_fuchsia",
+        "npc_mart_fuchsia",
+        "gym_koga"
+      ]
+    },
+    {
+      "id": "safari_zone",
+      "name": "Safari Zone",
+      "name_vi": "Khu Bảo Tồn Safari Zone",
+      "region": "kanto",
+      "chapter": 5,
+      "tier_min_level": 25,
+      "tier_max_level": 38,
+      "biome": "forest",
+      "width": 32,
+      "height": 26,
+      "spawn_x": 16,
+      "spawn_y": 23,
+      "obstacles": [
+        {
+          "x": 6,
+          "y": 12,
+          "bfs_id": "BFS-05",
+          "label": "Đầm Lầy Tây Safari TM46 Poison Jab"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 30,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 18,
+          "method": "grass"
+        },
+        {
+          "species_id": 33,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 18,
+          "method": "grass"
+        },
+        {
+          "species_id": 31,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 34,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 45,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 47,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 71,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 102,
+          "min_level": 25,
+          "max_level": 30,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 103,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 111,
+          "min_level": 26,
+          "max_level": 32,
+          "weight": 18,
+          "method": "grass"
+        },
+        {
+          "species_id": 113,
+          "min_level": 28,
+          "max_level": 34,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 115,
+          "min_level": 28,
+          "max_level": 35,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 123,
+          "min_level": 28,
+          "max_level": 35,
+          "weight": 8,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 127,
+          "min_level": 28,
+          "max_level": 35,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 128,
+          "min_level": 28,
+          "max_level": 35,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 147,
+          "min_level": 24,
+          "max_level": 30,
+          "weight": 10,
+          "method": "fish"
+        },
+        {
+          "species_id": 148,
+          "min_level": 35,
+          "max_level": 42,
+          "weight": 4,
+          "method": "fish"
+        },
+        {
+          "species_id": 3,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 2,
+          "weathers": [
+            "sun"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 182,
+          "min_level": 45,
+          "max_level": 52,
+          "weight": 4,
+          "weathers": [
+            "sun"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 242,
+          "min_level": 50,
+          "max_level": 56,
+          "weight": 3,
+          "method": "grass"
+        },
+        {
+          "species_id": 470,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 3,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 118,
+      "accent_color": "#4D7C0F",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "fuchsia_city",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Rời Safari Zone → Fuchsia City"
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "saffron_city",
+      "name": "Saffron City",
+      "name_vi": "Đô Thị Saffron",
+      "region": "kanto",
+      "chapter": 6,
+      "tier_min_level": 35,
+      "tier_max_level": 43,
+      "biome": "town",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_sabrina",
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 64,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 65,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 122,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 15,
+          "method": "grass"
+        },
+        {
+          "species_id": 40,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 12,
+          "method": "grass"
+        },
+        {
+          "species_id": 106,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 107,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 108,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 196,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 4,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 282,
+          "min_level": 52,
+          "max_level": 58,
+          "weight": 4,
+          "method": "grass"
+        },
+        {
+          "species_id": 448,
+          "min_level": 52,
+          "max_level": 58,
+          "weight": 4,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 700,
+          "min_level": 50,
+          "max_level": 56,
+          "weight": 4,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 119,
+      "accent_color": "#F95587",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "vermilion_city",
+          "target_x": 8,
+          "target_y": 0,
+          "label": "Trạm Route 6 → Vermilion City"
+        },
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "lavender_town",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 8 → Lavender Town"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "celadon_city",
+          "target_x": 29,
+          "target_y": 12,
+          "label": "Route 7 → Celadon City"
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "target_zone": "silph_co",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Tòa Nhà Tập Đoàn Silph Co."
+        }
+      ],
+      "npcs": [
+        "npc_saffron_guard",
+        "npc_nurse_saffron",
+        "npc_mart_saffron",
+        "npc_karate_master",
+        "gym_sabrina"
+      ]
+    },
+    {
+      "id": "silph_co",
+      "name": "Silph Co.",
+      "name_vi": "Tập Đoàn Silph Co. (1F–11F)",
+      "region": "kanto",
+      "chapter": 6,
+      "tier_min_level": 32,
+      "tier_max_level": 42,
+      "biome": "indoor",
+      "width": 28,
+      "height": 24,
+      "spawn_x": 14,
+      "spawn_y": 20,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 81,
+          "min_level": 30,
+          "max_level": 36,
+          "weight": 25,
+          "method": "cave"
+        },
+        {
+          "species_id": 82,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 100,
+          "min_level": 30,
+          "max_level": 36,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 101,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 137,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 212,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 4,
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 120,
+      "accent_color": "#6366F1",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "saffron_city",
+          "target_x": 15,
+          "target_y": 10,
+          "label": "Rời Silph Co. → Saffron City"
+        }
+      ],
+      "npcs": [
+        "npc_silph_president",
+        "npc_silph_lapras_staff",
+        "rocket_archer_silph",
+        "rocket_giovanni_silph",
+        "rival_blue_silph_bulba",
+        "rival_blue_silph_char",
+        "rival_blue_silph_squirt"
+      ]
+    },
+    {
+      "id": "seafoam_islands",
+      "name": "Seafoam Islands",
+      "name_vi": "Quần Đảo Băng Seafoam",
+      "region": "kanto",
+      "chapter": 7,
+      "tier_min_level": 34,
+      "tier_max_level": 50,
+      "biome": "ice",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 24,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 15,
+          "y": 12,
+          "bfs_id": "BFS-06",
+          "label": "Tảng Đá Chặn Dòng Nước Ngầm B4F"
+        },
+        {
+          "x": 8,
+          "y": 18,
+          "bfs_id": "BFS-02",
+          "label": "Khoang Băng Tối Seafoam B2F"
+        },
+        {
+          "x": 20,
+          "y": 18,
+          "bfs_id": "BFS-08",
+          "label": "Rãnh Đáy Biển TM49 Icy Wind"
+        },
+        {
+          "x": 12,
+          "y": 6,
+          "bfs_id": "BFS-05",
+          "label": "Hồ Băng Dẫn Tới Bệ Đá Articuno"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 86,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 25,
+          "method": "water"
+        },
+        {
+          "species_id": 87,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 15,
+          "method": "water"
+        },
+        {
+          "species_id": 79,
+          "min_level": 32,
+          "max_level": 38,
+          "weight": 20,
+          "method": "water"
+        },
+        {
+          "species_id": 80,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 12,
+          "method": "water"
+        },
+        {
+          "species_id": 55,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 15,
+          "method": "water"
+        },
+        {
+          "species_id": 91,
+          "min_level": 38,
+          "max_level": 45,
+          "weight": 10,
+          "method": "water"
+        },
+        {
+          "species_id": 124,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 131,
+          "min_level": 40,
+          "max_level": 48,
+          "weight": 6,
+          "method": "water"
+        },
+        {
+          "species_id": 9,
+          "min_level": 44,
+          "max_level": 50,
+          "weight": 2,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 471,
+          "min_level": 52,
+          "max_level": 58,
+          "weight": 4,
+          "weathers": [
+            "snow"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 144,
+          "min_level": 50,
+          "max_level": 50,
+          "weight": 1,
+          "weathers": [
+            "snow"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 121,
+      "accent_color": "#96D9D6",
+      "portals": [
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "fuchsia_city",
+          "target_x": 15,
+          "target_y": 23,
+          "required_bfs": "BFS-05",
+          "label": "Route 19 → Fuchsia City"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "cinnabar_island",
+          "target_x": 29,
+          "target_y": 12,
+          "required_bfs": "BFS-05",
+          "label": "Route 20 Tây → Đảo Cinnabar"
+        }
+      ],
+      "npcs": [
+        "npc_seafoam_researcher",
+        "legendary_articuno"
+      ]
+    },
+    {
+      "id": "cinnabar_island",
+      "name": "Cinnabar Island",
+      "name_vi": "Đảo Núi Lửa Cinnabar",
+      "region": "kanto",
+      "chapter": 7,
+      "tier_min_level": 38,
+      "tier_max_level": 48,
+      "biome": "volcano",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 14,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "gym_id": "gym_blaine",
+      "obstacles": [
+        {
+          "x": 24,
+          "y": 18,
+          "bfs_id": "BFS-05",
+          "label": "Eo Biển Núi Lửa Route 20"
+        },
+        {
+          "x": 6,
+          "y": 18,
+          "bfs_id": "BFS-08",
+          "label": "Đền Đá Ngầm Đáy Biển Cinnabar"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 73,
+          "min_level": 35,
+          "max_level": 42,
+          "weight": 20,
+          "method": "water"
+        },
+        {
+          "species_id": 116,
+          "min_level": 30,
+          "max_level": 36,
+          "weight": 20,
+          "method": "fish"
+        },
+        {
+          "species_id": 117,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 12,
+          "method": "fish"
+        },
+        {
+          "species_id": 139,
+          "min_level": 40,
+          "max_level": 46,
+          "weight": 6,
+          "method": "water"
+        },
+        {
+          "species_id": 141,
+          "min_level": 40,
+          "max_level": 46,
+          "weight": 6,
+          "method": "water"
+        },
+        {
+          "species_id": 77,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 18,
+          "method": "grass"
+        },
+        {
+          "species_id": 78,
+          "min_level": 40,
+          "max_level": 46,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 126,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 467,
+          "min_level": 52,
+          "max_level": 58,
+          "weight": 3,
+          "weathers": [
+            "sun"
+          ],
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 122,
+      "accent_color": "#EE8130",
+      "portals": [
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "pallet_town",
+          "target_x": 15,
+          "target_y": 23,
+          "required_bfs": "BFS-05",
+          "label": "Biển Route 21 → Pallet Town"
+        },
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "seafoam_islands",
+          "target_x": 0,
+          "target_y": 12,
+          "required_bfs": "BFS-05",
+          "label": "Route 20 Đông → Seafoam Islands"
+        },
+        {
+          "x": 8,
+          "y": 6,
+          "target_zone": "pokemon_mansion",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Dinh Thự Pokémon Mansion"
+        }
+      ],
+      "npcs": [
+        "npc_fossil_scientist",
+        "npc_nurse_cinnabar",
+        "npc_mart_cinnabar",
+        "gym_blaine"
+      ]
+    },
+    {
+      "id": "pokemon_mansion",
+      "name": "Pokémon Mansion",
+      "name_vi": "Dinh Thự Pokémon Cinnabar",
+      "region": "kanto",
+      "chapter": 7,
+      "tier_min_level": 35,
+      "tier_max_level": 46,
+      "biome": "indoor",
+      "width": 28,
+      "height": 24,
+      "spawn_x": 14,
+      "spawn_y": 20,
+      "obstacles": [
+        {
+          "x": 10,
+          "y": 12,
+          "bfs_id": "BFS-06",
+          "label": "Tượng Đá Đẩy Mở Tầng Hầm B1F"
+        },
+        {
+          "x": 18,
+          "y": 12,
+          "bfs_id": "BFS-03",
+          "label": "Tường Đổ Rương TM50 Heat Wave"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 38,
+          "min_level": 38,
+          "max_level": 45,
+          "weight": 14,
+          "method": "cave"
+        },
+        {
+          "species_id": 59,
+          "min_level": 38,
+          "max_level": 45,
+          "weight": 14,
+          "method": "cave"
+        },
+        {
+          "species_id": 88,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 89,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 109,
+          "min_level": 34,
+          "max_level": 40,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 110,
+          "min_level": 38,
+          "max_level": 44,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 132,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 6,
+          "min_level": 45,
+          "max_level": 52,
+          "weight": 2,
+          "weathers": [
+            "sun"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 123,
+      "accent_color": "#DC2626",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "cinnabar_island",
+          "target_x": 8,
+          "target_y": 6,
+          "label": "Rời Pokémon Mansion → Cinnabar"
+        }
+      ],
+      "npcs": [
+        "npc_cinnabar_historian"
+      ]
+    },
+    {
+      "id": "power_plant",
+      "name": "Power Plant",
+      "name_vi": "Nhà Máy Điện Bỏ Hoang",
+      "region": "kanto",
+      "chapter": 8,
+      "tier_min_level": 38,
+      "tier_max_level": 52,
+      "biome": "indoor",
+      "width": 28,
+      "height": 24,
+      "spawn_x": 4,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 16,
+          "y": 12,
+          "bfs_id": "BFS-02",
+          "label": "Hầm Tối Lõi Từ Trường Sub-Core"
+        },
+        {
+          "x": 6,
+          "y": 18,
+          "bfs_id": "BFS-05",
+          "label": "Kênh Nước Làm Mát Lò Phản Ứng"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 25,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 26,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 10,
+          "method": "cave"
+        },
+        {
+          "species_id": 81,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 82,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 100,
+          "min_level": 36,
+          "max_level": 42,
+          "weight": 20,
+          "method": "cave"
+        },
+        {
+          "species_id": 101,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 125,
+          "min_level": 42,
+          "max_level": 48,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 462,
+          "min_level": 54,
+          "max_level": 60,
+          "weight": 4,
+          "method": "cave"
+        },
+        {
+          "species_id": 466,
+          "min_level": 54,
+          "max_level": 60,
+          "weight": 4,
+          "method": "cave"
+        },
+        {
+          "species_id": 145,
+          "min_level": 50,
+          "max_level": 50,
+          "weight": 1,
+          "weathers": [
+            "rain"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 124,
+      "accent_color": "#EAB308",
+      "portals": [
+        {
+          "x": 0,
+          "y": 12,
+          "target_zone": "rock_tunnel",
+          "target_x": 29,
+          "target_y": 6,
+          "required_bfs": "BFS-05",
+          "label": "Sông Route 10 → Rock Tunnel"
+        }
+      ],
+      "npcs": [
+        "npc_power_engineer",
+        "legendary_zapdos"
+      ]
+    },
+    {
+      "id": "victory_road",
+      "name": "Victory Road",
+      "name_vi": "Con Đường Chiến Thắng Victory Road",
+      "region": "kanto",
+      "chapter": 9,
+      "tier_min_level": 44,
+      "tier_max_level": 56,
+      "biome": "cave",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 24,
+      "spawn_y": 12,
+      "obstacles": [
+        {
+          "x": 14,
+          "y": 14,
+          "bfs_id": "BFS-06",
+          "label": "Công Tắc Đá Khổng Lồ Victory Road 2F"
+        },
+        {
+          "x": 10,
+          "y": 8,
+          "bfs_id": "BFS-03",
+          "label": "Vách Đá Nứt Lối Tắt"
+        },
+        {
+          "x": 20,
+          "y": 6,
+          "bfs_id": "BFS-07",
+          "label": "Thác Ngầm Dẫn Tới Động Rồng 3F"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 68,
+          "min_level": 46,
+          "max_level": 54,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 76,
+          "min_level": 46,
+          "max_level": 54,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 95,
+          "min_level": 44,
+          "max_level": 52,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 112,
+          "min_level": 46,
+          "max_level": 54,
+          "weight": 15,
+          "method": "cave"
+        },
+        {
+          "species_id": 61,
+          "min_level": 44,
+          "max_level": 50,
+          "weight": 12,
+          "method": "water"
+        },
+        {
+          "species_id": 62,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 8,
+          "method": "water"
+        },
+        {
+          "species_id": 18,
+          "min_level": 46,
+          "max_level": 54,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 130,
+          "min_level": 48,
+          "max_level": 55,
+          "weight": 10,
+          "method": "water"
+        },
+        {
+          "species_id": 464,
+          "min_level": 56,
+          "max_level": 62,
+          "weight": 4,
+          "weathers": [
+            "sandstorm"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 445,
+          "min_level": 58,
+          "max_level": 64,
+          "weight": 3,
+          "weathers": [
+            "sandstorm"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 248,
+          "min_level": 58,
+          "max_level": 64,
+          "weight": 3,
+          "weathers": [
+            "sandstorm"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 125,
+      "accent_color": "#A16207",
+      "portals": [
+        {
+          "x": 29,
+          "y": 12,
+          "target_zone": "route_22",
+          "target_x": 0,
+          "target_y": 12,
+          "label": "Route 22"
+        },
+        {
+          "x": 15,
+          "y": 0,
+          "target_zone": "indigo_plateau",
+          "target_x": 15,
+          "target_y": 23,
+          "label": "Cao Nguyên Liên Minh Indigo Plateau"
+        }
+      ],
+      "npcs": [
+        "npc_league_inspector"
+      ]
+    },
+    {
+      "id": "indigo_plateau",
+      "name": "Indigo Plateau",
+      "name_vi": "Cao Nguyên Liên Minh Indigo",
+      "region": "kanto",
+      "chapter": 9,
+      "tier_min_level": 51,
+      "tier_max_level": 65,
+      "biome": "league",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 18,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "obstacles": [
+        {
+          "x": 24,
+          "y": 4,
+          "bfs_id": "BFS-04",
+          "label": "Sân Đáp Bay Đỉnh Indigo & Battle Tower"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 149,
+          "min_level": 58,
+          "max_level": 65,
+          "weight": 5,
+          "method": "grass"
+        },
+        {
+          "species_id": 131,
+          "min_level": 54,
+          "max_level": 60,
+          "weight": 8,
+          "method": "water"
+        },
+        {
+          "species_id": 143,
+          "min_level": 55,
+          "max_level": 62,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 18,
+          "min_level": 52,
+          "max_level": 58,
+          "weight": 15,
+          "method": "grass"
+        }
+      ],
+      "layout_seed": 126,
+      "accent_color": "#4338CA",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "victory_road",
+          "target_x": 15,
+          "target_y": 0,
+          "label": "Quay lại Victory Road"
+        }
+      ],
+      "npcs": [
+        "npc_league_referee",
+        "npc_move_tutor_indigo",
+        "npc_nurse_indigo",
+        "npc_mart_indigo",
+        "e4_lorelei",
+        "e4_bruno",
+        "e4_agatha",
+        "e4_lance",
+        "champion_blue_bulba",
+        "champion_blue_char",
+        "champion_blue_squirt"
+      ]
+    },
+    {
+      "id": "sevii_islands",
+      "name": "Sevii Islands (Islands 1–7)",
+      "name_vi": "Quần Đảo Sevii (7 Hòn Đảo)",
+      "region": "sevii",
+      "chapter": 10,
+      "tier_min_level": 50,
+      "tier_max_level": 68,
+      "biome": "island",
+      "width": 34,
+      "height": 26,
+      "spawn_x": 17,
+      "spawn_y": 20,
+      "has_pokecenter": true,
+      "has_pokemart": true,
+      "obstacles": [
+        {
+          "x": 6,
+          "y": 6,
+          "bfs_id": "BFS-01",
+          "label": "Cửa Thép Chữ Nổi Dotted Hole"
+        },
+        {
+          "x": 10,
+          "y": 10,
+          "bfs_id": "BFS-03",
+          "label": "Đá Magma Mt. Ember Tier 2"
+        },
+        {
+          "x": 24,
+          "y": 6,
+          "bfs_id": "BFS-04",
+          "label": "Đảo Giao Thoa Navel & Birth Sanctuary"
+        },
+        {
+          "x": 28,
+          "y": 14,
+          "bfs_id": "BFS-06",
+          "label": "Mật Thất Đá Tanoby Key"
+        },
+        {
+          "x": 20,
+          "y": 10,
+          "bfs_id": "BFS-07",
+          "label": "Thác Băng Icefall Cave"
+        },
+        {
+          "x": 26,
+          "y": 20,
+          "bfs_id": "BFS-08",
+          "label": "Rãnh Biển Sâu & Xoáy Nước Tanoby Trench"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 169,
+          "min_level": 52,
+          "max_level": 60,
+          "weight": 12,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 182,
+          "min_level": 52,
+          "max_level": 60,
+          "weight": 10,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 186,
+          "min_level": 52,
+          "max_level": 60,
+          "weight": 10,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 196,
+          "min_level": 54,
+          "max_level": 62,
+          "weight": 8,
+          "time_periods": [
+            "MORNING_06_10",
+            "DAY_10_18"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 197,
+          "min_level": 54,
+          "max_level": 62,
+          "weight": 8,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 208,
+          "min_level": 54,
+          "max_level": 62,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 212,
+          "min_level": 54,
+          "max_level": 62,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 230,
+          "min_level": 56,
+          "max_level": 64,
+          "weight": 8,
+          "method": "water"
+        },
+        {
+          "species_id": 248,
+          "min_level": 58,
+          "max_level": 66,
+          "weight": 6,
+          "weathers": [
+            "sandstorm"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 282,
+          "min_level": 56,
+          "max_level": 64,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 359,
+          "min_level": 56,
+          "max_level": 64,
+          "weight": 10,
+          "time_periods": [
+            "DUSK_18_20",
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 376,
+          "min_level": 60,
+          "max_level": 68,
+          "weight": 5,
+          "method": "cave"
+        },
+        {
+          "species_id": 445,
+          "min_level": 60,
+          "max_level": 68,
+          "weight": 5,
+          "method": "cave"
+        },
+        {
+          "species_id": 448,
+          "min_level": 56,
+          "max_level": 64,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 658,
+          "min_level": 58,
+          "max_level": 66,
+          "weight": 6,
+          "weathers": [
+            "rain"
+          ],
+          "method": "water"
+        },
+        {
+          "species_id": 700,
+          "min_level": 56,
+          "max_level": 64,
+          "weight": 8,
+          "method": "grass"
+        },
+        {
+          "species_id": 778,
+          "min_level": 58,
+          "max_level": 66,
+          "weight": 8,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 887,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 5,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "grass"
+        },
+        {
+          "species_id": 900,
+          "min_level": 58,
+          "max_level": 66,
+          "weight": 6,
+          "method": "grass"
+        },
+        {
+          "species_id": 979,
+          "min_level": 60,
+          "max_level": 68,
+          "weight": 6,
+          "method": "cave"
+        },
+        {
+          "species_id": 146,
+          "min_level": 50,
+          "max_level": 50,
+          "weight": 1,
+          "weathers": [
+            "sun"
+          ],
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 127,
+      "accent_color": "#14B8A6",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "vermilion_city",
+          "target_x": 26,
+          "target_y": 22,
+          "label": "Phà Seagallop → Cảng Vermilion"
+        }
+      ],
+      "npcs": [
+        "npc_celio",
+        "npc_daycare_couple",
+        "npc_lostelle_dad",
+        "npc_selphy",
+        "npc_move_tutor_sevii",
+        "npc_nurse_sevii",
+        "npc_mart_sevii",
+        "npc_riley",
+        "rocket_archer_sevii",
+        "legendary_moltres"
+      ]
+    },
+    {
+      "id": "cerulean_cave",
+      "name": "Cerulean Cave",
+      "name_vi": "Hang Tối Cerulean",
+      "region": "kanto",
+      "chapter": 10,
+      "tier_min_level": 58,
+      "tier_max_level": 72,
+      "biome": "cave",
+      "width": 30,
+      "height": 24,
+      "spawn_x": 15,
+      "spawn_y": 20,
+      "obstacles": [
+        {
+          "x": 10,
+          "y": 14,
+          "bfs_id": "BFS-02",
+          "label": "Hành Lang Hư Không B1F"
+        },
+        {
+          "x": 20,
+          "y": 14,
+          "bfs_id": "BFS-05",
+          "label": "Dòng Sông Ngầm B1F"
+        },
+        {
+          "x": 15,
+          "y": 10,
+          "bfs_id": "BFS-06",
+          "label": "Tảng Đá Chắn Đường Tế Đàn"
+        },
+        {
+          "x": 15,
+          "y": 6,
+          "bfs_id": "BFS-07",
+          "label": "Thác Nước Ngầm Tới Tế Đàn Mewtwo"
+        }
+      ],
+      "spawns": [
+        {
+          "species_id": 65,
+          "min_level": 60,
+          "max_level": 68,
+          "weight": 12,
+          "method": "cave"
+        },
+        {
+          "species_id": 94,
+          "min_level": 60,
+          "max_level": 68,
+          "weight": 12,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 132,
+          "min_level": 58,
+          "max_level": 66,
+          "weight": 18,
+          "method": "cave"
+        },
+        {
+          "species_id": 149,
+          "min_level": 64,
+          "max_level": 70,
+          "weight": 6,
+          "method": "cave"
+        },
+        {
+          "species_id": 242,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 462,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 464,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 465,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 466,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 467,
+          "min_level": 62,
+          "max_level": 68,
+          "weight": 8,
+          "method": "cave"
+        },
+        {
+          "species_id": 474,
+          "min_level": 64,
+          "max_level": 70,
+          "weight": 6,
+          "method": "cave"
+        },
+        {
+          "species_id": 887,
+          "min_level": 66,
+          "max_level": 72,
+          "weight": 4,
+          "time_periods": [
+            "NIGHT_20_06"
+          ],
+          "method": "cave"
+        },
+        {
+          "species_id": 150,
+          "min_level": 70,
+          "max_level": 70,
+          "weight": 1,
+          "method": "cave"
+        }
+      ],
+      "layout_seed": 128,
+      "accent_color": "#6D28D9",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "cerulean_city",
+          "target_x": 4,
+          "target_y": 2,
+          "label": "Rời Cerulean Cave → Cerulean"
+        }
+      ],
+      "npcs": [
+        "legendary_mewtwo"
+      ]
+    },
+    {
+      "id": "faraway_island",
+      "name": "Faraway Island",
+      "name_vi": "Đảo Xa Faraway Island",
+      "region": "sevii",
+      "chapter": 10,
+      "tier_min_level": 30,
+      "tier_max_level": 70,
+      "biome": "island",
+      "width": 28,
+      "height": 24,
+      "spawn_x": 14,
+      "spawn_y": 20,
+      "obstacles": [],
+      "spawns": [
+        {
+          "species_id": 151,
+          "min_level": 30,
+          "max_level": 70,
+          "weight": 5,
+          "method": "grass"
+        },
+        {
+          "species_id": 132,
+          "min_level": 45,
+          "max_level": 55,
+          "weight": 25,
+          "method": "grass"
+        },
+        {
+          "species_id": 133,
+          "min_level": 40,
+          "max_level": 50,
+          "weight": 20,
+          "method": "grass"
+        },
+        {
+          "species_id": 1,
+          "min_level": 35,
+          "max_level": 45,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 4,
+          "min_level": 35,
+          "max_level": 45,
+          "weight": 10,
+          "method": "grass"
+        },
+        {
+          "species_id": 7,
+          "min_level": 35,
+          "max_level": 45,
+          "weight": 10,
+          "method": "water"
+        }
+      ],
+      "layout_seed": 129,
+      "accent_color": "#EC4899",
+      "portals": [
+        {
+          "x": 15,
+          "y": 23,
+          "target_zone": "vermilion_city",
+          "target_x": 28,
+          "target_y": 22,
+          "label": "Tàu Biển Cổ → Cảng Vermilion"
+        }
+      ],
+      "npcs": [
+        "legendary_mew"
+      ]
+    }
+  ],
+  "npcs": [
+    {
+      "id": "npc_prof_oak",
+      "name": "Giáo Sư Samuel Oak",
+      "title": "Nhà Nghiên Cứu Pokémon Huyền Thoại",
+      "zone_id": "pallet_town",
+      "x": 15,
+      "y": 7,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới thế giới Pokémon! Hãy chọn người bạn đồng hành đầu tiên và hoàn thiện bộ Pokédex 181 loài!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mom",
+      "name": "Mẹ",
+      "title": "Pallet Town",
+      "zone_id": "pallet_town",
+      "x": 8,
+      "y": 14,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Con yêu, nghỉ ngơi chút nhé! Đội hình Pokémon của con đã hồi phục hoàn toàn rồi!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_officer_jenny",
+      "name": "Cảnh Sát Jenny",
+      "title": "Đội Cảnh Sát Kanto",
+      "zone_id": "viridian_city",
+      "x": 15,
+      "y": 4,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Đội Hỏa Tiễn đang lộng hành trong Rừng Viridian và khắp Kanto. Hãy cảnh giác!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_old_man_viridian",
+      "name": "Ông Già Cà Phê",
+      "title": "Bậc Thầy Thu Phục",
+      "zone_id": "viridian_city",
+      "x": 12,
+      "y": 6,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Hạ máu Pokémon về vùng đỏ và gây Ngủ (x2.5) hay Tê Liệt (x1.5) sẽ giúp ném bóng cực kỳ chuẩn xác!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_oak_aide_r2",
+      "name": "Trợ Lý Giáo Sư Oak",
+      "title": "Trạm Nghiên Cứu Route 2",
+      "zone_id": "viridian_forest",
+      "x": 22,
+      "y": 6,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Giáo sư Oak giao tôi trao thiết bị BFS-02 Flash và Pokédex Scanner cho nhà nghiên cứu xuất sắc!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_museum_curator",
+      "name": "Viện Trưởng Bảo Tàng",
+      "title": "Pewter Museum of Science",
+      "zone_id": "pewter_city",
+      "x": 20,
+      "y": 6,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Bảo tàng Pewter lưu giữ bí mật về Hóa thạch Cổ và Hố Thiên Thạch Mt. Moon.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_archaeologist",
+      "name": "Nhà Khảo Cổ Học",
+      "title": "Cổng Tây Mt. Moon",
+      "zone_id": "mt_moon",
+      "x": 6,
+      "y": 12,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Hãy nhận Búa Phá Đá Đồng Hành (BFS-03 Rock Smash) và ngăn Team Rocket cướp hóa thạch!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_magikarp_salesman",
+      "name": "Thương Nhân Cá Chép",
+      "title": "Nhà Đầu Tư Kanto",
+      "zone_id": "cerulean_city",
+      "x": 7,
+      "y": 15,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chỉ 500 Pokédollar cho một chú Magikarp IV siêu cao! Nuôi lên Gyarados sẽ không hối hận đâu!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_trade_collector",
+      "name": "Nhà Sưu Tầm Giao Dịch",
+      "title": "Hội Trao Đổi Kanto",
+      "zone_id": "cerulean_city",
+      "x": 20,
+      "y": 15,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Tôi chuyên trao đổi các loài Pokémon hiếm khắp vùng Kanto — từ Mr. Mime tới Farfetch'd!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_cave_guard",
+      "name": "Người Canh Cổng Hang Cerulean",
+      "title": "Hộ Vệ Hang Tối",
+      "zone_id": "cerulean_city",
+      "x": 5,
+      "y": 4,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chỉ Nhà Vô Địch đã hoàn tất hành trình Sevii mới đủ tư cách bước vào Cerulean Cave!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_bill",
+      "name": "Kỹ Sư Bill",
+      "title": "Cha Đẻ Hệ Thống PC Storage",
+      "zone_id": "route_24_25",
+      "x": 22,
+      "y": 5,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cảm ơn cậu đã giải cứu tôi khỏi lỗi Máy Tách Tế Bào! Hãy cầm vé S.S. Ticket này nhé!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_fishing_guru",
+      "name": "Bậc Thầy Câu Cá",
+      "title": "Hội Cần Thủ Kanto",
+      "zone_id": "vermilion_city",
+      "x": 8,
+      "y": 18,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Một người câu cá chân chính luôn hiểu dòng nước! Hãy nhận Cần Câu và chinh phục biển Kanto!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_fanclub_chairman",
+      "name": "Chủ Tịch Fan Club",
+      "title": "Pokémon Fan Club Vermilion",
+      "zone_id": "vermilion_city",
+      "x": 12,
+      "y": 14,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Ôi chú Rapidash đáng yêu của tôi! Cảm ơn bạn đã lắng nghe, tặng bạn Phiếu Đổi Xe Đạp này!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_harbor_sailor",
+      "name": "Thủy Thủ Cảng Vermilion",
+      "title": "Cảng Vụ Kanto — Sevii",
+      "zone_id": "vermilion_city",
+      "x": 24,
+      "y": 20,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chuyến tàu S.S. Anne và Phà Seagallop đi Quần Đảo Sevii luôn sẵn sàng khởi hành!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_captain_anne",
+      "name": "Thuyền Trưởng S.S. Anne",
+      "title": "Du Thuyền Hoàng Gia S.S. Anne",
+      "zone_id": "ss_anne",
+      "x": 14,
+      "y": 15,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cảm ơn cậu đã giúp tôi hết say sóng! Hãy nhận thiết bị BFS-01 Cut làm quà cảm tạ!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_rock_tunnel_guide",
+      "name": "Hướng Dẫn Viên Thám Hiểm",
+      "title": "Cửa Hang Rock Tunnel",
+      "zone_id": "rock_tunnel",
+      "x": 5,
+      "y": 10,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Rock Tunnel tối đen như mực! Dùng BFS-02 Flash sẽ thắp sáng toàn bộ hang động.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mr_fuji",
+      "name": "Ông Fuji",
+      "title": "Nhà Tưởng Niệm Lavender",
+      "zone_id": "lavender_town",
+      "x": 12,
+      "y": 12,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cảm ơn cháu đã siêu thoát cho Linh hồn Marowak. Cây Poké Flute này sẽ đánh thức mọi Pokémon ngủ say.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_tower_medium",
+      "name": "Nữ Đồng Cốt Tháp Ma",
+      "title": "Người Gác Đỉnh 7F",
+      "zone_id": "pokemon_tower",
+      "x": 13,
+      "y": 8,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Linh khí Tháp Ma đang biến động mạnh mỗi dịp Nhật Thực Ma Quái (WE-06) và Raid Mega Gengar (WE-03).",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_looker",
+      "name": "Trinh Sát Looker",
+      "title": "Cảnh Sát Quốc Tế Interpol",
+      "zone_id": "celadon_city",
+      "x": 20,
+      "y": 15,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Bí mật lớn nằm sau tấm áp phích trong Rocket Game Corner! Hãy phối hợp triệt phá chúng!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_eevee_researcher",
+      "name": "Nhà Nghiên Cứu Di Truyền",
+      "title": "Sân Thượng Celadon",
+      "zone_id": "celadon_city",
+      "x": 10,
+      "y": 6,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Eevee mang cấu trúc gen kỳ diệu có thể tiến hóa thành 8 hình thái nguyên tố khác nhau!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_prof_elm",
+      "name": "Giáo Sư Elm",
+      "title": "Chuyên Gia Tiến Hóa Liên Thế Hệ",
+      "zone_id": "celadon_city",
+      "x": 18,
+      "y": 8,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Từ Johto sang Kanto, tôi nghiên cứu 21 nhánh Tiến hóa Liên Thế Hệ của dàn Pokémon kinh điển!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_safari_warden",
+      "name": "Quản Lý Safari Zone",
+      "title": "Trưởng Khu Bảo Tồn Fuchsia",
+      "zone_id": "fuchsia_city",
+      "x": 20,
+      "y": 16,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Tìm lại hàm Răng Vàng giúp tôi, tôi sẽ truyền lại BFS-06 Strength và TM30 Toxic!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_saffron_guard",
+      "name": "Lính Gác Cổng Saffron",
+      "title": "Chốt Kiểm Soát Saffron",
+      "zone_id": "saffron_city",
+      "x": 4,
+      "y": 12,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cảm ơn cốc Trà Xanh mát lạnh! Thành phố đang bị Team Rocket bao vây, xin hãy giúp Tập đoàn Silph!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_silph_president",
+      "name": "Chủ Tịch Silph Co.",
+      "title": "Tầng 11F Silph Co.",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 4,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cậu đã cứu cả Tập đoàn Silph! Xin tặng cậu nguyên mẫu Master Ball #1 và TM31 Psychic!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_silph_lapras_staff",
+      "name": "Kỹ Sư Sinh Vật Biển",
+      "title": "Phòng Cách Ly 7F Silph Co.",
+      "zone_id": "silph_co",
+      "x": 8,
+      "y": 10,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Xin hãy mang chú Lapras này đi cùng cậu, đừng để rơi vào tay Team Rocket!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_seafoam_researcher",
+      "name": "Nhà Sinh Vật Băng Học",
+      "title": "Cửa Hang Seafoam Islands",
+      "zone_id": "seafoam_islands",
+      "x": 22,
+      "y": 10,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Truyền thuyết kể rằng Huyền Thoại Articuno đang ngủ yên dưới đáy băng B4F Seafoam.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_fossil_scientist",
+      "name": "Tiến Sĩ Phục Sinh Hóa Thạch",
+      "title": "Cinnabar Pokémon Lab",
+      "zone_id": "cinnabar_island",
+      "x": 20,
+      "y": 10,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Đưa tôi Helix Fossil, Dome Fossil hoặc Old Amber — tôi sẽ hồi sinh chúng từ hàng triệu năm trước!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_cinnabar_historian",
+      "name": "Nhà Sử Học Cinnabar",
+      "title": "Dinh Thự Pokémon Mansion",
+      "zone_id": "pokemon_mansion",
+      "x": 14,
+      "y": 16,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Bốn trang Nhật Ký Mew & Mewtwo cùng Chìa Khóa Bí Mật Gym Blaine đang ẩn giấu trong dinh thự này.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_power_engineer",
+      "name": "Kỹ Sư Điện Lực Kanto",
+      "title": "Nhà Máy Điện Power Plant",
+      "zone_id": "power_plant",
+      "x": 8,
+      "y": 12,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Nguồn điện cao áp bất thường ở lõi nhà máy đến từ Huyền Thoại Zapdos và từ trường Magnezone!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_league_inspector",
+      "name": "Sĩ Quan Kiểm Duyệt Liên Minh",
+      "title": "Cổng Victory Road",
+      "zone_id": "victory_road",
+      "x": 24,
+      "y": 14,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Xuất trình đủ 8 Huy Hiệu Kanto để bước vào Con Đường Chiến Thắng!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_league_referee",
+      "name": "Trọng Tài Tối Cao Liên Minh",
+      "title": "Sảnh Chính Indigo Plateau",
+      "zone_id": "indigo_plateau",
+      "x": 15,
+      "y": 14,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng đến Indigo League, Đấu Trường PvP Xếp Hạng WE-09 và GvG WE-10!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_celio",
+      "name": "Kỹ Sư Celio",
+      "title": "Trung Tâm Mạng Sevii",
+      "zone_id": "sevii_islands",
+      "x": 15,
+      "y": 16,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Kết nối Ruby và Sapphire sẽ mở khóa toàn bộ 181 loài Expansion Pokédex giữa Kanto và Sevii!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_daycare_couple",
+      "name": "Ông Bà Chủ Daycare",
+      "title": "Trang Trại Nhân Giống Four Island",
+      "zone_id": "sevii_islands",
+      "x": 10,
+      "y": 16,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Gửi cặp Pokémon tại đây để lai tạo IV, di truyền chiêu thức và ấp nở những quả trứng kỳ diệu!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_lostelle_dad",
+      "name": "Ông Bố Của Lostelle",
+      "title": "Two Island Game Corner",
+      "zone_id": "sevii_islands",
+      "x": 8,
+      "y": 12,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Con gái tôi Lostelle đi hái quả trong Berry Forest mãi chưa về! Xin hãy cứu cháu!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_selphy",
+      "name": "Quý Bà Selphy",
+      "title": "Resort Gorgeous Five Island",
+      "zone_id": "sevii_islands",
+      "x": 22,
+      "y": 16,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Khi màn đêm buông xuống (20:00–05:59), Lost Cave và Sevault Canyon ẩn giấu bóng dáng Mimikyu và Absol.",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_move_tutor_celadon",
+      "name": "Sư Phụ Truyền Chiêu Celadon",
+      "title": "Move Tutor — Sách Truyền Chiêu",
+      "zone_id": "celadon_city",
+      "x": 12,
+      "y": 14,
+      "facing": "down",
+      "role": "TUTOR",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Tôi lưu giữ các Sách Truyền Chiêu cổ điển của Kanto như Soft-Boiled, Body Slam, Dig và Bulk Up!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_move_tutor_indigo",
+      "name": "Đại Sư Battle Tower",
+      "title": "Move Tutor & Quản Lý BP Shop",
+      "zone_id": "indigo_plateau",
+      "x": 20,
+      "y": 14,
+      "facing": "down",
+      "role": "TUTOR",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Dùng BP kiếm được từ Battle Tower (WE-12) để học 35 Sách Truyền Chiêu và mua 36 Bảo Vật RLC-*!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_move_tutor_sevii",
+      "name": "Bà Lão Cape Brink",
+      "title": "Sư Phụ Tuyệt Kỹ Starter",
+      "zone_id": "sevii_islands",
+      "x": 14,
+      "y": 10,
+      "facing": "down",
+      "role": "TUTOR",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Starter của cháu đã đạt đỉnh cao! Ta sẽ truyền dạy Frenzy Plant, Blast Burn và Hydro Cannon!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_viridian",
+      "name": "Y Tá Joy (Viridian)",
+      "title": "Pokémon Center",
+      "zone_id": "viridian_city",
+      "x": 10,
+      "y": 12,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Pokémon Center Viridian! Đội hình của bạn đã được hồi phục 100%!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_viridian",
+      "name": "Nhân Viên Poké Mart (Viridian)",
+      "title": "Poké Mart",
+      "zone_id": "viridian_city",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Viridian Poké Mart! Bạn cần mua Poké Ball hay Potion không?",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_pewter",
+      "name": "Y Tá Joy (Pewter)",
+      "title": "Pokémon Center",
+      "zone_id": "pewter_city",
+      "x": 10,
+      "y": 12,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Pokémon của bạn đã khỏe mạnh hoàn toàn tại Pewter Pokémon Center!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_pewter",
+      "name": "Nhân Viên Poké Mart (Pewter)",
+      "title": "Poké Mart",
+      "zone_id": "pewter_city",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Đừng quên chuẩn bị Potion và Antidote trước khi tiến vào Mt. Moon!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_cerulean",
+      "name": "Y Tá Joy (Cerulean)",
+      "title": "Pokémon Center",
+      "zone_id": "cerulean_city",
+      "x": 10,
+      "y": 12,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Cerulean Pokémon Center! Đội hình đã đầy HP và PP!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_cerulean",
+      "name": "Nhân Viên Poké Mart (Cerulean)",
+      "title": "Poké Mart",
+      "zone_id": "cerulean_city",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cerulean Mart có đủ Great Ball, Super Potion và đồ giải trạng thái!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_vermilion",
+      "name": "Y Tá Joy (Vermilion)",
+      "title": "Pokémon Center",
+      "zone_id": "vermilion_city",
+      "x": 10,
+      "y": 10,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Đội hình của bạn đã được chăm sóc tận tình tại Vermilion Center!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_vermilion",
+      "name": "Nhân Viên Poké Mart (Vermilion)",
+      "title": "Poké Mart",
+      "zone_id": "vermilion_city",
+      "x": 20,
+      "y": 10,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cảng Vermilion sẵn sàng tiếp tế cho chuyến ra khơi của bạn!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_lavender",
+      "name": "Y Tá Joy (Lavender)",
+      "title": "Pokémon Center",
+      "zone_id": "lavender_town",
+      "x": 10,
+      "y": 10,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Hãy để chúng tôi xua tan mệt mỏi cho Pokémon của bạn trước khi lên Tháp Ma!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_lavender",
+      "name": "Nhân Viên Poké Mart (Lavender)",
+      "title": "Poké Mart",
+      "zone_id": "lavender_town",
+      "x": 20,
+      "y": 10,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Dusk Ball và Revive cực kỳ hữu dụng tại Pokémon Tower!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_celadon",
+      "name": "Y Tá Joy (Celadon)",
+      "title": "Pokémon Center",
+      "zone_id": "celadon_city",
+      "x": 8,
+      "y": 10,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Celadon Center! Đội hình của bạn đã hồi phục hoàn toàn!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_celadon",
+      "name": "Siêu Thị Bách Hóa Celadon",
+      "title": "Celadon Dept. Store & Salon",
+      "zone_id": "celadon_city",
+      "x": 16,
+      "y": 10,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Bách Hóa Celadon bán đủ 18 TM (TM09–TM26), Đá Tiến Hóa, Poké Ball và Trang Sức COS-*!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_fuchsia",
+      "name": "Y Tá Joy (Fuchsia)",
+      "title": "Pokémon Center",
+      "zone_id": "fuchsia_city",
+      "x": 10,
+      "y": 12,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Pokémon của bạn đã sẵn sàng cho Safari Zone và Gym Fuchsia!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_fuchsia",
+      "name": "Nhân Viên Poké Mart (Fuchsia)",
+      "title": "Poké Mart",
+      "zone_id": "fuchsia_city",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Ultra Ball, Net Ball và Full Heal luôn sẵn hàng tại Fuchsia Mart!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_saffron",
+      "name": "Y Tá Joy (Saffron)",
+      "title": "Pokémon Center",
+      "zone_id": "saffron_city",
+      "x": 10,
+      "y": 14,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Saffron Pokémon Center! Chúc bạn giải phóng Silph Co. thành công!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_saffron",
+      "name": "Nhân Viên Poké Mart (Saffron)",
+      "title": "Poké Mart",
+      "zone_id": "saffron_city",
+      "x": 20,
+      "y": 14,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Saffron Mart cung cấp Hyper Potion, Max Potion và Ultra Ball cao cấp!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_cinnabar",
+      "name": "Y Tá Joy (Cinnabar)",
+      "title": "Pokémon Center",
+      "zone_id": "cinnabar_island",
+      "x": 10,
+      "y": 12,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Đội hình của bạn đã phục hồi toàn vẹn sức mạnh tại Cinnabar Center!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_cinnabar",
+      "name": "Nhân Viên Poké Mart (Cinnabar)",
+      "title": "Poké Mart",
+      "zone_id": "cinnabar_island",
+      "x": 20,
+      "y": 12,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cinnabar Mart có sẵn Full Restore, Ultra Ball và Dive Ball!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_indigo",
+      "name": "Y Tá Joy (Indigo)",
+      "title": "Liên Minh Indigo Plateau",
+      "zone_id": "indigo_plateau",
+      "x": 10,
+      "y": 16,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Hồi phục hoàn toàn trước khi khiêu chiến Tứ Đại Thiên Vương và Nhà Vô Địch!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_indigo",
+      "name": "Cửa Hàng Liên Minh & BP Shop",
+      "title": "Indigo Mart & Competitive Shop",
+      "zone_id": "indigo_plateau",
+      "x": 20,
+      "y": 16,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Mua Full Restore, Max Revive, 36 Bảo Vật RLC-* (40 BP) và 19 Held Items tại đây!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_nurse_sevii",
+      "name": "Y Tá Joy (Sevii)",
+      "title": "Sevii Pokémon Center",
+      "zone_id": "sevii_islands",
+      "x": 12,
+      "y": 18,
+      "facing": "down",
+      "role": "NURSE",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Chào mừng tới Quần Đảo Sevii! Đội hình của bạn đã hồi phục 100%!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_mart_sevii",
+      "name": "Cửa Hàng Quần Đảo Sevii",
+      "title": "Sevii Mart & Stone Trader",
+      "zone_id": "sevii_islands",
+      "x": 20,
+      "y": 18,
+      "facing": "down",
+      "role": "MART",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Cung cấp đầy đủ bóng cao cấp, vật phẩm tiến hóa Liên Thế Hệ và thuốc hồi phục!",
+      "dialogue_win": "Chúc bạn lên đường may mắn!",
+      "team": []
+    },
+    {
+      "id": "npc_super_nerd_miguel",
+      "name": "Super Nerd Miguel",
+      "title": "Nhà Sưu Tầm Hóa Thạch",
+      "zone_id": "mt_moon",
+      "x": 24,
+      "y": 12,
+      "facing": "left",
+      "role": "NPC",
+      "reward_pokedollars": 1200,
+      "dialogue_intro": "Này! Hai khối hóa thạch cổ đại này là của tôi! Muốn chia đôi thì phải thắng tôi trước!",
+      "dialogue_win": "Được rồi, cậu thắng! Cậu được chọn 1 trong 2 khối hóa thạch Helix hoặc Dome!",
+      "team": [
+        {
+          "species_id": 88,
+          "level": 12,
+          "moves": [
+            "pound",
+            "poison-sting",
+            "mud-slap",
+            "sludge"
+          ],
+          "ability": "sticky-hold"
+        },
+        {
+          "species_id": 100,
+          "level": 12,
+          "moves": [
+            "tackle",
+            "charge-beam",
+            "spark",
+            "sonic-boom"
+          ],
+          "ability": "soundproof"
+        },
+        {
+          "species_id": 109,
+          "level": 13,
+          "moves": [
+            "tackle",
+            "smog",
+            "sludge",
+            "poison-sting"
+          ],
+          "ability": "levitate"
+        }
+      ]
+    },
+    {
+      "id": "npc_karate_master",
+      "name": "Võ Sư Koichi",
+      "title": "Chưởng Môn Võ Đường Saffron",
+      "zone_id": "saffron_city",
+      "x": 22,
+      "y": 8,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 5500,
+      "reward_tm": "TM32",
+      "outfit_type": "fighting",
+      "dialogue_intro": "Hãy chứng minh ý chí Võ Đạo trước đôi chân Hitmonlee và đôi tay sấm sét Hitmonchan của ta!",
+      "dialogue_win": "Tuyệt vời! Con xứng đáng nhận TM32 Drain Punch và chọn 1 trong 2 đệ tử của Võ Đường!",
+      "team": [
+        {
+          "species_id": 106,
+          "level": 37,
+          "moves": [
+            "high-jump-kick",
+            "brick-break",
+            "mega-kick",
+            "meditate"
+          ],
+          "ability": "limber"
+        },
+        {
+          "species_id": 107,
+          "level": 37,
+          "moves": [
+            "fire-punch",
+            "ice-punch",
+            "thunder-punch",
+            "mach-punch"
+          ],
+          "ability": "iron-fist"
+        }
+      ]
+    },
+    {
+      "id": "npc_riley",
+      "name": "Đại Sư Riley",
+      "title": "Người Gác Đền Thờ Sóng Ba Động",
+      "zone_id": "sevii_islands",
+      "x": 26,
+      "y": 6,
+      "facing": "down",
+      "role": "NPC",
+      "reward_pokedollars": 18000,
+      "reward_tm": "TM60",
+      "outfit_type": "fighting",
+      "dialogue_intro": "Đền Thờ Sóng Ba Động chỉ mở cửa cho bậc thầy thực thụ. Hãy đối mặt đội hình Ngoại Lai mạnh nhất của ta!",
+      "dialogue_win": "Sóng Ba Động của cậu thật thuần khiết! Xin trao cậu Bộ Lễ Phục Đại Sư 18 Hệ!",
+      "team": [
+        {
+          "species_id": 448,
+          "level": 70,
+          "moves": [
+            "aura-sphere",
+            "meteor-mash",
+            "close-combat",
+            "extreme-speed"
+          ],
+          "ability": "inner-focus",
+          "is_mega": true
+        },
+        {
+          "species_id": 282,
+          "level": 68,
+          "moves": [
+            "moonblast",
+            "psychic",
+            "calm-mind",
+            "shadow-ball"
+          ],
+          "ability": "trace"
+        },
+        {
+          "species_id": 658,
+          "level": 68,
+          "moves": [
+            "water-shuriken",
+            "dark-pulse",
+            "ice-beam",
+            "u-turn"
+          ],
+          "ability": "protean"
+        },
+        {
+          "species_id": 887,
+          "level": 72,
+          "moves": [
+            "dragon-darts",
+            "phantom-force",
+            "flamethrower",
+            "u-turn"
+          ],
+          "ability": "infiltrator"
+        }
+      ]
+    },
+    {
+      "id": "npc_prof_oak_battle",
+      "name": "GS. Oak (6v6)",
+      "title": "Giáo Sư Huyền Thoại (Thử Thách RQ-10)",
+      "zone_id": "pallet_town",
+      "x": 24,
+      "y": 7,
+      "facing": "down",
+      "role": "CHAMPION",
+      "reward_pokedollars": 30000,
+      "dialogue_intro": "Cháu đã hoàn thiện bộ bách khoa toàn thư 181 loài! Hãy để ông lão này đấu một trận 6v6 hết mình với cháu!",
+      "dialogue_win": "Không thể tin nổi! Cháu đã thực sự vượt qua cả thời kỳ đỉnh cao của ta! Danh hiệu Giáo Sư Huyền Thoại là của cháu!",
+      "team": [
+        {
+          "species_id": 128,
+          "level": 76,
+          "moves": [
+            "body-slam",
+            "earthquake",
+            "zen-headbutt",
+            "rock-slide"
+          ],
+          "ability": "sheer-force"
+        },
+        {
+          "species_id": 103,
+          "level": 76,
+          "moves": [
+            "leaf-storm",
+            "psychic",
+            "sleep-powder",
+            "sludge-bomb"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 59,
+          "level": 77,
+          "moves": [
+            "flare-blitz",
+            "extreme-speed",
+            "close-combat",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 130,
+          "level": 78,
+          "moves": [
+            "waterfall",
+            "dragon-dance",
+            "ice-fang",
+            "earthquake"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 3,
+          "level": 79,
+          "moves": [
+            "giga-drain",
+            "sludge-bomb",
+            "earth-power",
+            "synthesis"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 149,
+          "level": 80,
+          "moves": [
+            "dragon-dance",
+            "outrage",
+            "extreme-speed",
+            "fire-punch"
+          ],
+          "ability": "multiscale"
+        }
+      ]
+    },
+    {
+      "id": "gym_brock",
+      "name": "Brock",
+      "title": "Thủ Lĩnh Hội Quán Pewter (Hệ Đá)",
+      "zone_id": "pewter_city",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Boulder Badge",
+      "reward_pokedollars": 1400,
+      "reward_tm": "TM01",
+      "outfit_type": "rock",
+      "dialogue_intro": "Ý chí kiên định như đá tảng của ta sẽ thử thách ngươi! Lên đi, Geodude và Onix!",
+      "dialogue_win": "Ngươi đã công phá được phòng tuyến Đá của ta! Hãy nhận Boulder Badge và TM01 Rock Tomb!",
+      "team": [
+        {
+          "species_id": 74,
+          "level": 12,
+          "moves": [
+            "tackle",
+            "defense-curl",
+            "rock-tomb"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 95,
+          "level": 14,
+          "moves": [
+            "tackle",
+            "bind",
+            "rock-tomb",
+            "harden"
+          ],
+          "ability": "sturdy"
+        }
+      ]
+    },
+    {
+      "id": "gym_misty",
+      "name": "Misty",
+      "title": "Thủ Lĩnh Hội Quán Cerulean (Hệ Nước)",
+      "zone_id": "cerulean_city",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Cascade Badge",
+      "reward_pokedollars": 2100,
+      "reward_tm": "TM02",
+      "outfit_type": "water",
+      "dialogue_intro": "Chiến thuật của tôi là tấn công dồn dập bằng những Pokémon hệ Nước mạnh mẽ nhất!",
+      "dialogue_win": "Quá xuất sắc! Cậu xứng đáng sở hữu Cascade Badge và TM02 Water Pulse!",
+      "team": [
+        {
+          "species_id": 120,
+          "level": 18,
+          "moves": [
+            "tackle",
+            "harden",
+            "water-pulse",
+            "swift"
+          ],
+          "ability": "natural-cure"
+        },
+        {
+          "species_id": 121,
+          "level": 21,
+          "moves": [
+            "water-pulse",
+            "rapid-spin",
+            "swift",
+            "recover"
+          ],
+          "ability": "natural-cure"
+        }
+      ]
+    },
+    {
+      "id": "gym_surge",
+      "name": "Lt. Surge",
+      "title": "Thủ Lĩnh Hội Quán Vermilion (Hệ Điện)",
+      "zone_id": "vermilion_city",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Thunder Badge",
+      "reward_pokedollars": 2800,
+      "reward_tm": "TM03",
+      "outfit_type": "electric",
+      "dialogue_intro": "Này tân binh! Dòng điện cao thế của ta đã từng cứu mạng ta trên chiến trường! Chuẩn bị bị tê liệt đi!",
+      "dialogue_win": "Ấn tượng đấy tân binh! Cầm lấy Thunder Badge và TM03 Volt Switch!",
+      "team": [
+        {
+          "species_id": 100,
+          "level": 21,
+          "moves": [
+            "shock-wave",
+            "sonic-boom",
+            "screech",
+            "spark"
+          ],
+          "ability": "soundproof"
+        },
+        {
+          "species_id": 25,
+          "level": 18,
+          "moves": [
+            "shock-wave",
+            "thunder-wave",
+            "quick-attack",
+            "double-team"
+          ],
+          "ability": "static"
+        },
+        {
+          "species_id": 26,
+          "level": 24,
+          "moves": [
+            "volt-switch",
+            "shock-wave",
+            "thunder-wave",
+            "quick-attack"
+          ],
+          "ability": "static"
+        }
+      ]
+    },
+    {
+      "id": "gym_erika",
+      "name": "Erika",
+      "title": "Thủ Lĩnh Hội Quán Celadon (Hệ Cỏ)",
+      "zone_id": "celadon_city",
+      "x": 15,
+      "y": 19,
+      "facing": "up",
+      "role": "GYM_LEADER",
+      "badge": "Rainbow Badge",
+      "reward_pokedollars": 3500,
+      "reward_tm": "TM04",
+      "outfit_type": "grass",
+      "dialogue_intro": "Xin chào, hôm nay trời thật đẹp... Nhưng tôi sẽ không hề nương tay với các Pokémon hệ Cỏ của mình đâu.",
+      "dialogue_win": "Ôi, bạn thật sự rất mạnh mẽ! Xin trao tặng bạn Rainbow Badge và TM04 Giga Drain.",
+      "team": [
+        {
+          "species_id": 71,
+          "level": 29,
+          "moves": [
+            "giga-drain",
+            "stun-spore",
+            "acid",
+            "razor-leaf"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 114,
+          "level": 24,
+          "moves": [
+            "giga-drain",
+            "ingrain",
+            "poison-powder",
+            "bind"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 45,
+          "level": 29,
+          "moves": [
+            "giga-drain",
+            "stun-spore",
+            "acid",
+            "sleep-powder"
+          ],
+          "ability": "chlorophyll"
+        }
+      ]
+    },
+    {
+      "id": "gym_koga",
+      "name": "Koga",
+      "title": "Thủ Lĩnh Hội Quán Fuchsia (Hệ Độc)",
+      "zone_id": "fuchsia_city",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Soul Badge",
+      "reward_pokedollars": 4300,
+      "reward_tm": "TM05",
+      "outfit_type": "poison",
+      "dialogue_intro": "Fwahahaha! Một kẻ xâm nhập dám bước vào Nhẫn Đường Fuchsia! Hãy nếm thử nỗi kinh hoàng của Độc Thuật!",
+      "dialogue_win": "Hừm! Ngươi đã phá giải được bí thuật Nhẫn Độc! Nhận lấy Soul Badge và TM05 Sludge Bomb!",
+      "team": [
+        {
+          "species_id": 109,
+          "level": 37,
+          "moves": [
+            "sludge-bomb",
+            "smokescreen",
+            "self-destruct",
+            "toxic"
+          ],
+          "ability": "levitate"
+        },
+        {
+          "species_id": 89,
+          "level": 39,
+          "moves": [
+            "sludge-bomb",
+            "minimize",
+            "acid-armor",
+            "poison-jab"
+          ],
+          "ability": "sticky-hold"
+        },
+        {
+          "species_id": 109,
+          "level": 37,
+          "moves": [
+            "sludge-bomb",
+            "smokescreen",
+            "self-destruct",
+            "haze"
+          ],
+          "ability": "levitate"
+        },
+        {
+          "species_id": 110,
+          "level": 43,
+          "moves": [
+            "sludge-bomb",
+            "toxic",
+            "flamethrower",
+            "smokescreen"
+          ],
+          "ability": "levitate"
+        }
+      ]
+    },
+    {
+      "id": "gym_sabrina",
+      "name": "Sabrina",
+      "title": "Thủ Lĩnh Hội Quán Saffron (Hệ Tâm Linh)",
+      "zone_id": "saffron_city",
+      "x": 15,
+      "y": 5,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Marsh Badge",
+      "reward_pokedollars": 4600,
+      "reward_tm": "TM06",
+      "outfit_type": "psychic",
+      "dialogue_intro": "Tôi đã nhìn thấy viễn cảnh cậu tới đây từ ba năm trước. Hãy xem niệm lực hay tình bạn mạnh hơn!",
+      "dialogue_win": "Sức mạnh tâm linh của tôi đã bị đánh bại bởi sự gắn kết của cậu. Marsh Badge và TM06 Calm Mind là của cậu.",
+      "team": [
+        {
+          "species_id": 64,
+          "level": 38,
+          "moves": [
+            "psybeam",
+            "calm-mind",
+            "future-sight",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 122,
+          "level": 37,
+          "moves": [
+            "psychic",
+            "barrier",
+            "magical-leaf",
+            "baton-pass"
+          ],
+          "ability": "filter"
+        },
+        {
+          "species_id": 49,
+          "level": 38,
+          "moves": [
+            "psybeam",
+            "leech-life",
+            "supersonic",
+            "bug-buzz"
+          ],
+          "ability": "shield-dust"
+        },
+        {
+          "species_id": 65,
+          "level": 43,
+          "moves": [
+            "psychic",
+            "calm-mind",
+            "future-sight",
+            "recover"
+          ],
+          "ability": "synchronize"
+        }
+      ]
+    },
+    {
+      "id": "gym_blaine",
+      "name": "Blaine",
+      "title": "Thủ Lĩnh Hội Quán Cinnabar (Hệ Lửa)",
+      "zone_id": "cinnabar_island",
+      "x": 15,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Volcano Badge",
+      "reward_pokedollars": 5200,
+      "reward_tm": "TM07",
+      "outfit_type": "fire",
+      "dialogue_intro": "Hah! Nhớ chuẩn bị sẵn Burn Heal nhé! Các Pokémon Lửa của ta sẽ thiêu rụi mọi đấu thủ!",
+      "dialogue_win": "Ta cháy hết mình rồi! Quá tuyệt vời! Nhận lấy Volcano Badge và TM07 Flamethrower!",
+      "team": [
+        {
+          "species_id": 58,
+          "level": 42,
+          "moves": [
+            "flamethrower",
+            "fire-blast",
+            "take-down",
+            "bite"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 77,
+          "level": 40,
+          "moves": [
+            "fire-blast",
+            "stomp",
+            "fire-spin",
+            "flare-blitz"
+          ],
+          "ability": "flash-fire"
+        },
+        {
+          "species_id": 78,
+          "level": 42,
+          "moves": [
+            "fire-blast",
+            "stomp",
+            "fire-spin",
+            "bounce"
+          ],
+          "ability": "flash-fire"
+        },
+        {
+          "species_id": 59,
+          "level": 47,
+          "moves": [
+            "fire-blast",
+            "flamethrower",
+            "extreme-speed",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        }
+      ]
+    },
+    {
+      "id": "gym_giovanni",
+      "name": "Giovanni",
+      "title": "Thủ Lĩnh Hội Quán Viridian (Hệ Đất — Trận Cuối)",
+      "zone_id": "viridian_city",
+      "x": 24,
+      "y": 6,
+      "facing": "down",
+      "role": "GYM_LEADER",
+      "badge": "Earth Badge",
+      "reward_pokedollars": 6500,
+      "reward_tm": "TM08",
+      "outfit_type": "ground",
+      "dialogue_intro": "Chào mừng tới hang ổ cuối cùng của ta — Viridian Gym! Không còn danh nghĩa Team Rocket, ta sẽ đấu với ngươi như một Huấn Luyện Viên thực thụ!",
+      "dialogue_win": "Ha! Một thất bại tâm phục khẩu phục! Ta tuyên bố giải thể Team Rocket tại Kanto. Earth Badge và TM08 Earthquake thuộc về ngươi!",
+      "team": [
+        {
+          "species_id": 111,
+          "level": 45,
+          "moves": [
+            "earthquake",
+            "take-down",
+            "rock-blast",
+            "scary-face"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 51,
+          "level": 42,
+          "moves": [
+            "earthquake",
+            "slash",
+            "sand-tomb",
+            "sucker-punch"
+          ],
+          "ability": "arena-trap"
+        },
+        {
+          "species_id": 31,
+          "level": 44,
+          "moves": [
+            "earthquake",
+            "body-slam",
+            "sludge-bomb",
+            "superpower"
+          ],
+          "ability": "poison-point"
+        },
+        {
+          "species_id": 34,
+          "level": 45,
+          "moves": [
+            "earthquake",
+            "thrash",
+            "poison-jab",
+            "megahorn"
+          ],
+          "ability": "poison-point"
+        },
+        {
+          "species_id": 112,
+          "level": 50,
+          "moves": [
+            "earthquake",
+            "rock-blast",
+            "stone-edge",
+            "scary-face"
+          ],
+          "ability": "rock-head"
+        }
+      ]
+    },
+    {
+      "id": "rocket_scout_forest",
+      "name": "Trinh Sát Team Rocket",
+      "title": "Tiền Trạm Rừng Viridian",
+      "zone_id": "viridian_forest",
+      "x": 6,
+      "y": 8,
+      "facing": "down",
+      "role": "ROCKET",
+      "reward_pokedollars": 800,
+      "dialogue_intro": "Này nhóc con! Đừng xen vào vụ săn Pikachu của Đội Hỏa Tiễn!",
+      "dialogue_win": "Khốn thật! Chỉ huy Proton ở Mt. Moon sẽ không tha cho ngươi đâu!",
+      "team": [
+        {
+          "species_id": 23,
+          "level": 9,
+          "moves": [
+            "poison-sting",
+            "leer",
+            "bite"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 41,
+          "level": 9,
+          "moves": [
+            "bite",
+            "wing-attack",
+            "confuse-ray"
+          ],
+          "ability": "inner-focus"
+        }
+      ]
+    },
+    {
+      "id": "rocket_proton",
+      "name": "Chỉ Huy Proton",
+      "title": "Tứ Trụ Team Rocket — Mt. Moon",
+      "zone_id": "mt_moon",
+      "x": 18,
+      "y": 12,
+      "facing": "left",
+      "role": "ROCKET",
+      "reward_pokedollars": 1800,
+      "dialogue_intro": "Ta là Proton, kẻ tàn nhẫn nhất Đội Hỏa Tiễn! Toàn bộ Hóa thạch và Moon Stone nơi đây đều thuộc về chúng ta!",
+      "dialogue_win": "Gừ... Một đứa trẻ mà cản được kế hoạch Mt. Moon sao?! Chúng ta rút quân!",
+      "team": [
+        {
+          "species_id": 41,
+          "level": 13,
+          "moves": [
+            "leech-life",
+            "supersonic",
+            "astonish",
+            "wing-attack"
+          ],
+          "ability": "inner-focus"
+        },
+        {
+          "species_id": 109,
+          "level": 15,
+          "moves": [
+            "tackle",
+            "smog",
+            "smokescreen",
+            "sludge"
+          ],
+          "ability": "levitate"
+        }
+      ]
+    },
+    {
+      "id": "rocket_petrel",
+      "name": "Chỉ Huy Petrel",
+      "title": "Bậc Thầy Cải Trang — Rocket Hideout",
+      "zone_id": "rocket_hideout",
+      "x": 10,
+      "y": 12,
+      "facing": "right",
+      "role": "ROCKET",
+      "reward_pokedollars": 2600,
+      "dialogue_intro": "Heh heh! Muốn lấy Lift Key gặp Ông Trùm Giovanni ư? Bước qua làn khói độc của Petrel này trước đã!",
+      "dialogue_win": "Ái chà, làm rơi Lift Key rồi... Ông Trùm ở tầng B4F sẽ xử lý ngươi!",
+      "team": [
+        {
+          "species_id": 109,
+          "level": 22,
+          "moves": [
+            "sludge",
+            "smokescreen",
+            "self-destruct"
+          ],
+          "ability": "levitate"
+        },
+        {
+          "species_id": 88,
+          "level": 22,
+          "moves": [
+            "sludge",
+            "minimize",
+            "disable"
+          ],
+          "ability": "sticky-hold"
+        },
+        {
+          "species_id": 110,
+          "level": 25,
+          "moves": [
+            "sludge",
+            "toxic",
+            "smokescreen"
+          ],
+          "ability": "levitate"
+        }
+      ]
+    },
+    {
+      "id": "rocket_giovanni_hideout",
+      "name": "Thủ Lĩnh Giovanni (Lần 1)",
+      "title": "Ông Trùm Team Rocket — Sào Huyệt Celadon",
+      "zone_id": "rocket_hideout",
+      "x": 20,
+      "y": 16,
+      "facing": "up",
+      "role": "ROCKET",
+      "reward_pokedollars": 3800,
+      "dialogue_intro": "Thì ra kẻ phá rối thương vụ của ta là một đứa trẻ. Hãy nếm trải sức mạnh thực sự của Thủ Lĩnh Team Rocket!",
+      "dialogue_win": "Khá lắm... Ta tạm nhượng bộ Silph Scope cho ngươi. Chúng ta sẽ còn gặp lại!",
+      "team": [
+        {
+          "species_id": 95,
+          "level": 25,
+          "moves": [
+            "rock-throw",
+            "rage",
+            "screech",
+            "rock-tomb"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 111,
+          "level": 24,
+          "moves": [
+            "stomp",
+            "tail-whip",
+            "fury-attack",
+            "rock-blast"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 115,
+          "level": 29,
+          "moves": [
+            "mega-punch",
+            "bite",
+            "rage",
+            "fake-out"
+          ],
+          "ability": "early-bird"
+        }
+      ]
+    },
+    {
+      "id": "rocket_ariana",
+      "name": "Nữ Chỉ Huy Ariana",
+      "title": "Tứ Trụ Team Rocket — Đỉnh Tháp Ma 7F",
+      "zone_id": "pokemon_tower",
+      "x": 13,
+      "y": 6,
+      "facing": "down",
+      "role": "ROCKET",
+      "reward_pokedollars": 3400,
+      "dialogue_intro": "Ông Fuji nằm trong tay chúng ta! Ngươi dám bước lên tầng đỉnh Tháp Ma phá đám ư?",
+      "dialogue_win": "Đáng ghét! Rút về Saffron ngay lập tức!",
+      "team": [
+        {
+          "species_id": 24,
+          "level": 28,
+          "moves": [
+            "glare",
+            "bite",
+            "acid",
+            "poison-fang"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 45,
+          "level": 30,
+          "moves": [
+            "giga-drain",
+            "sleep-powder",
+            "acid",
+            "moonblast"
+          ],
+          "ability": "chlorophyll"
+        }
+      ]
+    },
+    {
+      "id": "rocket_archer_silph",
+      "name": "Phó Thủ Lĩnh Archer (Silph Co.)",
+      "title": "Cánh Tay Phải Giovanni — Tầng 10F Silph Co.",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 10,
+      "facing": "down",
+      "role": "ROCKET",
+      "reward_pokedollars": 4500,
+      "dialogue_intro": "Ta là Phó Thủ Lĩnh Archer! Không ai được phép cản trở Ông Trùm đoạt lấy bản thiết kế Master Ball!",
+      "dialogue_win": "Thật phi thường... Nhưng Ông Trùm ở tầng 11F ở một đẳng cấp hoàn toàn khác!",
+      "team": [
+        {
+          "species_id": 42,
+          "level": 36,
+          "moves": [
+            "wing-attack",
+            "bite",
+            "confuse-ray",
+            "poison-fang"
+          ],
+          "ability": "inner-focus"
+        },
+        {
+          "species_id": 82,
+          "level": 36,
+          "moves": [
+            "thunderbolt",
+            "thunder-wave",
+            "flash-cannon",
+            "tri-attack"
+          ],
+          "ability": "sturdy"
+        },
+        {
+          "species_id": 126,
+          "level": 38,
+          "moves": [
+            "flamethrower",
+            "fire-punch",
+            "confuse-ray",
+            "smog"
+          ],
+          "ability": "flame-body"
+        }
+      ]
+    },
+    {
+      "id": "rocket_giovanni_silph",
+      "name": "Thủ Lĩnh Giovanni (Lần 2)",
+      "title": "Ông Trùm Team Rocket — Tầng 11F Silph Co.",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 6,
+      "facing": "down",
+      "role": "ROCKET",
+      "reward_pokedollars": 5600,
+      "dialogue_intro": "Lại là ngươi! Với Master Ball từ Silph Co., Đội Hỏa Tiễn sẽ thống trị mọi Pokémon! Đừng hòng cản ta!",
+      "dialogue_win": "Không thể nào! Kế hoạch Silph Co. sụp đổ hoàn toàn... Ta sẽ chờ ngươi quyết chiến lần cuối!",
+      "team": [
+        {
+          "species_id": 33,
+          "level": 37,
+          "moves": [
+            "horn-attack",
+            "double-kick",
+            "poison-jab",
+            "fury-attack"
+          ],
+          "ability": "poison-point"
+        },
+        {
+          "species_id": 115,
+          "level": 35,
+          "moves": [
+            "mega-punch",
+            "bite",
+            "rage",
+            "crunch"
+          ],
+          "ability": "early-bird"
+        },
+        {
+          "species_id": 111,
+          "level": 37,
+          "moves": [
+            "rock-blast",
+            "scary-face",
+            "stomp",
+            "bulldoze"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 31,
+          "level": 41,
+          "moves": [
+            "body-slam",
+            "double-kick",
+            "earth-power",
+            "sludge-bomb"
+          ],
+          "ability": "poison-point"
+        }
+      ]
+    },
+    {
+      "id": "rocket_archer_sevii",
+      "name": "Phó Thủ Lĩnh Archer (Trận Cuối Sevii)",
+      "title": "Tổng Chỉ Huy Tàn Dư Rocket — Five Island",
+      "zone_id": "sevii_islands",
+      "x": 24,
+      "y": 12,
+      "facing": "left",
+      "role": "ROCKET",
+      "reward_pokedollars": 9000,
+      "dialogue_intro": "Dù Giovanni đã rời đi, ta sẽ dùng Viên Đá Sapphire tái sinh Đội Hỏa Tiễn từ Quần Đảo Sevii!",
+      "dialogue_win": "Hết thật rồi... Kỷ nguyên Đội Hỏa Tiễn tại Kanto và Sevii đã thực sự khép lại.",
+      "team": [
+        {
+          "species_id": 110,
+          "level": 55,
+          "moves": [
+            "sludge-bomb",
+            "flamethrower",
+            "toxic",
+            "will-o-wisp"
+          ],
+          "ability": "levitate"
+        },
+        {
+          "species_id": 212,
+          "level": 56,
+          "moves": [
+            "bullet-punch",
+            "x-scissor",
+            "swords-dance",
+            "iron-head"
+          ],
+          "ability": "technician"
+        },
+        {
+          "species_id": 126,
+          "level": 56,
+          "moves": [
+            "flamethrower",
+            "thunder-punch",
+            "psychic",
+            "will-o-wisp"
+          ],
+          "ability": "flame-body"
+        },
+        {
+          "species_id": 169,
+          "level": 58,
+          "moves": [
+            "air-slash",
+            "sludge-bomb",
+            "confuse-ray",
+            "u-turn"
+          ],
+          "ability": "inner-focus"
+        },
+        {
+          "species_id": 248,
+          "level": 60,
+          "moves": [
+            "crunch",
+            "stone-edge",
+            "earthquake",
+            "dragon-dance"
+          ],
+          "ability": "sand-stream"
+        }
+      ]
+    },
+    {
+      "id": "e4_lorelei",
+      "name": "Thiên Vương Lorelei",
+      "title": "Tứ Đại Thiên Vương #1 — Hệ Băng",
+      "zone_id": "indigo_plateau",
+      "x": 8,
+      "y": 10,
+      "facing": "down",
+      "role": "ELITE_FOUR",
+      "outfit_type": "ice",
+      "reward_pokedollars": 8000,
+      "dialogue_intro": "Chào mừng tới Liên Minh Pokémon! Không ai có thể sánh kịp đội hình hệ Băng hoàn mỹ của tôi đâu!",
+      "dialogue_win": "Cậu chỉ mới vượt qua một phần rất nhỏ của Liên Minh Indigo thôi. Hãy tiến lên!",
+      "team": [
+        {
+          "species_id": 87,
+          "level": 52,
+          "moves": [
+            "ice-beam",
+            "surf",
+            "hail",
+            "safeguard"
+          ],
+          "ability": "thick-fat"
+        },
+        {
+          "species_id": 91,
+          "level": 51,
+          "moves": [
+            "ice-beam",
+            "surf",
+            "spikes",
+            "icicle-spear"
+          ],
+          "ability": "shell-armor"
+        },
+        {
+          "species_id": 80,
+          "level": 52,
+          "moves": [
+            "surf",
+            "ice-beam",
+            "yawn",
+            "psychic"
+          ],
+          "ability": "oblivious"
+        },
+        {
+          "species_id": 124,
+          "level": 54,
+          "moves": [
+            "ice-punch",
+            "psychic",
+            "lovely-kiss",
+            "ice-beam"
+          ],
+          "ability": "oblivious"
+        },
+        {
+          "species_id": 131,
+          "level": 54,
+          "moves": [
+            "ice-beam",
+            "surf",
+            "body-slam",
+            "confuse-ray"
+          ],
+          "ability": "water-absorb"
+        }
+      ]
+    },
+    {
+      "id": "e4_bruno",
+      "name": "Thiên Vương Bruno",
+      "title": "Tứ Đại Thiên Vương #2 — Hệ Giác Đấu",
+      "zone_id": "indigo_plateau",
+      "x": 13,
+      "y": 10,
+      "facing": "down",
+      "role": "ELITE_FOUR",
+      "outfit_type": "fighting",
+      "reward_pokedollars": 8500,
+      "dialogue_intro": "Ta là Bruno của Tứ Đại Thiên Vương! Qua quá trình khổ luyện, ta và các Pokémon đã đạt tới đỉnh cao thể lực! HOO HAH!",
+      "dialogue_win": "Thật đáng nể! Nhưng thử thách kế tiếp còn khắc nghiệt hơn nhiều!",
+      "team": [
+        {
+          "species_id": 95,
+          "level": 51,
+          "moves": [
+            "earthquake",
+            "iron-tail",
+            "sand-tomb",
+            "rock-slide"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 107,
+          "level": 53,
+          "moves": [
+            "sky-uppercut",
+            "mach-punch",
+            "ice-punch",
+            "fire-punch"
+          ],
+          "ability": "iron-fist"
+        },
+        {
+          "species_id": 106,
+          "level": 53,
+          "moves": [
+            "mega-kick",
+            "brick-break",
+            "high-jump-kick",
+            "blaze-kick"
+          ],
+          "ability": "limber"
+        },
+        {
+          "species_id": 95,
+          "level": 54,
+          "moves": [
+            "earthquake",
+            "iron-tail",
+            "sand-tomb",
+            "stone-edge"
+          ],
+          "ability": "sturdy"
+        },
+        {
+          "species_id": 68,
+          "level": 56,
+          "moves": [
+            "cross-chop",
+            "bulk-up",
+            "scary-face",
+            "rock-slide"
+          ],
+          "ability": "guts"
+        }
+      ]
+    },
+    {
+      "id": "e4_agatha",
+      "name": "Thiên Vương Agatha",
+      "title": "Tứ Đại Thiên Vương #3 — Hệ Ma",
+      "zone_id": "indigo_plateau",
+      "x": 17,
+      "y": 10,
+      "facing": "down",
+      "role": "ELITE_FOUR",
+      "outfit_type": "ghost",
+      "reward_pokedollars": 9000,
+      "dialogue_intro": "Ta nghe lão già Oak khen ngợi cháu lắm đấy! Để xem chiến thuật thật sự của một Tứ Thiên Vương hệ Ma nhé!",
+      "dialogue_win": "Ồ! Cháu có khí chất đặc biệt lắm! Giờ ta hiểu vì sao Oak lại tin tưởng cháu!",
+      "team": [
+        {
+          "species_id": 94,
+          "level": 54,
+          "moves": [
+            "shadow-ball",
+            "sludge-bomb",
+            "hypnosis",
+            "confuse-ray"
+          ],
+          "ability": "cursed-body"
+        },
+        {
+          "species_id": 42,
+          "level": 54,
+          "moves": [
+            "confuse-ray",
+            "poison-fang",
+            "air-cutter",
+            "bite"
+          ],
+          "ability": "inner-focus"
+        },
+        {
+          "species_id": 93,
+          "level": 53,
+          "moves": [
+            "shadow-punch",
+            "hypnosis",
+            "dream-eater",
+            "curse"
+          ],
+          "ability": "levitate"
+        },
+        {
+          "species_id": 24,
+          "level": 56,
+          "moves": [
+            "sludge-bomb",
+            "screech",
+            "iron-tail",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 94,
+          "level": 58,
+          "moves": [
+            "shadow-ball",
+            "sludge-bomb",
+            "hypnosis",
+            "focus-blast"
+          ],
+          "ability": "cursed-body"
+        }
+      ]
+    },
+    {
+      "id": "e4_lance",
+      "name": "Thiên Vương Lance",
+      "title": "Tứ Đại Thiên Vương #4 — Bậc Thầy Rồng",
+      "zone_id": "indigo_plateau",
+      "x": 22,
+      "y": 10,
+      "facing": "down",
+      "role": "ELITE_FOUR",
+      "outfit_type": "dragon",
+      "reward_pokedollars": 10000,
+      "dialogue_intro": "Ta là Lance, Thủ Lĩnh Hệ Rồng! Rồng là những sinh vật thần thoại gần như bất khả chiến bại! Sẵn sàng chưa?",
+      "dialogue_win": "Thật ngoạn mục! Lẽ ra cậu đã là Nhà Vô Địch mới... nhưng vẫn còn một thử thách cuối cùng đang chờ phía trước!",
+      "team": [
+        {
+          "species_id": 130,
+          "level": 56,
+          "moves": [
+            "hyper-beam",
+            "dragon-rage",
+            "twister",
+            "hydro-pump"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 148,
+          "level": 54,
+          "moves": [
+            "hyper-beam",
+            "safeguard",
+            "thunder-wave",
+            "dragon-pulse"
+          ],
+          "ability": "shed-skin"
+        },
+        {
+          "species_id": 148,
+          "level": 54,
+          "moves": [
+            "hyper-beam",
+            "safeguard",
+            "thunder-wave",
+            "ice-beam"
+          ],
+          "ability": "shed-skin"
+        },
+        {
+          "species_id": 142,
+          "level": 58,
+          "moves": [
+            "wing-attack",
+            "ancient-power",
+            "hyper-beam",
+            "crunch"
+          ],
+          "ability": "pressure"
+        },
+        {
+          "species_id": 149,
+          "level": 60,
+          "moves": [
+            "hyper-beam",
+            "safeguard",
+            "outrage",
+            "fire-blast"
+          ],
+          "ability": "inner-focus"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_pallet_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Oak's Lab (vs Bulbasaur)",
+      "zone_id": "pallet_town",
+      "x": 16,
+      "y": 9,
+      "facing": "left",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 180,
+      "dialogue_intro": "Này! Đã có Pokémon rồi thì đấu ngay một trận xem ai mạnh hơn đi!",
+      "dialogue_win": "Cái gì?! Ta chọn hệ khắc ngươi mà vẫn thua sao?!",
+      "team": [
+        {
+          "species_id": 4,
+          "level": 5,
+          "moves": [
+            "scratch",
+            "growl",
+            "ember"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_pallet_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Oak's Lab (vs Charmander)",
+      "zone_id": "pallet_town",
+      "x": 16,
+      "y": 9,
+      "facing": "left",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 180,
+      "dialogue_intro": "Này! Đã có Pokémon rồi thì đấu ngay một trận xem ai mạnh hơn đi!",
+      "dialogue_win": "Hừ! Chỉ là khởi đầu thôi, lần sau ta sẽ phục thù!",
+      "team": [
+        {
+          "species_id": 7,
+          "level": 5,
+          "moves": [
+            "tackle",
+            "tail-whip",
+            "water-gun"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_pallet_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Oak's Lab (vs Squirtle)",
+      "zone_id": "pallet_town",
+      "x": 16,
+      "y": 9,
+      "facing": "left",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 180,
+      "dialogue_intro": "Này! Đã có Pokémon rồi thì đấu ngay một trận xem ai mạnh hơn đi!",
+      "dialogue_win": "Không tin được! Ta sẽ luyện tập gắt gao hơn nữa!",
+      "team": [
+        {
+          "species_id": 1,
+          "level": 5,
+          "moves": [
+            "tackle",
+            "growl",
+            "vine-whip"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_r22_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Route 22 (vs Bulbasaur)",
+      "zone_id": "route_22",
+      "x": 18,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 360,
+      "dialogue_intro": "Cậu cũng định tới Liên Minh sớm thế sao? Chưa đủ huy hiệu đâu, đấu với ta trước đi!",
+      "dialogue_win": "Hừ! Cậu may mắn lắm đấy!",
+      "team": [
+        {
+          "species_id": 16,
+          "level": 9,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 4,
+          "level": 9,
+          "moves": [
+            "scratch",
+            "growl",
+            "ember"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_r22_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Route 22 (vs Charmander)",
+      "zone_id": "route_22",
+      "x": 18,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 360,
+      "dialogue_intro": "Cậu cũng định tới Liên Minh sớm thế sao? Chưa đủ huy hiệu đâu, đấu với ta trước đi!",
+      "dialogue_win": "Hừ! Cậu may mắn lắm đấy!",
+      "team": [
+        {
+          "species_id": 16,
+          "level": 9,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 7,
+          "level": 9,
+          "moves": [
+            "tackle",
+            "tail-whip",
+            "water-gun"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_r22_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Route 22 (vs Squirtle)",
+      "zone_id": "route_22",
+      "x": 18,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 360,
+      "dialogue_intro": "Cậu cũng định tới Liên Minh sớm thế sao? Chưa đủ huy hiệu đâu, đấu với ta trước đi!",
+      "dialogue_win": "Hừ! Cậu may mắn lắm đấy!",
+      "team": [
+        {
+          "species_id": 16,
+          "level": 9,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 1,
+          "level": 9,
+          "moves": [
+            "tackle",
+            "growl",
+            "vine-whip"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_cerulean_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Cầu Nugget (vs Bulbasaur)",
+      "zone_id": "route_24_25",
+      "x": 15,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 900,
+      "dialogue_intro": "Yo! Ta vừa ghé chỗ Bill về! Để xem đội hình mới của ta xử lý cậu thế nào!",
+      "dialogue_win": "Hả?! Đội hình 4 con của ta vẫn bị cậu vượt qua sao?!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 17,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust",
+            "quick-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 63,
+          "level": 16,
+          "moves": [
+            "teleport",
+            "confusion"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 19,
+          "level": 15,
+          "moves": [
+            "tackle",
+            "tail-whip",
+            "quick-attack",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 4,
+          "level": 18,
+          "moves": [
+            "scratch",
+            "ember",
+            "metal-claw",
+            "smokescreen"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_cerulean_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Cầu Nugget (vs Charmander)",
+      "zone_id": "route_24_25",
+      "x": 15,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 900,
+      "dialogue_intro": "Yo! Ta vừa ghé chỗ Bill về! Để xem đội hình mới của ta xử lý cậu thế nào!",
+      "dialogue_win": "Hả?! Đội hình 4 con của ta vẫn bị cậu vượt qua sao?!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 17,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust",
+            "quick-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 63,
+          "level": 16,
+          "moves": [
+            "teleport",
+            "confusion"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 19,
+          "level": 15,
+          "moves": [
+            "tackle",
+            "tail-whip",
+            "quick-attack",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 7,
+          "level": 18,
+          "moves": [
+            "tackle",
+            "withdraw",
+            "water-gun",
+            "bite"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_cerulean_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Cầu Nugget (vs Squirtle)",
+      "zone_id": "route_24_25",
+      "x": 15,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 900,
+      "dialogue_intro": "Yo! Ta vừa ghé chỗ Bill về! Để xem đội hình mới của ta xử lý cậu thế nào!",
+      "dialogue_win": "Hả?! Đội hình 4 con của ta vẫn bị cậu vượt qua sao?!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 17,
+          "moves": [
+            "tackle",
+            "sand-attack",
+            "gust",
+            "quick-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 63,
+          "level": 16,
+          "moves": [
+            "teleport",
+            "confusion"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 19,
+          "level": 15,
+          "moves": [
+            "tackle",
+            "tail-whip",
+            "quick-attack",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 1,
+          "level": 18,
+          "moves": [
+            "tackle",
+            "vine-whip",
+            "leech-seed",
+            "razor-leaf"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_ssanne_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — S.S. Anne (vs Bulbasaur)",
+      "zone_id": "ss_anne",
+      "x": 14,
+      "y": 10,
+      "facing": "up",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 1400,
+      "dialogue_intro": "Bonjour! Lại chạm mặt trên du thuyền S.S. Anne! Ta đã bắt hơn 40 loài rồi đấy!",
+      "dialogue_win": "Hừ, ta đi trước đây! Gặp lại sau nhé!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 19,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 20,
+          "level": 16,
+          "moves": [
+            "tail-whip",
+            "quick-attack",
+            "hyper-fang",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 64,
+          "level": 18,
+          "moves": [
+            "teleport",
+            "confusion",
+            "disable",
+            "psybeam"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 5,
+          "level": 20,
+          "moves": [
+            "ember",
+            "metal-claw",
+            "smokescreen",
+            "dragon-rage"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_ssanne_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — S.S. Anne (vs Charmander)",
+      "zone_id": "ss_anne",
+      "x": 14,
+      "y": 10,
+      "facing": "up",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 1400,
+      "dialogue_intro": "Bonjour! Lại chạm mặt trên du thuyền S.S. Anne! Ta đã bắt hơn 40 loài rồi đấy!",
+      "dialogue_win": "Hừ, ta đi trước đây! Gặp lại sau nhé!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 19,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 20,
+          "level": 16,
+          "moves": [
+            "tail-whip",
+            "quick-attack",
+            "hyper-fang",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 64,
+          "level": 18,
+          "moves": [
+            "teleport",
+            "confusion",
+            "disable",
+            "psybeam"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 8,
+          "level": 20,
+          "moves": [
+            "tackle",
+            "withdraw",
+            "water-gun",
+            "bite"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_ssanne_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — S.S. Anne (vs Squirtle)",
+      "zone_id": "ss_anne",
+      "x": 14,
+      "y": 10,
+      "facing": "up",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 1400,
+      "dialogue_intro": "Bonjour! Lại chạm mặt trên du thuyền S.S. Anne! Ta đã bắt hơn 40 loài rồi đấy!",
+      "dialogue_win": "Hừ, ta đi trước đây! Gặp lại sau nhé!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 19,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 20,
+          "level": 16,
+          "moves": [
+            "tail-whip",
+            "quick-attack",
+            "hyper-fang",
+            "bite"
+          ],
+          "ability": "guts"
+        },
+        {
+          "species_id": 64,
+          "level": 18,
+          "moves": [
+            "teleport",
+            "confusion",
+            "disable",
+            "psybeam"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 2,
+          "level": 20,
+          "moves": [
+            "vine-whip",
+            "razor-leaf",
+            "leech-seed",
+            "sleep-powder"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_tower_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Tháp Ma Lavender (vs Bulbasaur)",
+      "zone_id": "pokemon_tower",
+      "x": 13,
+      "y": 15,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 2200,
+      "dialogue_intro": "Này! Làm gì ở Tháp Ma thế? Chẳng phải Pokémon của cậu vẫn khỏe mạnh lắm sao? Đấu một trận nào!",
+      "dialogue_win": "Chết tiệt! Đội hình của cậu càng ngày càng mạnh!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 25,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 130,
+          "level": 23,
+          "moves": [
+            "thrash",
+            "bite",
+            "leer",
+            "dragon-rage"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 102,
+          "level": 22,
+          "moves": [
+            "confusion",
+            "hypnosis",
+            "reflect",
+            "leech-seed"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 64,
+          "level": 20,
+          "moves": [
+            "confusion",
+            "disable",
+            "psybeam",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 5,
+          "level": 25,
+          "moves": [
+            "ember",
+            "metal-claw",
+            "smokescreen",
+            "flamethrower"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_tower_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Tháp Ma Lavender (vs Charmander)",
+      "zone_id": "pokemon_tower",
+      "x": 13,
+      "y": 15,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 2200,
+      "dialogue_intro": "Này! Làm gì ở Tháp Ma thế? Chẳng phải Pokémon của cậu vẫn khỏe mạnh lắm sao? Đấu một trận nào!",
+      "dialogue_win": "Chết tiệt! Đội hình của cậu càng ngày càng mạnh!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 25,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 58,
+          "level": 23,
+          "moves": [
+            "bite",
+            "roar",
+            "ember",
+            "flame-wheel"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 102,
+          "level": 22,
+          "moves": [
+            "confusion",
+            "hypnosis",
+            "reflect",
+            "leech-seed"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 64,
+          "level": 20,
+          "moves": [
+            "confusion",
+            "disable",
+            "psybeam",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 8,
+          "level": 25,
+          "moves": [
+            "water-gun",
+            "bite",
+            "withdraw",
+            "water-pulse"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_tower_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Tháp Ma Lavender (vs Squirtle)",
+      "zone_id": "pokemon_tower",
+      "x": 13,
+      "y": 15,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 2200,
+      "dialogue_intro": "Này! Làm gì ở Tháp Ma thế? Chẳng phải Pokémon của cậu vẫn khỏe mạnh lắm sao? Đấu một trận nào!",
+      "dialogue_win": "Chết tiệt! Đội hình của cậu càng ngày càng mạnh!",
+      "team": [
+        {
+          "species_id": 17,
+          "level": 25,
+          "moves": [
+            "sand-attack",
+            "gust",
+            "quick-attack",
+            "wing-attack"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 130,
+          "level": 23,
+          "moves": [
+            "thrash",
+            "bite",
+            "leer",
+            "dragon-rage"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 58,
+          "level": 22,
+          "moves": [
+            "bite",
+            "roar",
+            "ember",
+            "flame-wheel"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 64,
+          "level": 20,
+          "moves": [
+            "confusion",
+            "disable",
+            "psybeam",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 2,
+          "level": 25,
+          "moves": [
+            "vine-whip",
+            "razor-leaf",
+            "leech-seed",
+            "sleep-powder"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_silph_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Silph Co. 7F (vs Bulbasaur)",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 3600,
+      "dialogue_intro": "Đợi cậu mãi! Trước khi cậu chạm trán Giovanni, để ta kiểm tra xem cậu có xứng tầm không đã!",
+      "dialogue_win": "Được đấy! Cứ đi xử lý Giovanni đi, ta sẽ tiến thẳng tới Liên Minh Pokémon!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 37,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "feather-dance",
+            "aerial-ace"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 130,
+          "level": 38,
+          "moves": [
+            "thrash",
+            "bite",
+            "hydro-pump",
+            "dragon-dance"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 102,
+          "level": 35,
+          "moves": [
+            "confusion",
+            "hypnosis",
+            "leech-seed",
+            "solar-beam"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 65,
+          "level": 35,
+          "moves": [
+            "psybeam",
+            "future-sight",
+            "recover",
+            "psychic"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 6,
+          "level": 40,
+          "moves": [
+            "flamethrower",
+            "wing-attack",
+            "slash",
+            "dragon-claw"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_silph_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Silph Co. 7F (vs Charmander)",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 3600,
+      "dialogue_intro": "Đợi cậu mãi! Trước khi cậu chạm trán Giovanni, để ta kiểm tra xem cậu có xứng tầm không đã!",
+      "dialogue_win": "Được đấy! Cứ đi xử lý Giovanni đi, ta sẽ tiến thẳng tới Liên Minh Pokémon!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 37,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "feather-dance",
+            "aerial-ace"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 58,
+          "level": 38,
+          "moves": [
+            "flamethrower",
+            "take-down",
+            "bite",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 102,
+          "level": 35,
+          "moves": [
+            "confusion",
+            "hypnosis",
+            "leech-seed",
+            "solar-beam"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 65,
+          "level": 35,
+          "moves": [
+            "psybeam",
+            "future-sight",
+            "recover",
+            "psychic"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 9,
+          "level": 40,
+          "moves": [
+            "water-pulse",
+            "bite",
+            "withdraw",
+            "surf"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_silph_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Silph Co. 7F (vs Squirtle)",
+      "zone_id": "silph_co",
+      "x": 14,
+      "y": 14,
+      "facing": "down",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 3600,
+      "dialogue_intro": "Đợi cậu mãi! Trước khi cậu chạm trán Giovanni, để ta kiểm tra xem cậu có xứng tầm không đã!",
+      "dialogue_win": "Được đấy! Cứ đi xử lý Giovanni đi, ta sẽ tiến thẳng tới Liên Minh Pokémon!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 37,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "feather-dance",
+            "aerial-ace"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 130,
+          "level": 38,
+          "moves": [
+            "thrash",
+            "bite",
+            "hydro-pump",
+            "dragon-dance"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 58,
+          "level": 35,
+          "moves": [
+            "flamethrower",
+            "take-down",
+            "bite",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 65,
+          "level": 35,
+          "moves": [
+            "psybeam",
+            "future-sight",
+            "recover",
+            "psychic"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 3,
+          "level": 40,
+          "moves": [
+            "razor-leaf",
+            "sleep-powder",
+            "growth",
+            "giga-drain"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_league_bulba",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Trước Cổng Liên Minh (vs Bulbasaur)",
+      "zone_id": "route_22",
+      "x": 6,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 5500,
+      "dialogue_intro": "Cậu cũng gom đủ 8 Huy Hiệu rồi sao?! Làm nóng người trước khi tiến vào Victory Road nào!",
+      "dialogue_win": "Đợi ta trên đỉnh Indigo Plateau đi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 47,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "aerial-ace",
+            "feather-dance"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 111,
+          "level": 45,
+          "moves": [
+            "take-down",
+            "rock-blast",
+            "scary-face",
+            "earthquake"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 102,
+          "level": 45,
+          "moves": [
+            "confusion",
+            "sleep-powder",
+            "solar-beam",
+            "giga-drain"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 130,
+          "level": 45,
+          "moves": [
+            "hydro-pump",
+            "thrash",
+            "bite",
+            "dragon-dance"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 65,
+          "level": 47,
+          "moves": [
+            "psychic",
+            "calm-mind",
+            "future-sight",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 6,
+          "level": 53,
+          "moves": [
+            "flamethrower",
+            "slash",
+            "wing-attack",
+            "fire-blast"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_league_char",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Trước Cổng Liên Minh (vs Charmander)",
+      "zone_id": "route_22",
+      "x": 6,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 5500,
+      "dialogue_intro": "Cậu cũng gom đủ 8 Huy Hiệu rồi sao?! Làm nóng người trước khi tiến vào Victory Road nào!",
+      "dialogue_win": "Đợi ta trên đỉnh Indigo Plateau đi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 47,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "aerial-ace",
+            "feather-dance"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 111,
+          "level": 45,
+          "moves": [
+            "take-down",
+            "rock-blast",
+            "scary-face",
+            "earthquake"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 58,
+          "level": 45,
+          "moves": [
+            "flamethrower",
+            "take-down",
+            "bite",
+            "extreme-speed"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 102,
+          "level": 45,
+          "moves": [
+            "confusion",
+            "sleep-powder",
+            "solar-beam",
+            "giga-drain"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 65,
+          "level": 47,
+          "moves": [
+            "psychic",
+            "calm-mind",
+            "future-sight",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 9,
+          "level": 53,
+          "moves": [
+            "hydro-pump",
+            "bite",
+            "skull-bash",
+            "ice-beam"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "rival_blue_league_squirt",
+      "name": "Rival Blue",
+      "title": "Kình Địch — Trước Cổng Liên Minh (vs Squirtle)",
+      "zone_id": "route_22",
+      "x": 6,
+      "y": 12,
+      "facing": "right",
+      "role": "RIVAL",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 5500,
+      "dialogue_intro": "Cậu cũng gom đủ 8 Huy Hiệu rồi sao?! Làm nóng người trước khi tiến vào Victory Road nào!",
+      "dialogue_win": "Đợi ta trên đỉnh Indigo Plateau đi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 47,
+          "moves": [
+            "wing-attack",
+            "quick-attack",
+            "aerial-ace",
+            "feather-dance"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 111,
+          "level": 45,
+          "moves": [
+            "take-down",
+            "rock-blast",
+            "scary-face",
+            "earthquake"
+          ],
+          "ability": "rock-head"
+        },
+        {
+          "species_id": 130,
+          "level": 45,
+          "moves": [
+            "hydro-pump",
+            "thrash",
+            "bite",
+            "dragon-dance"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 58,
+          "level": 45,
+          "moves": [
+            "flamethrower",
+            "take-down",
+            "bite",
+            "extreme-speed"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 65,
+          "level": 47,
+          "moves": [
+            "psychic",
+            "calm-mind",
+            "future-sight",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 3,
+          "level": 53,
+          "moves": [
+            "solar-beam",
+            "sunny-day",
+            "synthesis",
+            "sludge-bomb"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "champion_blue_bulba",
+      "name": "Nhà Vô Địch Blue",
+      "title": "Champion Kanto — Biến Thể A (Ace: Charizard)",
+      "zone_id": "indigo_plateau",
+      "x": 15,
+      "y": 5,
+      "facing": "down",
+      "role": "CHAMPION",
+      "starter_variant": "bulbasaur",
+      "reward_pokedollars": 15000,
+      "dialogue_intro": "Chào mừng tới Điện Nhà Vô Địch! Ta đã đánh bại Tứ Đại Thiên Vương trước cậu một bước. Giờ ta là Huấn Luyện Viên mạnh nhất thế giới!",
+      "dialogue_win": "KHÔNG THỂ NÀO! Ta vừa mới lên ngôi Vô Địch mà... Cậu thực sự đã ghi tên vào Hall of Fame rồi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 59,
+          "moves": [
+            "aerial-ace",
+            "feather-dance",
+            "sand-attack",
+            "hurricane"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 65,
+          "level": 57,
+          "moves": [
+            "psychic",
+            "future-sight",
+            "reflect",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 112,
+          "level": 59,
+          "moves": [
+            "earthquake",
+            "take-down",
+            "scary-face",
+            "stone-edge"
+          ],
+          "ability": "lightning-rod"
+        },
+        {
+          "species_id": 103,
+          "level": 59,
+          "moves": [
+            "giga-drain",
+            "egg-bomb",
+            "psychic",
+            "sleep-powder"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 130,
+          "level": 61,
+          "moves": [
+            "hydro-pump",
+            "dragon-dance",
+            "thrash",
+            "ice-fang"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 6,
+          "level": 63,
+          "moves": [
+            "fire-blast",
+            "aerial-ace",
+            "slash",
+            "dragon-claw"
+          ],
+          "ability": "blaze"
+        }
+      ]
+    },
+    {
+      "id": "champion_blue_char",
+      "name": "Nhà Vô Địch Blue",
+      "title": "Champion Kanto — Biến Thể B (Ace: Blastoise)",
+      "zone_id": "indigo_plateau",
+      "x": 15,
+      "y": 5,
+      "facing": "down",
+      "role": "CHAMPION",
+      "starter_variant": "charmander",
+      "reward_pokedollars": 15000,
+      "dialogue_intro": "Chào mừng tới Điện Nhà Vô Địch! Ta đã đánh bại Tứ Đại Thiên Vương trước cậu một bước. Giờ ta là Huấn Luyện Viên mạnh nhất thế giới!",
+      "dialogue_win": "KHÔNG THỂ NÀO! Ta vừa mới lên ngôi Vô Địch mà... Cậu thực sự đã ghi tên vào Hall of Fame rồi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 59,
+          "moves": [
+            "aerial-ace",
+            "feather-dance",
+            "sand-attack",
+            "hurricane"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 65,
+          "level": 57,
+          "moves": [
+            "psychic",
+            "future-sight",
+            "reflect",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 112,
+          "level": 59,
+          "moves": [
+            "earthquake",
+            "take-down",
+            "scary-face",
+            "stone-edge"
+          ],
+          "ability": "lightning-rod"
+        },
+        {
+          "species_id": 59,
+          "level": 59,
+          "moves": [
+            "extreme-speed",
+            "flamethrower",
+            "bite",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 103,
+          "level": 61,
+          "moves": [
+            "giga-drain",
+            "egg-bomb",
+            "psychic",
+            "sleep-powder"
+          ],
+          "ability": "chlorophyll"
+        },
+        {
+          "species_id": 9,
+          "level": 63,
+          "moves": [
+            "hydro-pump",
+            "rain-dance",
+            "skull-bash",
+            "ice-beam"
+          ],
+          "ability": "torrent"
+        }
+      ]
+    },
+    {
+      "id": "champion_blue_squirt",
+      "name": "Nhà Vô Địch Blue",
+      "title": "Champion Kanto — Biến Thể C (Ace: Venusaur)",
+      "zone_id": "indigo_plateau",
+      "x": 15,
+      "y": 5,
+      "facing": "down",
+      "role": "CHAMPION",
+      "starter_variant": "squirtle",
+      "reward_pokedollars": 15000,
+      "dialogue_intro": "Chào mừng tới Điện Nhà Vô Địch! Ta đã đánh bại Tứ Đại Thiên Vương trước cậu một bước. Giờ ta là Huấn Luyện Viên mạnh nhất thế giới!",
+      "dialogue_win": "KHÔNG THỂ NÀO! Ta vừa mới lên ngôi Vô Địch mà... Cậu thực sự đã ghi tên vào Hall of Fame rồi!",
+      "team": [
+        {
+          "species_id": 18,
+          "level": 59,
+          "moves": [
+            "aerial-ace",
+            "feather-dance",
+            "sand-attack",
+            "hurricane"
+          ],
+          "ability": "keen-eye"
+        },
+        {
+          "species_id": 65,
+          "level": 57,
+          "moves": [
+            "psychic",
+            "future-sight",
+            "reflect",
+            "recover"
+          ],
+          "ability": "synchronize"
+        },
+        {
+          "species_id": 112,
+          "level": 59,
+          "moves": [
+            "earthquake",
+            "take-down",
+            "scary-face",
+            "stone-edge"
+          ],
+          "ability": "lightning-rod"
+        },
+        {
+          "species_id": 130,
+          "level": 59,
+          "moves": [
+            "hydro-pump",
+            "dragon-dance",
+            "thrash",
+            "ice-fang"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 59,
+          "level": 61,
+          "moves": [
+            "extreme-speed",
+            "flamethrower",
+            "bite",
+            "crunch"
+          ],
+          "ability": "intimidate"
+        },
+        {
+          "species_id": 3,
+          "level": 63,
+          "moves": [
+            "solar-beam",
+            "sunny-day",
+            "synthesis",
+            "sludge-bomb"
+          ],
+          "ability": "overgrow"
+        }
+      ]
+    },
+    {
+      "id": "legendary_articuno",
+      "name": "Articuno",
+      "title": "Huyền Thoại Băng Giá — Seafoam B4F",
+      "zone_id": "seafoam_islands",
+      "x": 15,
+      "y": 4,
+      "facing": "down",
+      "role": "LEGENDARY",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Gyaoooh! Luồng khí lạnh thấu xương tỏa ra từ đôi cánh pha lê của Articuno!",
+      "dialogue_win": "Articuno cất tiếng hót vang vọng khắp Hang Băng Seafoam!",
+      "team": [
+        {
+          "species_id": 144,
+          "level": 50,
+          "moves": [
+            "ice-beam",
+            "mind-reader",
+            "agility",
+            "blizzard"
+          ],
+          "ability": "pressure"
+        }
+      ]
+    },
+    {
+      "id": "legendary_zapdos",
+      "name": "Zapdos",
+      "title": "Chúa Tể Sấm Sét — Power Plant",
+      "zone_id": "power_plant",
+      "x": 22,
+      "y": 6,
+      "facing": "left",
+      "role": "LEGENDARY",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Gyaoooh! Tia sét vàng rực giáng xuống từ đôi cánh của Zapdos!",
+      "dialogue_win": "Sấm sét trong Nhà Máy Điện lắng dịu trước sức mạnh của bạn!",
+      "team": [
+        {
+          "species_id": 145,
+          "level": 50,
+          "moves": [
+            "thunderbolt",
+            "drill-peck",
+            "agility",
+            "thunder"
+          ],
+          "ability": "pressure"
+        }
+      ]
+    },
+    {
+      "id": "legendary_moltres",
+      "name": "Moltres",
+      "title": "Phượng Hoàng Lửa — Đỉnh Mt. Ember",
+      "zone_id": "sevii_islands",
+      "x": 10,
+      "y": 4,
+      "facing": "down",
+      "role": "LEGENDARY",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Gyaoooh! Ngọn lửa bất diệt bừng sáng cả bầu trời Đỉnh Mt. Ember!",
+      "dialogue_win": "Ngọn lửa huyền thoại của Moltres công nhận bản lĩnh của bạn!",
+      "team": [
+        {
+          "species_id": 146,
+          "level": 50,
+          "moves": [
+            "flamethrower",
+            "fire-spin",
+            "agility",
+            "fire-blast"
+          ],
+          "ability": "pressure"
+        }
+      ]
+    },
+    {
+      "id": "legendary_mewtwo",
+      "name": "Mewtwo",
+      "title": "Huyền Thoại Tối Thượng — Cerulean Cave B1F",
+      "zone_id": "cerulean_cave",
+      "x": 15,
+      "y": 4,
+      "facing": "down",
+      "role": "LEGENDARY",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Mew...! Sóng ngoại cảm khủng khiếp chấn động toàn bộ Tế Đàn Cerulean Cave!",
+      "dialogue_win": "Mewtwo khẽ gật đầu thừa nhận sức mạnh và trái tim của bạn!",
+      "team": [
+        {
+          "species_id": 150,
+          "level": 70,
+          "moves": [
+            "psystrike",
+            "aura-sphere",
+            "calm-mind",
+            "recover"
+          ],
+          "ability": "pressure"
+        }
+      ]
+    },
+    {
+      "id": "legendary_mew",
+      "name": "Mew",
+      "title": "Thủy Tổ Mọi Loài — Faraway Island",
+      "zone_id": "faraway_island",
+      "x": 14,
+      "y": 6,
+      "facing": "down",
+      "role": "LEGENDARY",
+      "reward_pokedollars": 0,
+      "dialogue_intro": "Mew! Một sinh vật hồng nhỏ bé tỏa ánh sáng khởi nguyên đang vui đùa giữa khu rừng cổ!",
+      "dialogue_win": "Thủy Tổ Mew mỉm cười và ban phúc cho hành trình bất tận của bạn!",
+      "team": [
+        {
+          "species_id": 151,
+          "level": 30,
+          "moves": [
+            "psychic",
+            "metronome",
+            "transform",
+            "aura-sphere"
+          ],
+          "ability": "synchronize"
+        }
+      ]
+    }
+  ]
+}

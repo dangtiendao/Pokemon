@@ -1,0 +1,28 @@
+{
+  "source": "https://vn.portal-pokemon.com/play/pokedex/{index}/",
+  "index_range": "0000..1025 (1,026 indices; 0000 is 404 on official portal, 0001..1025 are 1,025 National Dex species)",
+  "alternate_forms_slug_format": "{zukan_id}_{zukan_sub_id} (e.g. 0006_1 Mega Charizard X, 0006_2 Mega Charizard Y, 0006_3 Gigantamax Charizard)",
+  "fields": {
+    "slug": "Primary identifier ('0001', '0006_1', etc.)",
+    "zukan_id": "4-digit National Pokédex string ('0001'..'1025')",
+    "zukan_sub_id": "0 for base form, >=1 for alternate forms (Mega, Gigantamax, Alolan, Galarian, Hisuian, Paldean, etc.)",
+    "exists": "true for valid species/forms, false for 0000 (404)",
+    "pokemon_name": "Official Pokémon name",
+    "pokemon_sub_name": "Vietnamese form/variant subtitle if present",
+    "category_vi": "Official Vietnamese species category (e.g. 'Pokémon Hạt Giống')",
+    "region_id": "Canonical region slug ('kanto'..'paldea')",
+    "region_vi": "Official Vietnamese region label",
+    "types": "Array of canonical English type slugs",
+    "types_vi": "Array of official Vietnamese type labels ('hệ Cỏ', 'hệ Độc', ...)",
+    "weaknesses": "Array of {type_id, type_name_vi, is_4x}",
+    "abilities": "Array of {ability_id, name_vi, description_vi, order_no}",
+    "height_m": "Height in meters",
+    "weight_kg": "Weight in kilograms",
+    "gender_code": "1=male_female, 2=male_only, 3=female_only, 4=genderless",
+    "stats_bar": "Official Portal 1..15 scale bars {hp, attack, defense, special_attack, special_defense, speed, max_scale}",
+    "descriptions_vi": "Official Vietnamese Pokédex flavor texts {text1, text2, text3, versions[]}",
+    "forms": "Alternate form links discovered on the page",
+    "evolutions": "Evolution tree cards with stage (1/2/3), slug, name, types, image",
+    "assets": "Remote URLs + verified local asset paths (assets/pokedex_vn/images/{slug}.png) & exact PNG dimensions/bytes"
+  }
+}

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.turbo/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+.env
+.env.local
+coverage/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

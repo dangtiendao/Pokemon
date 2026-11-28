@@ -1,0 +1,27 @@
+{
+  "name": "Pokémon Online — Mobile HD-Pixel",
+  "short_name": "Pokémon Pixel",
+  "description": "Pokémon Online Adventure MMORPG — Kanto & Sevii HD-Pixel Art với Cross-Play & Cross-Save PC/Mobile.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1321",
+  "theme_color": "#ef4444",
+  "lang": "vi",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

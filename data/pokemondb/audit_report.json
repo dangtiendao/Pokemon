@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "elapsed_sec": 63.21,
+  "national_species_count": 1025,
+  "all_stats_rows_with_forms": 1261,
+  "merged_vn_pdb_count": 1025,
+  "vn_lore_matched": 1025,
+  "sprites_normal_verified": 1025,
+  "sprites_shiny_verified": 1025,
+  "icons_verified": 1025,
+  "total_normal_mb": 11.52,
+  "total_shiny_mb": 11.5,
+  "total_icons_mb": 6.0,
+  "synced_to_clients": {
+    "pc": {
+      "normal_copied": 1025,
+      "shiny_copied": 1025,
+      "types_copied": 18
+    },
+    "mobile": {
+      "normal_copied": 1025,
+      "shiny_copied": 1025,
+      "types_copied": 18
+    }
+  },
+  "errors": 0
+}

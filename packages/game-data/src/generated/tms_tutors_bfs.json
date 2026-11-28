@@ -1,0 +1,823 @@
+{
+  "tms": [
+    {
+      "code": "TM01",
+      "move_name": "rock-tomb",
+      "type": "rock",
+      "source_group": "gym",
+      "source_label": "Gym 1 Pewter — Brock (MQ-04, Boulder Badge)"
+    },
+    {
+      "code": "TM02",
+      "move_name": "water-pulse",
+      "type": "water",
+      "source_group": "gym",
+      "source_label": "Gym 2 Cerulean — Misty (MQ-07, Cascade Badge)"
+    },
+    {
+      "code": "TM03",
+      "move_name": "volt-switch",
+      "type": "electric",
+      "source_group": "gym",
+      "source_label": "Gym 3 Vermilion — Lt. Surge (MQ-09, Thunder Badge)"
+    },
+    {
+      "code": "TM04",
+      "move_name": "giga-drain",
+      "type": "grass",
+      "source_group": "gym",
+      "source_label": "Gym 4 Celadon — Erika (MQ-12, Rainbow Badge)"
+    },
+    {
+      "code": "TM05",
+      "move_name": "sludge-bomb",
+      "type": "poison",
+      "source_group": "gym",
+      "source_label": "Gym 5 Fuchsia — Koga (MQ-14, Soul Badge)"
+    },
+    {
+      "code": "TM06",
+      "move_name": "calm-mind",
+      "type": "psychic",
+      "source_group": "gym",
+      "source_label": "Gym 6 Saffron — Sabrina (MQ-17, Marsh Badge)"
+    },
+    {
+      "code": "TM07",
+      "move_name": "flamethrower",
+      "type": "fire",
+      "source_group": "gym",
+      "source_label": "Gym 7 Cinnabar — Blaine (MQ-19, Volcano Badge) & WE-02 Moltres"
+    },
+    {
+      "code": "TM08",
+      "move_name": "earthquake",
+      "type": "ground",
+      "source_group": "gym",
+      "source_label": "Gym 8 Viridian — Giovanni (MQ-20, Earth Badge)"
+    },
+    {
+      "code": "TM09",
+      "move_name": "protect",
+      "type": "normal",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & RQ-04",
+      "price": 3000
+    },
+    {
+      "code": "TM10",
+      "move_name": "substitute",
+      "type": "normal",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & MQ-11",
+      "price": 5000
+    },
+    {
+      "code": "TM11",
+      "move_name": "light-screen",
+      "type": "psychic",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & SQ-16",
+      "price": 3000
+    },
+    {
+      "code": "TM12",
+      "move_name": "reflect",
+      "type": "psychic",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & SQ-16",
+      "price": 3000
+    },
+    {
+      "code": "TM13",
+      "move_name": "sunny-day",
+      "type": "fire",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F & SQ-22",
+      "price": 4000
+    },
+    {
+      "code": "TM14",
+      "move_name": "rain-dance",
+      "type": "water",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F & WE-05",
+      "price": 4000
+    },
+    {
+      "code": "TM15",
+      "move_name": "sandstorm",
+      "type": "rock",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F & WE-07",
+      "price": 4000
+    },
+    {
+      "code": "TM16",
+      "move_name": "snowscape",
+      "type": "ice",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F, MQ-27 & WE-08",
+      "price": 4000
+    },
+    {
+      "code": "TM17",
+      "move_name": "brick-break",
+      "type": "fighting",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & MQ-08",
+      "price": 3500
+    },
+    {
+      "code": "TM18",
+      "move_name": "aerial-ace",
+      "type": "flying",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 2F & MQ-15",
+      "price": 3500
+    },
+    {
+      "code": "TM19",
+      "move_name": "thunder-wave",
+      "type": "electric",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F & RQ-02",
+      "price": 3500
+    },
+    {
+      "code": "TM20",
+      "move_name": "will-o-wisp",
+      "type": "fire",
+      "source_group": "celadon",
+      "source_label": "Celadon Dept. Store 3F & MQ-23",
+      "price": 4500
+    },
+    {
+      "code": "TM21",
+      "move_name": "thunderbolt",
+      "type": "electric",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner, MQ-28 & WE-02 Zapdos",
+      "price": 4000
+    },
+    {
+      "code": "TM22",
+      "move_name": "ice-beam",
+      "type": "ice",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner, MQ-22 & WE-02 Articuno",
+      "price": 4000
+    },
+    {
+      "code": "TM23",
+      "move_name": "shadow-ball",
+      "type": "ghost",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner, MQ-13 & WE-03",
+      "price": 4000
+    },
+    {
+      "code": "TM24",
+      "move_name": "dark-pulse",
+      "type": "dark",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner & SQ-18",
+      "price": 4000
+    },
+    {
+      "code": "TM25",
+      "move_name": "energy-ball",
+      "type": "grass",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner & MQ-25",
+      "price": 4000
+    },
+    {
+      "code": "TM26",
+      "move_name": "dazzling-gleam",
+      "type": "fairy",
+      "source_group": "celadon",
+      "source_label": "Celadon Game Corner & MQ-31",
+      "price": 4500
+    },
+    {
+      "code": "TM27",
+      "move_name": "false-swipe",
+      "type": "normal",
+      "source_group": "quest",
+      "source_label": "SQ-01 (Ông Già Viridian) & RQ-01 (Trợ Lý Oak Route 2)"
+    },
+    {
+      "code": "TM28",
+      "move_name": "taunt",
+      "type": "dark",
+      "source_group": "quest",
+      "source_label": "MQ-05 (Mt. Moon — khớp câu đố số 6 Gym Blaine)"
+    },
+    {
+      "code": "TM29",
+      "move_name": "roost",
+      "type": "flying",
+      "source_group": "quest",
+      "source_label": "MQ-14 & SQ-06 (Nhà Điểu Học Route 12)"
+    },
+    {
+      "code": "TM30",
+      "move_name": "toxic",
+      "type": "poison",
+      "source_group": "quest",
+      "source_label": "SQ-12 (Quản Lý Safari Zone Fuchsia — Răng Vàng)"
+    },
+    {
+      "code": "TM31",
+      "move_name": "psychic",
+      "type": "psychic",
+      "source_group": "quest",
+      "source_label": "MQ-16 (Chủ Tịch Silph Co. cùng Master Ball #1)"
+    },
+    {
+      "code": "TM32",
+      "move_name": "drain-punch",
+      "type": "fighting",
+      "source_group": "quest",
+      "source_label": "SQ-10 (Võ Đường Fighting Dojo Saffron)"
+    },
+    {
+      "code": "TM33",
+      "move_name": "hex",
+      "type": "ghost",
+      "source_group": "quest",
+      "source_label": "MQ-13 (Thanh Tẩy Tháp Ma Lavender)"
+    },
+    {
+      "code": "TM34",
+      "move_name": "flash-cannon",
+      "type": "steel",
+      "source_group": "quest",
+      "source_label": "SQ-14 & SQ-23 (Nhà Máy Điện Power Plant)"
+    },
+    {
+      "code": "TM35",
+      "move_name": "freeze-dry",
+      "type": "ice",
+      "source_group": "quest",
+      "source_label": "SQ-21 (Hang Băng Seafoam Islands)"
+    },
+    {
+      "code": "TM36",
+      "move_name": "dragon-pulse",
+      "type": "dragon",
+      "source_group": "quest",
+      "source_label": "SQ-24 (Rãnh Biển Tanoby) & SQ-27 (Động Rồng)"
+    },
+    {
+      "code": "TM37",
+      "move_name": "play-rough",
+      "type": "fairy",
+      "source_group": "quest",
+      "source_label": "SQ-04 (Cerulean Cape) & SQ-25 (Thung Lũng Hoàng Hôn)"
+    },
+    {
+      "code": "TM38",
+      "move_name": "x-scissor",
+      "type": "bug",
+      "source_group": "quest",
+      "source_label": "SQ-19 (Giải Bắt Bọ & Rừng Sâu Viridian)"
+    },
+    {
+      "code": "TM39",
+      "move_name": "bullet-seed",
+      "type": "grass",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Ẩn Rừng Viridian (MQ-03 — BFS-01 Cut)"
+    },
+    {
+      "code": "TM40",
+      "move_name": "rock-slide",
+      "type": "rock",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Rock Tunnel B1F (MQ-10 — BFS-02/03) & MQ-29"
+    },
+    {
+      "code": "TM41",
+      "move_name": "facade",
+      "type": "normal",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Trạm Gác Ẩn Route 16 (SQ-08 — BFS-01 Cut)"
+    },
+    {
+      "code": "TM42",
+      "move_name": "iron-head",
+      "type": "steel",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Victory Road 2F (MQ-21 — BFS-06) & SQ-26"
+    },
+    {
+      "code": "TM43",
+      "move_name": "scald",
+      "type": "water",
+      "source_group": "bfs_chest",
+      "source_label": "Đền Đá Ngầm Eo Biển & Tanoby Trench (SQ-24 — BFS-05/08)"
+    },
+    {
+      "code": "TM44",
+      "move_name": "earth-power",
+      "type": "ground",
+      "source_group": "bfs_chest",
+      "source_label": "Tường Đất Hang Diglett (SQ-15) & Victory Road 3F (SQ-27)"
+    },
+    {
+      "code": "TM45",
+      "move_name": "air-slash",
+      "type": "flying",
+      "source_group": "bfs_chest",
+      "source_label": "Đỉnh Vách Gió Hú Route 23 (MQ-21 — BFS-04 Fly Tier 2)"
+    },
+    {
+      "code": "TM46",
+      "move_name": "poison-jab",
+      "type": "poison",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Đầm Lầy Tây Safari Fuchsia (MQ-14 — BFS-05 Surf)"
+    },
+    {
+      "code": "TM47",
+      "move_name": "leech-life",
+      "type": "bug",
+      "source_group": "bfs_chest",
+      "source_label": "Rương Cerulean Cave B1F sau Thác (MQ-30 — BFS-07)"
+    },
+    {
+      "code": "TM48",
+      "move_name": "dragon-claw",
+      "type": "dragon",
+      "source_group": "bfs_chest",
+      "source_label": "Mật Thất Đỉnh Thác Victory Road (MQ-23 — BFS-07)"
+    },
+    {
+      "code": "TM49",
+      "move_name": "icy-wind",
+      "type": "ice",
+      "source_group": "bfs_chest",
+      "source_label": "Rãnh Đáy Biển Seafoam (SQ-21/RQ-05 — BFS-08 Dive)"
+    },
+    {
+      "code": "TM50",
+      "move_name": "heat-wave",
+      "type": "fire",
+      "source_group": "bfs_chest",
+      "source_label": "Tầng Hầm B1F Pokémon Mansion (MQ-18/SQ-22 — BFS-06/03)"
+    },
+    {
+      "code": "TM51",
+      "move_name": "swords-dance",
+      "type": "normal",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-19 & Co-op Raid 4★ Scizor/Kleavor"
+    },
+    {
+      "code": "TM52",
+      "move_name": "nasty-plot",
+      "type": "dark",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-25 & Weekly Raid WE-03 Mega Gengar"
+    },
+    {
+      "code": "TM53",
+      "move_name": "stealth-rock",
+      "type": "rock",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-13, WE-07 & Co-op Raid 4★ Tyranitar/Rhyperior"
+    },
+    {
+      "code": "TM54",
+      "move_name": "u-turn",
+      "type": "bug",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-18, WE-06 & Co-op Raid 4★ Dragapult/Crobat"
+    },
+    {
+      "code": "TM55",
+      "move_name": "close-combat",
+      "type": "fighting",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-20 & Co-op Raid 5★ Lucario/Annihilape"
+    },
+    {
+      "code": "TM56",
+      "move_name": "body-press",
+      "type": "fighting",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-23, SQ-26, WE-08 & Co-op Raid 5★ Steelix/Metagross"
+    },
+    {
+      "code": "TM57",
+      "move_name": "trick-room",
+      "type": "psychic",
+      "source_group": "raid_endgame",
+      "source_label": "WE-12 Battle Tower Co-op (Chuỗi 20 thắng Đấu Đôi)"
+    },
+    {
+      "code": "TM58",
+      "move_name": "knock-off",
+      "type": "dark",
+      "source_group": "raid_endgame",
+      "source_label": "MQ-30, WE-11 & Co-op Raid 5★ Absol/Tyranitar"
+    },
+    {
+      "code": "TM59",
+      "move_name": "draco-meteor",
+      "type": "dragon",
+      "source_group": "raid_endgame",
+      "source_label": "Weekly Raid WE-04 Dragonite Bão Tố"
+    },
+    {
+      "code": "TM60",
+      "move_name": "moonblast",
+      "type": "fairy",
+      "source_group": "raid_endgame",
+      "source_label": "SQ-28 & Co-op Raid 5★ Gardevoir/Sylveon/Clefable"
+    }
+  ],
+  "tutors": [
+    {
+      "id": 1,
+      "code": "TUTOR-01",
+      "move_name": "fire-blast",
+      "type": "fire",
+      "source_label": "Gym 7 Cinnabar (MQ-19 Blaine) & WE-02 Moltres",
+      "bp_cost": 40
+    },
+    {
+      "id": 2,
+      "code": "TUTOR-02",
+      "move_name": "blizzard",
+      "type": "ice",
+      "source_label": "MQ-27 (Icefall Cave) & WE-02 Articuno",
+      "bp_cost": 40
+    },
+    {
+      "id": 3,
+      "code": "TUTOR-03",
+      "move_name": "thunder",
+      "type": "electric",
+      "source_label": "SQ-14 (Power Plant) & WE-02 Zapdos",
+      "bp_cost": 40
+    },
+    {
+      "id": 4,
+      "code": "TUTOR-04",
+      "move_name": "stone-edge",
+      "type": "rock",
+      "source_label": "MQ-29 (Di Tích Tanoby Seven Island)",
+      "bp_cost": 40
+    },
+    {
+      "id": 5,
+      "code": "TUTOR-05",
+      "move_name": "outrage",
+      "type": "dragon",
+      "source_label": "SQ-27 (Động Rồng Victory Road 3F)",
+      "bp_cost": 45
+    },
+    {
+      "id": 6,
+      "code": "TUTOR-06",
+      "move_name": "brave-bird",
+      "type": "flying",
+      "source_label": "SQ-28 (Đền Thờ Sóng Ba Động)",
+      "bp_cost": 45
+    },
+    {
+      "id": 7,
+      "code": "TUTOR-07",
+      "move_name": "hurricane",
+      "type": "flying",
+      "source_label": "Weekly Raid WE-04 (Dragonite Bão Tố)",
+      "bp_cost": 45
+    },
+    {
+      "id": 8,
+      "code": "TUTOR-08",
+      "move_name": "aura-sphere",
+      "type": "fighting",
+      "source_label": "MQ-32 (Thủy Tổ Mew) & Rương Raid 6★ WE-01",
+      "bp_cost": 50
+    },
+    {
+      "id": 9,
+      "code": "TUTOR-09",
+      "move_name": "meteor-mash",
+      "type": "steel",
+      "source_label": "SQ-26 (Hố Thiên Thạch Mt. Moon Crater Core)",
+      "bp_cost": 45
+    },
+    {
+      "id": 10,
+      "code": "TUTOR-10",
+      "move_name": "hyper-beam",
+      "type": "normal",
+      "source_label": "MQ-24 (Hall of Fame Indigo Plateau)",
+      "bp_cost": 40
+    },
+    {
+      "id": 11,
+      "code": "TUTOR-11",
+      "move_name": "overheat",
+      "type": "fire",
+      "source_label": "MQ-21 (Mê Cung Victory Road)",
+      "bp_cost": 40
+    },
+    {
+      "id": 12,
+      "code": "TUTOR-12",
+      "move_name": "focus-blast",
+      "type": "fighting",
+      "source_label": "MQ-22 (Thiên Vương Bruno)",
+      "bp_cost": 40
+    },
+    {
+      "id": 13,
+      "code": "TUTOR-13",
+      "move_name": "aurora-veil",
+      "type": "ice",
+      "source_label": "SQ-21 (Hang Băng Seafoam Islands)",
+      "bp_cost": 35
+    },
+    {
+      "id": 14,
+      "code": "TUTOR-14",
+      "move_name": "liquidation",
+      "type": "water",
+      "source_label": "SQ-06 (Bậc Thầy Câu Cá Route 12)",
+      "bp_cost": 35
+    },
+    {
+      "id": 15,
+      "code": "TUTOR-15",
+      "move_name": "dig",
+      "type": "ground",
+      "source_label": "MQ-06 (Tên Trộm Cerulean — Tiện ích thoát hang & SQ-15)",
+      "bp_cost": 25
+    },
+    {
+      "id": 16,
+      "code": "TUTOR-16",
+      "move_name": "shock-wave",
+      "type": "electric",
+      "source_label": "MQ-09 (Gym 3 Vermilion Lt. Surge)",
+      "bp_cost": 20
+    },
+    {
+      "id": 17,
+      "code": "TUTOR-17",
+      "move_name": "mega-punch",
+      "type": "normal",
+      "source_label": "MQ-05 (Sư Phụ Cổng Mt. Moon)",
+      "bp_cost": 20
+    },
+    {
+      "id": 18,
+      "code": "TUTOR-18",
+      "move_name": "bulk-up",
+      "type": "fighting",
+      "source_label": "MQ-16 (Silph Co.) & Võ Đường Saffron",
+      "bp_cost": 30
+    },
+    {
+      "id": 19,
+      "code": "TUTOR-19",
+      "move_name": "body-slam",
+      "type": "normal",
+      "source_label": "SQ-08 (Nhạc Sáo Đánh Thức Snorlax)",
+      "bp_cost": 30
+    },
+    {
+      "id": 20,
+      "code": "TUTOR-20",
+      "move_name": "sludge-wave",
+      "type": "poison",
+      "source_label": "Weekly Raid WE-03 (Mega Gengar Tháp Ma)",
+      "bp_cost": 40
+    },
+    {
+      "id": 21,
+      "code": "TUTOR-21",
+      "move_name": "stomping-tantrum",
+      "type": "ground",
+      "source_label": "SQ-12 (Quản Lý Safari Zone Fuchsia)",
+      "bp_cost": 30
+    },
+    {
+      "id": 22,
+      "code": "TUTOR-22",
+      "move_name": "bulldoze",
+      "type": "ground",
+      "source_label": "SQ-07 (Bóng Ma Cubone Tháp Lavender)",
+      "bp_cost": 25
+    },
+    {
+      "id": 23,
+      "code": "TUTOR-23",
+      "move_name": "frost-breath",
+      "type": "ice",
+      "source_label": "RQ-05 (Học Giả Khắc Hệ)",
+      "bp_cost": 25
+    },
+    {
+      "id": 24,
+      "code": "TUTOR-24",
+      "move_name": "dragon-tail",
+      "type": "dragon",
+      "source_label": "SQ-03 (Thương Vụ Magikarp) & BP Shop WE-12",
+      "bp_cost": 30
+    },
+    {
+      "id": 25,
+      "code": "TUTOR-25",
+      "move_name": "soft-boiled",
+      "type": "normal",
+      "source_label": "SQ-17 (Daycare) & Sư Phụ Celadon",
+      "bp_cost": 35
+    },
+    {
+      "id": 26,
+      "code": "TUTOR-26",
+      "move_name": "metronome",
+      "type": "normal",
+      "source_label": "MQ-32 (Faraway Island — Kỷ niệm Mew)",
+      "bp_cost": 30
+    },
+    {
+      "id": 27,
+      "code": "TUTOR-27",
+      "move_name": "waterfall",
+      "type": "water",
+      "source_label": "SQ-03 (Thương Vụ Magikarp) & BP Shop WE-12",
+      "bp_cost": 30
+    },
+    {
+      "id": 28,
+      "code": "TUTOR-28",
+      "move_name": "expanding-force",
+      "type": "psychic",
+      "source_label": "MQ-26 (Berry Forest) & RQ-07 (Chuyên Gia Liên Thế Hệ)",
+      "bp_cost": 45
+    },
+    {
+      "id": 29,
+      "code": "TUTOR-29",
+      "move_name": "tri-attack",
+      "type": "normal",
+      "source_label": "MQ-28 (Nhà Kho Đội Hỏa Tiễn Five Island)",
+      "bp_cost": 35
+    },
+    {
+      "id": 30,
+      "code": "TUTOR-30",
+      "move_name": "frenzy-plant",
+      "type": "grass",
+      "source_label": "MQ-24 (Sư Phụ Cape Brink Two Island — Starter Grass)",
+      "bp_cost": 50
+    },
+    {
+      "id": 31,
+      "code": "TUTOR-31",
+      "move_name": "blast-burn",
+      "type": "fire",
+      "source_label": "MQ-24 (Sư Phụ Cape Brink Two Island — Starter Fire)",
+      "bp_cost": 50
+    },
+    {
+      "id": 32,
+      "code": "TUTOR-32",
+      "move_name": "hydro-cannon",
+      "type": "water",
+      "source_label": "MQ-24 (Sư Phụ Cape Brink Two Island — Starter Water)",
+      "bp_cost": 50
+    },
+    {
+      "id": 33,
+      "code": "TUTOR-33",
+      "move_name": "psystrike",
+      "type": "psychic",
+      "source_label": "Rương Raid 6★ WE-01 (Đổi Genetic Core — Mewtwo)",
+      "bp_cost": 60
+    },
+    {
+      "id": 34,
+      "code": "TUTOR-34",
+      "move_name": "solar-beam",
+      "type": "grass",
+      "source_label": "Sư Phụ Pokémon Mansion B1F & BP Shop WE-12",
+      "bp_cost": 40
+    },
+    {
+      "id": 35,
+      "code": "TUTOR-35",
+      "move_name": "hail",
+      "type": "ice",
+      "source_label": "Sư Phụ Victory Road & BP Shop WE-12 (Cặp Classic TM16)",
+      "bp_cost": 30
+    }
+  ],
+  "bfs": [
+    {
+      "id": "BFS-01",
+      "name": "Cut",
+      "name_vi": "Chặt Cây",
+      "unlock_quest": "MQ-08",
+      "eligible_types": [
+        "grass",
+        "bug",
+        "steel",
+        "normal"
+      ],
+      "description": "Chặt bụi cây gai chắn đường vào Vermilion Gym, Celadon Gym, lối tắt Route 2, Khu Rừng Nguyên Sinh Viridian và cửa thép Dotted Hole."
+    },
+    {
+      "id": "BFS-02",
+      "name": "Flash",
+      "name_vi": "Chiếu Sáng Hang Động",
+      "unlock_quest": "SQ-15",
+      "eligible_types": [
+        "electric",
+        "psychic",
+        "fairy",
+        "fire"
+      ],
+      "description": "Thắp sáng 100% tầm nhìn trong Rock Tunnel, Seafoam B2F, Power Plant Sub-Core, Lost Cave và Cerulean Cave."
+    },
+    {
+      "id": "BFS-03",
+      "name": "Rock Smash",
+      "name_vi": "Đập Đá Ẩn",
+      "unlock_quest": "MQ-05",
+      "eligible_types": [
+        "fighting",
+        "rock",
+        "ground",
+        "steel"
+      ],
+      "description": "Đập vỡ tảng đá nứt mở đường tắt, khai quật Hóa thạch Cổ, Đá Tiến Hóa, Black Augurite và phá đá magma Mt. Ember (Tier 2)."
+    },
+    {
+      "id": "BFS-04",
+      "name": "Fly",
+      "name_vi": "Bay Nhanh",
+      "unlock_quest": "MQ-13",
+      "eligible_types": [
+        "flying",
+        "dragon"
+      ],
+      "description": "Dịch chuyển nhanh (Fast Travel) tức thì giữa các Thành phố Kanto, Quần đảo Sevii và điểm Raid đã mở khóa."
+    },
+    {
+      "id": "BFS-05",
+      "name": "Surf",
+      "name_vi": "Lướt Sóng",
+      "unlock_quest": "MQ-14",
+      "eligible_types": [
+        "water",
+        "ice",
+        "dragon"
+      ],
+      "description": "Vượt sông biển Kanto tới Seafoam Islands, Cinnabar Island, Power Plant, đầm lầy Safari Zone và lối vào Cerulean Cave."
+    },
+    {
+      "id": "BFS-06",
+      "name": "Strength",
+      "name_vi": "Đẩy Đá Khổng Lồ",
+      "unlock_quest": "SQ-12",
+      "eligible_types": [
+        "fighting",
+        "rock",
+        "ground",
+        "steel",
+        "normal"
+      ],
+      "description": "Đẩy các tảng đá khổng lồ xuống công tắc giải đố tại Seafoam Islands, Victory Road, Pokémon Mansion, Mt. Ember và Cerulean Cave."
+    },
+    {
+      "id": "BFS-07",
+      "name": "Waterfall",
+      "name_vi": "Vượt Thác",
+      "unlock_quest": "MQ-21",
+      "eligible_types": [
+        "water"
+      ],
+      "description": "Leo ngược dòng thác dựng đứng tới Mật thất Đỉnh Thác Victory Road, Hang Cerulean B1F, Icefall Cave và Đền Thờ Sóng Ba Động."
+    },
+    {
+      "id": "BFS-08",
+      "name": "Dive & Whirlpool",
+      "name_vi": "Lặn Sâu & Phá Xoáy Nước",
+      "unlock_quest": "MQ-19",
+      "eligible_types": [
+        "water",
+        "dragon"
+      ],
+      "description": "Lặn xuống đáy đại dương (Đền Đá Ngầm, Seafoam, Tanoby Trench) và phá xoáy nước lớn tại Quần đảo Sevii."
+    }
+  ]
+}

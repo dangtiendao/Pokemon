@@ -1,0 +1,37 @@
+{
+  "name": "pokemon-mmo-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pokemon Online Adventure MMORPG (Kanto & Sevii) — Cross-Platform PC & Mobile HD-Pixel Art Monorepo",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "generate:assets": "python scripts/generate-pixel-assets.py",
+    "scrape:pokedex:vn": "python scripts/scrape-portal-pokemon.py --start 0 --end 1025 --shard-out data/pokedex_vn/shards/shard_0000_1025.json --assets-dir assets/pokedex_vn --workers 8 --download-types",
+    "merge:pokedex:vn": "python scripts/merge-portal-pokemon.py",
+    "scrape:pokemondb": "python scripts/scrape-pokemondb.py --workers 16",
+    "compile:data": "tsx scripts/compile-game-data.ts",
+    "build:packages": "npm run build -w @pokemon/game-data && npm run build -w @pokemon/shared && npm run build -w @pokemon/pixel-engine && npm run build -w @pokemon/ui-pixel-kit",
+    "build": "npm run build:packages && npm run build -w @pokemon/server && npm run build -w @pokemon/client-pc && npm run build -w @pokemon/client-mobile",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "dev:server": "npm run dev -w @pokemon/server",
+    "dev:pc": "npm run dev -w @pokemon/client-pc",
+    "dev:mobile": "npm run dev -w @pokemon/client-mobile",
+    "dev": "concurrently -n SERVER,PC,MOBILE -c cyan,green,magenta \"npm run dev:server\" \"npm run dev:pc\" \"npm run dev:mobile\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7",
+    "vitest": "^2.1.8"
+  }
+}

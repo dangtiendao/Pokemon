@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@pokemon/game-data": ["../game-data/src/index.ts", "../game-data/src/types.ts"],
+      "@pokemon/shared": ["../shared/src/index.ts", "../shared/src/protocol.ts"]
+    }
+  },
+  "include": ["src"]
+}

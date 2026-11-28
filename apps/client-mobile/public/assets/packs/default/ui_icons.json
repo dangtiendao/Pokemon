@@ -1,0 +1,1024 @@
+{
+  "sheet": "ui_icons.png",
+  "width": 256,
+  "height": 160,
+  "iconSize": 16,
+  "types": {
+    "normal": {
+      "x": 0,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Thường",
+      "color": "#A8A77A",
+      "outline": "#6D6D4E"
+    },
+    "fire": {
+      "x": 16,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Lửa",
+      "color": "#EE8130",
+      "outline": "#9C531F"
+    },
+    "water": {
+      "x": 32,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Nước",
+      "color": "#6390F0",
+      "outline": "#445E9C"
+    },
+    "grass": {
+      "x": 48,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Cỏ",
+      "color": "#7AC74C",
+      "outline": "#4E8234"
+    },
+    "electric": {
+      "x": 64,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Điện",
+      "color": "#F7D02C",
+      "outline": "#A1871F"
+    },
+    "ice": {
+      "x": 80,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Băng",
+      "color": "#96D9D6",
+      "outline": "#638D8D"
+    },
+    "fighting": {
+      "x": 96,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Giác Đấu",
+      "color": "#C22E28",
+      "outline": "#7D1F1A"
+    },
+    "poison": {
+      "x": 112,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Độc",
+      "color": "#A33EA1",
+      "outline": "#682A68"
+    },
+    "ground": {
+      "x": 128,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Đất",
+      "color": "#E2BF65",
+      "outline": "#927D44"
+    },
+    "flying": {
+      "x": 144,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Bay",
+      "color": "#A98FF3",
+      "outline": "#6D5E9C"
+    },
+    "psychic": {
+      "x": 160,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Tâm Linh",
+      "color": "#F95587",
+      "outline": "#A13959"
+    },
+    "bug": {
+      "x": 176,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Côn Trùng",
+      "color": "#A6B91A",
+      "outline": "#6D7815"
+    },
+    "rock": {
+      "x": 192,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Đá",
+      "color": "#B6A136",
+      "outline": "#786824"
+    },
+    "ghost": {
+      "x": 208,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Ma",
+      "color": "#735797",
+      "outline": "#493963"
+    },
+    "dragon": {
+      "x": 224,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Rồng",
+      "color": "#6F35FC",
+      "outline": "#4924A1"
+    },
+    "dark": {
+      "x": 240,
+      "y": 0,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Bóng Tối",
+      "color": "#705746",
+      "outline": "#49392F"
+    },
+    "steel": {
+      "x": 0,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Thép",
+      "color": "#B7B7CE",
+      "outline": "#787887"
+    },
+    "fairy": {
+      "x": 16,
+      "y": 16,
+      "w": 16,
+      "h": 16,
+      "name_vi": "Tiên",
+      "color": "#D685AD",
+      "outline": "#9B6470"
+    }
+  },
+  "pokeballs": {
+    "poke_ball": {
+      "x": 0,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Poké Ball",
+      "color": "#E63946"
+    },
+    "great_ball": {
+      "x": 16,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Great Ball",
+      "color": "#3B82F6"
+    },
+    "ultra_ball": {
+      "x": 32,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Ultra Ball",
+      "color": "#374151"
+    },
+    "master_ball": {
+      "x": 48,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Master Ball",
+      "color": "#7E22CE"
+    },
+    "net_ball": {
+      "x": 64,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Net Ball",
+      "color": "#06B6D4"
+    },
+    "dive_ball": {
+      "x": 80,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Dive Ball",
+      "color": "#0284C7"
+    },
+    "dusk_ball": {
+      "x": 96,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Dusk Ball",
+      "color": "#15803D"
+    },
+    "quick_ball": {
+      "x": 112,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Quick Ball",
+      "color": "#2563EB"
+    },
+    "timer_ball": {
+      "x": 128,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Timer Ball",
+      "color": "#F8FAFC"
+    },
+    "repeat_ball": {
+      "x": 144,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Repeat Ball",
+      "color": "#DC2626"
+    },
+    "nest_ball": {
+      "x": 160,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Nest Ball",
+      "color": "#65A30D"
+    },
+    "luxury_ball": {
+      "x": 176,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Luxury Ball",
+      "color": "#1F2937"
+    },
+    "premier_ball": {
+      "x": 192,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Premier Ball",
+      "color": "#F8FAFC"
+    },
+    "heavy_ball": {
+      "x": 208,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Heavy Ball",
+      "color": "#64748B"
+    },
+    "heal_ball": {
+      "x": 224,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Heal Ball",
+      "color": "#F472B6"
+    },
+    "safari_ball": {
+      "x": 240,
+      "y": 32,
+      "w": 16,
+      "h": 16,
+      "name": "Safari Ball",
+      "color": "#65A30D"
+    }
+  },
+  "cosmetics": {
+    "COS-NOR-01": {
+      "x": 0,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "normal",
+      "anchor": "neck",
+      "name_vi": "Nơ Lụa Nhà Vô Địch"
+    },
+    "COS-FIR-01": {
+      "x": 16,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "fire",
+      "anchor": "neck",
+      "name_vi": "Khăn Quàng Tàn Hỏa"
+    },
+    "COS-WAT-01": {
+      "x": 32,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "water",
+      "anchor": "head",
+      "name_vi": "Vương Miện Bong Bóng Lam"
+    },
+    "COS-GRA-01": {
+      "x": 48,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "grass",
+      "anchor": "head",
+      "name_vi": "Vòng Hoa Xuân Nở"
+    },
+    "COS-ELE-01": {
+      "x": 64,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "electric",
+      "anchor": "head",
+      "name_vi": "Kính Râm Tia Chớp"
+    },
+    "COS-ICE-01": {
+      "x": 80,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "ice",
+      "anchor": "aura",
+      "name_vi": "Vòng Hào Quang Bông Tuyết"
+    },
+    "COS-FIG-01": {
+      "x": 96,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "fighting",
+      "anchor": "head",
+      "name_vi": "Băng Trán Chiến Hồn"
+    },
+    "COS-POI-01": {
+      "x": 112,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "poison",
+      "anchor": "neck",
+      "name_vi": "Vòng Cổ Độc Thạch Tím"
+    },
+    "COS-GRO-01": {
+      "x": 128,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "ground",
+      "anchor": "neck",
+      "name_vi": "Khăn Hoàng Sa Cổ Đại"
+    },
+    "COS-FLY-01": {
+      "x": 144,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "flying",
+      "anchor": "aura",
+      "name_vi": "Đôi Cánh Quang Phong"
+    },
+    "COS-PSY-01": {
+      "x": 160,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "psychic",
+      "anchor": "head",
+      "name_vi": "Vương Miện Quỹ Đạo Tinh Cầu"
+    },
+    "COS-BUG-01": {
+      "x": 176,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "bug",
+      "anchor": "aura",
+      "name_vi": "Áo Choàng Tơ Lục Bảo"
+    },
+    "COS-ROC-01": {
+      "x": 192,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "rock",
+      "anchor": "head",
+      "name_vi": "Mũ Vương Miện Thiên Thạch"
+    },
+    "COS-GHO-01": {
+      "x": 208,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "ghost",
+      "anchor": "aura",
+      "name_vi": "Vòng Ma Trơi Dẫn Hồn"
+    },
+    "COS-DRA-01": {
+      "x": 224,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "dragon",
+      "anchor": "aura",
+      "name_vi": "Áo Choàng Đế Long"
+    },
+    "COS-DAR-01": {
+      "x": 240,
+      "y": 48,
+      "w": 16,
+      "h": 16,
+      "type": "dark",
+      "anchor": "neck",
+      "name_vi": "Kính Một Mắt & Khăn Trăng Khuyết"
+    },
+    "COS-STE-01": {
+      "x": 0,
+      "y": 64,
+      "w": 16,
+      "h": 16,
+      "type": "steel",
+      "anchor": "aura",
+      "name_vi": "Giáp Vai Hợp Kim Bạch Kim"
+    },
+    "COS-FAI-01": {
+      "x": 16,
+      "y": 64,
+      "w": 16,
+      "h": 16,
+      "type": "fairy",
+      "anchor": "aura",
+      "name_vi": "Cánh Bướm Ánh Sao"
+    }
+  },
+  "vfx": {
+    "normal": {
+      "type": "normal",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 0,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "fire": {
+      "type": "fire",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 64,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "water": {
+      "type": "water",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 128,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 144,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 160,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 176,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "grass": {
+      "type": "grass",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 192,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 208,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 224,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 240,
+          "y": 80,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "electric": {
+      "type": "electric",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "ice": {
+      "type": "ice",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 64,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "fighting": {
+      "type": "fighting",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 128,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 144,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 176,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "poison": {
+      "type": "poison",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 192,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 208,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 224,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 240,
+          "y": 96,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "ground": {
+      "type": "ground",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 0,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "flying": {
+      "type": "flying",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 64,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "psychic": {
+      "type": "psychic",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 128,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 144,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 160,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 176,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "bug": {
+      "type": "bug",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 192,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 208,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 224,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 240,
+          "y": 112,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "rock": {
+      "type": "rock",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "ghost": {
+      "type": "ghost",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 64,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "dragon": {
+      "type": "dragon",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 128,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 144,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 160,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 176,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "dark": {
+      "type": "dark",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 192,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 208,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 224,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 240,
+          "y": 128,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "steel": {
+      "type": "steel",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 0,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 16,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 32,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 48,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    },
+    "fairy": {
+      "type": "fairy",
+      "frameCount": 4,
+      "fps": 12,
+      "frames": [
+        {
+          "x": 64,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 80,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 96,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        },
+        {
+          "x": 112,
+          "y": 144,
+          "w": 16,
+          "h": 16
+        }
+      ]
+    }
+  }
+}

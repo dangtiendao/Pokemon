@@ -1,0 +1,889 @@
+{
+  "types": {
+    "normal": {
+      "name": "normal",
+      "double_damage_to": [],
+      "half_damage_to": [
+        "rock",
+        "steel"
+      ],
+      "no_damage_to": [
+        "ghost"
+      ],
+      "double_damage_from": [
+        "fighting"
+      ],
+      "half_damage_from": [],
+      "no_damage_from": [
+        "ghost"
+      ],
+      "name_vi": "Thường",
+      "color": "#A8A77A"
+    },
+    "fire": {
+      "name": "fire",
+      "double_damage_to": [
+        "bug",
+        "steel",
+        "grass",
+        "ice"
+      ],
+      "half_damage_to": [
+        "rock",
+        "fire",
+        "water",
+        "dragon"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "ground",
+        "rock",
+        "water"
+      ],
+      "half_damage_from": [
+        "bug",
+        "steel",
+        "fire",
+        "grass",
+        "ice",
+        "fairy"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Lửa",
+      "color": "#EE8130"
+    },
+    "water": {
+      "name": "water",
+      "double_damage_to": [
+        "ground",
+        "rock",
+        "fire"
+      ],
+      "half_damage_to": [
+        "water",
+        "grass",
+        "dragon"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "grass",
+        "electric"
+      ],
+      "half_damage_from": [
+        "steel",
+        "fire",
+        "water",
+        "ice"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Nước",
+      "color": "#6390F0"
+    },
+    "grass": {
+      "name": "grass",
+      "double_damage_to": [
+        "ground",
+        "rock",
+        "water"
+      ],
+      "half_damage_to": [
+        "flying",
+        "poison",
+        "bug",
+        "steel",
+        "fire",
+        "grass",
+        "dragon"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "flying",
+        "poison",
+        "bug",
+        "fire",
+        "ice"
+      ],
+      "half_damage_from": [
+        "ground",
+        "water",
+        "grass",
+        "electric"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Cỏ",
+      "color": "#7AC74C"
+    },
+    "electric": {
+      "name": "electric",
+      "double_damage_to": [
+        "flying",
+        "water"
+      ],
+      "half_damage_to": [
+        "grass",
+        "electric",
+        "dragon"
+      ],
+      "no_damage_to": [
+        "ground"
+      ],
+      "double_damage_from": [
+        "ground"
+      ],
+      "half_damage_from": [
+        "flying",
+        "steel",
+        "electric"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Điện",
+      "color": "#F7D02C"
+    },
+    "ice": {
+      "name": "ice",
+      "double_damage_to": [
+        "flying",
+        "ground",
+        "grass",
+        "dragon"
+      ],
+      "half_damage_to": [
+        "steel",
+        "fire",
+        "water",
+        "ice"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "fighting",
+        "rock",
+        "steel",
+        "fire"
+      ],
+      "half_damage_from": [
+        "ice"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Băng",
+      "color": "#96D9D6"
+    },
+    "fighting": {
+      "name": "fighting",
+      "double_damage_to": [
+        "normal",
+        "rock",
+        "steel",
+        "ice",
+        "dark"
+      ],
+      "half_damage_to": [
+        "flying",
+        "poison",
+        "bug",
+        "psychic",
+        "fairy"
+      ],
+      "no_damage_to": [
+        "ghost"
+      ],
+      "double_damage_from": [
+        "flying",
+        "psychic",
+        "fairy"
+      ],
+      "half_damage_from": [
+        "rock",
+        "bug",
+        "dark"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Giác Đấu",
+      "color": "#C22E28"
+    },
+    "poison": {
+      "name": "poison",
+      "double_damage_to": [
+        "grass",
+        "fairy"
+      ],
+      "half_damage_to": [
+        "poison",
+        "ground",
+        "rock",
+        "ghost"
+      ],
+      "no_damage_to": [
+        "steel"
+      ],
+      "double_damage_from": [
+        "ground",
+        "psychic"
+      ],
+      "half_damage_from": [
+        "fighting",
+        "poison",
+        "bug",
+        "grass",
+        "fairy"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Độc",
+      "color": "#A33EA1"
+    },
+    "ground": {
+      "name": "ground",
+      "double_damage_to": [
+        "poison",
+        "rock",
+        "steel",
+        "fire",
+        "electric"
+      ],
+      "half_damage_to": [
+        "bug",
+        "grass"
+      ],
+      "no_damage_to": [
+        "flying"
+      ],
+      "double_damage_from": [
+        "water",
+        "grass",
+        "ice"
+      ],
+      "half_damage_from": [
+        "poison",
+        "rock"
+      ],
+      "no_damage_from": [
+        "electric"
+      ],
+      "name_vi": "Đất",
+      "color": "#E2BF65"
+    },
+    "flying": {
+      "name": "flying",
+      "double_damage_to": [
+        "fighting",
+        "bug",
+        "grass"
+      ],
+      "half_damage_to": [
+        "rock",
+        "steel",
+        "electric"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "rock",
+        "electric",
+        "ice"
+      ],
+      "half_damage_from": [
+        "fighting",
+        "bug",
+        "grass"
+      ],
+      "no_damage_from": [
+        "ground"
+      ],
+      "name_vi": "Bay",
+      "color": "#A98FF3"
+    },
+    "psychic": {
+      "name": "psychic",
+      "double_damage_to": [
+        "fighting",
+        "poison"
+      ],
+      "half_damage_to": [
+        "steel",
+        "psychic"
+      ],
+      "no_damage_to": [
+        "dark"
+      ],
+      "double_damage_from": [
+        "bug",
+        "ghost",
+        "dark"
+      ],
+      "half_damage_from": [
+        "fighting",
+        "psychic"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Tâm Linh",
+      "color": "#F95587"
+    },
+    "bug": {
+      "name": "bug",
+      "double_damage_to": [
+        "grass",
+        "psychic",
+        "dark"
+      ],
+      "half_damage_to": [
+        "fighting",
+        "flying",
+        "poison",
+        "ghost",
+        "steel",
+        "fire",
+        "fairy"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "flying",
+        "rock",
+        "fire"
+      ],
+      "half_damage_from": [
+        "fighting",
+        "ground",
+        "grass"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Côn Trùng",
+      "color": "#A6B91A"
+    },
+    "rock": {
+      "name": "rock",
+      "double_damage_to": [
+        "flying",
+        "bug",
+        "fire",
+        "ice"
+      ],
+      "half_damage_to": [
+        "fighting",
+        "ground",
+        "steel"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "fighting",
+        "ground",
+        "steel",
+        "water",
+        "grass"
+      ],
+      "half_damage_from": [
+        "normal",
+        "flying",
+        "poison",
+        "fire"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Đá",
+      "color": "#B6A136"
+    },
+    "ghost": {
+      "name": "ghost",
+      "double_damage_to": [
+        "ghost",
+        "psychic"
+      ],
+      "half_damage_to": [
+        "dark"
+      ],
+      "no_damage_to": [
+        "normal"
+      ],
+      "double_damage_from": [
+        "ghost",
+        "dark"
+      ],
+      "half_damage_from": [
+        "poison",
+        "bug"
+      ],
+      "no_damage_from": [
+        "normal",
+        "fighting"
+      ],
+      "name_vi": "Ma",
+      "color": "#735797"
+    },
+    "dragon": {
+      "name": "dragon",
+      "double_damage_to": [
+        "dragon"
+      ],
+      "half_damage_to": [
+        "steel"
+      ],
+      "no_damage_to": [
+        "fairy"
+      ],
+      "double_damage_from": [
+        "ice",
+        "dragon",
+        "fairy"
+      ],
+      "half_damage_from": [
+        "fire",
+        "water",
+        "grass",
+        "electric"
+      ],
+      "no_damage_from": [],
+      "name_vi": "Rồng",
+      "color": "#6F35FC"
+    },
+    "dark": {
+      "name": "dark",
+      "double_damage_to": [
+        "ghost",
+        "psychic"
+      ],
+      "half_damage_to": [
+        "fighting",
+        "dark",
+        "fairy"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "fighting",
+        "bug",
+        "fairy"
+      ],
+      "half_damage_from": [
+        "ghost",
+        "dark"
+      ],
+      "no_damage_from": [
+        "psychic"
+      ],
+      "name_vi": "Bóng Tối",
+      "color": "#705746"
+    },
+    "steel": {
+      "name": "steel",
+      "double_damage_to": [
+        "rock",
+        "ice",
+        "fairy"
+      ],
+      "half_damage_to": [
+        "steel",
+        "fire",
+        "water",
+        "electric"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "fighting",
+        "ground",
+        "fire"
+      ],
+      "half_damage_from": [
+        "normal",
+        "flying",
+        "rock",
+        "bug",
+        "steel",
+        "grass",
+        "psychic",
+        "ice",
+        "dragon",
+        "fairy"
+      ],
+      "no_damage_from": [
+        "poison"
+      ],
+      "name_vi": "Thép",
+      "color": "#B7B7CE"
+    },
+    "fairy": {
+      "name": "fairy",
+      "double_damage_to": [
+        "fighting",
+        "dragon",
+        "dark"
+      ],
+      "half_damage_to": [
+        "poison",
+        "steel",
+        "fire"
+      ],
+      "no_damage_to": [],
+      "double_damage_from": [
+        "poison",
+        "steel"
+      ],
+      "half_damage_from": [
+        "fighting",
+        "bug",
+        "dark"
+      ],
+      "no_damage_from": [
+        "dragon"
+      ],
+      "name_vi": "Tiên",
+      "color": "#D685AD"
+    }
+  },
+  "matrix_18x18": {
+    "normal": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 0.5,
+      "ghost": 0,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "fire": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 0.5,
+      "grass": 2,
+      "electric": 1,
+      "ice": 2,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 2,
+      "rock": 0.5,
+      "ghost": 1,
+      "dragon": 0.5,
+      "dark": 1,
+      "steel": 2,
+      "fairy": 1
+    },
+    "water": {
+      "normal": 1,
+      "fire": 2,
+      "water": 0.5,
+      "grass": 0.5,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 2,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 2,
+      "ghost": 1,
+      "dragon": 0.5,
+      "dark": 1,
+      "steel": 1,
+      "fairy": 1
+    },
+    "grass": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 2,
+      "grass": 0.5,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 0.5,
+      "ground": 2,
+      "flying": 0.5,
+      "psychic": 1,
+      "bug": 0.5,
+      "rock": 2,
+      "ghost": 1,
+      "dragon": 0.5,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "electric": {
+      "normal": 1,
+      "fire": 1,
+      "water": 2,
+      "grass": 0.5,
+      "electric": 0.5,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 0,
+      "flying": 2,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 0.5,
+      "dark": 1,
+      "steel": 1,
+      "fairy": 1
+    },
+    "ice": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 0.5,
+      "grass": 2,
+      "electric": 1,
+      "ice": 0.5,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 2,
+      "flying": 2,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 2,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "fighting": {
+      "normal": 2,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 2,
+      "fighting": 1,
+      "poison": 0.5,
+      "ground": 1,
+      "flying": 0.5,
+      "psychic": 0.5,
+      "bug": 0.5,
+      "rock": 2,
+      "ghost": 0,
+      "dragon": 1,
+      "dark": 2,
+      "steel": 2,
+      "fairy": 0.5
+    },
+    "poison": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 2,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 0.5,
+      "ground": 0.5,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 0.5,
+      "ghost": 0.5,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 0,
+      "fairy": 2
+    },
+    "ground": {
+      "normal": 1,
+      "fire": 2,
+      "water": 1,
+      "grass": 0.5,
+      "electric": 2,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 2,
+      "ground": 1,
+      "flying": 0,
+      "psychic": 1,
+      "bug": 0.5,
+      "rock": 2,
+      "ghost": 1,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 2,
+      "fairy": 1
+    },
+    "flying": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 2,
+      "electric": 0.5,
+      "ice": 1,
+      "fighting": 2,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 2,
+      "rock": 0.5,
+      "ghost": 1,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "psychic": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 2,
+      "poison": 2,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 0.5,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 1,
+      "dark": 0,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "bug": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 1,
+      "grass": 2,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 0.5,
+      "poison": 0.5,
+      "ground": 1,
+      "flying": 0.5,
+      "psychic": 2,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 0.5,
+      "dragon": 1,
+      "dark": 2,
+      "steel": 0.5,
+      "fairy": 0.5
+    },
+    "rock": {
+      "normal": 1,
+      "fire": 2,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 2,
+      "fighting": 0.5,
+      "poison": 1,
+      "ground": 0.5,
+      "flying": 2,
+      "psychic": 1,
+      "bug": 2,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 1
+    },
+    "ghost": {
+      "normal": 0,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 2,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 2,
+      "dragon": 1,
+      "dark": 0.5,
+      "steel": 1,
+      "fairy": 1
+    },
+    "dragon": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 2,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 0
+    },
+    "dark": {
+      "normal": 1,
+      "fire": 1,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 0.5,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 2,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 2,
+      "dragon": 1,
+      "dark": 0.5,
+      "steel": 1,
+      "fairy": 0.5
+    },
+    "steel": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 0.5,
+      "grass": 1,
+      "electric": 0.5,
+      "ice": 2,
+      "fighting": 1,
+      "poison": 1,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 2,
+      "ghost": 1,
+      "dragon": 1,
+      "dark": 1,
+      "steel": 0.5,
+      "fairy": 2
+    },
+    "fairy": {
+      "normal": 1,
+      "fire": 0.5,
+      "water": 1,
+      "grass": 1,
+      "electric": 1,
+      "ice": 1,
+      "fighting": 2,
+      "poison": 0.5,
+      "ground": 1,
+      "flying": 1,
+      "psychic": 1,
+      "bug": 1,
+      "rock": 1,
+      "ghost": 1,
+      "dragon": 2,
+      "dark": 2,
+      "steel": 0.5,
+      "fairy": 1
+    }
+  }
+}

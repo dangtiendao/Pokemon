@@ -1,0 +1,121 @@
+{
+  "packId": "default",
+  "name": "Kanto & Sevii Modern HD-Pixel Art Pack",
+  "version": "1.0.0",
+  "virtualResolution": {
+    "width": 480,
+    "height": 270
+  },
+  "tileSize": 16,
+  "generator": "scripts/generate-pixel-assets.py",
+  "counts": {
+    "tiles": 128,
+    "trainerBases": 2,
+    "elementalOutfits": 18,
+    "specialOutfits": 6,
+    "pokemonSpecies": 181,
+    "pokemonSheets": 4,
+    "shinyPalettes": 181,
+    "pokemonAnchors": 181,
+    "typeIcons": 18,
+    "pokeballs": 16,
+    "cosmetics": 18,
+    "vfxSets": 18
+  },
+  "files": {
+    "palettes_shiny.json": {
+      "path": "palettes_shiny.json",
+      "type": "application/json",
+      "bytes": 49490,
+      "sha256": "18db083cbf1504829ae9dca7e4e9ca8d1f97bc2878d182d48113bf85c6deff55"
+    },
+    "paperdoll.json": {
+      "path": "paperdoll.json",
+      "type": "application/json",
+      "bytes": 18313,
+      "sha256": "3a60f1455eebbed5c1e0c7c85a829d1bbeea9fa65a584abb4bca133af1296b57"
+    },
+    "pokemon_anchors.json": {
+      "path": "pokemon_anchors.json",
+      "type": "application/json",
+      "bytes": 60411,
+      "sha256": "6daf8464b58e866e21c827a0a4765af6c2a110e81d4e2a1bd11d68569f22b814"
+    },
+    "pokemon_manifest.json": {
+      "path": "pokemon_manifest.json",
+      "type": "application/json",
+      "bytes": 96990,
+      "sha256": "a1cff3b72cba894c7f314a79abd0cd3edf33ee9098f3a57dc27b15891a96f9b7"
+    },
+    "pokemon_sheet_0.png": {
+      "path": "pokemon_sheet_0.png",
+      "type": "image/png",
+      "bytes": 16357,
+      "sha256": "944e6be47ab0ae495922d6e1ecb7d1da1ce9cc3d6b5173c72588769af4320505",
+      "width": 512,
+      "height": 192
+    },
+    "pokemon_sheet_1.png": {
+      "path": "pokemon_sheet_1.png",
+      "type": "image/png",
+      "bytes": 16097,
+      "sha256": "c08426d947d61594ab3b3e8f67051cca69e1c514ac15202ffb806658c7516b69",
+      "width": 512,
+      "height": 192
+    },
+    "pokemon_sheet_2.png": {
+      "path": "pokemon_sheet_2.png",
+      "type": "image/png",
+      "bytes": 16557,
+      "sha256": "e168922d10c1238f310c88b9a0fe8fd5a0080715f4f51009d298365883f5b5c1",
+      "width": 512,
+      "height": 192
+    },
+    "pokemon_sheet_3.png": {
+      "path": "pokemon_sheet_3.png",
+      "type": "image/png",
+      "bytes": 14551,
+      "sha256": "b0d4f95f886a796ee51966ff06640f81d1bb7a336a257afdf7db4bba6284940d",
+      "width": 512,
+      "height": 192
+    },
+    "tileset.json": {
+      "path": "tileset.json",
+      "type": "application/json",
+      "bytes": 31502,
+      "sha256": "3e5446dacc55e65b5d0c664db4ad8f4166d36bde6d937eb3238a463e0b43bf51"
+    },
+    "tileset_16x16.png": {
+      "path": "tileset_16x16.png",
+      "type": "image/png",
+      "bytes": 8480,
+      "sha256": "0e71f83dc4561745fa99d066f164e4630f7b86bd830db6cc3ca224310d0c6a16",
+      "width": 256,
+      "height": 128
+    },
+    "trainer_paperdoll.png": {
+      "path": "trainer_paperdoll.png",
+      "type": "image/png",
+      "bytes": 25843,
+      "sha256": "06b32bce457fe9b6eb9911b14a36141bcf0eefe9052af1a14c37ea1ef1d7ace0",
+      "width": 768,
+      "height": 600
+    },
+    "ui_icons.json": {
+      "path": "ui_icons.json",
+      "type": "application/json",
+      "bytes": 17577,
+      "sha256": "838d7c6a6b0f6544c12abe941dafdb3aab0bfa0da71c846f92c37f5c16bf95a0"
+    },
+    "ui_icons.png": {
+      "path": "ui_icons.png",
+      "type": "image/png",
+      "bytes": 11022,
+      "sha256": "eecda6796beccc504ccdea5e252d9ef8a131ae2c44bae8082a3bb952ba3aff5c",
+      "width": 256,
+      "height": 160
+    }
+  },
+  "totalAssetBytes": 383190,
+  "packSha256": "0d97e863ab44197b672257d0e70f145909ec70e9cf8f86e0433c4e880aaff742"
+}
