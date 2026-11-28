@@ -1,0 +1,53 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Pokemon Adventure Offline",
+  "version": "1.0.0",
+  "identifier": "com.pokemon.online.adventure.pc",
+  "build": {
+    "beforeDevCommand": "npm run dev -w @pokemon/client-pc",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:offline -w @pokemon/client-pc",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Pokémon Adventure — Bản PC (Offline HD-Pixel)",
+        "width": 1280,
+        "height": 720,
+        "minWidth": 960,
+        "minHeight": 540,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true,
+        "backgroundColor": "#090d16"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi", "dmg", "app"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "category": "Game",
+    "shortDescription": "Pokémon Adventure — Kanto & Sevii HD-Pixel Art (Offline)",
+    "longDescription": "Standalone Offline HD-Pixel Art Pokémon Adventure featuring 1,025 Pokémon, AI PvP/Raids, and encrypted local save persistence.",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  }
+}

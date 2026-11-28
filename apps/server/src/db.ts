@@ -7,13 +7,16 @@ import type { DatabaseSync as DatabaseSyncType } from 'node:sqlite';
 const require = createRequire(import.meta.url);
 const { DatabaseSync } = require('node:sqlite') as typeof import('node:sqlite');
 import type { PokemonType } from '@pokemon/game-data';
-import type {
-  GuildInfo,
-  MarketListing,
-  PlayerProfile,
-  PokemonInstance,
+import {
+  createDefaultProfile,
+  type GuildInfo,
+  type IGameDatabase,
+  type MarketListing,
+  type PlayerProfile,
+  type PokemonInstance,
 } from '@pokemon/shared';
 import { badRequest, conflict, unauthorized } from './errors';
+export { createDefaultProfile };
 
 export interface AccountRecord {
   id: string;
@@ -51,90 +54,7 @@ function generateToken(): string {
   return `pkm_${crypto.randomBytes(24).toString('hex')}`;
 }
 
-export function createDefaultProfile(
-  id: string,
-  username: string,
-  displayName: string,
-): PlayerProfile {
-  return {
-    id,
-    username,
-    display_name: displayName,
-    starter_choice: null,
-    zone_id: 'pallet_town',
-    channel: 1,
-    x: 10,
-    y: 10,
-    facing: 'down',
-    pokedollars: 3000,
-    bp: 80,
-    raid_emblems: 0,
-    pity_raid_counter: 0,
-    badges: [],
-    unlocked_bfs: [],
-    unlocked_tms: [],
-    unlocked_tutors: [],
-    key_items: [],
-    has_mega_ring: false,
-    has_z_ring: false,
-    has_dynamax_band: false,
-    has_tera_orb: false,
-    unlocked_regions: ['kanto'],
-    tera_shards: {},
-    party: [],
-    pc_box: [],
-    partner_uid: null,
-    inventory: {
-      'poke-ball': 10,
-      potion: 5,
-      'linking-cord': 2,
-    },
-    wardrobe: {
-      equipped: {
-        HEAD: null,
-        BODY: null,
-        LEGS_BOOTS: null,
-        ACCESSORY_CLOAK: null,
-      },
-      transmog: {
-        HEAD: null,
-        BODY: null,
-        LEGS_BOOTS: null,
-        ACCESSORY_CLOAK: null,
-      },
-      unlocked_sets: {},
-      unlocked_special: [],
-      unlocked_cosmetics: [],
-    },
-    pokedex_seen: [],
-    pokedex_caught: [],
-    quests: {
-      'MQ-01': {
-        quest_id: 'MQ-01',
-        status: 'ACTIVE',
-        progress: {},
-      },
-      'SQ-01': {
-        quest_id: 'SQ-01',
-        status: 'AVAILABLE',
-        progress: {},
-      },
-      'RQ-01': {
-        quest_id: 'RQ-01',
-        status: 'AVAILABLE',
-        progress: {},
-      },
-    },
-    pvp_elo: 1000,
-    pvp_wins: 0,
-    pvp_losses: 0,
-    battle_tower_streak: 0,
-    guild_id: null,
-    daycare_uids: [],
-  };
-}
-
-export class GameDatabase {
+export class GameDatabase implements IGameDatabase {
   private readonly db: DatabaseSyncType;
   private readonly dbPath: string;
   private txDepth: number = 0;

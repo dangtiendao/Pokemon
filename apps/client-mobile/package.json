@@ -6,10 +6,14 @@
   "scripts": {
     "dev": "vite --port 5174 --host",
     "build": "tsc --noEmit && vite build",
+    "build:offline": "tsc --noEmit && vite build --mode offline",
+    "cap:sync:android": "npm run build:offline && npx cap sync android",
     "preview": "vite preview --port 5174 --host",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/filesystem": "^6.0.4",
     "@pokemon/game-data": "*",
     "@pokemon/pixel-engine": "*",
     "@pokemon/shared": "*",
@@ -18,5 +22,9 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zustand": "^5.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/cli": "^6.2.4"
   }
 }

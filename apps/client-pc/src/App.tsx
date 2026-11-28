@@ -8,8 +8,29 @@ import {
   ToastStack,
   ZoneBanner,
   setSharedAssetManager,
+  registerExternalSaveMirror,
   useGameStore,
 } from '@pokemon/ui-pixel-kit';
+
+type TauriInternals = {
+  invoke?: <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
+};
+
+function setupTauriSaveMirror(): void {
+  const tauri = (globalThis as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
+  if (!tauri?.invoke) return;
+  const invoke = tauri.invoke.bind(tauri);
+  registerExternalSaveMirror({
+    name: 'tauri-documents-pkmsave',
+    async readSave() {
+      const arr = await invoke<number[] | null>('read_offline_save');
+      return arr && arr.length > 0 ? new Uint8Array(arr) : null;
+    },
+    async writeSave(bytes: Uint8Array) {
+      await invoke('write_offline_save', { data: Array.from(bytes) });
+    },
+  });
+}
 import { PcBattleOverlay } from './components/PcBattleOverlay';
 import { PcHud } from './components/PcHud';
 import { PcOverworldCanvas } from './components/PcOverworldCanvas';
@@ -31,6 +52,7 @@ export const App: React.FC = () => {
   }, [assets]);
 
   useEffect(() => {
+    setupTauriSaveMirror();
     void initSession('pc');
   }, [initSession]);
 

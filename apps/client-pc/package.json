@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite --port 5173 --host",
     "build": "tsc --noEmit && vite build",
+    "build:offline": "tsc --noEmit && vite build --mode offline",
     "preview": "vite preview --port 5173 --host",
     "typecheck": "tsc --noEmit"
   },

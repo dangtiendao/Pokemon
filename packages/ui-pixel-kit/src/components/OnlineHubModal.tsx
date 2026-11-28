@@ -127,6 +127,40 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
   const daycareWithdraw = useGameStore((s) => s.daycareWithdraw);
   const daycareBreed = useGameStore((s) => s.daycareBreed);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const offlineMode = useGameStore((s) => s.offlineMode);
+  const exportOfflineSave = useGameStore((s) => s.exportOfflineSave);
+  const importOfflineSave = useGameStore((s) => s.importOfflineSave);
+  const pushToast = useGameStore((s) => s.pushToast);
+
+  const handleExportSave = async () => {
+    try {
+      const bytes = await exportOfflineSave();
+      const blob = new Blob([bytes.buffer as ArrayBuffer], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pokemon-adventure-save.pkmsave`;
+      a.click();
+      URL.revokeObjectURL(url);
+      pushToast('success', 'Đã xuất file Save (.pkmsave) đã mã hóa!');
+    } catch (err) {
+      pushToast('error', err instanceof Error ? err.message : 'Xuất Save thất bại');
+    }
+  };
+
+  const handleImportSave = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    void (async () => {
+      try {
+        const buf = await file.arrayBuffer();
+        await importOfflineSave(new Uint8Array(buf));
+      } catch (err) {
+        pushToast('error', err instanceof Error ? err.message : 'File Save không hợp lệ hoặc đã bị sửa');
+      }
+    })();
+  };
 
   const handleClose = () => {
     if (onClose) onClose();
@@ -523,6 +557,54 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
           MODAL BODY
          ==================================================================== */}
       <div className="rpg-body">
+        {offlineMode && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 8,
+              padding: '8px 12px',
+              marginBottom: 10,
+              background: '#FFF9E8',
+              border: '2px solid #3B2E26',
+              borderLeft: '5px solid #D99B26',
+              borderRadius: 8,
+              fontSize: 12,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span className="rpg-pill rpg-pill-gold" style={{ fontSize: 10.5 }}>
+                OFFLINE AI
+              </span>
+              <span style={{ color: '#2A211C', fontWeight: 700 }}>
+                PvP / Raid / Market / Bang Hội đang chạy giả lập AI Local. Dữ liệu tự động lưu trên máy.
+              </span>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                className="rpg-btn rpg-btn-xs rpg-btn-gold"
+                onClick={() => void handleExportSave()}
+              >
+                Xuất Save (.pkmsave)
+              </button>
+              <label
+                className="rpg-btn rpg-btn-xs rpg-btn-cobalt"
+                style={{ cursor: 'pointer', margin: 0 }}
+              >
+                <span>Nhập Save</span>
+                <input
+                  type="file"
+                  accept=".pkmsave"
+                  style={{ display: 'none' }}
+                  onChange={handleImportSave}
+                />
+              </label>
+            </div>
+          </div>
+        )}
         {/* ================================================================
             TAB 1: ĐẤU TRƯỜNG PVP (ZERO-P2W + ELO PLAQUE + RENTAL + LEDGER)
            ================================================================ */}

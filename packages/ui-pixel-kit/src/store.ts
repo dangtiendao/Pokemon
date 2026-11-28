@@ -16,7 +16,8 @@ import type {
   ServerWsMessage,
   WorldClockState,
 } from '@pokemon/shared';
-import { GameNetClient, type NpcDialoguePayload } from './netClient';
+import { GameNetClient, type IGameClient, type NpcDialoguePayload } from './netClient';
+import { OfflineGameClient } from './offlineClient';
 import { pixelSfx } from './sfx';
 
 export type ActiveModal = null | 'pokedex' | 'party' | 'quests' | 'wardrobe' | 'shop' | 'online';
@@ -43,10 +44,15 @@ export interface GameState {
   platform: 'pc' | 'mobile';
   batterySaver: boolean;
   muted: boolean;
+  offlineMode: boolean;
+  isOfflineBuild: boolean;
   selectedStarter: 'bulbasaur' | 'charmander' | 'squirtle';
 
   // Session & Auth
   initSession: (platform: 'pc' | 'mobile') => Promise<void>;
+  setOfflineMode: (offline: boolean) => Promise<void>;
+  exportOfflineSave: () => Promise<Uint8Array>;
+  importOfflineSave: (bytes: Uint8Array) => Promise<void>;
   login: (username: string, password: string) => Promise<void>;
   register: (username: string, password: string, displayName: string) => Promise<void>;
   loginGuest: (displayName?: string) => Promise<void>;
@@ -135,6 +141,19 @@ export interface GameState {
 const STORAGE_TOKEN_KEY = 'pokemon_mmo_token';
 const STORAGE_MUTED_KEY = 'pokemon_mmo_muted';
 const STORAGE_BATTERY_KEY = 'pokemon_mmo_battery_saver';
+const STORAGE_OFFLINE_KEY = 'pokemon_offline_mode';
+
+function detectOfflineBuildFlag(): boolean {
+  try {
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    if (metaEnv?.VITE_OFFLINE === 'true' || metaEnv?.VITE_OFFLINE === '1') {
+      return true;
+    }
+  } catch {
+    // Non-Vite runtime
+  }
+  return Boolean((globalThis as { __POKEMON_OFFLINE__?: boolean }).__POKEMON_OFFLINE__);
+}
 
 function readStorage(key: string): string | null {
   try {
@@ -158,7 +177,22 @@ function writeStorage(key: string, value: string | null): void {
   }
 }
 
-export const netClient = new GameNetClient();
+export const onlineNetClient = new GameNetClient();
+export const offlineGameClient = new OfflineGameClient();
+
+let currentOfflineMode = detectOfflineBuildFlag() || readStorage(STORAGE_OFFLINE_KEY) === '1';
+
+function activeClient(): IGameClient {
+  return currentOfflineMode ? offlineGameClient : onlineNetClient;
+}
+
+export const netClient: IGameClient = new Proxy({} as IGameClient, {
+  get(_target, prop) {
+    const client = activeClient();
+    const val = Reflect.get(client, prop, client);
+    return typeof val === 'function' ? val.bind(client) : val;
+  },
+});
 
 let wsBound = false;
 let toastSeq = 0;
@@ -273,9 +307,17 @@ export const useGameStore = create<GameState>((set, get) => {
   const ensureWsListeners = () => {
     if (wsBound) return;
     wsBound = true;
-    netClient.onMessage(handleServerMessage);
-    netClient.onConnectionChange((connected) => {
-      set({ connected });
+    onlineNetClient.onMessage((msg) => {
+      if (!currentOfflineMode) handleServerMessage(msg);
+    });
+    onlineNetClient.onConnectionChange((connected) => {
+      if (!currentOfflineMode) set({ connected });
+    });
+    offlineGameClient.onMessage((msg) => {
+      if (currentOfflineMode) handleServerMessage(msg);
+    });
+    offlineGameClient.onConnectionChange((connected) => {
+      if (currentOfflineMode) set({ connected });
     });
   };
 
@@ -313,6 +355,8 @@ export const useGameStore = create<GameState>((set, get) => {
     platform: 'pc',
     batterySaver: initialBattery,
     muted: initialMuted,
+    offlineMode: currentOfflineMode,
+    isOfflineBuild: detectOfflineBuildFlag(),
     selectedStarter: 'charmander',
     requestedWalkTarget: null,
     hudHidden: false,
@@ -321,6 +365,20 @@ export const useGameStore = create<GameState>((set, get) => {
     initSession: async (platform) => {
       ensureWsListeners();
       set({ platform, loading: true, error: null });
+
+      if (currentOfflineMode) {
+        try {
+          const { restoredFromMirror } = await offlineGameClient.init();
+          const res = await offlineGameClient.loginGuest();
+          applyAuthenticatedSession(res.token, res.profile, res.world_clock);
+          if (restoredFromMirror) {
+            pushToastInternal('success', 'Đã tự động khôi phục Save Offline từ bộ nhớ máy!');
+          }
+        } catch (err) {
+          set({ loading: false, error: extractErrorMessage(err, 'Lỗi khởi tạo Offline Mode') });
+        }
+        return;
+      }
 
       const savedToken = readStorage(STORAGE_TOKEN_KEY);
       if (!savedToken) {
@@ -342,6 +400,35 @@ export const useGameStore = create<GameState>((set, get) => {
         netClient.setToken(null);
         set({ token: null, profile: null, loading: false });
       }
+    },
+
+    setOfflineMode: async (offline) => {
+      if (detectOfflineBuildFlag() && !offline) {
+        return;
+      }
+      onlineNetClient.disconnectWs();
+      offlineGameClient.disconnectWs();
+      currentOfflineMode = offline;
+      writeStorage(STORAGE_OFFLINE_KEY, offline ? '1' : '0');
+      set({
+        offlineMode: offline,
+        profile: null,
+        activeBattle: null,
+        zonePlayers: [],
+        dialogue: null,
+        connected: false,
+      });
+      await get().initSession(get().platform);
+    },
+
+    exportOfflineSave: async () => {
+      return offlineGameClient.exportSaveBytes();
+    },
+
+    importOfflineSave: async (bytes) => {
+      const profile = await offlineGameClient.importSaveBytes(bytes);
+      set({ profile });
+      pushToastInternal('success', `Đã nhập Save Offline cho ${profile.display_name}!`);
     },
 
     login: async (username, password) => {

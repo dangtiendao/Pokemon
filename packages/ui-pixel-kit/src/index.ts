@@ -16,14 +16,30 @@ export {
   type AuthResponse,
   type GameNetClientOptions,
   type HealthResponse,
+  type IGameClient,
   type NpcDialoguePayload,
   type NpcInteractResponse,
   type ProfileResponse,
   type PvpLeaderboardEntry,
 } from './netClient';
 
+export { OfflineGameClient } from './offlineClient';
+export { OfflineGameDatabase, OFFLINE_PLAYER_ID } from './offlineDb';
+export {
+  getExternalSaveMirror,
+  registerExternalSaveMirror,
+  type IExternalSaveMirror,
+} from './offlinePersistence';
+export {
+  decryptSaveBundle,
+  encryptSaveBundle,
+  type OfflineSaveBundle,
+} from './offlineSaveCrypto';
+
 export {
   netClient,
+  offlineGameClient,
+  onlineNetClient,
   useGameStore,
   type ActiveModal,
   type GameState,

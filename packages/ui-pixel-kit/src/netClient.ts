@@ -107,11 +107,96 @@ function deriveWsUrl(apiUrl: string): string {
   return `ws://${clean}/ws`;
 }
 
+export interface IGameClient {
+  setToken(token: string | null): void;
+  getToken(): string | null;
+  getHealth(): Promise<HealthResponse>;
+  register(payload: { username: string; password: string; display_name: string }): Promise<AuthResponse>;
+  login(payload: { username: string; password: string }): Promise<AuthResponse>;
+  loginGuest(payload?: { display_name?: string }): Promise<AuthResponse>;
+  getProfile(): Promise<ProfileResponse>;
+  chooseStarter(starter: 'bulbasaur' | 'charmander' | 'squirtle'): Promise<{ profile: PlayerProfile }>;
+  reorderParty(payload: {
+    party_uids: string[];
+    box_uids: string[];
+    partner_uid: string | null;
+  }): Promise<{ profile: PlayerProfile }>;
+  equipPokemon(payload: {
+    pokemon_uid: string;
+    held_item_id?: string | null;
+    cosmetic_id?: string | null;
+  }): Promise<{ profile: PlayerProfile }>;
+  learnMove(payload: {
+    pokemon_uid: string;
+    source_type: 'tm' | 'tutor';
+    code: string;
+    replace_index: number;
+  }): Promise<{ profile: PlayerProfile }>;
+  evolvePokemon(payload: {
+    pokemon_uid: string;
+    item_id?: string;
+  }): Promise<{ profile: PlayerProfile; evolved_from: number; evolved_to: number }>;
+  healPokemon(payload?: { item_id?: string; pokemon_uid?: string }): Promise<{ profile: PlayerProfile }>;
+  acceptQuest(quest_id: string): Promise<{ profile: PlayerProfile }>;
+  claimQuest(
+    quest_id: string,
+    reward_claim_token: string,
+  ): Promise<{ profile: PlayerProfile; already_claimed?: boolean }>;
+  equipWardrobe(payload: {
+    slot: OutfitSlot;
+    piece_id: string | null;
+    is_transmog: boolean;
+  }): Promise<{ profile: PlayerProfile }>;
+  craftOutfit(set_id: string): Promise<{ profile: PlayerProfile; new_tier: OutfitTier }>;
+  buyShopItem(item_id: string, qty: number): Promise<{ profile: PlayerProfile }>;
+  getMarket(): Promise<{ listings: MarketListing[] }>;
+  listMarket(
+    pokemon_uid: string,
+    price_pokedollars: number,
+  ): Promise<{ profile: PlayerProfile; listing: MarketListing }>;
+  buyMarket(listing_id: string): Promise<{ profile: PlayerProfile }>;
+  tradeNpc(
+    species_id: number,
+    pokemon_uid: string,
+  ): Promise<{ profile: PlayerProfile; received: PokemonInstance }>;
+  getPvpLeaderboard(): Promise<{ leaderboard: PvpLeaderboardEntry[] }>;
+  startPvp(payload: {
+    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM' | 'BATTLE_TOWER';
+    rental_relics?: Record<string, string>;
+  }): Promise<{ battle: BattleSnapshot }>;
+  getRaids(): Promise<{ bosses: RaidBossDef[]; active_lobbies: RaidLobbyInfo[] }>;
+  startRaid(event_id: string, mode: '4P' | '12P'): Promise<{ battle: BattleSnapshot }>;
+  getGuilds(): Promise<{ guilds: GuildInfo[] }>;
+  createGuild(payload: {
+    name: string;
+    tag: string;
+    gym_type: PokemonType;
+  }): Promise<{ profile: PlayerProfile; guild: GuildInfo }>;
+  joinGuild(guild_id: string): Promise<{ profile: PlayerProfile; guild: GuildInfo }>;
+  challengeGuildGym(guild_id: string): Promise<{ battle: BattleSnapshot }>;
+  daycareDeposit(pokemon_uid: string): Promise<{ profile: PlayerProfile }>;
+  daycareWithdraw(pokemon_uid: string): Promise<{ profile: PlayerProfile }>;
+  daycareBreed(): Promise<{ profile: PlayerProfile; hatched: PokemonInstance }>;
+  flyToZone(target_zone: string): Promise<{ profile: PlayerProfile }>;
+  battleActionHttp(
+    battle_id: string,
+    action: BattleAction,
+  ): Promise<{ battle: BattleSnapshot; profile: PlayerProfile }>;
+  triggerWildHttp(): Promise<{ battle: BattleSnapshot }>;
+  interactNpcHttp(npc_id: string): Promise<NpcInteractResponse>;
+  onMessage(handler: (msg: ServerWsMessage) => void): () => void;
+  onConnectionChange(handler: (connected: boolean) => void): () => void;
+  isWsOpen(): boolean;
+  connectWs(token: string, platform: 'pc' | 'mobile'): void;
+  disconnectWs(): void;
+  sendWs(msg: ClientWsMessage): boolean;
+}
+
 /**
  * Full REST (35 endpoints) + WebSocket (`/ws`) client strictly aligned with
  * the Shared Server/UI-Kit API Contract.
  */
-export class GameNetClient {
+export class GameNetClient implements IGameClient {
   public readonly apiUrl: string;
   public readonly wsUrl: string;
 

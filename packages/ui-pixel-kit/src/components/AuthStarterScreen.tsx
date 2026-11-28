@@ -108,6 +108,9 @@ export const AuthStarterScreen: React.FC = () => {
   const chooseStarter = useGameStore((s) => s.chooseStarter);
   const logout = useGameStore((s) => s.logout);
   const clearError = useGameStore((s) => s.clearError);
+  const offlineMode = useGameStore((s) => s.offlineMode);
+  const isOfflineBuild = useGameStore((s) => s.isOfflineBuild);
+  const setOfflineMode = useGameStore((s) => s.setOfflineMode);
 
   const [authMode, setAuthMode] = useState<AuthMode>('login');
   const [username, setUsername] = useState('');
@@ -474,9 +477,22 @@ export const AuthStarterScreen: React.FC = () => {
               Hộ Chiếu Huấn Luyện Viên
             </h1>
             <div className="rpg-header-sub" style={{ display: 'block', whiteSpace: 'normal' }}>
-              Pokémon Online Adventure • Cross-Save PC &amp; Mobile
+              {offlineMode
+                ? 'Pokémon Adventure • Chế Độ Offline (AI + Save Local)'
+                : 'Pokémon Online Adventure • Cross-Save PC & Mobile'}
             </div>
           </div>
+          {!isOfflineBuild && (
+            <button
+              type="button"
+              className="rpg-btn rpg-btn-sm"
+              disabled={loading}
+              onClick={() => void setOfflineMode(!offlineMode)}
+              title={offlineMode ? 'Chuyển sang chế độ Online Server' : 'Chơi Offline không cần Server'}
+            >
+              <span>{offlineMode ? 'Sang Online' : 'Chơi Offline'}</span>
+            </button>
+          )}
         </div>
 
         <div className="rpg-auth-body">

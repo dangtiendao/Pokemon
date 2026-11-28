@@ -6,6 +6,8 @@ import {
   UnifiedInputController,
   type ContextBfsTarget,
 } from '@pokemon/pixel-engine';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
 import {
   ActiveModalRouter,
   AuthStarterScreen,
@@ -13,9 +15,56 @@ import {
   OverworldMinimap,
   ToastStack,
   ZoneBanner,
+  registerExternalSaveMirror,
   setSharedAssetManager,
   useGameStore,
 } from '@pokemon/ui-pixel-kit';
+
+const CAPACITOR_SAVE_PATH = 'PokemonAdventure/save.pkmsave';
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 1) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin);
+}
+
+function base64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+function setupCapacitorSaveMirror(): void {
+  if (!Capacitor.isNativePlatform()) return;
+  registerExternalSaveMirror({
+    name: 'capacitor-documents-pkmsave',
+    async readSave() {
+      try {
+        const res = await Filesystem.readFile({
+          path: CAPACITOR_SAVE_PATH,
+          directory: Directory.Documents,
+        });
+        if (typeof res.data !== 'string' || !res.data) return null;
+        return base64ToBytes(res.data);
+      } catch {
+        return null;
+      }
+    },
+    async writeSave(bytes: Uint8Array) {
+      await Filesystem.writeFile({
+        path: CAPACITOR_SAVE_PATH,
+        data: bytesToBase64(bytes),
+        directory: Directory.Documents,
+        recursive: true,
+      });
+    },
+  });
+}
 import { MobileBattleOverlay } from './components/MobileBattleOverlay';
 import { MobileControls } from './components/MobileControls';
 import { MobileHud } from './components/MobileHud';
@@ -51,6 +100,7 @@ export const App: React.FC = () => {
 
   // Initialize Cross-Save session strictly as 'mobile'
   useEffect(() => {
+    setupCapacitorSaveMirror();
     void initSession('mobile');
   }, [initSession]);
 

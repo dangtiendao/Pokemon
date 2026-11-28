@@ -15,3 +15,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+apps/client-pc/src-tauri/target/
+apps/client-mobile/android/.gradle/
+apps/client-mobile/android/app/build/
