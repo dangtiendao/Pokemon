@@ -633,6 +633,7 @@ export class PixelBattleRenderer {
 
       drawTransformedBattlePokemon(ctx, this.assets, {
         speciesId: snap.opponent_active.species_id,
+        formId: snap.opponent_active.form_id,
         x: OPPONENT_POS.x,
         y: OPPONENT_POS.y,
         side: 'front',
@@ -641,6 +642,9 @@ export class PixelBattleRenderer {
         isShiny: snap.opponent_active.is_shiny,
         isAlpha: snap.opponent_active.is_alpha,
         isMega: snap.opponent_active.is_mega,
+        isDynamax: snap.opponent_active.is_dynamax,
+        isTerastallized: snap.opponent_active.is_terastallized,
+        teraType: snap.opponent_active.tera_type,
         cosmeticId: snap.opponent_active.cosmetic_id,
         primaryType: snap.opponent_active.types[0],
         hitFlash: oppHit,
@@ -674,6 +678,7 @@ export class PixelBattleRenderer {
 
     drawTransformedBattlePokemon(ctx, this.assets, {
       speciesId: snap.player_active.species_id,
+      formId: snap.player_active.form_id,
       x: PLAYER_POS.x,
       y: PLAYER_POS.y,
       side: 'back',
@@ -682,6 +687,9 @@ export class PixelBattleRenderer {
       isShiny: snap.player_active.is_shiny,
       isAlpha: snap.player_active.is_alpha,
       isMega: snap.player_active.is_mega,
+      isDynamax: snap.player_active.is_dynamax,
+      isTerastallized: snap.player_active.is_terastallized,
+      teraType: snap.player_active.tera_type,
       cosmeticId: snap.player_active.cosmetic_id,
       primaryType: snap.player_active.types[0],
       hitFlash: playerHit,
@@ -1099,10 +1107,30 @@ function drawBiomeBattleBackground(
     skyGrad.addColorStop(0, '#0F1035');
     skyGrad.addColorStop(0.5, '#2E1A5E');
     skyGrad.addColorStop(1, '#4C1D95');
+  } else if (biome === 'ultra_space') {
+    skyGrad.addColorStop(0, '#090D1F');
+    skyGrad.addColorStop(0.5, '#311B6B');
+    skyGrad.addColorStop(1, '#701A75');
+  } else if (biome === 'area_zero') {
+    skyGrad.addColorStop(0, '#0F172A');
+    skyGrad.addColorStop(0.5, '#1E3A5F');
+    skyGrad.addColorStop(1, '#38BDF8');
   } else if (biome === 'volcano') {
     skyGrad.addColorStop(0, '#2A080C');
     skyGrad.addColorStop(0.55, '#7C2D12');
     skyGrad.addColorStop(1, '#EA580C');
+  } else if (biome === 'desert' || biome === 'canyon') {
+    skyGrad.addColorStop(0, '#B45309');
+    skyGrad.addColorStop(0.55, '#F59E0B');
+    skyGrad.addColorStop(1, '#FEF3C7');
+  } else if (biome === 'swamp') {
+    skyGrad.addColorStop(0, '#1E293B');
+    skyGrad.addColorStop(0.55, '#3F6212');
+    skyGrad.addColorStop(1, '#A3E635');
+  } else if (biome === 'ruins') {
+    skyGrad.addColorStop(0, '#27272A');
+    skyGrad.addColorStop(0.55, '#52525B');
+    skyGrad.addColorStop(1, '#A1A1AA');
   } else if (isNight) {
     skyGrad.addColorStop(0, '#09102E');
     skyGrad.addColorStop(0.55, '#172554');
@@ -1342,6 +1370,13 @@ function drawBattlePlatforms(
     ice: { inner: '#FFFFFF', outer: '#7DD3FC', rim: '#0369A1', border: '#E0F2FE' },
     island: { inner: '#FEF3C7', outer: '#EAB308', rim: '#92400E', border: '#FEF9C3' },
     league: { inner: '#94A3B8', outer: '#475569', rim: '#FACC15', border: '#FDE047' },
+    desert: { inner: '#FDE68A', outer: '#D97706', rim: '#78350F', border: '#FEF3C7' },
+    swamp: { inner: '#A3E635', outer: '#4D7C0F', rim: '#1A2E05', border: '#D9F99D' },
+    ruins: { inner: '#D6D3D1', outer: '#78716C', rim: '#292524', border: '#E7E5E4' },
+    city_metro: { inner: '#E2E8F0', outer: '#64748B', rim: '#1E293B', border: '#38BDF8' },
+    canyon: { inner: '#FED7AA', outer: '#C2410C', rim: '#431407', border: '#FFEDD5' },
+    ultra_space: { inner: '#E879F9', outer: '#6B21A8', rim: '#2E1065', border: '#F0ABFC' },
+    area_zero: { inner: '#A5F3FC', outer: '#0284C7', rim: '#0C4A6E', border: '#E0F2FE' },
   };
   const c = platColors[biome] ?? platColors.route;
 

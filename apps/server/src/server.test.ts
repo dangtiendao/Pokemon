@@ -1019,7 +1019,7 @@ describe('Authoritative Pokemon MMO Server Integration Suite', () => {
     );
     expect(breedRes.status).toBe(200);
     expect(breedRes.data.hatched.level).toBe(1);
-    expect(breedRes.data.hatched.species_id).toBe(25); // Pikachu base in 181 roster
+    expect(breedRes.data.hatched.species_id).toBe(172); // Pichu baby root of Pikachu (#25) in 1025 National Dex
     // Both parents had 6x31 IVs -> at least 3 inherited IVs MUST be 31
     const perfectIvs = Object.values(breedRes.data.hatched.ivs).filter((v) => v === 31).length;
     expect(perfectIvs).toBeGreaterThanOrEqual(3);

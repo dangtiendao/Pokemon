@@ -7,11 +7,25 @@
     "name_vi": "Thích Nghi Tối Thượng"
   },
   {
+    "id": 184,
+    "name": "aerilate",
+    "display_name": "Aerilate",
+    "effect_en": "Turns the bearer's Normal moves into Flying moves and strengthens them to 1.3× their power.",
+    "name_vi": "Aerilate"
+  },
+  {
     "id": 106,
     "name": "aftermath",
     "display_name": "Aftermath",
     "effect_en": "Damages the attacker for 1/4 its max HP when knocked out by a contact move.",
     "name_vi": "Hậu Chấn Tự Bạo"
+  },
+  {
+    "id": 76,
+    "name": "air-lock",
+    "display_name": "Air Lock",
+    "effect_en": "Negates all effects of weather, but does not prevent the weather itself.",
+    "name_vi": "Air Lock"
   },
   {
     "id": 148,
@@ -28,6 +42,13 @@
     "name_vi": "Điểm Bùng Nộ"
   },
   {
+    "id": 271,
+    "name": "anger-shell",
+    "display_name": "Anger Shell",
+    "effect_en": "When the Pokémon's HP drops below half, Anger Shell lowers its Defense and Special Defense but its Attack, Special Attack and Speed are raised.",
+    "name_vi": "Anger Shell"
+  },
+  {
     "id": 107,
     "name": "anticipation",
     "display_name": "Anticipation",
@@ -42,11 +63,102 @@
     "name_vi": "Bẫy Đấu Trường"
   },
   {
+    "id": 296,
+    "name": "armor-tail",
+    "display_name": "Armor Tail",
+    "effect_en": "Prevents the opponent from using any moves that have priority, such as Quick Attack.",
+    "name_vi": "Armor Tail"
+  },
+  {
+    "id": 165,
+    "name": "aroma-veil",
+    "display_name": "Aroma Veil",
+    "effect_en": "Protects allies against moves that affect their mental state.",
+    "name_vi": "Aroma Veil"
+  },
+  {
+    "id": 266,
+    "name": "as-one-glastrier",
+    "display_name": "As One Glastrier",
+    "effect_en": "Combines the effects of Unnerve and Chilling Neigh.",
+    "name_vi": "As One Glastrier"
+  },
+  {
+    "id": 267,
+    "name": "as-one-spectrier",
+    "display_name": "As One Spectrier",
+    "effect_en": "Combines the effects of Unnerve and Grim Neigh.",
+    "name_vi": "As One Spectrier"
+  },
+  {
+    "id": 188,
+    "name": "aura-break",
+    "display_name": "Aura Break",
+    "effect_en": "Makes Dark Aura and Fairy Aura weaken moves of their respective types.",
+    "name_vi": "Aura Break"
+  },
+  {
+    "id": 314,
+    "name": "aura-guard",
+    "display_name": "Aura Guard",
+    "effect_en": "A Pokémon with Aura Guard takes half damage from moves that make contact.",
+    "name_vi": "Aura Guard"
+  },
+  {
+    "id": 123,
+    "name": "bad-dreams",
+    "display_name": "Bad Dreams",
+    "effect_en": "Damages sleeping opponents for 1/8 their max HP after each turn.",
+    "name_vi": "Bad Dreams"
+  },
+  {
+    "id": 237,
+    "name": "ball-fetch",
+    "display_name": "Ball Fetch",
+    "effect_en": "If the Pokémon is not holding an item, it will fetch the Poké Ball from the first failed throw of the battle.",
+    "name_vi": "Ball Fetch"
+  },
+  {
+    "id": 217,
+    "name": "battery",
+    "display_name": "Battery",
+    "effect_en": "Ally Pokémon's moves have their power increased to 1.3×.",
+    "name_vi": "Pin Sạc"
+  },
+  {
     "id": 4,
     "name": "battle-armor",
     "display_name": "Battle Armor",
     "effect_en": "Protects against critical hits.",
     "name_vi": "Giáp Chiến Bất Bại"
+  },
+  {
+    "id": 210,
+    "name": "battle-bond",
+    "display_name": "Battle Bond",
+    "effect_en": "Transforms this Pokémon into Ash-Greninja after fainting an opponent. Water Shuriken's power is 20 and always hits three times.",
+    "name_vi": "Battle Bond"
+  },
+  {
+    "id": 287,
+    "name": "beads-of-ruin",
+    "display_name": "Beads Of Ruin",
+    "effect_en": "Lowers Special Defense of all Pokémon except itself.",
+    "name_vi": "Beads Of Ruin"
+  },
+  {
+    "id": 224,
+    "name": "beast-boost",
+    "display_name": "Beast Boost",
+    "effect_en": "Raises this Pokémon's highest stat by one stage when it faints another Pokémon.",
+    "name_vi": "Beast Boost"
+  },
+  {
+    "id": 201,
+    "name": "berserk",
+    "display_name": "Berserk",
+    "effect_en": "Raises this Pokémon's Special Attack by one stage every time its HP drops below half.",
+    "name_vi": "Hóa Điên"
   },
   {
     "id": 145,
@@ -61,6 +173,27 @@
     "display_name": "Blaze",
     "effect_en": "Strengthens Fire moves to inflict 1.5× damage at 1/3 max HP or less.",
     "name_vi": "Bùng Cháy Tuyệt Đỉnh"
+  },
+  {
+    "id": 171,
+    "name": "bulletproof",
+    "display_name": "Bulletproof",
+    "effect_en": "Protects against bullet, ball, and bomb-based moves.",
+    "name_vi": "Chống Đạn"
+  },
+  {
+    "id": 167,
+    "name": "cheek-pouch",
+    "display_name": "Cheek Pouch",
+    "effect_en": "Restores HP upon eating a Berry, in addition to the Berry's effect.",
+    "name_vi": "Cheek Pouch"
+  },
+  {
+    "id": 264,
+    "name": "chilling-neigh",
+    "display_name": "Chilling Neigh",
+    "effect_en": "Boosts Attack after knocking out a Pokémon.",
+    "name_vi": "Chilling Neigh"
   },
   {
     "id": 34,
@@ -84,6 +217,27 @@
     "name_vi": "Vô Hiệu Thời Tiết"
   },
   {
+    "id": 16,
+    "name": "color-change",
+    "display_name": "Color Change",
+    "effect_en": "Changes type to match when hit by a damaging move.",
+    "name_vi": "Color Change"
+  },
+  {
+    "id": 213,
+    "name": "comatose",
+    "display_name": "Comatose",
+    "effect_en": "This Pokémon always acts as though it were Asleep.",
+    "name_vi": "Hôn Mê"
+  },
+  {
+    "id": 279,
+    "name": "commander",
+    "display_name": "Commander",
+    "effect_en": "Goes inside the mouth of an ally Dondozo if one is on the field.",
+    "name_vi": "Chỉ Huy"
+  },
+  {
     "id": 172,
     "name": "competitive",
     "display_name": "Competitive",
@@ -96,6 +250,48 @@
     "display_name": "Compound Eyes",
     "effect_en": "Increases moves' accuracy to 1.3×.",
     "name_vi": "Mắt Kép Chuẩn Xác"
+  },
+  {
+    "id": 126,
+    "name": "contrary",
+    "display_name": "Contrary",
+    "effect_en": "Inverts stat changes.",
+    "name_vi": "Đảo Ngược"
+  },
+  {
+    "id": 212,
+    "name": "corrosion",
+    "display_name": "Corrosion",
+    "effect_en": "This Pokémon can inflict poison on Poison and Steel Pokémon.",
+    "name_vi": "Ăn Mòn"
+  },
+  {
+    "id": 294,
+    "name": "costar",
+    "display_name": "Costar",
+    "effect_en": "Copies ally's stat changes on entering battle.",
+    "name_vi": "Costar"
+  },
+  {
+    "id": 238,
+    "name": "cotton-down",
+    "display_name": "Cotton Down",
+    "effect_en": "When Ignores moves and abilities that draw in moves.",
+    "name_vi": "Cotton Down"
+  },
+  {
+    "id": 291,
+    "name": "cud-chew",
+    "display_name": "Cud Chew",
+    "effect_en": "Causes the Pokémon to reuse an already consumed Berry at the end of the next turn.",
+    "name_vi": "Cud Chew"
+  },
+  {
+    "id": 261,
+    "name": "curious-medicine",
+    "display_name": "Curious Medicine",
+    "effect_en": "Resets all stat changes upon entering battlefield.",
+    "name_vi": "Curious Medicine"
   },
   {
     "id": 130,
@@ -119,11 +315,60 @@
     "name_vi": "Ẩm Ướt Khắc Nổ"
   },
   {
+    "id": 216,
+    "name": "dancer",
+    "display_name": "Dancer",
+    "effect_en": "Whenever another Pokémon uses a dance move, this Pokémon will use the same move immediately afterwards.",
+    "name_vi": "Vũ Công"
+  },
+  {
+    "id": 186,
+    "name": "dark-aura",
+    "display_name": "Dark Aura",
+    "effect_en": "Strengthens Dark moves to 1.33× their power for all friendly and opposing Pokémon.",
+    "name_vi": "Dark Aura"
+  },
+  {
+    "id": 235,
+    "name": "dauntless-shield",
+    "display_name": "Dauntless Shield",
+    "effect_en": "Boosts Defense in battle.",
+    "name_vi": "Dauntless Shield"
+  },
+  {
+    "id": 219,
+    "name": "dazzling",
+    "display_name": "Dazzling",
+    "effect_en": "Opposing Pokémon cannot use priority attacks.",
+    "name_vi": "Chói Lọi"
+  },
+  {
+    "id": 129,
+    "name": "defeatist",
+    "display_name": "Defeatist",
+    "effect_en": "Halves Attack and Special Attack at 50% max HP or less.",
+    "name_vi": "Nhút Nhát"
+  },
+  {
     "id": 128,
     "name": "defiant",
     "display_name": "Defiant",
     "effect_en": "Raises Attack two stages upon having any stat lowered.",
     "name_vi": "Bất Khuất Phản Công"
+  },
+  {
+    "id": 191,
+    "name": "delta-stream",
+    "display_name": "Delta Stream",
+    "effect_en": "Creates a mysterious air current, which cannot be replaced and causes moves to never be super effective against Flying Pokémon.",
+    "name_vi": "Delta Stream"
+  },
+  {
+    "id": 190,
+    "name": "desolate-land",
+    "display_name": "Desolate Land",
+    "effect_en": "Creates extremely harsh sunlight, which has all the properties of Sunny Day, cannot be replaced, and causes damaging Water moves to fail.",
+    "name_vi": "Desolate Land"
   },
   {
     "id": 209,
@@ -138,6 +383,20 @@
     "display_name": "Download",
     "effect_en": "Raises the attack stat corresponding to the opponents' weaker defense one stage upon entering battle.",
     "name_vi": "Tải Dữ Liệu Thích Ứng"
+  },
+  {
+    "id": 309,
+    "name": "dragonize",
+    "display_name": "Dragonize",
+    "effect_en": "The Pokémon's Normal-type moves become Dragon-type moves and their power is boosted by 20%.",
+    "name_vi": "Dragonize"
+  },
+  {
+    "id": 263,
+    "name": "dragons-maw",
+    "display_name": "Dragons Maw",
+    "effect_en": "Powers up Dragon-type moves.",
+    "name_vi": "Dragons Maw"
   },
   {
     "id": 2,
@@ -168,11 +427,53 @@
     "name_vi": "Dậy Sớm Tỉnh Táo"
   },
   {
+    "id": 297,
+    "name": "earth-eater",
+    "display_name": "Earth Eater",
+    "effect_en": "Restores HP when hit by a Ground-type move.",
+    "name_vi": "Earth Eater"
+  },
+  {
+    "id": 312,
+    "name": "eelevate",
+    "display_name": "Eelevate",
+    "effect_en": "The Pokémon floats off the ground, making it immune to Ground-type moves, as well as the Spikes, Toxic Spikes, and Sticky Web statuses. When the Pokémon knocks out a target with an attack, its highest stat is boosted by 1 stage.",
+    "name_vi": "Eelevate"
+  },
+  {
     "id": 27,
     "name": "effect-spore",
     "display_name": "Effect Spore",
     "effect_en": "Has a 30% chance of inflcting either paralysis, poison, or sleep on attacking Pokémon on contact.",
     "name_vi": "Bào Tử Phản Đòn"
+  },
+  {
+    "id": 226,
+    "name": "electric-surge",
+    "display_name": "Electric Surge",
+    "effect_en": "When this Pokémon enters battle, it changes the terrain to Electric Terrain.",
+    "name_vi": "Electric Surge"
+  },
+  {
+    "id": 280,
+    "name": "electromorphosis",
+    "display_name": "Electromorphosis",
+    "effect_en": "When hit by an attack, the power of the next Electric-type move it uses is doubled.",
+    "name_vi": "Biến Đổi Điện Lực"
+  },
+  {
+    "id": 194,
+    "name": "emergency-exit",
+    "display_name": "Emergency Exit",
+    "effect_en": "This Pokémon automatically switches out when its HP drops below half.",
+    "name_vi": "Emergency Exit"
+  },
+  {
+    "id": 187,
+    "name": "fairy-aura",
+    "display_name": "Fairy Aura",
+    "effect_en": "Strengthens Fairy moves to 1.33× their power for all friendly and opposing Pokémon.",
+    "name_vi": "Fairy Aura"
   },
   {
     "id": 111,
@@ -182,6 +483,13 @@
     "name_vi": "Bộ Lọc Kháng Khắc"
   },
   {
+    "id": 313,
+    "name": "fire-mane",
+    "display_name": "Fire Mane",
+    "effect_en": "Boosts the power of the Pokémon's Fire-type moves by 50%.",
+    "name_vi": "Fire Mane"
+  },
+  {
     "id": 49,
     "name": "flame-body",
     "display_name": "Flame Body",
@@ -189,11 +497,46 @@
     "name_vi": "Thân Nhiệt Rực Lửa"
   },
   {
+    "id": 138,
+    "name": "flare-boost",
+    "display_name": "Flare Boost",
+    "effect_en": "Increases Special Attack to 1.5× when burned.",
+    "name_vi": "Flare Boost"
+  },
+  {
     "id": 18,
     "name": "flash-fire",
     "display_name": "Flash Fire",
     "effect_en": "Protects against Fire moves. Once one has been blocked, the Pokémon's own Fire moves inflict 1.5× damage until it leaves battle.",
     "name_vi": "Hấp Hỏa Cường Công"
+  },
+  {
+    "id": 122,
+    "name": "flower-gift",
+    "display_name": "Flower Gift",
+    "effect_en": "Increases friendly Pokémon's Attack and Special Defense to 1.5× during strong sunlight.",
+    "name_vi": "Flower Gift"
+  },
+  {
+    "id": 166,
+    "name": "flower-veil",
+    "display_name": "Flower Veil",
+    "effect_en": "Protects friendly Grass Pokémon from having their stats lowered by other Pokémon.",
+    "name_vi": "Flower Veil"
+  },
+  {
+    "id": 218,
+    "name": "fluffy",
+    "display_name": "Fluffy",
+    "effect_en": "Damage from contact moves is halved. Damage from Fire moves is doubled.",
+    "name_vi": "Lông Xốp"
+  },
+  {
+    "id": 59,
+    "name": "forecast",
+    "display_name": "Forecast",
+    "effect_en": "Changes Castform's type and form to match the weather.",
+    "name_vi": "Dự Báo Thời Tiết"
   },
   {
     "id": 108,
@@ -217,6 +560,34 @@
     "name_vi": "Soi Xét Vật Phẩm"
   },
   {
+    "id": 230,
+    "name": "full-metal-body",
+    "display_name": "Full Metal Body",
+    "effect_en": "Other Pokémon cannot lower this Pokémon's stats.",
+    "name_vi": "Full Metal Body"
+  },
+  {
+    "id": 169,
+    "name": "fur-coat",
+    "display_name": "Fur Coat",
+    "effect_en": "Halves damage from physical attacks.",
+    "name_vi": "Fur Coat"
+  },
+  {
+    "id": 177,
+    "name": "gale-wings",
+    "display_name": "Gale Wings",
+    "effect_en": "Raises Flying moves' priority by one stage.",
+    "name_vi": "Gale Wings"
+  },
+  {
+    "id": 206,
+    "name": "galvanize",
+    "display_name": "Galvanize",
+    "effect_en": "This Pokémon's Normal moves are Electric and have their power increased to 1.2×.",
+    "name_vi": "Galvanize"
+  },
+  {
     "id": 82,
     "name": "gluttony",
     "display_name": "Gluttony",
@@ -224,11 +595,74 @@
     "name_vi": "Háu Ăn Tức Thì"
   },
   {
+    "id": 283,
+    "name": "good-as-gold",
+    "display_name": "Good As Gold",
+    "effect_en": "Gives immunity to status moves.",
+    "name_vi": "Good As Gold"
+  },
+  {
+    "id": 183,
+    "name": "gooey",
+    "display_name": "Gooey",
+    "effect_en": "Lowers attacking Pokémon's Speed by one stage on contact.",
+    "name_vi": "Nhớp Nháp"
+  },
+  {
+    "id": 255,
+    "name": "gorilla-tactics",
+    "display_name": "Gorilla Tactics",
+    "effect_en": "Boosts the Pokémon's Attack stat but only allows the use of the first selected move.",
+    "name_vi": "Gorilla Tactics"
+  },
+  {
+    "id": 179,
+    "name": "grass-pelt",
+    "display_name": "Grass Pelt",
+    "effect_en": "Boosts Defense while Grassy Terrain is in effect.",
+    "name_vi": "Grass Pelt"
+  },
+  {
+    "id": 229,
+    "name": "grassy-surge",
+    "display_name": "Grassy Surge",
+    "effect_en": "When this Pokémon enters battle, it changes the terrain to Grassy Terrain.",
+    "name_vi": "Grassy Surge"
+  },
+  {
+    "id": 265,
+    "name": "grim-neigh",
+    "display_name": "Grim Neigh",
+    "effect_en": "Boosts Special Attack after knocking out a Pokémon.",
+    "name_vi": "Grim Neigh"
+  },
+  {
+    "id": 275,
+    "name": "guard-dog",
+    "display_name": "Guard Dog",
+    "effect_en": "Boosts Attack if intimidated, and prevents being forced to switch out.",
+    "name_vi": "Guard Dog"
+  },
+  {
+    "id": 241,
+    "name": "gulp-missile",
+    "display_name": "Gulp Missile",
+    "effect_en": "If a Cramorant with Gulp Missile uses Surf or Dive, it catches prey and changes its form depending on its remaining HP.",
+    "name_vi": "Gulp Missile"
+  },
+  {
     "id": 62,
     "name": "guts",
     "display_name": "Guts",
     "effect_en": "Increases Attack to 1.5× with a major status ailment.",
     "name_vi": "Ý Chí Bất Khuất"
+  },
+  {
+    "id": 289,
+    "name": "hadron-engine",
+    "display_name": "Hadron Engine",
+    "effect_en": "Creates an Electric Terrain when entering battle, and boosts Special Attack while active.",
+    "name_vi": "Hadron Engine"
   },
   {
     "id": 139,
@@ -243,6 +677,48 @@
     "display_name": "Healer",
     "effect_en": "Has a 30% chance of curing each adjacent ally of any major status ailment after each turn.",
     "name_vi": "Y Sĩ Trị Liệu"
+  },
+  {
+    "id": 85,
+    "name": "heatproof",
+    "display_name": "Heatproof",
+    "effect_en": "Halves damage from Fire moves and burns.",
+    "name_vi": "Cách Nhiệt"
+  },
+  {
+    "id": 134,
+    "name": "heavy-metal",
+    "display_name": "Heavy Metal",
+    "effect_en": "Doubles the Pokémon's weight.",
+    "name_vi": "Heavy Metal"
+  },
+  {
+    "id": 118,
+    "name": "honey-gather",
+    "display_name": "Honey Gather",
+    "effect_en": "The Pokémon may pick up Honey after battle.",
+    "name_vi": "Honey Gather"
+  },
+  {
+    "id": 301,
+    "name": "hospitality",
+    "display_name": "Hospitality",
+    "effect_en": "When a Pokémon with Hospitality enters a battle, it restores HP for an ally by 25%.",
+    "name_vi": "Hiếu Khách"
+  },
+  {
+    "id": 37,
+    "name": "huge-power",
+    "display_name": "Huge Power",
+    "effect_en": "Doubles Attack in battle.",
+    "name_vi": "Huge Power"
+  },
+  {
+    "id": 258,
+    "name": "hunger-switch",
+    "display_name": "Hunger Switch",
+    "effect_en": "Causes Morpeko to change its form each turn, alternating between Full Belly Mode and Hangry Mode",
+    "name_vi": "Hunger Switch"
   },
   {
     "id": 55,
@@ -273,11 +749,32 @@
     "name_vi": "Thân Băng Tái Tạo"
   },
   {
+    "id": 248,
+    "name": "ice-face",
+    "display_name": "Ice Face",
+    "effect_en": "The Pokémon’s ice head can take a physical attack as a substitute, but the attack also changes the Pokémon’s appearance. The ice will be restored when it snows.",
+    "name_vi": "Ice Face"
+  },
+  {
+    "id": 246,
+    "name": "ice-scales",
+    "display_name": "Ice Scales",
+    "effect_en": "Halves damage from Special moves.",
+    "name_vi": "Ice Scales"
+  },
+  {
     "id": 35,
     "name": "illuminate",
     "display_name": "Illuminate",
     "effect_en": "Doubles the wild encounter rate.",
     "name_vi": "Phát Sáng Dẫn Dụ"
+  },
+  {
+    "id": 149,
+    "name": "illusion",
+    "display_name": "Illusion",
+    "effect_en": "Takes the appearance of the last conscious party Pokémon upon being sent out until hit by a damaging move.",
+    "name_vi": "Ảo Ảnh"
   },
   {
     "id": 17,
@@ -301,6 +798,13 @@
     "name_vi": "Thâm Nhập Xuyên Khiên"
   },
   {
+    "id": 215,
+    "name": "innards-out",
+    "display_name": "Innards Out",
+    "effect_en": "When this Pokémon faints from an opponent's move, that opponent takes damage equal to the HP this Pokémon had remaining.",
+    "name_vi": "Innards Out"
+  },
+  {
     "id": 39,
     "name": "inner-focus",
     "display_name": "Inner Focus",
@@ -320,6 +824,20 @@
     "display_name": "Intimidate",
     "effect_en": "Lowers opponents' Attack one stage upon entering battle.",
     "name_vi": "Uy Hiếp Trấn Áp"
+  },
+  {
+    "id": 234,
+    "name": "intrepid-sword",
+    "display_name": "Intrepid Sword",
+    "effect_en": "Boosts Attack in battle.",
+    "name_vi": "Intrepid Sword"
+  },
+  {
+    "id": 160,
+    "name": "iron-barbs",
+    "display_name": "Iron Barbs",
+    "effect_en": "Damages attacking Pokémon for 1/8 their max HP on contact.",
+    "name_vi": "Iron Barbs"
   },
   {
     "id": 89,
@@ -343,6 +861,13 @@
     "name_vi": "Mắt Đại Bàng Tinh Tường"
   },
   {
+    "id": 103,
+    "name": "klutz",
+    "display_name": "Klutz",
+    "effect_en": "Prevents the Pokémon from using its held item in battle.",
+    "name_vi": "Vụng Về"
+  },
+  {
     "id": 102,
     "name": "leaf-guard",
     "display_name": "Leaf Guard",
@@ -355,6 +880,13 @@
     "display_name": "Levitate",
     "effect_en": "Evades Ground moves.",
     "name_vi": "Lơ Lửng Không Trọng Lực"
+  },
+  {
+    "id": 236,
+    "name": "libero",
+    "display_name": "Libero",
+    "effect_en": "Libero changes the Pokémon's type to that of its previously used attack.",
+    "name_vi": "Libero"
   },
   {
     "id": 135,
@@ -378,11 +910,32 @@
     "name_vi": "Dẻo Dai Kháng Tê"
   },
   {
+    "id": 268,
+    "name": "lingering-aroma",
+    "display_name": "Lingering Aroma",
+    "effect_en": "Contact changes the attacker's Ability to Lingering Aroma.",
+    "name_vi": "Lingering Aroma"
+  },
+  {
     "id": 64,
     "name": "liquid-ooze",
     "display_name": "Liquid Ooze",
     "effect_en": "Damages opponents using leeching moves for as much as they would heal.",
     "name_vi": "Dịch Độc Phản Hấp"
+  },
+  {
+    "id": 204,
+    "name": "liquid-voice",
+    "display_name": "Liquid Voice",
+    "effect_en": "Sound-based moves become Water-type.",
+    "name_vi": "Liquid Voice"
+  },
+  {
+    "id": 203,
+    "name": "long-reach",
+    "display_name": "Long Reach",
+    "effect_en": "This Pokémon's moves do not make contact.",
+    "name_vi": "Long Reach"
   },
   {
     "id": 156,
@@ -399,6 +952,20 @@
     "name_vi": "Hộ Thuẫn Ma Pháp"
   },
   {
+    "id": 170,
+    "name": "magician",
+    "display_name": "Magician",
+    "effect_en": "Steals the target's held item when the bearer uses a damaging move.",
+    "name_vi": "Ảo Thuật Gia"
+  },
+  {
+    "id": 40,
+    "name": "magma-armor",
+    "display_name": "Magma Armor",
+    "effect_en": "Prevents freezing.",
+    "name_vi": "Magma Armor"
+  },
+  {
     "id": 42,
     "name": "magnet-pull",
     "display_name": "Magnet Pull",
@@ -413,11 +980,74 @@
     "name_vi": "Lân Giáp Kỳ Diệu"
   },
   {
+    "id": 178,
+    "name": "mega-launcher",
+    "display_name": "Mega Launcher",
+    "effect_en": "Strengthens aura and pulse moves to 1.5× their power.",
+    "name_vi": "Mega Launcher"
+  },
+  {
+    "id": 310,
+    "name": "mega-sol",
+    "display_name": "Mega Sol",
+    "effect_en": "The Pokémon can use its moves as if the weather were harsh sunlight.",
+    "name_vi": "Mega Sol"
+  },
+  {
+    "id": 196,
+    "name": "merciless",
+    "display_name": "Merciless",
+    "effect_en": "This Pokémon's moves critical hit against poisoned targets.",
+    "name_vi": "Tàn Nhẫn"
+  },
+  {
+    "id": 250,
+    "name": "mimicry",
+    "display_name": "Mimicry",
+    "effect_en": "Changes type depending on the terrain.",
+    "name_vi": "Mimicry"
+  },
+  {
+    "id": 299,
+    "name": "minds-eye",
+    "display_name": "Minds Eye",
+    "effect_en": "The Pokémon ignores changes to opponents' evasiveness, its accuracy can't be lowered, and it can hit Ghost types with Normal- and Fighting-type moves.",
+    "name_vi": "Minds Eye"
+  },
+  {
+    "id": 58,
+    "name": "minus",
+    "display_name": "Minus",
+    "effect_en": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+    "name_vi": "Cực Âm"
+  },
+  {
+    "id": 240,
+    "name": "mirror-armor",
+    "display_name": "Mirror Armor",
+    "effect_en": "Reflects any stat-lowering effects.",
+    "name_vi": "Mirror Armor"
+  },
+  {
+    "id": 228,
+    "name": "misty-surge",
+    "display_name": "Misty Surge",
+    "effect_en": "When this Pokémon enters battle, it changes the terrain to Misty Terrain.",
+    "name_vi": "Misty Surge"
+  },
+  {
     "id": 104,
     "name": "mold-breaker",
     "display_name": "Mold Breaker",
     "effect_en": "Bypasses targets' abilities if they could hinder or prevent a move.",
     "name_vi": "Phá Vỡ Khuôn Mẫu"
+  },
+  {
+    "id": 141,
+    "name": "moody",
+    "display_name": "Moody",
+    "effect_en": "Raises a random stat two stages and lowers another one stage after each turn.",
+    "name_vi": "Moody"
   },
   {
     "id": 78,
@@ -441,11 +1071,39 @@
     "name_vi": "Đa Lân Giáp Huyền Thoại"
   },
   {
+    "id": 121,
+    "name": "multitype",
+    "display_name": "Multitype",
+    "effect_en": "Changes Arceus's type and form to match its held Plate.",
+    "name_vi": "Đa Hệ"
+  },
+  {
+    "id": 152,
+    "name": "mummy",
+    "display_name": "Mummy",
+    "effect_en": "Changes attacking Pokémon's abilities to Mummy on contact.",
+    "name_vi": "Xác Ướp"
+  },
+  {
+    "id": 298,
+    "name": "mycelium-might",
+    "display_name": "Mycelium Might",
+    "effect_en": "Status moves go last, but are not affected by the opponent's ability.",
+    "name_vi": "Mycelium Might"
+  },
+  {
     "id": 30,
     "name": "natural-cure",
     "display_name": "Natural Cure",
     "effect_en": "Cures any major status ailment upon switching out.",
     "name_vi": "Tự Nhiên Phục Hồi"
+  },
+  {
+    "id": 233,
+    "name": "neuroforce",
+    "display_name": "Neuroforce",
+    "effect_en": "Increases super-effective damage dealt to 1.25×.",
+    "name_vi": "Neuroforce"
   },
   {
     "id": 256,
@@ -462,11 +1120,32 @@
     "name_vi": "Vô Thủ Chuẩn Tuyệt Đối"
   },
   {
+    "id": 96,
+    "name": "normalize",
+    "display_name": "Normalize",
+    "effect_en": "Makes the Pokémon's moves all act Normal-type.",
+    "name_vi": "Bình Thường Hóa"
+  },
+  {
     "id": 12,
     "name": "oblivious",
     "display_name": "Oblivious",
     "effect_en": "Prevents infatuation and protects against Captivate.",
     "name_vi": "Vô Tư Miễn Nhiễu"
+  },
+  {
+    "id": 290,
+    "name": "opportunist",
+    "display_name": "Opportunist",
+    "effect_en": "Copies stat boosts by the opponent.",
+    "name_vi": "Thừa Cơ"
+  },
+  {
+    "id": 288,
+    "name": "orichalcum-pulse",
+    "display_name": "Orichalcum Pulse",
+    "effect_en": "Turns the sunlight harsh when entering battle, and boosts Attack while active.",
+    "name_vi": "Orichalcum Pulse"
   },
   {
     "id": 142,
@@ -490,11 +1169,46 @@
     "name_vi": "Nhịp Độ Riêng Biệt"
   },
   {
+    "id": 185,
+    "name": "parental-bond",
+    "display_name": "Parental Bond",
+    "effect_en": "Lets the bearer hit twice with damaging moves. The second hit has half power.",
+    "name_vi": "Parental Bond"
+  },
+  {
+    "id": 257,
+    "name": "pastel-veil",
+    "display_name": "Pastel Veil",
+    "effect_en": "Prevents the Pokémon and its allies from being poisoned.",
+    "name_vi": "Pastel Veil"
+  },
+  {
+    "id": 253,
+    "name": "perish-body",
+    "display_name": "Perish Body",
+    "effect_en": "When hit by a move that makes direct contact, the Pokémon and the attacker will faint after three turns unless they switch out of battle.",
+    "name_vi": "Perish Body"
+  },
+  {
+    "id": 124,
+    "name": "pickpocket",
+    "display_name": "Pickpocket",
+    "effect_en": "Steals attacking Pokémon's held items on contact.",
+    "name_vi": "Kẻ Móc Túi"
+  },
+  {
     "id": 53,
     "name": "pickup",
     "display_name": "Pickup",
     "effect_en": "Picks up other Pokémon's used and Flung held items. May also pick up an item after battle.",
     "name_vi": "Nhặt Nhạnh Kho Báu"
+  },
+  {
+    "id": 308,
+    "name": "piercing-drill",
+    "display_name": "Piercing Drill",
+    "effect_en": "When the Pokémon uses contact moves, it can hit even targets that are protecting themselves.",
+    "name_vi": "Piercing Drill"
   },
   {
     "id": 182,
@@ -504,11 +1218,32 @@
     "name_vi": "Tiên Hóa Âm Thanh"
   },
   {
+    "id": 57,
+    "name": "plus",
+    "display_name": "Plus",
+    "effect_en": "Increases Special Attack to 1.5× when a friendly Pokémon has Plus or Minus.",
+    "name_vi": "Cực Dương"
+  },
+  {
+    "id": 90,
+    "name": "poison-heal",
+    "display_name": "Poison Heal",
+    "effect_en": "Heals for 1/8 max HP after each turn when poisoned in place of damage.",
+    "name_vi": "Poison Heal"
+  },
+  {
     "id": 38,
     "name": "poison-point",
     "display_name": "Poison Point",
     "effect_en": "Has a 30% chance of poisoning attacking Pokémon on contact.",
     "name_vi": "Gai Độc Phản Đòn"
+  },
+  {
+    "id": 307,
+    "name": "poison-puppeteer",
+    "display_name": "Poison Puppeteer",
+    "effect_en": "Pokémon poisoned by Pecharunt's moves will also become confused.",
+    "name_vi": "Poison Puppeteer"
   },
   {
     "id": 143,
@@ -518,6 +1253,34 @@
     "name_vi": "Độc Thủ Tiếp Xúc"
   },
   {
+    "id": 211,
+    "name": "power-construct",
+    "display_name": "Power Construct",
+    "effect_en": "Transforms 10% or 50% Zygarde into Complete Forme when its HP is below 50%.",
+    "name_vi": "Power Construct"
+  },
+  {
+    "id": 223,
+    "name": "power-of-alchemy",
+    "display_name": "Power Of Alchemy",
+    "effect_en": "When an ally faints, this Pokémon gains its Ability.",
+    "name_vi": "Power Of Alchemy"
+  },
+  {
+    "id": 249,
+    "name": "power-spot",
+    "display_name": "Power Spot",
+    "effect_en": "Just being next to the Pokémon powers up moves.",
+    "name_vi": "Power Spot"
+  },
+  {
+    "id": 158,
+    "name": "prankster",
+    "display_name": "Prankster",
+    "effect_en": "Raises non-damaging moves' priority by one stage.",
+    "name_vi": "Phá Phách"
+  },
+  {
     "id": 46,
     "name": "pressure",
     "display_name": "Pressure",
@@ -525,11 +1288,88 @@
     "name_vi": "Áp Lực Đốt PP"
   },
   {
+    "id": 189,
+    "name": "primordial-sea",
+    "display_name": "Primordial Sea",
+    "effect_en": "Creates heavy rain, which has all the properties of Rain Dance, cannot be replaced, and causes damaging Fire moves to fail.",
+    "name_vi": "Primordial Sea"
+  },
+  {
+    "id": 232,
+    "name": "prism-armor",
+    "display_name": "Prism Armor",
+    "effect_en": "Reduces super-effective damage to 0.75×.",
+    "name_vi": "Prism Armor"
+  },
+  {
+    "id": 239,
+    "name": "propeller-tail",
+    "display_name": "Propeller Tail",
+    "effect_en": "Ignores moves and abilities that draw in moves.",
+    "name_vi": "Propeller Tail"
+  },
+  {
     "id": 168,
     "name": "protean",
     "display_name": "Protean",
     "effect_en": "Changes the bearer's type to match each move it uses.",
     "name_vi": "Biến Sắc Nguyên Hệ"
+  },
+  {
+    "id": 281,
+    "name": "protosynthesis",
+    "display_name": "Protosynthesis",
+    "effect_en": "Raises highest stat in harsh sunlight, or if holding Booster Energy.",
+    "name_vi": "Hoạt Tính Cổ Đại"
+  },
+  {
+    "id": 227,
+    "name": "psychic-surge",
+    "display_name": "Psychic Surge",
+    "effect_en": "When this Pokémon enters battle, it changes the terrain to Psychic Terrain.",
+    "name_vi": "Psychic Surge"
+  },
+  {
+    "id": 244,
+    "name": "punk-rock",
+    "display_name": "Punk Rock",
+    "effect_en": "Boosts sound-based moves and halves damage from the same moves.",
+    "name_vi": "Punk Rock"
+  },
+  {
+    "id": 74,
+    "name": "pure-power",
+    "display_name": "Pure Power",
+    "effect_en": "Doubles Attack in battle.",
+    "name_vi": "Pure Power"
+  },
+  {
+    "id": 272,
+    "name": "purifying-salt",
+    "display_name": "Purifying Salt",
+    "effect_en": "Protects from status conditions and halves damage from Ghost-type moves.",
+    "name_vi": "Purifying Salt"
+  },
+  {
+    "id": 282,
+    "name": "quark-drive",
+    "display_name": "Quark Drive",
+    "effect_en": "Raises highest stat on Electric Terrain, or if holding Booster Energy.",
+    "name_vi": "Quark Drive"
+  },
+  {
+    "id": 214,
+    "name": "queenly-majesty",
+    "display_name": "Queenly Majesty",
+    "effect_en": "Opposing Pokémon cannot use priority attacks.",
+    "name_vi": "Queenly Majesty"
+  },
+  {
+    "id": 259,
+    "name": "quick-draw",
+    "display_name": "Quick Draw",
+    "effect_en": "Enables the Pokémon to move first occasionally.",
+    "name_vi": "Quick Draw"
   },
   {
     "id": 95,
@@ -553,11 +1393,25 @@
     "name_vi": "Hoảng Sợ Bứt Tốc"
   },
   {
+    "id": 222,
+    "name": "receiver",
+    "display_name": "Receiver",
+    "effect_en": "When an ally faints, this Pokémon gains its Ability.",
+    "name_vi": "Tiếp Nhận"
+  },
+  {
     "id": 120,
     "name": "reckless",
     "display_name": "Reckless",
     "effect_en": "Strengthens recoil moves to 1.2× their power.",
     "name_vi": "Liều Mình Tăng Lực"
+  },
+  {
+    "id": 174,
+    "name": "refrigerate",
+    "display_name": "Refrigerate",
+    "effect_en": "Turns the bearer's Normal moves into Ice moves and strengthens them to 1.3× their power.",
+    "name_vi": "Đông Lạnh Hóa"
   },
   {
     "id": 144,
@@ -567,6 +1421,13 @@
     "name_vi": "Tái Sinh Khi Rút Lui"
   },
   {
+    "id": 247,
+    "name": "ripen",
+    "display_name": "Ripen",
+    "effect_en": "Doubles the effect of berries.",
+    "name_vi": "Thành Thục"
+  },
+  {
     "id": 79,
     "name": "rivalry",
     "display_name": "Rivalry",
@@ -574,11 +1435,25 @@
     "name_vi": "Cạnh Tranh Đồng Giới"
   },
   {
+    "id": 225,
+    "name": "rks-system",
+    "display_name": "Rks System",
+    "effect_en": "Changes this Pokémon's type to match its held Memory.",
+    "name_vi": "Rks System"
+  },
+  {
     "id": 69,
     "name": "rock-head",
     "display_name": "Rock Head",
     "effect_en": "Protects against recoil damage.",
     "name_vi": "Thiết Đầu Miễn Phản"
+  },
+  {
+    "id": 276,
+    "name": "rocky-payload",
+    "display_name": "Rocky Payload",
+    "effect_en": "Powers up Rock-type moves.",
+    "name_vi": "Rocky Payload"
   },
   {
     "id": 24,
@@ -609,6 +1484,13 @@
     "name_vi": "Tốc Hành Bão Cát"
   },
   {
+    "id": 245,
+    "name": "sand-spit",
+    "display_name": "Sand Spit",
+    "effect_en": "Creates a sandstorm when hit by an attack.",
+    "name_vi": "Sand Spit"
+  },
+  {
     "id": 45,
     "name": "sand-stream",
     "display_name": "Sand Stream",
@@ -623,6 +1505,20 @@
     "name_vi": "Màn Cát Ẩn Mình"
   },
   {
+    "id": 157,
+    "name": "sap-sipper",
+    "display_name": "Sap Sipper",
+    "effect_en": "Absorbs Grass moves, raising Attack one stage.",
+    "name_vi": "Sap Sipper"
+  },
+  {
+    "id": 208,
+    "name": "schooling",
+    "display_name": "Schooling",
+    "effect_en": "Wishiwashi becomes Schooling Form when its HP is 25% or higher.",
+    "name_vi": "Cá Gọi Đàn"
+  },
+  {
     "id": 113,
     "name": "scrappy",
     "display_name": "Scrappy",
@@ -630,11 +1526,39 @@
     "name_vi": "Gan Lì Xuyên Ma"
   },
   {
+    "id": 251,
+    "name": "screen-cleaner",
+    "display_name": "Screen Cleaner",
+    "effect_en": "Nullifies effects of Light Screen, Reflect, and Aurora Veil.",
+    "name_vi": "Screen Cleaner"
+  },
+  {
+    "id": 269,
+    "name": "seed-sower",
+    "display_name": "Seed Sower",
+    "effect_en": "Turns the ground into Grassy Terrain when the Pokémon is hit by an attack.",
+    "name_vi": "Seed Sower"
+  },
+  {
     "id": 32,
     "name": "serene-grace",
     "display_name": "Serene Grace",
     "effect_en": "Doubles the chance of moves' extra effects occurring.",
     "name_vi": "Ân Điển Nhân Đôi Hiệu Ứng"
+  },
+  {
+    "id": 231,
+    "name": "shadow-shield",
+    "display_name": "Shadow Shield",
+    "effect_en": "When this Pokémon has full HP, regular damage from moves is halved.",
+    "name_vi": "Shadow Shield"
+  },
+  {
+    "id": 23,
+    "name": "shadow-tag",
+    "display_name": "Shadow Tag",
+    "effect_en": "Prevents opponents from fleeing or switching out.",
+    "name_vi": "Shadow Tag"
   },
   {
     "id": 292,
@@ -672,11 +1596,39 @@
     "name_vi": "Bụi Phấn Kháng Hiệu Ứng"
   },
   {
+    "id": 197,
+    "name": "shields-down",
+    "display_name": "Shields Down",
+    "effect_en": "Transforms this Minior between Core Form and Meteor Form. Prevents major status ailments and drowsiness while in Meteor Form.",
+    "name_vi": "Shields Down"
+  },
+  {
+    "id": 86,
+    "name": "simple",
+    "display_name": "Simple",
+    "effect_en": "Doubles the Pokémon's stat modifiers. These doubled modifiers are still capped at -6 or 6 stages.",
+    "name_vi": "Đơn Thuần"
+  },
+  {
     "id": 92,
     "name": "skill-link",
     "display_name": "Skill Link",
     "effect_en": "Extends two-to-five-hit moves and Triple Kick to their full length every time.",
     "name_vi": "Liên Hoàn Chuẩn Kỹ"
+  },
+  {
+    "id": 112,
+    "name": "slow-start",
+    "display_name": "Slow Start",
+    "effect_en": "Halves Attack and Speed for five turns upon entering battle.",
+    "name_vi": "Slow Start"
+  },
+  {
+    "id": 202,
+    "name": "slush-rush",
+    "display_name": "Slush Rush",
+    "effect_en": "During Hail, this Pokémon has double Speed.",
+    "name_vi": "Slush Rush"
   },
   {
     "id": 97,
@@ -693,6 +1645,13 @@
     "name_vi": "Áo Choàng Tuyết Ẩn"
   },
   {
+    "id": 117,
+    "name": "snow-warning",
+    "display_name": "Snow Warning",
+    "effect_en": "Summons hail that lasts indefinitely upon entering battle.",
+    "name_vi": "Snow Warning"
+  },
+  {
     "id": 94,
     "name": "solar-power",
     "display_name": "Solar Power",
@@ -707,11 +1666,67 @@
     "name_vi": "Nham Thạch Kiên Cường"
   },
   {
+    "id": 220,
+    "name": "soul-heart",
+    "display_name": "Soul Heart",
+    "effect_en": "This Pokémon's Special Attack rises by one stage every time any Pokémon faints.",
+    "name_vi": "Tâm Hồn"
+  },
+  {
     "id": 43,
     "name": "soundproof",
     "display_name": "Soundproof",
     "effect_en": "Protects against sound-based moves.",
     "name_vi": "Cách Âm Tuyệt Đối"
+  },
+  {
+    "id": 3,
+    "name": "speed-boost",
+    "display_name": "Speed Boost",
+    "effect_en": "Raises Speed one stage after each turn.",
+    "name_vi": "Speed Boost"
+  },
+  {
+    "id": 311,
+    "name": "spicy-spray",
+    "display_name": "Spicy Spray",
+    "effect_en": "When the Pokémon takes damage from a move, it burns the attacker.",
+    "name_vi": "Spicy Spray"
+  },
+  {
+    "id": 198,
+    "name": "stakeout",
+    "display_name": "Stakeout",
+    "effect_en": "This Pokémon's moves have double power against Pokémon that switched in this turn.",
+    "name_vi": "Mai Phục"
+  },
+  {
+    "id": 100,
+    "name": "stall",
+    "display_name": "Stall",
+    "effect_en": "Makes the Pokémon move last within its move's priority bracket.",
+    "name_vi": "Trễ Nải"
+  },
+  {
+    "id": 242,
+    "name": "stalwart",
+    "display_name": "Stalwart",
+    "effect_en": "Ignores moves and abilities that draw in moves.",
+    "name_vi": "Stalwart"
+  },
+  {
+    "id": 192,
+    "name": "stamina",
+    "display_name": "Stamina",
+    "effect_en": "Raises this Pokémon's Defense by one stage when it takes damage from a move.",
+    "name_vi": "Sức Bền"
+  },
+  {
+    "id": 176,
+    "name": "stance-change",
+    "display_name": "Stance Change",
+    "effect_en": "Changes Aegislash to Blade Forme before using a damaging move, or Shield Forme before using King’s Shield.",
+    "name_vi": "Stance Change"
   },
   {
     "id": 9,
@@ -728,6 +1743,27 @@
     "name_vi": "Kiên Định Tăng Tốc"
   },
   {
+    "id": 243,
+    "name": "steam-engine",
+    "display_name": "Steam Engine",
+    "effect_en": "Boosts the Speed stat drastically when the Pokémon is hit by a Fire- or Water-type move.",
+    "name_vi": "Steam Engine"
+  },
+  {
+    "id": 200,
+    "name": "steelworker",
+    "display_name": "Steelworker",
+    "effect_en": "This Pokémon's Steel moves have 1.5× power.",
+    "name_vi": "Dụng Thép"
+  },
+  {
+    "id": 252,
+    "name": "steely-spirit",
+    "display_name": "Steely Spirit",
+    "effect_en": "Powers up ally Pokémon's Steel-type moves.",
+    "name_vi": "Steely Spirit"
+  },
+  {
     "id": 1,
     "name": "stench",
     "display_name": "Stench",
@@ -742,11 +1778,32 @@
     "name_vi": "Bám Dính Giữ Đồ"
   },
   {
+    "id": 114,
+    "name": "storm-drain",
+    "display_name": "Storm Drain",
+    "effect_en": "Redirects single-target Water moves to this Pokémon where possible. Absorbs Water moves, raising Special Attack one stage.",
+    "name_vi": "Storm Drain"
+  },
+  {
+    "id": 173,
+    "name": "strong-jaw",
+    "display_name": "Strong Jaw",
+    "effect_en": "Strengthens biting moves to 1.5× their power.",
+    "name_vi": "Strong Jaw"
+  },
+  {
     "id": 5,
     "name": "sturdy",
     "display_name": "Sturdy",
     "effect_en": "Prevents being KOed from full HP, leaving 1 HP instead. Protects against the one-hit KO moves regardless of HP.",
     "name_vi": "Bền Bỉ Bất Tử 1 Máu"
+  },
+  {
+    "id": 21,
+    "name": "suction-cups",
+    "display_name": "Suction Cups",
+    "effect_en": "Prevents being forced out of battle by other Pokémon's moves.",
+    "name_vi": "Suction Cups"
   },
   {
     "id": 105,
@@ -756,11 +1813,39 @@
     "name_vi": "Siêu Vận Chí Mạng"
   },
   {
+    "id": 300,
+    "name": "supersweet-syrup",
+    "display_name": "Supersweet Syrup",
+    "effect_en": "Once per battle, when a Pokémon with Supersweet Syrup enters the battle, it lowers the evasion stat of all adjacent opponents by one stage.",
+    "name_vi": "Supersweet Syrup"
+  },
+  {
+    "id": 293,
+    "name": "supreme-overlord",
+    "display_name": "Supreme Overlord",
+    "effect_en": "Attack and Special Attack are boosted for each party Pokémon that has been defeated.",
+    "name_vi": "Supreme Overlord"
+  },
+  {
+    "id": 207,
+    "name": "surge-surfer",
+    "display_name": "Surge Surfer",
+    "effect_en": "Doubles this Pokémon's Speed on Electric Terrain.",
+    "name_vi": "Surge Surfer"
+  },
+  {
     "id": 68,
     "name": "swarm",
     "display_name": "Swarm",
     "effect_en": "Strengthens Bug moves to inflict 1.5× damage at 1/3 max HP or less.",
     "name_vi": "Đàn Côn Trùng Cuồng Nộ"
+  },
+  {
+    "id": 175,
+    "name": "sweet-veil",
+    "display_name": "Sweet Veil",
+    "effect_en": "Prevents friendly Pokémon from sleeping.",
+    "name_vi": "Sweet Veil"
   },
   {
     "id": 33,
@@ -770,6 +1855,20 @@
     "name_vi": "Bơi Siêu Tốc"
   },
   {
+    "id": 285,
+    "name": "sword-of-ruin",
+    "display_name": "Sword Of Ruin",
+    "effect_en": "Lowers Defense of all Pokémon except itself.",
+    "name_vi": "Sword Of Ruin"
+  },
+  {
+    "id": 180,
+    "name": "symbiosis",
+    "display_name": "Symbiosis",
+    "effect_en": "Passes the bearer's held item to an ally when the ally uses up its item.",
+    "name_vi": "Symbiosis"
+  },
+  {
     "id": 28,
     "name": "synchronize",
     "display_name": "Synchronize",
@@ -777,11 +1876,25 @@
     "name_vi": "Đồng Bộ Trạng Thái"
   },
   {
+    "id": 286,
+    "name": "tablets-of-ruin",
+    "display_name": "Tablets Of Ruin",
+    "effect_en": "Lowers Attack of all Pokémon except itself.",
+    "name_vi": "Tablets Of Ruin"
+  },
+  {
     "id": 77,
     "name": "tangled-feet",
     "display_name": "Tangled Feet",
     "effect_en": "Doubles evasion when confused.",
     "name_vi": "Bước Chân Loạng Choạng"
+  },
+  {
+    "id": 221,
+    "name": "tangling-hair",
+    "display_name": "Tangling Hair",
+    "effect_en": "When this Pokémon takes regular damage from a contact move, the attacking Pokémon's Speed lowers by one stage.",
+    "name_vi": "Tangling Hair"
   },
   {
     "id": 101,
@@ -796,6 +1909,41 @@
     "display_name": "Telepathy",
     "effect_en": "Protects against friendly Pokémon's damaging moves.",
     "name_vi": "Thần Giao Cách Cảm"
+  },
+  {
+    "id": 305,
+    "name": "tera-shell",
+    "display_name": "Tera Shell",
+    "effect_en": "All damage-dealing moves that hit the Pokémon when its HP is full will not be very effective.",
+    "name_vi": "Tera Shell"
+  },
+  {
+    "id": 304,
+    "name": "tera-shift",
+    "display_name": "Tera Shift",
+    "effect_en": "When Terapagos enters the battle, it turns into its Terastal Form until the end of the battle.",
+    "name_vi": "Tera Shift"
+  },
+  {
+    "id": 306,
+    "name": "teraform-zero",
+    "display_name": "Teraform Zero",
+    "effect_en": "As soon as Terapagos assumes its Stellar Form, it will immediately neutralize weather and terrain effects.",
+    "name_vi": "Teraform Zero"
+  },
+  {
+    "id": 164,
+    "name": "teravolt",
+    "display_name": "Teravolt",
+    "effect_en": "Bypasses targets' abilities if they could hinder or prevent moves.",
+    "name_vi": "Điện Thế Nghìn Tỉ"
+  },
+  {
+    "id": 270,
+    "name": "thermal-exchange",
+    "display_name": "Thermal Exchange",
+    "effect_en": "Raises Attack when hit by a Fire-type move. Cannot be burned.",
+    "name_vi": "Thermal Exchange"
   },
   {
     "id": 47,
@@ -819,11 +1967,67 @@
     "name_vi": "Thủy Triều Bộc Phát"
   },
   {
+    "id": 181,
+    "name": "tough-claws",
+    "display_name": "Tough Claws",
+    "effect_en": "Strengthens moves that make contact to 1.33× their power.",
+    "name_vi": "Tough Claws"
+  },
+  {
+    "id": 137,
+    "name": "toxic-boost",
+    "display_name": "Toxic Boost",
+    "effect_en": "Increases Attack to 1.5× when poisoned.",
+    "name_vi": "Toxic Boost"
+  },
+  {
+    "id": 302,
+    "name": "toxic-chain",
+    "display_name": "Toxic Chain",
+    "effect_en": "May cause bad poisoning when the Pokémon hits an opponent with a move.",
+    "name_vi": "Toxic Chain"
+  },
+  {
+    "id": 295,
+    "name": "toxic-debris",
+    "display_name": "Toxic Debris",
+    "effect_en": "Scatters poison spikes at the feet of the opposing team when the Pokémon takes damage from physical moves.",
+    "name_vi": "Toxic Debris"
+  },
+  {
     "id": 36,
     "name": "trace",
     "display_name": "Trace",
     "effect_en": "Copies an opponent's ability upon entering battle.",
     "name_vi": "Sao Chép Nội Tại"
+  },
+  {
+    "id": 262,
+    "name": "transistor",
+    "display_name": "Transistor",
+    "effect_en": "Powers up Electric-type moves.",
+    "name_vi": "Transistor"
+  },
+  {
+    "id": 205,
+    "name": "triage",
+    "display_name": "Triage",
+    "effect_en": "This Pokémon's healing moves have their priority increased by 3.",
+    "name_vi": "Ưu Tiên Trị Liệu"
+  },
+  {
+    "id": 54,
+    "name": "truant",
+    "display_name": "Truant",
+    "effect_en": "Skips every second turn.",
+    "name_vi": "Lười Biếng"
+  },
+  {
+    "id": 163,
+    "name": "turboblaze",
+    "display_name": "Turboblaze",
+    "effect_en": "Bypasses targets' abilities if they could hinder or prevent moves.",
+    "name_vi": "Tăng Áp Hỏa Thiêu"
   },
   {
     "id": 109,
@@ -847,6 +2051,27 @@
     "name_vi": "Áp Đảo Cấm Quả Mọng"
   },
   {
+    "id": 260,
+    "name": "unseen-fist",
+    "display_name": "Unseen Fist",
+    "effect_en": "Contact moves can strike through Protect/Detect.",
+    "name_vi": "Unseen Fist"
+  },
+  {
+    "id": 284,
+    "name": "vessel-of-ruin",
+    "display_name": "Vessel Of Ruin",
+    "effect_en": "Lowers Special Attack of all Pokémon except itself.",
+    "name_vi": "Vessel Of Ruin"
+  },
+  {
+    "id": 162,
+    "name": "victory-star",
+    "display_name": "Victory Star",
+    "effect_en": "Increases moves' accuracy to 1.1× for friendly Pokémon.",
+    "name_vi": "Victory Star"
+  },
+  {
     "id": 72,
     "name": "vital-spirit",
     "display_name": "Vital Spirit",
@@ -861,11 +2086,32 @@
     "name_vi": "Hấp Thụ Điện Năng"
   },
   {
+    "id": 254,
+    "name": "wandering-spirit",
+    "display_name": "Wandering Spirit",
+    "effect_en": "Swaps abilities with opponents on contact.",
+    "name_vi": "Wandering Spirit"
+  },
+  {
     "id": 11,
     "name": "water-absorb",
     "display_name": "Water Absorb",
     "effect_en": "Absorbs Water moves, healing for 1/4 max HP.",
     "name_vi": "Hấp Thụ Thủy Năng"
+  },
+  {
+    "id": 199,
+    "name": "water-bubble",
+    "display_name": "Water Bubble",
+    "effect_en": "Halves damage from Fire moves, doubles damage of Water moves, and prevents burns.",
+    "name_vi": "Water Bubble"
+  },
+  {
+    "id": 195,
+    "name": "water-compaction",
+    "display_name": "Water Compaction",
+    "effect_en": "Raises this Pokémon's Defense by two stages when it's hit by a Water move.",
+    "name_vi": "Water Compaction"
   },
   {
     "id": 41,
@@ -882,10 +2128,66 @@
     "name_vi": "Giáp Mỏng Đổi Tốc"
   },
   {
+    "id": 273,
+    "name": "well-baked-body",
+    "display_name": "Well Baked Body",
+    "effect_en": "Immune to Fire-type moves, and Defense is sharply boosted.",
+    "name_vi": "Well Baked Body"
+  },
+  {
+    "id": 73,
+    "name": "white-smoke",
+    "display_name": "White Smoke",
+    "effect_en": "Prevents stats from being lowered by other Pokémon.",
+    "name_vi": "White Smoke"
+  },
+  {
+    "id": 193,
+    "name": "wimp-out",
+    "display_name": "Wimp Out",
+    "effect_en": "This Pokémon automatically switches out when its HP drops below half.",
+    "name_vi": "Wimp Out"
+  },
+  {
+    "id": 277,
+    "name": "wind-power",
+    "display_name": "Wind Power",
+    "effect_en": "When hit by a wind move, the power of the next Electric-type move it uses is doubled.",
+    "name_vi": "Wind Power"
+  },
+  {
+    "id": 274,
+    "name": "wind-rider",
+    "display_name": "Wind Rider",
+    "effect_en": "Gives immunity to wind moves, and causes the Pokémon's Attack to increase by one stage when hit by one.",
+    "name_vi": "Wind Rider"
+  },
+  {
+    "id": 25,
+    "name": "wonder-guard",
+    "display_name": "Wonder Guard",
+    "effect_en": "Protects against damaging moves that are not super effective.",
+    "name_vi": "Wonder Guard"
+  },
+  {
     "id": 147,
     "name": "wonder-skin",
     "display_name": "Wonder Skin",
     "effect_en": "Lowers incoming non-damaging moves' base accuracy to exactly 50%.",
     "name_vi": "Làn Da Kỳ Diệu"
+  },
+  {
+    "id": 161,
+    "name": "zen-mode",
+    "display_name": "Zen Mode",
+    "effect_en": "Changes Darmanitan's form after each turn depending on its HP: Zen Mode below 50% max HP, and Standard Mode otherwise.",
+    "name_vi": "Zen Mode"
+  },
+  {
+    "id": 278,
+    "name": "zero-to-hero",
+    "display_name": "Zero To Hero",
+    "effect_en": "Transforms into its Hero Form when switching out.",
+    "name_vi": "Zero To Hero"
   }
 ]

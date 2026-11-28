@@ -4,6 +4,7 @@ import type {
   OutfitTier,
   PokemonType,
   PrimaryStatus,
+  RegionId,
   TerrainType,
   TimePeriod,
   WeatherType,
@@ -34,6 +35,7 @@ export interface MoveSlotState {
 export interface PokemonInstance {
   uid: string;
   species_id: number;
+  form_id?: string | null;
   nickname?: string;
   level: number;
   exp: number;
@@ -48,6 +50,9 @@ export interface PokemonInstance {
   is_hidden_ability: boolean;
   is_shiny: boolean;
   is_alpha: boolean;
+  tera_type?: PokemonType;
+  gmax_factor?: boolean;
+  gender?: 'male' | 'female' | 'genderless';
   friendship: number;
   status: PrimaryStatus;
   moves: MoveSlotState[];
@@ -94,6 +99,11 @@ export interface PlayerProfile {
   unlocked_tutors: string[];
   key_items: string[];
   has_mega_ring: boolean;
+  has_z_ring?: boolean;
+  has_dynamax_band?: boolean;
+  has_tera_orb?: boolean;
+  unlocked_regions?: RegionId[];
+  tera_shards?: Partial<Record<PokemonType, number>>;
   party: PokemonInstance[];
   pc_box: PokemonInstance[];
   partner_uid: string | null;
@@ -136,6 +146,7 @@ export type BattleMode =
   | 'LEGENDARY'
   | 'PVP_RANKED'
   | 'PVP_DRAFT'
+  | 'PVP_CUSTOM'
   | 'RAID_4P'
   | 'BATTLE_TOWER';
 
@@ -152,6 +163,7 @@ export interface StatStages {
 export interface BattleCombatantView {
   uid: string;
   species_id: number;
+  form_id?: string | null;
   name: string;
   level: number;
   types: PokemonType[];
@@ -162,6 +174,10 @@ export interface BattleCombatantView {
   is_shiny: boolean;
   is_alpha: boolean;
   is_mega: boolean;
+  is_dynamax?: boolean;
+  dynamax_turns?: number;
+  is_terastallized?: boolean;
+  tera_type?: PokemonType;
   held_item_id: string | null;
   cosmetic_id: string | null;
   stages: StatStages;
@@ -192,6 +208,9 @@ export type BattleLogVfxEvent =
   | 'terrain'
   | 'hazard'
   | 'mega'
+  | 'z_move'
+  | 'dynamax'
+  | 'tera'
   | 'recoil';
 
 export interface BattleLogEntry {
@@ -221,6 +240,12 @@ export interface BattleSnapshot {
   can_run: boolean;
   can_mega: boolean;
   mega_used: boolean;
+  can_z_move?: boolean;
+  z_move_used?: boolean;
+  can_dynamax?: boolean;
+  dynamax_used?: boolean;
+  can_tera?: boolean;
+  tera_used?: boolean;
   opponent_name: string;
   opponent_title?: string;
   player_active: BattleCombatantView;
@@ -244,7 +269,14 @@ export interface BattleSnapshot {
 }
 
 export type BattleAction =
-  | { type: 'MOVE'; move_index: number; mega_evolve?: boolean }
+  | {
+      type: 'MOVE';
+      move_index: number;
+      mega_evolve?: boolean;
+      z_move?: boolean;
+      dynamax?: boolean;
+      terastallize?: boolean;
+    }
   | { type: 'SWITCH'; pokemon_uid: string }
   | { type: 'BALL'; ball_id: string }
   | { type: 'ITEM'; item_id: string; target_uid?: string }

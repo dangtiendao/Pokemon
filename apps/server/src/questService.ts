@@ -74,6 +74,17 @@ function countKantoCaught(profile: PlayerProfile): number {
   return count;
 }
 
+function countRegionalCaught(profile: PlayerProfile, target: string): number {
+  if (target === 'kanto_pokedex') return countKantoCaught(profile);
+  const regionId = target.replace(/_pokedex$/i, '');
+  let count = 0;
+  for (const id of profile.pokedex_caught) {
+    const sp = POKEMON_BY_ID[id];
+    if (sp?.region_id === regionId) count += 1;
+  }
+  return count;
+}
+
 function grantPartyQuestExp(profile: PlayerProfile, expGain: number): void {
   if (expGain <= 0 || profile.party.length === 0) return;
   const targets = profile.party.filter((p) => p.current_hp > 0);
@@ -285,8 +296,8 @@ export class QuestService {
                   qState.progress[obj.id] = next;
                   questTouched = true;
                 }
-              } else if (obj.target === 'kanto_pokedex') {
-                const next = Math.min(obj.count, countKantoCaught(profile));
+              } else if (obj.target.endsWith('_pokedex')) {
+                const next = Math.min(obj.count, countRegionalCaught(profile, obj.target));
                 if (next !== cur) {
                   qState.progress[obj.id] = next;
                   questTouched = true;
@@ -307,8 +318,8 @@ export class QuestService {
                   qState.progress[obj.id] = next;
                   questTouched = true;
                 }
-              } else if (obj.target === 'kanto_pokedex') {
-                const next = Math.min(obj.count, countKantoCaught(profile));
+              } else if (obj.target.endsWith('_pokedex')) {
+                const next = Math.min(obj.count, countRegionalCaught(profile, obj.target));
                 if (next !== cur) {
                   qState.progress[obj.id] = next;
                   questTouched = true;
@@ -488,6 +499,30 @@ export class QuestService {
         if (r.key_item === 'mega-ring') {
           profile.has_mega_ring = true;
         }
+      }
+
+      if (r.region_unlock) {
+        if (!profile.unlocked_regions) profile.unlocked_regions = ['kanto'];
+        addUnique(profile.unlocked_regions, r.region_unlock);
+      }
+
+      if (r.z_ring) {
+        profile.has_z_ring = true;
+        addUnique(profile.key_items, 'z-ring');
+      }
+
+      if (r.z_crystal) {
+        addUnique(profile.key_items, r.z_crystal);
+      }
+
+      if (r.dynamax_band) {
+        profile.has_dynamax_band = true;
+        addUnique(profile.key_items, 'dynamax-band');
+      }
+
+      if (r.tera_orb) {
+        profile.has_tera_orb = true;
+        addUnique(profile.key_items, 'tera-orb');
       }
 
       // SSOT-5c lock: Mega Ring unlocks upon Hall of Fame (MQ-24)

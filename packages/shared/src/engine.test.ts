@@ -2164,4 +2164,89 @@ describe('@pokemon/shared — Core Gameplay Systems (SSOT v1.2)', () => {
     const sD = secBattle.submitAction({ type: 'MOVE', move_index: 3 }, { type: 'MOVE', move_index: 0 });
     expect(sD.logs.some((l) => l.vfx_event === 'terrain' && l.vfx_type === 'electric')).toBe(true);
   });
+
+  // SSOT v2.0: 4 Battle Gimmicks (Z-Move, Dynamax, Terastallize), PVP_CUSTOM & 1,025-Species Evolutions
+  it('30. Supports PVP_CUSTOM with Mega, Z-Move, Dynamax (3 turns), Terastallize & Gen 2-9 Evolutions', () => {
+    // 1. PVP_CUSTOM enables Mega, Z-Move, Dynamax & Tera (while keeping PVP_RANKED firewall)
+    const p1 = createPokemonInstance({
+      speciesId: 6, // Charizard
+      level: 85,
+      ivs: PERFECT_IVS,
+      moves: ['flamethrower', 'air-slash', 'tera-blast', 'protect'],
+      gmaxFactor: true,
+      teraType: 'dragon',
+      rng: new SeededRng(9101),
+    });
+    const p2 = createPokemonInstance({
+      speciesId: 445, // Garchomp
+      level: 85,
+      ivs: PERFECT_IVS,
+      moves: ['earthquake', 'dragon-claw', 'stone-edge', 'swords-dance'],
+      rng: new SeededRng(9102),
+    });
+
+    const customBattle = new BattleEngine({
+      battleId: 'ssot-v2-custom',
+      mode: 'PVP_CUSTOM',
+      seed: 7777,
+      playerParty: [p1],
+      opponentParty: [p2],
+      opponentName: 'Paldea Champion',
+    });
+
+    const snap0 = customBattle.getSnapshot();
+    expect(snap0.pvp_firewall_active).toBe(false);
+    expect(snap0.can_mega).toBe(true);
+    expect(snap0.can_z_move).toBe(true);
+    expect(snap0.can_dynamax).toBe(true);
+    expect(snap0.can_tera).toBe(true);
+
+    // Turn 1: Terastallize (Dragon) + Z-Move (opponent uses Swords Dance so Charizard fires cleanly)!
+    const snap1 = customBattle.submitAction(
+      { type: 'MOVE', move_index: 2, terastallize: true, z_move: true },
+      { type: 'MOVE', move_index: 3 },
+    );
+    expect(snap1.tera_used).toBe(true);
+    expect(snap1.z_move_used).toBe(true);
+    expect(snap1.player_active.is_terastallized).toBe(true);
+    expect(snap1.player_active.types).toEqual(['dragon']);
+    expect(snap1.logs.some((l) => l.vfx_event === 'tera')).toBe(true);
+    expect(snap1.logs.some((l) => l.vfx_event === 'z_move')).toBe(true);
+
+    // 2. Separate Dynamax 3-turn lifecycle & G-Max form
+    const dmaxBattle = new BattleEngine({
+      battleId: 'ssot-v2-dmax',
+      mode: 'PVP_CUSTOM',
+      seed: 8888,
+      playerParty: [createPokemonInstance({ speciesId: 6, level: 80, ivs: PERFECT_IVS, moves: ['flamethrower'], gmaxFactor: true })],
+      opponentParty: [createPokemonInstance({ speciesId: 143, level: 80, ivs: PERFECT_IVS, moves: ['protect'] })],
+      opponentName: 'Leon',
+    });
+    const baseHp = dmaxBattle.getSnapshot().player_active.max_hp;
+    const d1 = dmaxBattle.submitAction({ type: 'MOVE', move_index: 0, dynamax: true }, { type: 'MOVE', move_index: 0 });
+    expect(d1.dynamax_used).toBe(true);
+    expect(d1.player_active.is_dynamax).toBe(true);
+    expect(d1.player_active.max_hp).toBe(baseHp * 2);
+    expect(d1.player_active.dynamax_turns).toBe(2); // decremented at end of Turn 1
+    dmaxBattle.submitAction({ type: 'MOVE', move_index: 0 }, { type: 'MOVE', move_index: 0 }); // turn 2 -> 1 left
+    const d3 = dmaxBattle.submitAction({ type: 'MOVE', move_index: 0 }, { type: 'MOVE', move_index: 0 }); // turn 3 -> reverts
+    expect(d3.player_active.is_dynamax).toBeUndefined();
+    expect(d3.player_active.max_hp).toBe(baseHp);
+
+    // 3. Gen 2-9 evolutions (e.g., Applin -> Flapple with tart-apple, Froslass female dawn-stone, Kingambit level)
+    const applin = createPokemonInstance({ speciesId: 840, level: 25, rng: new SeededRng(9201) });
+    const applinRes = checkEvolution(applin, 'item', { itemId: 'tart-apple' });
+    expect(applinRes.canEvolve).toBe(true);
+    expect(applinRes.targetSpeciesId).toBe(841);
+
+    const snoruntFemale = createPokemonInstance({ speciesId: 361, level: 30, gender: 'female', rng: new SeededRng(9202) });
+    const frosRes = checkEvolution(snoruntFemale, 'item', { itemId: 'dawn-stone', gender: 'female' });
+    expect(frosRes.canEvolve).toBe(true);
+    expect(frosRes.targetSpeciesId).toBe(478);
+
+    const gimmighoul = createPokemonInstance({ speciesId: 999, level: 30, rng: new SeededRng(9203) });
+    const gholdRes = checkEvolution(gimmighoul, 'item', { itemId: 'gimmighoul-coin-pouch' });
+    expect(gholdRes.canEvolve).toBe(true);
+    expect(gholdRes.targetSpeciesId).toBe(1000);
+  });
 });

@@ -101,7 +101,7 @@ export interface GameState {
 
   // PvP, Raid, Market, Guilds, Daycare, NPC Trade
   startPvp: (
-    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'BATTLE_TOWER',
+    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM' | 'BATTLE_TOWER',
     rentalRelics?: Record<string, string>,
   ) => Promise<void>;
   startRaid: (eventId: string, mode: '4P' | '12P') => Promise<void>;

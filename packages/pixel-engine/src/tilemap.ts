@@ -251,6 +251,19 @@ export function buildZoneTilemap(
         g = TileId.VOLCANO_FLOOR;
       } else if (zone.biome === 'league') {
         g = TileId.PLAZA_TILE;
+      } else if (zone.biome === 'desert') {
+        g = TileId.SAND;
+      } else if (zone.biome === 'swamp') {
+        g = h < 20 ? TileId.GRASS_ALT : h < 32 ? TileId.WATER : TileId.DIRT_PATH;
+        if (g === TileId.WATER) solid = true;
+      } else if (zone.biome === 'ruins') {
+        g = h < 35 ? TileId.STONE_PATH : TileId.CAVE_FLOOR;
+      } else if (zone.biome === 'city_metro') {
+        g = h < 40 ? TileId.PLAZA_TILE : TileId.STONE_PATH;
+      } else if (zone.biome === 'canyon') {
+        g = h < 35 ? TileId.DIRT_PATH : TileId.CAVE_FLOOR;
+      } else if (zone.biome === 'ultra_space' || zone.biome === 'area_zero') {
+        g = h < 30 ? TileId.PLAZA_TILE : TileId.ICE_FLOOR;
       }
 
       // Perimeter border framing
@@ -664,34 +677,54 @@ function getBiomeBaseGround(biome: MapZoneDef['biome']): TileIdValue {
     case 'water': return TileId.WATER;
     case 'indoor': return TileId.INDOOR_FLOOR;
     case 'league': return TileId.PLAZA_TILE;
-    case 'island': return TileId.SAND;
+    case 'island':
+    case 'desert': return TileId.SAND;
+    case 'swamp': return TileId.DIRT_PATH;
+    case 'ruins':
+    case 'canyon': return TileId.CAVE_FLOOR;
+    case 'city_metro': return TileId.PLAZA_TILE;
+    case 'ultra_space':
+    case 'area_zero': return TileId.ICE_FLOOR;
     default: return TileId.GRASS;
   }
 }
 
 function getBiomeBorderDecor(biome: MapZoneDef['biome']): TileIdValue {
   switch (biome) {
-    case 'forest': return TileId.PINE_TREE;
-    case 'cave': return TileId.CAVE_WALL;
+    case 'forest':
+    case 'swamp': return TileId.PINE_TREE;
+    case 'cave':
+    case 'ruins':
+    case 'canyon': return TileId.CAVE_WALL;
     case 'volcano': return TileId.VOLCANO_ROCK;
-    case 'ice': return TileId.ICE_PILLAR;
+    case 'ice':
+    case 'ultra_space':
+    case 'area_zero': return TileId.ICE_PILLAR;
     case 'indoor':
-    case 'league': return TileId.INDOOR_WALL;
-    case 'island': return TileId.PALM_TREE;
+    case 'league':
+    case 'city_metro': return TileId.INDOOR_WALL;
+    case 'island':
+    case 'desert': return TileId.PALM_TREE;
     default: return TileId.TREE;
   }
 }
 
 function getBiomePathTile(biome: MapZoneDef['biome']): TileIdValue {
   switch (biome) {
-    case 'town': return TileId.STONE_PATH;
+    case 'town':
+    case 'city_metro':
+    case 'ruins': return TileId.STONE_PATH;
     case 'league': return TileId.LEAGUE_CARPET;
     case 'indoor': return TileId.INDOOR_FLOOR;
-    case 'cave': return TileId.CAVE_FLOOR;
+    case 'cave':
+    case 'canyon': return TileId.CAVE_FLOOR;
     case 'volcano': return TileId.VOLCANO_FLOOR;
-    case 'ice': return TileId.ICE_FLOOR;
+    case 'ice':
+    case 'ultra_space':
+    case 'area_zero': return TileId.ICE_FLOOR;
     case 'water': return TileId.BRIDGE;
-    case 'island': return TileId.SAND;
+    case 'island':
+    case 'desert': return TileId.SAND;
     default: return TileId.DIRT_PATH;
   }
 }

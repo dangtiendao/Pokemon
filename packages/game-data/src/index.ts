@@ -1,5 +1,6 @@
 import typesJson from './generated/types_18.json';
 import pokemonJson from './generated/pokemon.json';
+import pokemonFormsJson from './generated/pokemon_forms.json';
 import nationalPokedexJson from './generated/national_pokedex.json';
 import movesJson from './generated/moves.json';
 import abilitiesJson from './generated/abilities.json';
@@ -23,6 +24,7 @@ import type {
   OutfitPieceDef,
   OutfitSetDef,
   PokeBallDef,
+  PokemonFormDef,
   PokemonSpecies,
   PokemonType,
   QuestDef,
@@ -32,6 +34,7 @@ import type {
   TMDef,
   TutorScrollDef,
   TypeChartData,
+  ZCrystalDef,
 } from './types';
 
 export * from './types';
@@ -39,6 +42,7 @@ export * from './schemas';
 
 export const TYPE_CHART: TypeChartData = typesJson as TypeChartData;
 export const POKEMON_LIST: readonly PokemonSpecies[] = pokemonJson as PokemonSpecies[];
+export const POKEMON_FORMS_LIST: readonly PokemonFormDef[] = pokemonFormsJson as PokemonFormDef[];
 export const NATIONAL_POKEDEX_LIST: readonly NationalPokemonEntry[] =
   nationalPokedexJson as NationalPokemonEntry[];
 export const MOVES_LIST: readonly MoveDef[] = movesJson as MoveDef[];
@@ -61,6 +65,7 @@ const gearBundle = outfitsRelicsJson as {
   cosmetics: CosmeticDef[];
   pokeballs: PokeBallDef[];
   mega_evolutions: MegaEvolutionDef[];
+  z_crystals?: ZCrystalDef[];
   shop_catalog: ShopItemDef[];
 };
 export const OUTFIT_SETS_LIST: readonly OutfitSetDef[] = gearBundle.outfit_sets;
@@ -70,6 +75,7 @@ export const HELD_ITEMS_LIST: readonly HeldItemDef[] = gearBundle.held_items;
 export const COSMETICS_LIST: readonly CosmeticDef[] = gearBundle.cosmetics;
 export const POKEBALLS_LIST: readonly PokeBallDef[] = gearBundle.pokeballs;
 export const MEGA_EVOLUTIONS_LIST: readonly MegaEvolutionDef[] = gearBundle.mega_evolutions;
+export const Z_CRYSTALS_LIST: readonly ZCrystalDef[] = gearBundle.z_crystals ?? [];
 export const SHOP_CATALOG: readonly ShopItemDef[] = gearBundle.shop_catalog;
 
 const questsBundle = questsJson as {
@@ -98,6 +104,24 @@ export const NATIONAL_POKEDEX_BY_ID: Record<number, NationalPokemonEntry> = Obje
 
 export const POKEMON_BY_NAME: Record<string, PokemonSpecies> = Object.fromEntries(
   POKEMON_LIST.map((p) => [p.name, p]),
+);
+
+export const POKEMON_FORMS_BY_ID: Record<string, PokemonFormDef> = Object.fromEntries(
+  POKEMON_FORMS_LIST.map((f) => [f.id, f]),
+);
+
+export const POKEMON_FORMS_BY_SPECIES: Record<number, PokemonFormDef[]> = POKEMON_FORMS_LIST.reduce<
+  Record<number, PokemonFormDef[]>
+>((acc, form) => {
+  if (!acc[form.species_id]) {
+    acc[form.species_id] = [];
+  }
+  acc[form.species_id].push(form);
+  return acc;
+}, {});
+
+export const Z_CRYSTALS_BY_ID: Record<string, ZCrystalDef> = Object.fromEntries(
+  Z_CRYSTALS_LIST.map((z) => [z.id, z]),
 );
 
 export const MOVES_BY_NAME: Record<string, MoveDef> = Object.fromEntries(

@@ -8,6 +8,7 @@ import type { AnchorCoord, Direction, PokemonAnchorPoints, PokemonType } from '.
 
 export interface PokemonOverworldOptions {
   speciesId: number;
+  formId?: string | null;
   /** Center-bottom X in virtual pixels (foot position on tile). */
   x: number;
   /** Center-bottom Y in virtual pixels (foot position on tile). */
@@ -27,6 +28,7 @@ export interface PokemonOverworldOptions {
 
 export interface PokemonBattleOptions {
   speciesId: number;
+  formId?: string | null;
   /** Center-bottom X on the battle platform (virtual pixels). */
   x: number;
   /** Center-bottom Y on the battle platform (virtual pixels). */
@@ -39,6 +41,9 @@ export interface PokemonBattleOptions {
   isShiny?: boolean;
   isAlpha?: boolean;
   isMega?: boolean;
+  isDynamax?: boolean;
+  isTerastallized?: boolean;
+  teraType?: PokemonType;
   cosmeticId?: string | null;
   primaryType?: PokemonType;
   /** 0..1 hit-flash intensity (flashes bright white/crimson when struck). */
@@ -103,7 +108,7 @@ export function drawPokemonOverworld(
   }
 
   const cosmetic = resolveCosmeticSpec(opts.cosmeticId);
-  const anchors = assets?.getPokemonAnchors(opts.speciesId) ?? {
+  const anchors = assets?.getPokemonAnchors(opts.speciesId, opts.formId) ?? {
     head: { x: 32, y: 12 },
     neck: { x: 32, y: 28 },
     aura: { x: 32, y: 34 },
@@ -118,7 +123,7 @@ export function drawPokemonOverworld(
 
   // Sprite draw (official HD PokemonDB sprite or pixel sheet fallback)
   const owFrame = Math.floor(timeMs / 460) % 2;
-  const rect = assets?.getPokemonSpriteRect(opts.speciesId, isShiny, owFrame) ?? null;
+  const rect = assets?.getPokemonSpriteRect(opts.speciesId, isShiny, owFrame, 'front', opts.formId) ?? null;
   ctx.save();
   if (rect && rect.sw >= 96) {
     ctx.imageSmoothingEnabled = true;
@@ -187,10 +192,13 @@ export function drawPokemonBattle(
 ): void {
   setPixelCrisp(ctx);
   const timeMs = opts.timeMs ?? 0;
-  const size = opts.size ?? 64;
+  const baseSize = opts.size ?? 64;
+  const size = opts.isDynamax ? Math.round(baseSize * 1.25) : baseSize;
   const isShiny = Boolean(opts.isShiny);
   const isAlpha = Boolean(opts.isAlpha);
   const isMega = Boolean(opts.isMega);
+  const isDynamax = Boolean(opts.isDynamax);
+  const isTera = Boolean(opts.isTerastallized);
   const isBack = opts.side === 'back';
   const hitFlash = Math.max(0, Math.min(1, opts.hitFlash ?? 0));
   const lunge = Math.max(0, Math.min(1, opts.attackLunge ?? 0));
@@ -249,13 +257,40 @@ export function drawPokemonBattle(
     drawMegaAura(ctx, dx, dy, size, timeMs);
   }
 
+  // Dynamax / Tera aura behind sprite
+  if (isDynamax) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(opts.x, dy + 6 + Math.sin(timeMs * 0.004) * 2, size * 0.42, size * 0.14, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  if (isTera) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(125, 211, 252, 0.75)';
+    ctx.lineWidth = 2;
+    const pulse = (Math.sin(timeMs * 0.006) + 1) * 0.5;
+    ctx.strokeRect(dx - 3, dy - 3, size + 6, size + 6);
+    ctx.fillStyle = `rgba(224, 242, 254, ${0.35 + pulse * 0.35})`;
+    ctx.beginPath();
+    ctx.moveTo(opts.x, dy - 12);
+    ctx.lineTo(opts.x + 6, dy - 4);
+    ctx.lineTo(opts.x, dy + 2);
+    ctx.lineTo(opts.x - 6, dy - 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   // Alpha red aura (behind sprite)
   if (isAlpha) {
     drawAlphaAura(ctx, dx, dy, size, timeMs);
   }
 
   const cosmetic = resolveCosmeticSpec(opts.cosmeticId);
-  const anchors = assets?.getPokemonAnchors(opts.speciesId) ?? {
+  const anchors = assets?.getPokemonAnchors(opts.speciesId, opts.formId) ?? {
     head: { x: 32, y: 12 },
     neck: { x: 32, y: 28 },
     aura: { x: 32, y: 34 },
@@ -272,7 +307,14 @@ export function drawPokemonBattle(
   const skipFlashFrame = hitFlash > 0.1 && Math.floor(timeMs / 55) % 2 === 1;
   if (!skipFlashFrame) {
     const battleFrame = Math.floor(timeMs / 520) % 2;
-    const rect = assets?.getPokemonSpriteRect(opts.speciesId, isShiny, battleFrame, isBack ? 'back' : 'front') ?? null;
+    const rect =
+      assets?.getPokemonSpriteRect(
+        opts.speciesId,
+        isShiny,
+        battleFrame,
+        isBack ? 'back' : 'front',
+        opts.formId,
+      ) ?? null;
     const isTrueBack = Boolean(rect?.isTrueBack);
     // Crisp Gen V 96x96 back sprites use nearest-neighbor; 128x128 HOME smooth renders use high-quality scaling
     const useSmoothHd = Boolean(rect && rect.sw >= 120);

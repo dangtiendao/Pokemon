@@ -1879,16 +1879,24 @@ export const ALL_NPCS_TRAINERS: NpcTrainerDef[] = [
   },
 ];
 
-export function buildWorldMapsAndNpcs(): { zones: MapZoneDef[]; npcs: NpcTrainerDef[] } {
+export function buildWorldMapsAndNpcs(expansion?: {
+  zones: ZoneBlueprint[];
+  portals: PortalLink[];
+  npcs: NpcTrainerDef[];
+}): { zones: MapZoneDef[]; npcs: NpcTrainerDef[] } {
+  const allZones = [...ZONE_BLUEPRINTS, ...(expansion?.zones ?? [])];
+  const allPortals = [...PORTAL_LINKS, ...(expansion?.portals ?? [])];
+  const allNpcs = [...ALL_NPCS_TRAINERS, ...(expansion?.npcs ?? [])];
+
   const portalsByZone = new Map<string, MapPortal[]>();
   const npcsByZone = new Map<string, string[]>();
 
-  for (const bp of ZONE_BLUEPRINTS) {
+  for (const bp of allZones) {
     portalsByZone.set(bp.id, []);
     npcsByZone.set(bp.id, []);
   }
 
-  for (const link of PORTAL_LINKS) {
+  for (const link of allPortals) {
     const fromPortals = portalsByZone.get(link.from);
     const toPortals = portalsByZone.get(link.to);
     if (!fromPortals || !toPortals) {
@@ -1915,7 +1923,7 @@ export function buildWorldMapsAndNpcs(): { zones: MapZoneDef[]; npcs: NpcTrainer
     });
   }
 
-  for (const npc of ALL_NPCS_TRAINERS) {
+  for (const npc of allNpcs) {
     const list = npcsByZone.get(npc.zone_id);
     if (!list) {
       throw new Error(`NPC ${npc.id} references unknown zone ${npc.zone_id}`);
@@ -1923,11 +1931,11 @@ export function buildWorldMapsAndNpcs(): { zones: MapZoneDef[]; npcs: NpcTrainer
     list.push(npc.id);
   }
 
-  const zones: MapZoneDef[] = ZONE_BLUEPRINTS.map((bp) => ({
+  const zones: MapZoneDef[] = allZones.map((bp) => ({
     ...bp,
     portals: portalsByZone.get(bp.id) ?? [],
     npcs: npcsByZone.get(bp.id) ?? [],
   }));
 
-  return { zones, npcs: ALL_NPCS_TRAINERS };
+  return { zones, npcs: allNpcs };
 }

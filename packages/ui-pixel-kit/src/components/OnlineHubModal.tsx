@@ -643,6 +643,16 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                     <RpgSparkleIcon size={16} />
                     <span>Random Draft PvP</span>
                   </button>
+                  <button
+                    type="button"
+                    className="rpg-btn rpg-btn-plum"
+                    disabled={loading}
+                    onClick={() => void startPvp('PVP_CUSTOM')}
+                    title="Đấu Tự Do mở toàn bộ Mega, Z-Move, Dynamax & Terastallize"
+                  >
+                    <RpgSparkleIcon size={16} />
+                    <span>PvP Tự Do (4 Gimmicks)</span>
+                  </button>
                 </div>
 
                 <hr className="rpg-divider" />

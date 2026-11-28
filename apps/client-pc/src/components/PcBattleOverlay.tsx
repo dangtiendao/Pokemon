@@ -53,6 +53,7 @@ const MODE_LABELS: Record<BattleMode, { label: string; bg: string; text: string 
   LEGENDARY: { label: 'HUYỀN THOẠI', bg: '#B8252A', text: '#FFFDF7' },
   PVP_RANKED: { label: 'PVP XẾP HẠNG', bg: '#264063', text: '#FFFDF7' },
   PVP_DRAFT: { label: 'PVP DRAFT', bg: '#2364AA', text: '#FFFDF7' },
+  PVP_CUSTOM: { label: 'PVP TỰ DO (4 GIMMICK)', bg: '#7E22CE', text: '#FFFDF7' },
   RAID_4P: { label: 'CO-OP RAID BOSS', bg: '#B8252A', text: '#FFFDF7' },
   BATTLE_TOWER: { label: 'THÁP BÍ CẢNH', bg: '#9C5A0E', text: '#FFFDF7' },
 };
@@ -146,6 +147,9 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
 
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
   const [megaArmed, setMegaArmed] = useState(false);
+  const [zMoveArmed, setZMoveArmed] = useState(false);
+  const [dynamaxArmed, setDynamaxArmed] = useState(false);
+  const [teraArmed, setTeraArmed] = useState(false);
   const [subPanel, setSubPanel] = useState<BattleSubPanel>(null);
   const [selectedMedicineTarget, setSelectedMedicineTarget] = useState<string>('');
   const [busy, setBusy] = useState(false);
@@ -232,16 +236,25 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
       if (!slot || slot.pp <= 0) return;
 
       const useMega = megaArmed && battle.can_mega && !battle.mega_used;
+      const useZ = zMoveArmed && Boolean(battle.can_z_move) && !battle.z_move_used;
+      const useDmax = dynamaxArmed && Boolean(battle.can_dynamax) && !battle.dynamax_used;
+      const useTera = teraArmed && Boolean(battle.can_tera) && !battle.tera_used;
       setBusy(true);
       setSubPanel(null);
       if (useMega) setMegaArmed(false);
+      if (useZ) setZMoveArmed(false);
+      if (useDmax) setDynamaxArmed(false);
+      if (useTera) setTeraArmed(false);
       await sendBattleAction({
         type: 'MOVE',
         move_index: index,
         ...(useMega ? { mega_evolve: true } : {}),
+        ...(useZ ? { z_move: true } : {}),
+        ...(useDmax ? { dynamax: true } : {}),
+        ...(useTera ? { terastallize: true } : {}),
       });
     },
-    [battle, busy, megaArmed, sendBattleAction],
+    [battle, busy, megaArmed, zMoveArmed, dynamaxArmed, teraArmed, sendBattleAction],
   );
 
   // PC Battle Keyboard Shortcuts: [1]-[4] moves, [M] Mega toggle, [Enter]/[Esc] close finished or subpanel
@@ -1227,11 +1240,62 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                     type="button"
                     className={`rpg-btn rpg-btn-plum rpg-btn-sm ${megaArmed ? 'pc-mega-armed' : ''}`}
                     disabled={isFinished || busy}
-                    onClick={() => setMegaArmed((v) => !v)}
+                    onClick={() => {
+                      setMegaArmed((v) => !v);
+                      setZMoveArmed(false);
+                      setDynamaxArmed(false);
+                    }}
                     title="Kích hoạt Tiến hóa Mega cùng lượt tung chiêu tiếp theo [M]"
                   >
                     <RpgSparkleIcon size={15} />
-                    {megaArmed ? 'MEGA ĐÃ SẴN SÀNG! Chọn chiêu [1-4]' : 'Tiến hóa Mega [M]'}
+                    {megaArmed ? 'MEGA ĐÃ BẬT! Chọn chiêu' : 'Mega [M]'}
+                  </button>
+                )}
+
+                {battle.can_z_move && !battle.z_move_used && (
+                  <button
+                    type="button"
+                    className={`rpg-btn rpg-btn-sm ${zMoveArmed ? 'rpg-btn-gold' : 'rpg-btn-plum'}`}
+                    disabled={isFinished || busy}
+                    onClick={() => {
+                      setZMoveArmed((v) => !v);
+                      setMegaArmed(false);
+                      setDynamaxArmed(false);
+                    }}
+                    title="Kích hoạt Tuyệt Kỹ Z-Move (1 lần/trận, tất trúng, xuyên Protect)"
+                  >
+                    <RpgSparkleIcon size={15} />
+                    {zMoveArmed ? 'Z-MOVE BẬT!' : 'Z-Move'}
+                  </button>
+                )}
+
+                {battle.can_dynamax && !battle.dynamax_used && (
+                  <button
+                    type="button"
+                    className={`rpg-btn rpg-btn-sm ${dynamaxArmed ? 'rpg-btn-crimson' : 'rpg-btn-plum'}`}
+                    disabled={isFinished || busy}
+                    onClick={() => {
+                      setDynamaxArmed((v) => !v);
+                      setMegaArmed(false);
+                      setZMoveArmed(false);
+                    }}
+                    title="Hóa khổng lồ Dynamax / G-Max (×2 HP & Max Moves trong 3 lượt)"
+                  >
+                    <RpgSparkleIcon size={15} />
+                    {dynamaxArmed ? 'DYNAMAX BẬT!' : 'Dynamax'}
+                  </button>
+                )}
+
+                {battle.can_tera && !battle.tera_used && (
+                  <button
+                    type="button"
+                    className={`rpg-btn rpg-btn-sm ${teraArmed ? 'rpg-btn-cobalt' : 'rpg-btn-plum'}`}
+                    disabled={isFinished || busy}
+                    onClick={() => setTeraArmed((v) => !v)}
+                    title={`Kích hoạt Terastallize (Đổi sang Tera ${(battle.player_active.tera_type ?? battle.player_active.types[0]).toUpperCase()})`}
+                  >
+                    <RpgSparkleIcon size={15} />
+                    {teraArmed ? 'TERA BẬT!' : 'Tera'}
                   </button>
                 )}
 

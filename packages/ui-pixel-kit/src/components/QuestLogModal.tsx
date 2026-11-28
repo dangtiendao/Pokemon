@@ -8,6 +8,7 @@ import {
   POKEBALLS_BY_ID,
   POKEMON_BY_ID,
   QUESTS_LIST,
+  REGION_IDS_ALL,
   RELICS_BY_ID,
   SHOP_ITEMS_BY_ID,
   SPECIAL_OUTFITS_BY_ID,
@@ -18,6 +19,7 @@ import {
   type MapZoneDef,
   type QuestCategory,
   type QuestDef,
+  type RegionId,
 } from '@pokemon/game-data';
 import type { QuestProgressState } from '@pokemon/shared';
 import { useGameStore } from '../store';
@@ -47,8 +49,22 @@ export interface QuestLogModalProps {
 type JournalTab = 'main' | 'side' | 'fly';
 type SideSubFilter = 'ALL' | 'SIDE' | 'RESEARCH' | 'WORLD_EVENT';
 type MainStatusFilter = 'ALL' | 'ACTIVE_OR_READY' | 'AVAILABLE' | 'CLAIMED';
-type MapRegionFilter = 'all' | 'kanto' | 'sevii' | 'flyable';
+type MapRegionFilter = 'all' | RegionId | 'flyable';
 type QuestStatus = QuestProgressState['status'];
+
+const REGION_LABELS_VI: Record<RegionId, string> = {
+  kanto: 'Kanto',
+  sevii: 'Sevii',
+  johto: 'Johto',
+  hoenn: 'Hoenn',
+  sinnoh: 'Sinnoh',
+  unova: 'Unova',
+  kalos: 'Kalos',
+  alola: 'Alola',
+  galar: 'Galar',
+  hisui: 'Hisui',
+  paldea: 'Paldea',
+};
 
 const STATUS_SORT_ORDER: Record<QuestStatus, number> = {
   READY_TO_CLAIM: 0,
@@ -80,8 +96,15 @@ const BIOME_LABELS: Record<string, string> = {
   indoor: 'Công trình',
   volcano: 'Núi lửa',
   ice: 'Băng giá',
-  island: 'Đảo Sevii',
+  island: 'Đảo biển',
   league: 'Liên Minh',
+  desert: 'Sa mạc',
+  swamp: 'Đầm lầy',
+  ruins: 'Phế tích cổ',
+  city_metro: 'Siêu đô thị',
+  canyon: 'Hẻm núi',
+  ultra_space: 'Siêu Không Gian',
+  area_zero: 'Area Zero',
 };
 
 const BADGE_LABELS_VI: Record<string, string> = {
@@ -102,6 +125,9 @@ const KEY_ITEM_LABELS_VI: Record<string, string> = {
   'poke-flute': 'Sáo Poké Flute',
   'secret-key': 'Chìa Khóa Bí Mật',
   'mega-ring': 'Vòng Tay Mega Ring',
+  'z-ring': 'Vòng Pha Lê Z-Ring',
+  'dynamax-band': 'Vòng Năng Lượng Dynamax Band',
+  'tera-orb': 'Ngọc Terastallize Orb',
   'rainbow-pass': 'Thẻ Cầu Vồng Sevii',
   'cerulean-cave-pass': 'Giấy Phép Hang Cerulean',
   'helix-or-dome-fossil': 'Hóa Thạch Cổ Đại',
@@ -387,23 +413,23 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
   const hasFly = unlockedBfsSet.has('BFS-04');
 
   const zoneStats = useMemo(() => {
-    let kanto = 0;
-    let sevii = 0;
+    const byRegion: Partial<Record<RegionId, number>> = {};
     let flyable = 0;
     for (const z of ZONES_LIST) {
-      if (z.region === 'kanto') kanto += 1;
-      if (z.region === 'sevii') sevii += 1;
+      byRegion[z.region] = (byRegion[z.region] ?? 0) + 1;
       if (canFlyToZone(z, hasFly)) flyable += 1;
     }
-    return { kanto, sevii, flyable };
+    return { byRegion, flyable };
   }, [hasFly]);
 
   const { hubZones, landmarkZones } = useMemo(() => {
     const term = zoneSearch.trim().toLowerCase();
     const matched = ZONES_LIST.filter((z) => {
-      if (mapRegion === 'kanto' && z.region !== 'kanto') return false;
-      if (mapRegion === 'sevii' && z.region !== 'sevii') return false;
-      if (mapRegion === 'flyable' && !canFlyToZone(z, hasFly)) return false;
+      if (mapRegion === 'flyable') {
+        if (!canFlyToZone(z, hasFly)) return false;
+      } else if (mapRegion !== 'all' && z.region !== mapRegion) {
+        return false;
+      }
       if (!term) return true;
       const biomeLabel = (BIOME_LABELS[z.biome] ?? z.biome).toLowerCase();
       return (
@@ -1193,7 +1219,7 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--rpg-ink-muted)', marginTop: 3, lineHeight: 1.45 }}>
                     {hasFly
-                      ? 'Bạn có thể bay thẳng tới toàn bộ 29 thành phố, tuyến đường, hang động Kanto & Quần đảo Sevii.'
+                      ? `Bạn có thể bay thẳng tới toàn bộ ${ZONES_LIST.length} thành phố, tuyến đường, hang động trên 9 vùng (11 khu vực).`
                       : 'Hoàn thành nhiệm vụ MQ-13 (Thanh Tẩy Tháp Ma Lavender) để mở khóa BFS-04 bay tới mọi tuyến đường & hang động. Các Thị trấn có PokéCenter luôn sẵn sàng di chuyển nhanh!'}
                   </div>
                 </div>
@@ -1244,20 +1270,20 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
               >
                 Tất cả ({ZONES_LIST.length})
               </button>
-              <button
-                type="button"
-                className={`rpg-pocket-pill ${mapRegion === 'kanto' ? 'active' : ''}`}
-                onClick={() => setMapRegion('kanto')}
-              >
-                Vùng Kanto ({zoneStats.kanto})
-              </button>
-              <button
-                type="button"
-                className={`rpg-pocket-pill ${mapRegion === 'sevii' ? 'active' : ''}`}
-                onClick={() => setMapRegion('sevii')}
-              >
-                Quần đảo Sevii ({zoneStats.sevii})
-              </button>
+              {REGION_IDS_ALL.map((reg) => {
+                const cnt = zoneStats.byRegion[reg] ?? 0;
+                if (cnt === 0) return null;
+                return (
+                  <button
+                    key={reg}
+                    type="button"
+                    className={`rpg-pocket-pill ${mapRegion === reg ? 'active' : ''}`}
+                    onClick={() => setMapRegion(reg)}
+                  >
+                    {REGION_LABELS_VI[reg]} ({cnt})
+                  </button>
+                );
+              })}
               <button
                 type="button"
                 className={`rpg-pocket-pill ${mapRegion === 'flyable' ? 'active' : ''}`}

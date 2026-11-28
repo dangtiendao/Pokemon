@@ -237,6 +237,9 @@ export class BattleService {
       opponentName: `Wild ${species.display_name}`,
       weather: clock.weather,
       canMega: profile.has_mega_ring,
+      canZMove: profile.has_z_ring,
+      canDynamax: profile.has_dynamax_band,
+      canTera: profile.has_tera_orb,
       playerWardrobe: profile.wardrobe,
       pokedexCaught: profile.pokedex_caught,
       hasCatchingCharm: profile.key_items.includes('catching-charm'),
@@ -300,6 +303,9 @@ export class BattleService {
       opponentTitle: npc.title,
       weather: clock.weather,
       canMega: profile.has_mega_ring,
+      canZMove: profile.has_z_ring,
+      canDynamax: profile.has_dynamax_band,
+      canTera: profile.has_tera_orb,
       playerWardrobe: profile.wardrobe,
       pokedexCaught: profile.pokedex_caught,
       hasCatchingCharm: profile.key_items.includes('catching-charm'),
@@ -397,7 +403,7 @@ export class BattleService {
 
   startPvpBattle(
     profile: PlayerProfile,
-    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'BATTLE_TOWER',
+    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM' | 'BATTLE_TOWER',
     rentalRelics?: Record<string, string>,
     clock: WorldClockState = getWorldClock(),
   ): BattleSnapshot {
@@ -411,12 +417,24 @@ export class BattleService {
     let bpReward = 30;
 
     if (mode === 'PVP_DRAFT') {
-      // Random Draft: 3 balanced Lv.50 Pokémon generated from 181-species roster
+      // Random Draft: 3 balanced Lv.50 Pokémon generated from 1,025-species roster
       playerTeam = this.generateCompetitiveTeam(3, rng, profile.display_name, undefined, true);
       opponentTeam = this.generateCompetitiveTeam(3, rng, 'Draft Challenger', undefined, true);
       opponentName = 'Draft Rival';
       opponentTitle = 'PvP Random Draft (Lv.50 • Zero-P2W)';
       bpReward = 25;
+    } else if (mode === 'PVP_CUSTOM') {
+      const party = this.ensureUsableParty(profile);
+      playerTeam = party.map((mon) => {
+        const copy = clonePokemon(mon);
+        copy.current_hp = copy.max_hp;
+        copy.status = 'none';
+        return copy;
+      });
+      opponentTeam = this.generateCompetitiveTeam(Math.min(3, Math.max(1, playerTeam.length)), rng, 'Custom Rival', undefined, true);
+      opponentName = 'Custom Champion Arena';
+      opponentTitle = 'PvP Tự Do (Mega + Z-Move + Dynamax + Terastallize)';
+      bpReward = 20;
     } else if (mode === 'PVP_RANKED') {
       const party = this.ensureUsableParty(profile);
       playerTeam = party.map((mon) => {
@@ -570,6 +588,9 @@ export class BattleService {
       opponentTitle: `Co-op Raid ${raidMode} (${boss.event_id} • HP ×${hpMult})`,
       weather: clock.weather,
       canMega: profile.has_mega_ring,
+      canZMove: profile.has_z_ring,
+      canDynamax: profile.has_dynamax_band,
+      canTera: profile.has_tera_orb,
       playerWardrobe: profile.wardrobe,
       worldClock: clock,
       raidShieldBars: boss.shield_bars,

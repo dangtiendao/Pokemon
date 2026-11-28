@@ -3,6 +3,7 @@ import {
   MEGA_EVOS_BY_SPECIES,
   MOVES_BY_NAME,
   POKEMON_BY_ID,
+  POKEMON_FORMS_BY_SPECIES,
   RELICS_BY_ID,
   SHOP_ITEMS_BY_ID,
   type BattleRelicDef,
@@ -381,6 +382,9 @@ export interface DamageCombatantState {
   species_id: number;
   level: number;
   types: readonly PokemonType[];
+  baseTypes?: readonly PokemonType[];
+  isTerastallized?: boolean;
+  teraType?: PokemonType | null;
   stats: StatBlock;
   stages: StatStages;
   current_hp: number;
@@ -391,6 +395,7 @@ export interface DamageCombatantState {
   flashFireActive?: boolean;
   defenderRelicUsed?: boolean;
   shieldBars?: number;
+  faintedAllies?: number;
 }
 
 export interface DamageCalcContext {
@@ -411,8 +416,10 @@ export interface DamageCalcContext {
   weatherSuppressed?: boolean;
   /** True if Sheer Force applies to this move. */
   sheerForceBoost?: boolean;
-  /** Override base power (e.g. Facade doubled, Knock Off boosted, Rage Fist stacks). */
+  /** Override base power (e.g. Facade doubled, Knock Off boosted, Z-Move / Max Move power). */
   powerOverride?: number;
+  /** Override move effective type (e.g. Tera Blast). */
+  typeOverride?: PokemonType;
 }
 
 export interface DamageCalcResult {
@@ -465,10 +472,13 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
   const defAbility = moldBreaker ? '' : defender.ability;
   const weather: WeatherType = ctx.weatherSuppressed ? 'clear' : ctx.weather;
 
-  // Pixilate converts Normal damaging moves into Fairy (+1.2x power in Step 2)
+  // Pixilate converts Normal damaging moves into Fairy (+1.2x power in Step 2); typeOverride handles Tera Blast
   const pixilateActive =
-    attacker.ability === 'pixilate' && move.type === 'normal' && move.category !== 'status';
-  const effectiveType: PokemonType = pixilateActive ? 'fairy' : move.type;
+    !ctx.typeOverride &&
+    attacker.ability === 'pixilate' &&
+    move.type === 'normal' &&
+    move.category !== 'status';
+  const effectiveType: PokemonType = ctx.typeOverride ?? (pixilateActive ? 'fairy' : move.type);
 
   const effectiveness = getTypeEffectiveness(effectiveType, defender.types, {
     moveName: move.name,
@@ -482,6 +492,30 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
       baseDamage: 0,
       effectiveType,
       effectiveness,
+      stabMultiplier: 1,
+      isCritical: false,
+      attackerRelicApplied: null,
+      defenderRelicTriggered: null,
+      shieldMitigated: false,
+    };
+  }
+
+  // Supreme Overlord (+10% per fainted ally, up to 5)
+  const supremeMult =
+    attacker.ability === 'supreme-overlord' && (attacker.faintedAllies ?? 0) > 0
+      ? 1 + Math.min(5, attacker.faintedAllies ?? 0) * 0.1
+      : 1.0;
+
+  // Well-Baked Body / Earth Eater immunities
+  if (
+    (defAbility === 'well-baked-body' && effectiveType === 'fire') ||
+    (defAbility === 'earth-eater' && effectiveType === 'ground')
+  ) {
+    return {
+      damage: 0,
+      baseDamage: 0,
+      effectiveType,
+      effectiveness: 0,
       stabMultiplier: 1,
       isCritical: false,
       attackerRelicApplied: null,
@@ -699,6 +733,14 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
   A = Math.max(1, A);
   D = Math.max(1, D);
 
+  // Paradox / Ruin Aura Attack Modifiers (Gen IX)
+  if (!isSpecialAttack && attacker.ability === 'orichalcum-pulse' && weather === 'sun') {
+    A = Math.floor(A * 1.3333);
+  }
+  if (isSpecialAttack && attacker.ability === 'hadron-engine' && ctx.terrain === 'electric') {
+    A = Math.floor(A * 1.3333);
+  }
+
   // ---- Step 1: BaseDamage ----
   const levelTerm = Math.floor((2 * attacker.level) / 5) + 2;
   const baseDamage = Math.floor(Math.floor((levelTerm * effectivePower * A) / D) / 50) + 2;
@@ -724,12 +766,26 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
     dmg = Math.floor(dmg * critMult);
   }
 
-  // ---- Step 7: Random Factor (R in [85, 100]) ----
+  // ---- Step 7: Random Factor (R in [85, 100]) + Supreme Overlord ----
   const roll = Math.max(85, Math.min(100, Math.floor(ctx.randomRoll)));
   dmg = Math.floor((dmg * roll) / 100);
+  if (supremeMult > 1.0) {
+    dmg = Math.floor(dmg * supremeMult);
+  }
 
-  // ---- Step 8: STAB (1.5x, or 2.0x with Adaptability) ----
-  const stabMultiplier = getStabMultiplier(effectiveType, attacker.types, attacker.ability);
+  // ---- Step 8: STAB (1.5x, 2.0x w/ Adaptability, and Gen IX Terastallize STAB) ----
+  let stabMultiplier = getStabMultiplier(effectiveType, attacker.types, attacker.ability);
+  if (attacker.isTerastallized && attacker.teraType) {
+    const isBaseStab = (attacker.baseTypes ?? attacker.types).includes(effectiveType);
+    const isTeraStab = attacker.teraType === effectiveType;
+    if (isTeraStab && isBaseStab) {
+      stabMultiplier = attacker.ability === 'adaptability' ? 2.25 : 2.0;
+    } else if (isTeraStab || isBaseStab) {
+      stabMultiplier = attacker.ability === 'adaptability' && isTeraStab ? 2.0 : 1.5;
+    } else {
+      stabMultiplier = 1.0;
+    }
+  }
   if (stabMultiplier !== 1.0) {
     dmg = Math.floor(dmg * stabMultiplier);
   }
@@ -773,13 +829,21 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
     }
   }
 
-  // Multiscale (0.5x at 100% HP)
-  if (defAbility === 'multiscale' && defender.current_hp === defender.max_hp) {
+  // Multiscale / Shadow Shield / Tera Shell (0.5x at 100% HP)
+  if (
+    (defAbility === 'multiscale' || defAbility === 'shadow-shield' || defAbility === 'tera-shell') &&
+    defender.current_hp === defender.max_hp
+  ) {
     dmg = Math.floor(dmg * 0.5);
   }
 
-  // Filter / Solid Rock (0.75x on SE hits)
-  if ((defAbility === 'filter' || defAbility === 'solid-rock') && effectiveness >= 2) {
+  // Purifying Salt (0.5x from Ghost)
+  if (defAbility === 'purifying-salt' && effectiveType === 'ghost') {
+    dmg = Math.floor(dmg * 0.5);
+  }
+
+  // Filter / Solid Rock / Prism Armor (0.75x on SE hits)
+  if ((defAbility === 'filter' || defAbility === 'solid-rock' || defAbility === 'prism-armor') && effectiveness >= 2) {
     dmg = Math.floor(dmg * 0.75);
   }
 
@@ -856,12 +920,15 @@ export function calculateDamage(ctx: DamageCalcContext): DamageCalcResult {
 interface InternalCombatant {
   uid: string;
   species_id: number;
+  form_id: string | null;
   name: string;
   level: number;
   types: PokemonType[];
   baseTypes: PokemonType[];
   current_hp: number;
   max_hp: number;
+  base_max_hp: number;
+  base_current_hp: number;
   stats: StatBlock;
   ivs: StatBlock;
   evs: StatBlock;
@@ -872,6 +939,11 @@ interface InternalCombatant {
   is_shiny: boolean;
   is_alpha: boolean;
   is_mega: boolean;
+  is_dynamax: boolean;
+  dynamax_turns: number;
+  gmax_factor: boolean;
+  is_terastallized: boolean;
+  tera_type: PokemonType | null;
   held_item_id: string | null;
   original_held_item_id: string | null;
   cosmetic_id: string | null;
@@ -891,6 +963,7 @@ interface InternalCombatant {
   protect_streak: number;
   // Ability / item state
   disguise_intact: boolean;
+  ice_face_intact: boolean;
   protean_used: boolean;
   flash_fire_active: boolean;
   defender_relic_used: boolean;
@@ -917,6 +990,9 @@ export interface BattleEngineConfig {
   weather?: WeatherType;
   terrain?: TerrainType;
   canMega?: boolean;
+  canZMove?: boolean;
+  canDynamax?: boolean;
+  canTera?: boolean;
   playerWardrobe?: WardrobeState | null;
   pokedexCaught?: number[];
   hasCatchingCharm?: boolean;
@@ -939,6 +1015,9 @@ export class BattleEngine {
   readonly canCatch: boolean;
   readonly canRun: boolean;
   readonly canMega: boolean;
+  readonly canZMove: boolean;
+  readonly canDynamax: boolean;
+  readonly canTera: boolean;
   readonly opponentName: string;
   readonly opponentTitle?: string;
 
@@ -950,6 +1029,13 @@ export class BattleEngine {
   private trickRoomTurns: number = 0;
   private megaUsed: boolean = false;
   private opponentMegaUsed: boolean = false;
+  private zMoveUsed: boolean = false;
+  private opponentZMoveUsed: boolean = false;
+  private dynamaxUsed: boolean = false;
+  private opponentDynamaxUsed: boolean = false;
+  private teraUsed: boolean = false;
+  private opponentTeraUsed: boolean = false;
+  private pendingZMoveSide: 'player' | 'opponent' | null = null;
 
   private playerParty: InternalCombatant[];
   private opponentParty: InternalCombatant[];
@@ -983,7 +1069,11 @@ export class BattleEngine {
     this.normalizedLv50 = this.pvpFirewallActive || config.mode === 'BATTLE_TOWER';
     this.canCatch = config.mode === 'WILD' || config.mode === 'LEGENDARY';
     this.canRun = config.mode === 'WILD' || config.mode === 'LEGENDARY';
-    this.canMega = config.canMega ?? false;
+    const isCustom = config.mode === 'PVP_CUSTOM';
+    this.canMega = config.canMega ?? isCustom;
+    this.canZMove = this.pvpFirewallActive ? false : (config.canZMove ?? isCustom);
+    this.canDynamax = this.pvpFirewallActive ? false : (config.canDynamax ?? isCustom);
+    this.canTera = this.pvpFirewallActive ? false : (config.canTera ?? isCustom);
     this.opponentName = config.opponentName;
     this.opponentTitle = config.opponentTitle;
 
@@ -1070,25 +1160,37 @@ export class BattleEngine {
 
     const shieldBars = isRaidBoss ? Math.max(1, raidShieldBars ?? 6) : undefined;
 
+    const formDef = pkmn.form_id ? POKEMON_FORMS_BY_SPECIES[species.id]?.find((f) => f.id === pkmn.form_id) : undefined;
+    const initialTypes = formDef ? [...formDef.types] : [...species.types];
+    const effectiveAbility = pkmn.ability || formDef?.abilities[0]?.name || species.abilities[0]?.name || 'pressure';
+
     return {
       uid: pkmn.uid,
       species_id: species.id,
-      name: pkmn.nickname ?? species.display_name,
+      form_id: pkmn.form_id ?? null,
+      name: pkmn.nickname ?? (formDef ? formDef.display_name : species.display_name),
       level,
-      types: [...species.types],
-      baseTypes: [...species.types],
+      types: [...initialTypes],
+      baseTypes: [...initialTypes],
       current_hp: currentHp,
       max_hp: maxHp,
+      base_max_hp: maxHp,
+      base_current_hp: currentHp,
       stats,
       ivs: { ...pkmn.ivs },
       evs: { ...pkmn.evs },
       nature: pkmn.nature,
-      ability: pkmn.ability,
-      baseAbility: pkmn.ability,
+      ability: effectiveAbility,
+      baseAbility: effectiveAbility,
       is_hidden_ability: pkmn.is_hidden_ability,
       is_shiny: pkmn.is_shiny,
       is_alpha: pkmn.is_alpha,
       is_mega: false,
+      is_dynamax: false,
+      dynamax_turns: 0,
+      gmax_factor: pkmn.gmax_factor ?? false,
+      is_terastallized: false,
+      tera_type: pkmn.tera_type ?? initialTypes[0] ?? 'normal',
       held_item_id: heldItem,
       original_held_item_id: heldItem,
       cosmetic_id: pkmn.cosmetic_id,
@@ -1105,7 +1207,8 @@ export class BattleEngine {
       trapped_by_move: null,
       protected: false,
       protect_streak: 0,
-      disguise_intact: pkmn.ability === 'disguise',
+      disguise_intact: effectiveAbility === 'disguise',
+      ice_face_intact: effectiveAbility === 'ice-face',
       protean_used: false,
       flash_fire_active: false,
       defender_relic_used: false,
@@ -1482,6 +1585,32 @@ export class BattleEngine {
       case 'snow-warning':
         this.setWeather('snow', entering, side);
         break;
+      case 'electric-surge':
+      case 'hadron-engine':
+        this.setTerrain('electric', side);
+        break;
+      case 'grassy-surge':
+        this.setTerrain('grassy', side);
+        break;
+      case 'psychic-surge':
+        this.setTerrain('psychic', side);
+        break;
+      case 'misty-surge':
+        this.setTerrain('misty', side);
+        break;
+      case 'orichalcum-pulse':
+        this.setWeather('sun', entering, side);
+        break;
+      case 'intrepid-sword':
+        if (entering.first_turn_on_field) {
+          this.modifyStages(entering, { atk: 1 }, 'self', undefined, side);
+        }
+        break;
+      case 'dauntless-shield':
+        if (entering.first_turn_on_field) {
+          this.modifyStages(entering, { def: 1 }, 'self', undefined, side);
+        }
+        break;
     }
   }
 
@@ -1580,6 +1709,10 @@ export class BattleEngine {
       }
     }
 
+    if (outgoing.is_dynamax) {
+      this.revertDynamax(outgoing, side);
+    }
+
     // Reset volatile statuses, stat stages, Protean, choice lock, toxic counter
     outgoing.stages = createEmptyStages();
     outgoing.confused_turns = 0;
@@ -1595,7 +1728,7 @@ export class BattleEngine {
     outgoing.turns_on_field = 0;
     outgoing.first_turn_on_field = true;
     if (outgoing.status === 'bad_poison') outgoing.toxic_counter = 1;
-    if (!outgoing.is_mega) {
+    if (!outgoing.is_mega && !outgoing.is_terastallized) {
       outgoing.types = [...outgoing.baseTypes];
     }
 
@@ -1629,7 +1762,7 @@ export class BattleEngine {
     }
 
     const combatant = side === 'player' ? this.playerActive : this.opponentActive;
-    if (combatant.is_mega || combatant.current_hp <= 0) return false;
+    if (combatant.is_mega || combatant.is_dynamax || combatant.current_hp <= 0) return false;
 
     const megas = MEGA_EVOS_BY_SPECIES[combatant.species_id];
     if (!megas || megas.length === 0) return false;
@@ -1648,6 +1781,7 @@ export class BattleEngine {
     );
 
     combatant.is_mega = true;
+    combatant.form_id = mega.id;
     combatant.types = [...mega.types];
     combatant.ability = mega.ability;
     // Mega Evolution preserves current_hp / max_hp (Base HP never changes on Mega)
@@ -1675,6 +1809,96 @@ export class BattleEngine {
 
     const foe = side === 'player' ? this.opponentActive : this.playerActive;
     this.triggerSwitchInAbilities(combatant, foe, side);
+    return true;
+  }
+
+  private tryDynamax(side: 'player' | 'opponent'): boolean {
+    if (side === 'player') {
+      if (!this.canDynamax || this.dynamaxUsed) return false;
+    } else {
+      if (this.opponentDynamaxUsed) return false;
+    }
+
+    const c = side === 'player' ? this.playerActive : this.opponentActive;
+    if (c.is_mega || c.is_dynamax || c.current_hp <= 0) return false;
+
+    c.base_max_hp = c.max_hp;
+    c.base_current_hp = c.current_hp;
+    c.max_hp = c.base_max_hp * 2;
+    c.current_hp = Math.min(c.max_hp, c.base_current_hp * 2);
+    c.stats.hp = c.max_hp;
+    c.is_dynamax = true;
+    c.dynamax_turns = 3;
+
+    const gmaxForm = c.gmax_factor
+      ? POKEMON_FORMS_BY_SPECIES[c.species_id]?.find((f) => f.form_kind === 'gmax')
+      : undefined;
+    if (gmaxForm) {
+      c.form_id = gmaxForm.id;
+    }
+
+    if (side === 'player') {
+      this.dynamaxUsed = true;
+    } else {
+      this.opponentDynamaxUsed = true;
+    }
+
+    const label = gmaxForm ? `Gigantamax (${gmaxForm.display_name})` : 'Dynamax';
+    this.addLog(`${c.name} hóa khổng lồ ${label} (×2 HP trong 3 lượt)!`, 'system', {
+      actor_side: side,
+      target_side: side,
+      vfx_type: c.types[0],
+      vfx_event: 'dynamax',
+    });
+    return true;
+  }
+
+  private revertDynamax(c: InternalCombatant, side: 'player' | 'opponent'): void {
+    if (!c.is_dynamax) return;
+    const ratio = c.max_hp > 0 ? c.current_hp / c.max_hp : 0;
+    c.is_dynamax = false;
+    c.dynamax_turns = 0;
+    c.max_hp = c.base_max_hp;
+    c.current_hp = c.current_hp <= 0 ? 0 : Math.max(1, Math.min(c.base_max_hp, Math.ceil(ratio * c.base_max_hp)));
+    c.stats.hp = c.max_hp;
+    c.form_id = c.source.form_id ?? null;
+    this.addLog(`${c.name} kết thúc trạng thái Dynamax trở về kích thước thường!`, 'system', {
+      actor_side: side,
+      target_side: side,
+    });
+  }
+
+  private tryTerastallize(side: 'player' | 'opponent'): boolean {
+    if (side === 'player') {
+      if (!this.canTera || this.teraUsed) return false;
+    } else {
+      if (this.opponentTeraUsed) return false;
+    }
+
+    const c = side === 'player' ? this.playerActive : this.opponentActive;
+    if (c.is_terastallized || c.current_hp <= 0) return false;
+
+    const teraType = c.tera_type ?? c.baseTypes[0] ?? 'normal';
+    c.is_terastallized = true;
+    c.tera_type = teraType;
+    c.types = [teraType];
+
+    if (side === 'player') {
+      this.teraUsed = true;
+    } else {
+      this.opponentTeraUsed = true;
+    }
+
+    this.addLog(
+      `${c.name} kích hoạt Terastallize (Tera hệ ${teraType.toUpperCase()})!`,
+      'system',
+      {
+        actor_side: side,
+        target_side: side,
+        vfx_type: teraType,
+        vfx_event: 'tera',
+      },
+    );
     return true;
   }
 
@@ -1750,8 +1974,8 @@ export class BattleEngine {
       return false;
     }
 
-    let critStage = 0;
-    if (HIGH_CRIT_MOVES.has(move.name)) critStage += 1;
+    let critStage = move.crit_rate ?? 0;
+    if (critStage === 0 && HIGH_CRIT_MOVES.has(move.name)) critStage += 1;
     if (attacker.ability === 'super-luck') critStage += 1;
     if (!this.pvpFirewallActive && attacker.held_item_id === 'scope-lens') critStage += 1;
 
@@ -1920,13 +2144,40 @@ export class BattleEngine {
       });
     }
 
+    const useZMove = this.pendingZMoveSide === side;
+    if (useZMove) {
+      if (side === 'player') this.zMoveUsed = true;
+      else this.opponentZMoveUsed = true;
+    }
+    const isDynamaxAttack = attacker.is_dynamax && move.category !== 'status';
+    const isTeraBlast = move.name === 'tera-blast' && attacker.is_terastallized && attacker.tera_type !== null;
+
     const canonicalMoveName = getCanonicalMoveName(move);
-    const canonicalMoveCategory = toCanonicalMoveCategory(move.category);
-    const effectiveType: PokemonType =
-      attacker.ability === 'pixilate' && move.type === 'normal' && move.category !== 'status'
+    const canonicalMoveCategory = toCanonicalMoveCategory(
+      isTeraBlast && attacker.stats.atk > attacker.stats.spa ? 'physical' : move.category,
+    );
+    const effectiveType: PokemonType = isTeraBlast && attacker.tera_type
+      ? attacker.tera_type
+      : attacker.ability === 'pixilate' && move.type === 'normal' && move.category !== 'status'
         ? 'fairy'
         : move.type;
     const moveTargetSide = getMoveTargetSide(move, attacker.types, side, targetSide);
+
+    if (useZMove) {
+      this.addLog(`${attacker.name} giải phóng Tuyệt Kỹ Z-Move (${effectiveType.toUpperCase()}) từ ${move.name_vi ?? move.display_name}!`, 'system', {
+        actor_side: side,
+        target_side: moveTargetSide,
+        vfx_type: effectiveType,
+        vfx_event: 'z_move',
+      });
+    } else if (isDynamaxAttack) {
+      this.addLog(`${attacker.name} tung Đòn Khổng Lồ Max-${effectiveType.toUpperCase()}!`, 'system', {
+        actor_side: side,
+        target_side: moveTargetSide,
+        vfx_type: effectiveType,
+        vfx_event: 'dynamax',
+      });
+    }
 
     const moveLog = this.addLog(`${attacker.name} sử dụng ${move.name_vi ?? move.display_name}!`, 'info', {
       move_name: canonicalMoveName,
@@ -1937,8 +2188,13 @@ export class BattleEngine {
       vfx_event: 'move',
     });
 
-    // Protect / Detect
-    if (move.name === 'protect' || move.name === 'detect') {
+    // Z-Status Move boosts all stats (+1) cleanly before executing base status move
+    if (useZMove && move.category === 'status') {
+      this.modifyStages(attacker, { atk: 1, def: 1, spa: 1, spd: 1, spe: 1 }, 'self', undefined, side);
+    }
+
+    // Protect / Detect (Max Guard if Dynamax uses Protect)
+    if (move.name === 'protect' || move.name === 'detect' || move.name === 'max-guard') {
       const successChance = 1 / Math.pow(3, attacker.protect_streak);
       if (this.rng.chance(successChance)) {
         attacker.protected = true;
@@ -1969,9 +2225,28 @@ export class BattleEngine {
       return;
     }
 
-    // Psychic Terrain blocks positive priority moves against grounded target
-    const effPriority = this.getMovePriority(attacker, move);
     const moldBreaker = attacker.ability === 'mold-breaker';
+    const defAbilityPre = moldBreaker ? '' : defender.ability;
+
+    // Good as Gold blocks opponent Status moves
+    if (move.category === 'status' && defAbilityPre === 'good-as-gold') {
+      this.addLog(`${defender.name} miễn nhiễm chiêu Trạng thái nhờ Good as Gold!`, 'immune', {
+        target_side: targetSide,
+      });
+      return;
+    }
+
+    // Psychic Terrain / Dazzling / Queenly Majesty / Armor Tail block positive priority moves against target
+    const effPriority = this.getMovePriority(attacker, move);
+    if (
+      effPriority > 0 &&
+      (defAbilityPre === 'dazzling' || defAbilityPre === 'queenly-majesty' || defAbilityPre === 'armor-tail')
+    ) {
+      this.addLog(`${defender.name} chặn đứng chiêu ưu tiên nhờ ${defAbilityPre}!`, 'immune', {
+        target_side: targetSide,
+      });
+      return;
+    }
     if (
       this.terrain === 'psychic' &&
       effPriority > 0 &&
@@ -1983,10 +2258,18 @@ export class BattleEngine {
       return;
     }
 
-    // Opponent Protect check
+    // Opponent Protect check (Z-Moves & Max Moves pierce Protect for 25% damage!)
+    let protectBypassMult = 1.0;
     if (defender.protected && move.name !== 'feint' && move.name !== 'curse') {
-      this.addLog(`${defender.name} đã tự vệ trước đòn đánh!`, 'info', { target_side: targetSide });
-      return;
+      if ((useZMove || isDynamaxAttack) && move.category !== 'status') {
+        protectBypassMult = 0.25;
+        this.addLog(`Đòn ${useZMove ? 'Z-Move' : 'Max Move'} xuyên qua màn chắn (25% sát thương)!`, 'info', {
+          target_side: targetSide,
+        });
+      } else {
+        this.addLog(`${defender.name} đã tự vệ trước đòn đánh!`, 'info', { target_side: targetSide });
+        return;
+      }
     }
 
     // Powder immunity for Grass / Overcoat / Safety Goggles
@@ -2002,8 +2285,8 @@ export class BattleEngine {
       return;
     }
 
-    // Accuracy Check
-    if (!this.checkMoveHits(attacker, defender, move)) {
+    // Accuracy Check (Z-Moves & Max Moves never miss!)
+    if (!useZMove && !isDynamaxAttack && !this.checkMoveHits(attacker, defender, move)) {
       this.addLog(`Đòn đánh của ${attacker.name} bị trượt!`, 'info', { target_side: targetSide });
       return;
     }
@@ -2094,9 +2377,21 @@ export class BattleEngine {
       }
     }
 
-    // Determine multi-hit count
+    // Determine multi-hit count (supports canonical Gen 1-9 MoveDef min_hits/max_hits!)
     let hitCount = 1;
-    if (MULTI_HIT_2.has(move.name)) {
+    if (useZMove || isDynamaxAttack) {
+      hitCount = 1;
+    } else if (move.min_hits && move.max_hits && move.max_hits >= move.min_hits) {
+      if (move.min_hits === move.max_hits) {
+        hitCount = move.min_hits;
+      } else if (attacker.ability === 'skill-link') {
+        hitCount = move.max_hits;
+      } else if (!this.pvpFirewallActive && attacker.held_item_id === 'loaded-dice') {
+        hitCount = Math.max(move.min_hits, move.max_hits - 1);
+      } else {
+        hitCount = this.rng.int(move.min_hits, move.max_hits);
+      }
+    } else if (MULTI_HIT_2.has(move.name)) {
       hitCount = 2;
     } else if (MULTI_HIT_2_5.has(move.name)) {
       if (attacker.ability === 'skill-link') {
@@ -2108,8 +2403,18 @@ export class BattleEngine {
       }
     }
 
+    const basePow = move.power ?? 0;
+    const powerOverride = useZMove
+      ? basePow >= 140 ? 200 : basePow >= 120 ? 190 : basePow >= 100 ? 180 : basePow >= 80 ? 160 : basePow >= 60 ? 120 : 100
+      : isDynamaxAttack
+        ? Math.max(100, Math.min(150, Math.floor((basePow || 70) * 1.4)))
+        : undefined;
+
+    const atkParty = side === 'player' ? this.playerParty : this.opponentParty;
+    const faintedAllies = atkParty.filter((p) => p.uid !== attacker.uid && p.current_hp <= 0).length;
+
     const sheerForceTriggered =
-      attacker.ability === 'sheer-force' && this.hasSheerForceEligibleEffect(move);
+      !useZMove && !isDynamaxAttack && attacker.ability === 'sheer-force' && this.hasSheerForceEligibleEffect(move);
 
     let totalDamage = 0;
     let hitsLanded = 0;
@@ -2130,6 +2435,16 @@ export class BattleEngine {
           'info',
           { target_side: targetSide },
         );
+        continue;
+      }
+
+      // Ice Face blocks first physical hit
+      if (!moldBreaker && defender.ability === 'ice-face' && defender.ice_face_intact && move.category === 'physical') {
+        defender.ice_face_intact = false;
+        hitsLanded++;
+        this.addLog(`Lớp băng Ice Face của ${defender.name} chặn đòn Vật lý!`, 'info', {
+          target_side: targetSide,
+        });
         continue;
       }
 
@@ -2162,11 +2477,18 @@ export class BattleEngine {
           shieldMitigated: false,
         };
       } else {
+        const teraCalcMove =
+          isTeraBlast && attacker.stats.atk > attacker.stats.spa
+            ? { ...move, category: 'physical' as const }
+            : move;
         dmgResult = calculateDamage({
           attacker: {
             species_id: attacker.species_id,
             level: attacker.level,
             types: attacker.types,
+            baseTypes: attacker.baseTypes,
+            isTerastallized: attacker.is_terastallized,
+            teraType: attacker.tera_type,
             stats: attacker.stats,
             stages: attacker.stages,
             current_hp: attacker.current_hp,
@@ -2175,11 +2497,15 @@ export class BattleEngine {
             ability: attacker.ability,
             held_item_id: attacker.held_item_id,
             flashFireActive: attacker.flash_fire_active,
+            faintedAllies,
           },
           defender: {
             species_id: defender.species_id,
             level: defender.level,
             types: defender.types,
+            baseTypes: defender.baseTypes,
+            isTerastallized: defender.is_terastallized,
+            teraType: defender.tera_type,
             stats: defender.stats,
             stages: defender.stages,
             current_hp: defender.current_hp,
@@ -2190,7 +2516,7 @@ export class BattleEngine {
             defenderRelicUsed: defender.defender_relic_used,
             shieldBars: defender.shield_bars,
           },
-          move,
+          move: teraCalcMove,
           weather: this.getEffectiveWeather(),
           terrain: this.terrain,
           defenderHazards: this.getSideHazards(targetSide),
@@ -2199,11 +2525,13 @@ export class BattleEngine {
           pvpFirewallActive: this.pvpFirewallActive,
           weatherSuppressed: this.isWeatherSuppressed(),
           sheerForceBoost: sheerForceTriggered,
+          ...(powerOverride !== undefined ? { powerOverride } : {}),
+          ...(isTeraBlast && attacker.tera_type ? { typeOverride: attacker.tera_type } : {}),
         });
       }
 
       lastEffectiveness = dmgResult.effectiveness;
-      let dealt = dmgResult.damage;
+      let dealt = protectBypassMult < 1 ? Math.max(1, Math.floor(dmgResult.damage * protectBypassMult)) : dmgResult.damage;
 
       // Consume one-time Defender Relic & apply its secondary perk
       if (dmgResult.defenderRelicTriggered) {
@@ -2352,8 +2680,8 @@ export class BattleEngine {
 
     // ---- POST-HIT EFFECTS (Drain, Recoil, Hazard Clear, Knock Off, Secondary Status/Stat/Trap) ----
 
-    // Drain moves (Giga Drain, Drain Punch, Draining Kiss, etc.)
-    const drainFrac = DRAIN_FRACTION[move.name];
+    // Drain moves (data-driven move.drain > 0 OR canonical table)
+    const drainFrac = DRAIN_FRACTION[move.name] ?? ((move.drain ?? 0) > 0 ? move.drain! / 100 : undefined);
     if (drainFrac && totalDamage > 0 && attacker.current_hp > 0) {
       let heal = Math.max(1, Math.floor(totalDamage * drainFrac));
       if (attacker.held_item_id === 'RLC-GRA-01' && effectiveType === 'grass') {
@@ -2385,8 +2713,8 @@ export class BattleEngine {
       attacker.current_hp = Math.min(attacker.max_hp, attacker.current_hp + heal);
     }
 
-    // Recoil moves (Flare Blitz, Brave Bird, Double-Edge, etc.)
-    const recoilFrac = RECOIL_FRACTION[move.name];
+    // Recoil moves (data-driven move.drain < 0 OR canonical table)
+    const recoilFrac = RECOIL_FRACTION[move.name] ?? ((move.drain ?? 0) < 0 ? Math.abs(move.drain!) / 100 : undefined);
     if (
       recoilFrac &&
       totalDamage > 0 &&
@@ -2506,18 +2834,20 @@ export class BattleEngine {
         }
       }
 
-      // Flinch secondary (Fake Out 100%, Air Slash/Iron Head/Rock Slide 30%, Waterfall 20%, Bite 30%, etc.)
-      if (!shieldDust) {
-        const flinchChance =
+      // Flinch secondary (data-driven move.flinch_chance + Dynamax/Inner Focus immunity)
+      if (!shieldDust && !defender.is_dynamax) {
+        const baseFlinch =
           move.name === 'fake-out'
             ? 100
-            : /flinch/i.test(move.effect_en)
-              ? Math.min(
-                  100,
-                  (move.effect_chance ?? 30) +
-                    (attacker.held_item_id === 'RLC-STE-01' && effectiveType === 'steel' ? 5 : 0),
-                )
-              : 0;
+            : (move.flinch_chance ?? 0) > 0
+              ? move.flinch_chance!
+              : /flinch/i.test(move.effect_en)
+                ? (move.effect_chance ?? 30)
+                : 0;
+        const flinchChance =
+          baseFlinch > 0
+            ? Math.min(100, baseFlinch + (attacker.held_item_id === 'RLC-STE-01' && effectiveType === 'steel' ? 5 : 0))
+            : 0;
         if (
           flinchChance > 0 &&
           defender.ability !== 'inner-focus' &&
@@ -2527,7 +2857,7 @@ export class BattleEngine {
         }
       }
 
-      // Secondary stat stage changes
+      // Secondary stat stage changes (hardcoded table OR data-driven move.stat_changes)
       const statSpecs = MOVE_STAT_EFFECTS[move.name];
       if (statSpecs) {
         for (const spec of statSpecs) {
@@ -2542,6 +2872,22 @@ export class BattleEngine {
             } else if (spec.target === 'opponent' && defender.current_hp > 0) {
               this.modifyStages(defender, spec.stages, 'opponent', attacker.ability, targetSide);
             }
+          }
+        }
+      } else if (move.stat_changes && move.stat_changes.length > 0) {
+        const effChance = move.effect_chance ?? 100;
+        const isSelfTarget = move.stat_changes.every((sc) => sc.change > 0 && (move.effect_en.toLowerCase().includes('user') || move.target === 'user'));
+        if ((isSelfTarget || !shieldDust || effChance === 100) && this.rng.int(1, 100) <= effChance) {
+          const stagesObj: Partial<StatStages> = {};
+          for (const sc of move.stat_changes) {
+            if (sc.stat in attacker.stages) {
+              (stagesObj as Record<string, number>)[sc.stat] = sc.change;
+            }
+          }
+          if (isSelfTarget && attacker.current_hp > 0) {
+            this.modifyStages(attacker, stagesObj, 'self', undefined, side);
+          } else if (!isSelfTarget && defender.current_hp > 0) {
+            this.modifyStages(defender, stagesObj, 'opponent', attacker.ability, targetSide);
           }
         }
       }
@@ -2890,12 +3236,41 @@ export class BattleEngine {
       return true;
     }
 
-    // Self-only stat buff moves
+    // Self-only stat buff moves (hardcoded table OR data-driven move.stat_changes)
     const specs = MOVE_STAT_EFFECTS[move.name];
     if (specs && specs.every((s) => s.target === 'self')) {
       for (const s of specs) {
         this.modifyStages(attacker, s.stages, 'self', undefined, side);
       }
+      return true;
+    }
+
+    if ((move.healing ?? 0) > 0) {
+      const heal = Math.max(1, Math.floor((attacker.max_hp * move.healing!) / 100));
+      attacker.current_hp = Math.min(attacker.max_hp, attacker.current_hp + heal);
+      this.addLog(`${attacker.name} hồi phục ${heal} HP!`, 'heal', {
+        actor_side: side,
+        target_side: side,
+        move_name: getCanonicalMoveName(move),
+        move_category: 'Status',
+        vfx_type: move.type,
+        vfx_event: 'heal',
+      });
+      if (!move.stat_changes || move.stat_changes.length === 0) return true;
+    }
+
+    if (
+      move.stat_changes &&
+      move.stat_changes.length > 0 &&
+      (move.target === 'user' || move.stat_changes.every((sc) => sc.change > 0))
+    ) {
+      const stagesObj: Partial<StatStages> = {};
+      for (const sc of move.stat_changes) {
+        if (sc.stat in attacker.stages) {
+          (stagesObj as Record<string, number>)[sc.stat] = sc.change;
+        }
+      }
+      this.modifyStages(attacker, stagesObj, 'self', undefined, side);
       return true;
     }
 
@@ -2964,6 +3339,14 @@ export class BattleEngine {
           this.modifyStages(defender, spec.stages, 'opponent', attacker.ability, targetSide);
         }
       }
+    } else if (move.stat_changes && move.stat_changes.length > 0) {
+      const stagesObj: Partial<StatStages> = {};
+      for (const sc of move.stat_changes) {
+        if (sc.stat in defender.stages) {
+          (stagesObj as Record<string, number>)[sc.stat] = sc.change;
+        }
+      }
+      this.modifyStages(defender, stagesObj, 'opponent', attacker.ability, targetSide);
     }
   }
 
@@ -3207,12 +3590,35 @@ export class BattleEngine {
 
       this.checkSitrusBerry(c, side);
       c.turns_on_field++;
+
+      // Dynamax 3-turn timer countdown
+      if (c.is_dynamax && c.current_hp > 0) {
+        c.dynamax_turns = Math.max(0, c.dynamax_turns - 1);
+        if (c.dynamax_turns === 0) {
+          this.revertDynamax(c, side);
+        }
+      }
     }
+  }
+
+  private triggerBeastBoost(attacker: InternalCombatant, side: 'player' | 'opponent'): void {
+    if (attacker.ability !== 'beast-boost' || attacker.current_hp <= 0) return;
+    const keys: Array<'atk' | 'def' | 'spa' | 'spd' | 'spe'> = ['atk', 'def', 'spa', 'spd', 'spe'];
+    let bestKey: 'atk' | 'def' | 'spa' | 'spd' | 'spe' = 'atk';
+    let bestVal = -1;
+    for (const k of keys) {
+      if (attacker.stats[k] > bestVal) {
+        bestVal = attacker.stats[k];
+        bestKey = k;
+      }
+    }
+    this.modifyStages(attacker, { [bestKey]: 1 }, 'self', undefined, side);
   }
 
   private resolveFaintsAndVictory(): void {
     // Check Opponent party
     if (this.opponentActive.current_hp <= 0) {
+      this.triggerBeastBoost(this.playerActive, 'player');
       const nextOppIdx = this.chooseBestOpponentSwitch();
       if (nextOppIdx === -1) {
         this.status = 'VICTORY';
@@ -3234,6 +3640,7 @@ export class BattleEngine {
 
     // Check Player party
     if (this.playerActive.current_hp <= 0) {
+      this.triggerBeastBoost(this.opponentActive, 'opponent');
       const anyPlayerAlive = this.playerParty.some((p) => p.current_hp > 0);
       if (!anyPlayerAlive) {
         this.status = 'DEFEAT';
@@ -3537,13 +3944,28 @@ export class BattleEngine {
       }
     }
 
-    // 6. Mega Evolution resolves before moves (and updates speed for Gen VII+ turn order!)
+    // 6. Gimmicks before moves (Mega Evolution, Terastallize, Dynamax, Z-Move readiness)
     if (action.type === 'MOVE' && action.mega_evolve) {
       this.tryMegaEvolve('player');
     }
     if (oppAction.type === 'MOVE' && oppAction.mega_evolve) {
       this.tryMegaEvolve('opponent');
     }
+    if (action.type === 'MOVE' && action.terastallize) {
+      this.tryTerastallize('player');
+    }
+    if (oppAction.type === 'MOVE' && oppAction.terastallize) {
+      this.tryTerastallize('opponent');
+    }
+    if (action.type === 'MOVE' && action.dynamax) {
+      this.tryDynamax('player');
+    }
+    if (oppAction.type === 'MOVE' && oppAction.dynamax) {
+      this.tryDynamax('opponent');
+    }
+
+    const pUseZ = action.type === 'MOVE' && Boolean(action.z_move) && this.canZMove && !this.zMoveUsed && !this.playerActive.is_mega && !this.playerActive.is_dynamax;
+    const oUseZ = oppAction.type === 'MOVE' && Boolean(oppAction.z_move) && !this.opponentZMoveUsed && !this.opponentActive.is_mega && !this.opponentActive.is_dynamax;
 
     // 7. Tier 2-5: Priority Bracket -> Effective Speed -> Trick Room -> 50/50 Speed Tie
     const pMoving = action.type === 'MOVE' && !playerSwitched;
@@ -3572,20 +3994,29 @@ export class BattleEngine {
       }
 
       if (playerFirst) {
+        this.pendingZMoveSide = pUseZ ? 'player' : null;
         this.executeMove('player', action.move_index);
         if (this.opponentActive.current_hp > 0 && this.playerActive.current_hp > 0) {
+          this.pendingZMoveSide = oUseZ ? 'opponent' : null;
           this.executeMove('opponent', oppAction.move_index);
         }
       } else {
+        this.pendingZMoveSide = oUseZ ? 'opponent' : null;
         this.executeMove('opponent', oppAction.move_index);
         if (this.playerActive.current_hp > 0 && this.opponentActive.current_hp > 0) {
+          this.pendingZMoveSide = pUseZ ? 'player' : null;
           this.executeMove('player', action.move_index);
         }
       }
+      this.pendingZMoveSide = null;
     } else if (pMoving) {
+      this.pendingZMoveSide = pUseZ ? 'player' : null;
       this.executeMove('player', action.move_index);
+      this.pendingZMoveSide = null;
     } else if (oMoving) {
+      this.pendingZMoveSide = oUseZ ? 'opponent' : null;
       this.executeMove('opponent', oppAction.move_index);
+      this.pendingZMoveSide = null;
     }
 
     // 8. End-of-Turn & Faint / Victory resolution
@@ -3599,6 +4030,7 @@ export class BattleEngine {
     return {
       uid: c.uid,
       species_id: c.species_id,
+      ...(c.form_id ? { form_id: c.form_id } : {}),
       name: c.name,
       level: c.level,
       types: [...c.types],
@@ -3609,6 +4041,8 @@ export class BattleEngine {
       is_shiny: c.is_shiny,
       is_alpha: c.is_alpha,
       is_mega: c.is_mega,
+      ...(c.is_dynamax ? { is_dynamax: true, dynamax_turns: c.dynamax_turns } : {}),
+      ...(c.is_terastallized ? { is_terastallized: true, tera_type: c.tera_type ?? c.baseTypes[0] } : {}),
       held_item_id: c.held_item_id,
       cosmetic_id: c.cosmetic_id,
       stages: { ...c.stages },
@@ -3637,6 +4071,12 @@ export class BattleEngine {
       can_run: this.canRun,
       can_mega: this.canMega,
       mega_used: this.megaUsed,
+      can_z_move: this.canZMove,
+      z_move_used: this.zMoveUsed,
+      can_dynamax: this.canDynamax,
+      dynamax_used: this.dynamaxUsed,
+      can_tera: this.canTera,
+      tera_used: this.teraUsed,
       opponent_name: this.opponentName,
       ...(this.opponentTitle ? { opponent_title: this.opponentTitle } : {}),
       player_active: this.toCombatantView(this.playerActive, true),

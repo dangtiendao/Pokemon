@@ -1740,6 +1740,1675 @@
         "spe": 112,
         "bst": 625
       }
+    },
+    {
+      "id": "beedrill-mega",
+      "species_id": 15,
+      "name": "Beedrill Mega",
+      "stone_name": "Beedrillite",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "ability": "adaptability",
+      "base_stats": {
+        "hp": 65,
+        "atk": 150,
+        "def": 40,
+        "spa": 15,
+        "spd": 80,
+        "spe": 145,
+        "bst": 495
+      }
+    },
+    {
+      "id": "pidgeot-mega",
+      "species_id": 18,
+      "name": "Pidgeot Mega",
+      "stone_name": "Pidgeotite",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "ability": "no-guard",
+      "base_stats": {
+        "hp": 83,
+        "atk": 80,
+        "def": 80,
+        "spa": 135,
+        "spd": 80,
+        "spe": 121,
+        "bst": 579
+      }
+    },
+    {
+      "id": "raichu-mega-x",
+      "species_id": 26,
+      "name": "Raichu Mega X",
+      "stone_name": "Raichuite",
+      "types": [
+        "electric"
+      ],
+      "ability": "electric-surge",
+      "base_stats": {
+        "hp": 60,
+        "atk": 135,
+        "def": 95,
+        "spa": 90,
+        "spd": 95,
+        "spe": 110,
+        "bst": 585
+      }
+    },
+    {
+      "id": "clefable-mega",
+      "species_id": 36,
+      "name": "Clefable Mega",
+      "stone_name": "Clefableite",
+      "types": [
+        "fairy",
+        "flying"
+      ],
+      "ability": "magic-bounce",
+      "base_stats": {
+        "hp": 95,
+        "atk": 80,
+        "def": 93,
+        "spa": 135,
+        "spd": 110,
+        "spe": 70,
+        "bst": 583
+      }
+    },
+    {
+      "id": "alakazam-mega",
+      "species_id": 65,
+      "name": "Alakazam Mega",
+      "stone_name": "Alakazamite",
+      "types": [
+        "psychic"
+      ],
+      "ability": "trace",
+      "base_stats": {
+        "hp": 55,
+        "atk": 50,
+        "def": 65,
+        "spa": 175,
+        "spd": 105,
+        "spe": 150,
+        "bst": 600
+      }
+    },
+    {
+      "id": "victreebel-mega",
+      "species_id": 71,
+      "name": "Victreebel Mega",
+      "stone_name": "Victreebelite",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "ability": "innards-out",
+      "base_stats": {
+        "hp": 80,
+        "atk": 125,
+        "def": 85,
+        "spa": 135,
+        "spd": 95,
+        "spe": 70,
+        "bst": 590
+      }
+    },
+    {
+      "id": "slowbro-mega",
+      "species_id": 80,
+      "name": "Slowbro Mega",
+      "stone_name": "Slowbroite",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "ability": "shell-armor",
+      "base_stats": {
+        "hp": 95,
+        "atk": 75,
+        "def": 180,
+        "spa": 130,
+        "spd": 80,
+        "spe": 30,
+        "bst": 590
+      }
+    },
+    {
+      "id": "kangaskhan-mega",
+      "species_id": 115,
+      "name": "Kangaskhan Mega",
+      "stone_name": "Kangaskhanite",
+      "types": [
+        "normal"
+      ],
+      "ability": "parental-bond",
+      "base_stats": {
+        "hp": 105,
+        "atk": 125,
+        "def": 100,
+        "spa": 60,
+        "spd": 100,
+        "spe": 100,
+        "bst": 590
+      }
+    },
+    {
+      "id": "starmie-mega",
+      "species_id": 121,
+      "name": "Starmie Mega",
+      "stone_name": "Starmieite",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "ability": "huge-power",
+      "base_stats": {
+        "hp": 60,
+        "atk": 100,
+        "def": 105,
+        "spa": 130,
+        "spd": 105,
+        "spe": 120,
+        "bst": 620
+      }
+    },
+    {
+      "id": "pinsir-mega",
+      "species_id": 127,
+      "name": "Pinsir Mega",
+      "stone_name": "Pinsirite",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "ability": "aerilate",
+      "base_stats": {
+        "hp": 65,
+        "atk": 155,
+        "def": 120,
+        "spa": 65,
+        "spd": 90,
+        "spe": 105,
+        "bst": 600
+      }
+    },
+    {
+      "id": "dragonite-mega",
+      "species_id": 149,
+      "name": "Dragonite Mega",
+      "stone_name": "Dragoniteite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "ability": "multiscale",
+      "base_stats": {
+        "hp": 91,
+        "atk": 124,
+        "def": 115,
+        "spa": 145,
+        "spd": 125,
+        "spe": 100,
+        "bst": 700
+      }
+    },
+    {
+      "id": "meganium-mega",
+      "species_id": 154,
+      "name": "Meganium Mega",
+      "stone_name": "Meganiumite",
+      "types": [
+        "grass",
+        "fairy"
+      ],
+      "ability": "mega-sol",
+      "base_stats": {
+        "hp": 80,
+        "atk": 92,
+        "def": 115,
+        "spa": 143,
+        "spd": 115,
+        "spe": 80,
+        "bst": 625
+      }
+    },
+    {
+      "id": "feraligatr-mega",
+      "species_id": 160,
+      "name": "Feraligatr Mega",
+      "stone_name": "Feraligatrite",
+      "types": [
+        "water",
+        "dragon"
+      ],
+      "ability": "dragonize",
+      "base_stats": {
+        "hp": 85,
+        "atk": 160,
+        "def": 125,
+        "spa": 89,
+        "spd": 93,
+        "spe": 78,
+        "bst": 630
+      }
+    },
+    {
+      "id": "ampharos-mega",
+      "species_id": 181,
+      "name": "Ampharos Mega",
+      "stone_name": "Ampharosite",
+      "types": [
+        "electric",
+        "dragon"
+      ],
+      "ability": "mold-breaker",
+      "base_stats": {
+        "hp": 90,
+        "atk": 95,
+        "def": 105,
+        "spa": 165,
+        "spd": 110,
+        "spe": 45,
+        "bst": 610
+      }
+    },
+    {
+      "id": "steelix-mega",
+      "species_id": 208,
+      "name": "Steelix Mega",
+      "stone_name": "Steelixite",
+      "types": [
+        "steel",
+        "ground"
+      ],
+      "ability": "sand-force",
+      "base_stats": {
+        "hp": 75,
+        "atk": 125,
+        "def": 230,
+        "spa": 55,
+        "spd": 95,
+        "spe": 30,
+        "bst": 610
+      }
+    },
+    {
+      "id": "heracross-mega",
+      "species_id": 214,
+      "name": "Heracross Mega",
+      "stone_name": "Heracrossite",
+      "types": [
+        "bug",
+        "fighting"
+      ],
+      "ability": "skill-link",
+      "base_stats": {
+        "hp": 80,
+        "atk": 185,
+        "def": 115,
+        "spa": 40,
+        "spd": 105,
+        "spe": 75,
+        "bst": 600
+      }
+    },
+    {
+      "id": "skarmory-mega",
+      "species_id": 227,
+      "name": "Skarmory Mega",
+      "stone_name": "Skarmoryite",
+      "types": [
+        "steel",
+        "flying"
+      ],
+      "ability": "stalwart",
+      "base_stats": {
+        "hp": 65,
+        "atk": 140,
+        "def": 110,
+        "spa": 40,
+        "spd": 100,
+        "spe": 110,
+        "bst": 565
+      }
+    },
+    {
+      "id": "houndoom-mega",
+      "species_id": 229,
+      "name": "Houndoom Mega",
+      "stone_name": "Houndoomite",
+      "types": [
+        "dark",
+        "fire"
+      ],
+      "ability": "solar-power",
+      "base_stats": {
+        "hp": 75,
+        "atk": 90,
+        "def": 90,
+        "spa": 140,
+        "spd": 90,
+        "spe": 115,
+        "bst": 600
+      }
+    },
+    {
+      "id": "sceptile-mega",
+      "species_id": 254,
+      "name": "Sceptile Mega",
+      "stone_name": "Sceptileite",
+      "types": [
+        "grass",
+        "dragon"
+      ],
+      "ability": "lightning-rod",
+      "base_stats": {
+        "hp": 70,
+        "atk": 110,
+        "def": 75,
+        "spa": 145,
+        "spd": 85,
+        "spe": 145,
+        "bst": 630
+      }
+    },
+    {
+      "id": "blaziken-mega",
+      "species_id": 257,
+      "name": "Blaziken Mega",
+      "stone_name": "Blazikenite",
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "ability": "speed-boost",
+      "base_stats": {
+        "hp": 80,
+        "atk": 160,
+        "def": 80,
+        "spa": 130,
+        "spd": 80,
+        "spe": 100,
+        "bst": 630
+      }
+    },
+    {
+      "id": "swampert-mega",
+      "species_id": 260,
+      "name": "Swampert Mega",
+      "stone_name": "Swampertite",
+      "types": [
+        "water",
+        "ground"
+      ],
+      "ability": "swift-swim",
+      "base_stats": {
+        "hp": 100,
+        "atk": 150,
+        "def": 110,
+        "spa": 95,
+        "spd": 110,
+        "spe": 70,
+        "bst": 635
+      }
+    },
+    {
+      "id": "sableye-mega",
+      "species_id": 302,
+      "name": "Sableye Mega",
+      "stone_name": "Sableyeite",
+      "types": [
+        "dark",
+        "ghost"
+      ],
+      "ability": "magic-bounce",
+      "base_stats": {
+        "hp": 50,
+        "atk": 85,
+        "def": 125,
+        "spa": 85,
+        "spd": 115,
+        "spe": 20,
+        "bst": 480
+      }
+    },
+    {
+      "id": "mawile-mega",
+      "species_id": 303,
+      "name": "Mawile Mega",
+      "stone_name": "Mawileite",
+      "types": [
+        "steel",
+        "fairy"
+      ],
+      "ability": "huge-power",
+      "base_stats": {
+        "hp": 50,
+        "atk": 105,
+        "def": 125,
+        "spa": 55,
+        "spd": 95,
+        "spe": 50,
+        "bst": 480
+      }
+    },
+    {
+      "id": "aggron-mega",
+      "species_id": 306,
+      "name": "Aggron Mega",
+      "stone_name": "Aggronite",
+      "types": [
+        "steel"
+      ],
+      "ability": "filter",
+      "base_stats": {
+        "hp": 70,
+        "atk": 140,
+        "def": 230,
+        "spa": 60,
+        "spd": 80,
+        "spe": 50,
+        "bst": 630
+      }
+    },
+    {
+      "id": "medicham-mega",
+      "species_id": 308,
+      "name": "Medicham Mega",
+      "stone_name": "Medichamite",
+      "types": [
+        "fighting",
+        "psychic"
+      ],
+      "ability": "pure-power",
+      "base_stats": {
+        "hp": 60,
+        "atk": 100,
+        "def": 85,
+        "spa": 80,
+        "spd": 85,
+        "spe": 100,
+        "bst": 510
+      }
+    },
+    {
+      "id": "manectric-mega",
+      "species_id": 310,
+      "name": "Manectric Mega",
+      "stone_name": "Manectricite",
+      "types": [
+        "electric"
+      ],
+      "ability": "intimidate",
+      "base_stats": {
+        "hp": 70,
+        "atk": 75,
+        "def": 80,
+        "spa": 135,
+        "spd": 80,
+        "spe": 135,
+        "bst": 575
+      }
+    },
+    {
+      "id": "sharpedo-mega",
+      "species_id": 319,
+      "name": "Sharpedo Mega",
+      "stone_name": "Sharpedoite",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "ability": "strong-jaw",
+      "base_stats": {
+        "hp": 70,
+        "atk": 140,
+        "def": 70,
+        "spa": 110,
+        "spd": 65,
+        "spe": 105,
+        "bst": 560
+      }
+    },
+    {
+      "id": "camerupt-mega",
+      "species_id": 323,
+      "name": "Camerupt Mega",
+      "stone_name": "Cameruptite",
+      "types": [
+        "fire",
+        "ground"
+      ],
+      "ability": "sheer-force",
+      "base_stats": {
+        "hp": 70,
+        "atk": 120,
+        "def": 100,
+        "spa": 145,
+        "spd": 105,
+        "spe": 20,
+        "bst": 560
+      }
+    },
+    {
+      "id": "altaria-mega",
+      "species_id": 334,
+      "name": "Altaria Mega",
+      "stone_name": "Altariaite",
+      "types": [
+        "dragon",
+        "fairy"
+      ],
+      "ability": "pixilate",
+      "base_stats": {
+        "hp": 75,
+        "atk": 110,
+        "def": 110,
+        "spa": 110,
+        "spd": 105,
+        "spe": 80,
+        "bst": 590
+      }
+    },
+    {
+      "id": "banette-mega",
+      "species_id": 354,
+      "name": "Banette Mega",
+      "stone_name": "Banetteite",
+      "types": [
+        "ghost"
+      ],
+      "ability": "prankster",
+      "base_stats": {
+        "hp": 64,
+        "atk": 165,
+        "def": 75,
+        "spa": 93,
+        "spd": 83,
+        "spe": 75,
+        "bst": 555
+      }
+    },
+    {
+      "id": "chimecho-mega",
+      "species_id": 358,
+      "name": "Chimecho Mega",
+      "stone_name": "Chimechoite",
+      "types": [
+        "psychic",
+        "steel"
+      ],
+      "ability": "levitate",
+      "base_stats": {
+        "hp": 75,
+        "atk": 50,
+        "def": 110,
+        "spa": 135,
+        "spd": 120,
+        "spe": 65,
+        "bst": 555
+      }
+    },
+    {
+      "id": "absol-mega",
+      "species_id": 359,
+      "name": "Absol Mega",
+      "stone_name": "Absolite",
+      "types": [
+        "dark"
+      ],
+      "ability": "magic-bounce",
+      "base_stats": {
+        "hp": 65,
+        "atk": 150,
+        "def": 60,
+        "spa": 115,
+        "spd": 60,
+        "spe": 115,
+        "bst": 565
+      }
+    },
+    {
+      "id": "absol-mega-z",
+      "species_id": 359,
+      "name": "Absol Mega Z",
+      "stone_name": "Absolite",
+      "types": [
+        "dark",
+        "ghost"
+      ],
+      "ability": "sharpness",
+      "base_stats": {
+        "hp": 65,
+        "atk": 154,
+        "def": 60,
+        "spa": 75,
+        "spd": 60,
+        "spe": 151,
+        "bst": 565
+      }
+    },
+    {
+      "id": "glalie-mega",
+      "species_id": 362,
+      "name": "Glalie Mega",
+      "stone_name": "Glalieite",
+      "types": [
+        "ice"
+      ],
+      "ability": "refrigerate",
+      "base_stats": {
+        "hp": 80,
+        "atk": 120,
+        "def": 80,
+        "spa": 120,
+        "spd": 80,
+        "spe": 100,
+        "bst": 580
+      }
+    },
+    {
+      "id": "salamence-mega",
+      "species_id": 373,
+      "name": "Salamence Mega",
+      "stone_name": "Salamenceite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "ability": "aerilate",
+      "base_stats": {
+        "hp": 95,
+        "atk": 145,
+        "def": 130,
+        "spa": 120,
+        "spd": 90,
+        "spe": 120,
+        "bst": 700
+      }
+    },
+    {
+      "id": "latias-mega",
+      "species_id": 380,
+      "name": "Latias Mega",
+      "stone_name": "Latiasite",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "ability": "levitate",
+      "base_stats": {
+        "hp": 80,
+        "atk": 100,
+        "def": 120,
+        "spa": 140,
+        "spd": 150,
+        "spe": 110,
+        "bst": 700
+      }
+    },
+    {
+      "id": "latios-mega",
+      "species_id": 381,
+      "name": "Latios Mega",
+      "stone_name": "Latiosite",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "ability": "levitate",
+      "base_stats": {
+        "hp": 80,
+        "atk": 130,
+        "def": 100,
+        "spa": 160,
+        "spd": 120,
+        "spe": 110,
+        "bst": 700
+      }
+    },
+    {
+      "id": "rayquaza-mega",
+      "species_id": 384,
+      "name": "Rayquaza Mega",
+      "stone_name": "Rayquazaite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "ability": "delta-stream",
+      "base_stats": {
+        "hp": 105,
+        "atk": 180,
+        "def": 100,
+        "spa": 180,
+        "spd": 100,
+        "spe": 115,
+        "bst": 780
+      }
+    },
+    {
+      "id": "staraptor-mega",
+      "species_id": 398,
+      "name": "Staraptor Mega",
+      "stone_name": "Staraptorite",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "ability": "contrary",
+      "base_stats": {
+        "hp": 85,
+        "atk": 140,
+        "def": 100,
+        "spa": 60,
+        "spd": 90,
+        "spe": 110,
+        "bst": 585
+      }
+    },
+    {
+      "id": "lopunny-mega",
+      "species_id": 428,
+      "name": "Lopunny Mega",
+      "stone_name": "Lopunnyite",
+      "types": [
+        "normal",
+        "fighting"
+      ],
+      "ability": "scrappy",
+      "base_stats": {
+        "hp": 65,
+        "atk": 136,
+        "def": 94,
+        "spa": 54,
+        "spd": 96,
+        "spe": 135,
+        "bst": 580
+      }
+    },
+    {
+      "id": "garchomp-mega-z",
+      "species_id": 445,
+      "name": "Garchomp Mega Z",
+      "stone_name": "Garchompite",
+      "types": [
+        "dragon"
+      ],
+      "ability": "levitate",
+      "base_stats": {
+        "hp": 108,
+        "atk": 130,
+        "def": 85,
+        "spa": 141,
+        "spd": 85,
+        "spe": 151,
+        "bst": 700
+      }
+    },
+    {
+      "id": "abomasnow-mega",
+      "species_id": 460,
+      "name": "Abomasnow Mega",
+      "stone_name": "Abomasnowite",
+      "types": [
+        "grass",
+        "ice"
+      ],
+      "ability": "snow-warning",
+      "base_stats": {
+        "hp": 90,
+        "atk": 132,
+        "def": 105,
+        "spa": 132,
+        "spd": 105,
+        "spe": 30,
+        "bst": 594
+      }
+    },
+    {
+      "id": "gallade-mega",
+      "species_id": 475,
+      "name": "Gallade Mega",
+      "stone_name": "Galladeite",
+      "types": [
+        "psychic",
+        "fighting"
+      ],
+      "ability": "inner-focus",
+      "base_stats": {
+        "hp": 68,
+        "atk": 165,
+        "def": 95,
+        "spa": 65,
+        "spd": 115,
+        "spe": 110,
+        "bst": 618
+      }
+    },
+    {
+      "id": "froslass-mega",
+      "species_id": 478,
+      "name": "Froslass Mega",
+      "stone_name": "Froslassite",
+      "types": [
+        "ice",
+        "ghost"
+      ],
+      "ability": "snow-warning",
+      "base_stats": {
+        "hp": 70,
+        "atk": 80,
+        "def": 70,
+        "spa": 140,
+        "spd": 100,
+        "spe": 120,
+        "bst": 580
+      }
+    },
+    {
+      "id": "heatran-mega",
+      "species_id": 485,
+      "name": "Heatran Mega",
+      "stone_name": "Heatranite",
+      "types": [
+        "fire",
+        "steel"
+      ],
+      "ability": "flash-fire",
+      "base_stats": {
+        "hp": 91,
+        "atk": 120,
+        "def": 106,
+        "spa": 175,
+        "spd": 141,
+        "spe": 67,
+        "bst": 700
+      }
+    },
+    {
+      "id": "darkrai-mega",
+      "species_id": 491,
+      "name": "Darkrai Mega",
+      "stone_name": "Darkraiite",
+      "types": [
+        "dark"
+      ],
+      "ability": "bad-dreams",
+      "base_stats": {
+        "hp": 70,
+        "atk": 120,
+        "def": 130,
+        "spa": 165,
+        "spd": 130,
+        "spe": 85,
+        "bst": 700
+      }
+    },
+    {
+      "id": "emboar-mega",
+      "species_id": 500,
+      "name": "Emboar Mega",
+      "stone_name": "Emboarite",
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "ability": "mold-breaker",
+      "base_stats": {
+        "hp": 110,
+        "atk": 148,
+        "def": 75,
+        "spa": 110,
+        "spd": 110,
+        "spe": 75,
+        "bst": 628
+      }
+    },
+    {
+      "id": "excadrill-mega",
+      "species_id": 530,
+      "name": "Excadrill Mega",
+      "stone_name": "Excadrillite",
+      "types": [
+        "ground",
+        "steel"
+      ],
+      "ability": "piercing-drill",
+      "base_stats": {
+        "hp": 110,
+        "atk": 165,
+        "def": 100,
+        "spa": 65,
+        "spd": 65,
+        "spe": 103,
+        "bst": 608
+      }
+    },
+    {
+      "id": "audino-mega",
+      "species_id": 531,
+      "name": "Audino Mega",
+      "stone_name": "Audinoite",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "ability": "healer",
+      "base_stats": {
+        "hp": 103,
+        "atk": 60,
+        "def": 126,
+        "spa": 80,
+        "spd": 126,
+        "spe": 50,
+        "bst": 545
+      }
+    },
+    {
+      "id": "scolipede-mega",
+      "species_id": 545,
+      "name": "Scolipede Mega",
+      "stone_name": "Scolipedeite",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "ability": "shell-armor",
+      "base_stats": {
+        "hp": 60,
+        "atk": 140,
+        "def": 149,
+        "spa": 75,
+        "spd": 99,
+        "spe": 62,
+        "bst": 585
+      }
+    },
+    {
+      "id": "scrafty-mega",
+      "species_id": 560,
+      "name": "Scrafty Mega",
+      "stone_name": "Scraftyite",
+      "types": [
+        "dark",
+        "fighting"
+      ],
+      "ability": "intimidate",
+      "base_stats": {
+        "hp": 65,
+        "atk": 130,
+        "def": 135,
+        "spa": 55,
+        "spd": 135,
+        "spe": 68,
+        "bst": 588
+      }
+    },
+    {
+      "id": "eelektross-mega",
+      "species_id": 604,
+      "name": "Eelektross Mega",
+      "stone_name": "Eelektrossite",
+      "types": [
+        "electric"
+      ],
+      "ability": "eelevate",
+      "base_stats": {
+        "hp": 85,
+        "atk": 145,
+        "def": 80,
+        "spa": 135,
+        "spd": 90,
+        "spe": 80,
+        "bst": 615
+      }
+    },
+    {
+      "id": "chandelure-mega",
+      "species_id": 609,
+      "name": "Chandelure Mega",
+      "stone_name": "Chandelureite",
+      "types": [
+        "ghost",
+        "fire"
+      ],
+      "ability": "infiltrator",
+      "base_stats": {
+        "hp": 60,
+        "atk": 75,
+        "def": 110,
+        "spa": 175,
+        "spd": 110,
+        "spe": 90,
+        "bst": 620
+      }
+    },
+    {
+      "id": "golurk-mega",
+      "species_id": 623,
+      "name": "Golurk Mega",
+      "stone_name": "Golurkite",
+      "types": [
+        "ground",
+        "ghost"
+      ],
+      "ability": "unseen-fist",
+      "base_stats": {
+        "hp": 89,
+        "atk": 159,
+        "def": 105,
+        "spa": 70,
+        "spd": 105,
+        "spe": 55,
+        "bst": 583
+      }
+    },
+    {
+      "id": "chesnaught-mega",
+      "species_id": 652,
+      "name": "Chesnaught Mega",
+      "stone_name": "Chesnaughtite",
+      "types": [
+        "grass",
+        "fighting"
+      ],
+      "ability": "bulletproof",
+      "base_stats": {
+        "hp": 88,
+        "atk": 137,
+        "def": 172,
+        "spa": 74,
+        "spd": 115,
+        "spe": 44,
+        "bst": 630
+      }
+    },
+    {
+      "id": "delphox-mega",
+      "species_id": 655,
+      "name": "Delphox Mega",
+      "stone_name": "Delphoxite",
+      "types": [
+        "fire",
+        "psychic"
+      ],
+      "ability": "levitate",
+      "base_stats": {
+        "hp": 75,
+        "atk": 69,
+        "def": 72,
+        "spa": 159,
+        "spd": 125,
+        "spe": 134,
+        "bst": 634
+      }
+    },
+    {
+      "id": "greninja-mega",
+      "species_id": 658,
+      "name": "Greninja Mega",
+      "stone_name": "Greninjaite",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "ability": "protean",
+      "base_stats": {
+        "hp": 72,
+        "atk": 125,
+        "def": 77,
+        "spa": 133,
+        "spd": 81,
+        "spe": 142,
+        "bst": 630
+      }
+    },
+    {
+      "id": "pyroar-mega",
+      "species_id": 668,
+      "name": "Pyroar Mega",
+      "stone_name": "Pyroar Maleite",
+      "types": [
+        "fire",
+        "normal"
+      ],
+      "ability": "fire-mane",
+      "base_stats": {
+        "hp": 86,
+        "atk": 88,
+        "def": 92,
+        "spa": 129,
+        "spd": 86,
+        "spe": 126,
+        "bst": 607
+      }
+    },
+    {
+      "id": "floette-mega",
+      "species_id": 670,
+      "name": "Floette Mega",
+      "stone_name": "Floetteite",
+      "types": [
+        "fairy"
+      ],
+      "ability": "fairy-aura",
+      "base_stats": {
+        "hp": 74,
+        "atk": 85,
+        "def": 87,
+        "spa": 155,
+        "spd": 148,
+        "spe": 102,
+        "bst": 651
+      }
+    },
+    {
+      "id": "meowstic-female-mega",
+      "species_id": 678,
+      "name": "Meowstic Female Mega",
+      "stone_name": "Meowstic Maleite",
+      "types": [
+        "psychic"
+      ],
+      "ability": "trace",
+      "base_stats": {
+        "hp": 74,
+        "atk": 48,
+        "def": 76,
+        "spa": 143,
+        "spd": 101,
+        "spe": 124,
+        "bst": 566
+      }
+    },
+    {
+      "id": "malamar-mega",
+      "species_id": 687,
+      "name": "Malamar Mega",
+      "stone_name": "Malamarite",
+      "types": [
+        "dark",
+        "psychic"
+      ],
+      "ability": "contrary",
+      "base_stats": {
+        "hp": 86,
+        "atk": 102,
+        "def": 88,
+        "spa": 98,
+        "spd": 120,
+        "spe": 88,
+        "bst": 582
+      }
+    },
+    {
+      "id": "barbaracle-mega",
+      "species_id": 689,
+      "name": "Barbaracle Mega",
+      "stone_name": "Barbaracleite",
+      "types": [
+        "rock",
+        "fighting"
+      ],
+      "ability": "tough-claws",
+      "base_stats": {
+        "hp": 72,
+        "atk": 140,
+        "def": 130,
+        "spa": 64,
+        "spd": 106,
+        "spe": 88,
+        "bst": 600
+      }
+    },
+    {
+      "id": "dragalge-mega",
+      "species_id": 691,
+      "name": "Dragalge Mega",
+      "stone_name": "Dragalgeite",
+      "types": [
+        "poison",
+        "dragon"
+      ],
+      "ability": "regenerator",
+      "base_stats": {
+        "hp": 65,
+        "atk": 85,
+        "def": 105,
+        "spa": 132,
+        "spd": 163,
+        "spe": 44,
+        "bst": 594
+      }
+    },
+    {
+      "id": "hawlucha-mega",
+      "species_id": 701,
+      "name": "Hawlucha Mega",
+      "stone_name": "Hawluchaite",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "ability": "no-guard",
+      "base_stats": {
+        "hp": 78,
+        "atk": 137,
+        "def": 100,
+        "spa": 74,
+        "spd": 93,
+        "spe": 118,
+        "bst": 600
+      }
+    },
+    {
+      "id": "zygarde-mega",
+      "species_id": 718,
+      "name": "Zygarde Mega",
+      "stone_name": "Zygarde 50ite",
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "ability": "aura-break",
+      "base_stats": {
+        "hp": 216,
+        "atk": 70,
+        "def": 91,
+        "spa": 216,
+        "spd": 85,
+        "spe": 100,
+        "bst": 778
+      }
+    },
+    {
+      "id": "diancie-mega",
+      "species_id": 719,
+      "name": "Diancie Mega",
+      "stone_name": "Diancieite",
+      "types": [
+        "rock",
+        "fairy"
+      ],
+      "ability": "magic-bounce",
+      "base_stats": {
+        "hp": 50,
+        "atk": 160,
+        "def": 110,
+        "spa": 160,
+        "spd": 110,
+        "spe": 110,
+        "bst": 700
+      }
+    },
+    {
+      "id": "crabominable-mega",
+      "species_id": 740,
+      "name": "Crabominable Mega",
+      "stone_name": "Crabominableite",
+      "types": [
+        "fighting",
+        "ice"
+      ],
+      "ability": "iron-fist",
+      "base_stats": {
+        "hp": 97,
+        "atk": 157,
+        "def": 122,
+        "spa": 62,
+        "spd": 107,
+        "spe": 33,
+        "bst": 578
+      }
+    },
+    {
+      "id": "golisopod-mega",
+      "species_id": 768,
+      "name": "Golisopod Mega",
+      "stone_name": "Golisopodite",
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "ability": "tough-claws",
+      "base_stats": {
+        "hp": 75,
+        "atk": 150,
+        "def": 175,
+        "spa": 70,
+        "spd": 120,
+        "spe": 40,
+        "bst": 630
+      }
+    },
+    {
+      "id": "drampa-mega",
+      "species_id": 780,
+      "name": "Drampa Mega",
+      "stone_name": "Drampaite",
+      "types": [
+        "normal",
+        "dragon"
+      ],
+      "ability": "berserk",
+      "base_stats": {
+        "hp": 78,
+        "atk": 85,
+        "def": 110,
+        "spa": 160,
+        "spd": 116,
+        "spe": 36,
+        "bst": 585
+      }
+    },
+    {
+      "id": "magearna-mega",
+      "species_id": 801,
+      "name": "Magearna Mega",
+      "stone_name": "Magearnaite",
+      "types": [
+        "steel",
+        "fairy"
+      ],
+      "ability": "soul-heart",
+      "base_stats": {
+        "hp": 80,
+        "atk": 125,
+        "def": 115,
+        "spa": 170,
+        "spd": 115,
+        "spe": 95,
+        "bst": 700
+      }
+    },
+    {
+      "id": "zeraora-mega",
+      "species_id": 807,
+      "name": "Zeraora Mega",
+      "stone_name": "Zeraoraite",
+      "types": [
+        "electric"
+      ],
+      "ability": "volt-absorb",
+      "base_stats": {
+        "hp": 88,
+        "atk": 157,
+        "def": 75,
+        "spa": 147,
+        "spd": 80,
+        "spe": 153,
+        "bst": 700
+      }
+    },
+    {
+      "id": "falinks-mega",
+      "species_id": 870,
+      "name": "Falinks Mega",
+      "stone_name": "Falinksite",
+      "types": [
+        "fighting"
+      ],
+      "ability": "defiant",
+      "base_stats": {
+        "hp": 65,
+        "atk": 135,
+        "def": 135,
+        "spa": 70,
+        "spd": 65,
+        "spe": 100,
+        "bst": 570
+      }
+    },
+    {
+      "id": "scovillain-mega",
+      "species_id": 952,
+      "name": "Scovillain Mega",
+      "stone_name": "Scovillainite",
+      "types": [
+        "grass",
+        "fire"
+      ],
+      "ability": "spicy-spray",
+      "base_stats": {
+        "hp": 65,
+        "atk": 138,
+        "def": 85,
+        "spa": 138,
+        "spd": 85,
+        "spe": 75,
+        "bst": 586
+      }
+    },
+    {
+      "id": "glimmora-mega",
+      "species_id": 970,
+      "name": "Glimmora Mega",
+      "stone_name": "Glimmoraite",
+      "types": [
+        "rock",
+        "poison"
+      ],
+      "ability": "adaptability",
+      "base_stats": {
+        "hp": 83,
+        "atk": 90,
+        "def": 105,
+        "spa": 150,
+        "spd": 96,
+        "spe": 101,
+        "bst": 625
+      }
+    },
+    {
+      "id": "tatsugiri-curly-mega",
+      "species_id": 978,
+      "name": "Tatsugiri Curly Mega",
+      "stone_name": "Tatsugiri Curlyite",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "ability": "commander",
+      "base_stats": {
+        "hp": 68,
+        "atk": 65,
+        "def": 90,
+        "spa": 135,
+        "spd": 125,
+        "spe": 92,
+        "bst": 575
+      }
+    },
+    {
+      "id": "baxcalibur-mega",
+      "species_id": 998,
+      "name": "Baxcalibur Mega",
+      "stone_name": "Baxcaliburite",
+      "types": [
+        "dragon",
+        "ice"
+      ],
+      "ability": "thermal-exchange",
+      "base_stats": {
+        "hp": 115,
+        "atk": 175,
+        "def": 117,
+        "spa": 105,
+        "spd": 101,
+        "spe": 87,
+        "bst": 700
+      }
+    }
+  ],
+  "z_crystals": [
+    {
+      "id": "normalium-z",
+      "type": "normal",
+      "name": "Normalium Z",
+      "name_vi": "Pha Lê Z Thường",
+      "z_move_name": "Breakneck Blitz",
+      "z_move_name_vi": "Xung Kích Phá Tốc",
+      "bp_cost": 50
+    },
+    {
+      "id": "firium-z",
+      "type": "fire",
+      "name": "Firium Z",
+      "name_vi": "Pha Lê Z Lửa",
+      "z_move_name": "Inferno Overdrive",
+      "z_move_name_vi": "Hỏa Ngục Cực Đại",
+      "bp_cost": 50
+    },
+    {
+      "id": "waterium-z",
+      "type": "water",
+      "name": "Waterium Z",
+      "name_vi": "Pha Lê Z Nước",
+      "z_move_name": "Hydro Vortex",
+      "z_move_name_vi": "Xoáy Nước Khổng Lồ",
+      "bp_cost": 50
+    },
+    {
+      "id": "grassium-z",
+      "type": "grass",
+      "name": "Grassium Z",
+      "name_vi": "Pha Lê Z Cỏ",
+      "z_move_name": "Bloom Doom",
+      "z_move_name_vi": "Hoa Nở Hủy Diệt",
+      "bp_cost": 50
+    },
+    {
+      "id": "electrium-z",
+      "type": "electric",
+      "name": "Electrium Z",
+      "name_vi": "Pha Lê Z Điện",
+      "z_move_name": "Gigavolt Havoc",
+      "z_move_name_vi": "Tỷ Vôn Tàn Phá",
+      "bp_cost": 50
+    },
+    {
+      "id": "icium-z",
+      "type": "ice",
+      "name": "Icium Z",
+      "name_vi": "Pha Lê Z Băng",
+      "z_move_name": "Subzero Slammer",
+      "z_move_name_vi": "Nghiền Nát Âm Độ",
+      "bp_cost": 50
+    },
+    {
+      "id": "fightinium-z",
+      "type": "fighting",
+      "name": "Fightinium Z",
+      "name_vi": "Pha Lê Z Giác Đấu",
+      "z_move_name": "All-Out Pummeling",
+      "z_move_name_vi": "Liên Hoàn Toàn Lực",
+      "bp_cost": 50
+    },
+    {
+      "id": "poisonium-z",
+      "type": "poison",
+      "name": "Poisonium Z",
+      "name_vi": "Pha Lê Z Độc",
+      "z_move_name": "Acid Downpour",
+      "z_move_name_vi": "Mưa Axit Kịch Độc",
+      "bp_cost": 50
+    },
+    {
+      "id": "groundium-z",
+      "type": "ground",
+      "name": "Groundium Z",
+      "name_vi": "Pha Lê Z Đất",
+      "z_move_name": "Tectonic Rage",
+      "z_move_name_vi": "Thịnh Nộ Địa Chấn",
+      "bp_cost": 50
+    },
+    {
+      "id": "flyinium-z",
+      "type": "flying",
+      "name": "Flyinium Z",
+      "name_vi": "Pha Lê Z Bay",
+      "z_move_name": "Supersonic Skystrike",
+      "z_move_name_vi": "Thiên Kích Siêu Thanh",
+      "bp_cost": 50
+    },
+    {
+      "id": "psychium-z",
+      "type": "psychic",
+      "name": "Psychium Z",
+      "name_vi": "Pha Lê Z Tâm Linh",
+      "z_move_name": "Shattered Psyche",
+      "z_move_name_vi": "Niệm Lực Vỡ Vụn",
+      "bp_cost": 50
+    },
+    {
+      "id": "buginium-z",
+      "type": "bug",
+      "name": "Buginium Z",
+      "name_vi": "Pha Lê Z Côn Trùng",
+      "z_move_name": "Savage Spin-Out",
+      "z_move_name_vi": "Kén Tơ Cuồng Nộ",
+      "bp_cost": 50
+    },
+    {
+      "id": "rockium-z",
+      "type": "rock",
+      "name": "Rockium Z",
+      "name_vi": "Pha Lê Z Đá",
+      "z_move_name": "Continental Crush",
+      "z_move_name_vi": "Thiên Thạch Nghiền Nát",
+      "bp_cost": 50
+    },
+    {
+      "id": "ghostium-z",
+      "type": "ghost",
+      "name": "Ghostium Z",
+      "name_vi": "Pha Lê Z Ma",
+      "z_move_name": "Never-Ending Nightmare",
+      "z_move_name_vi": "Ác Mộng Vô Tận",
+      "bp_cost": 50
+    },
+    {
+      "id": "dragonium-z",
+      "type": "dragon",
+      "name": "Dragonium Z",
+      "name_vi": "Pha Lê Z Rồng",
+      "z_move_name": "Devastating Drake",
+      "z_move_name_vi": "Long Vương Hủy Diệt",
+      "bp_cost": 50
+    },
+    {
+      "id": "darkinium-z",
+      "type": "dark",
+      "name": "Darkinium Z",
+      "name_vi": "Pha Lê Z Bóng Tối",
+      "z_move_name": "Black Hole Eclipse",
+      "z_move_name_vi": "Hố Đen Nhật Thực",
+      "bp_cost": 50
+    },
+    {
+      "id": "steelium-z",
+      "type": "steel",
+      "name": "Steelium Z",
+      "name_vi": "Pha Lê Z Thép",
+      "z_move_name": "Corkscrew Crash",
+      "z_move_name_vi": "Mũi Khoan Cương Thiết",
+      "bp_cost": 50
+    },
+    {
+      "id": "fairium-z",
+      "type": "fairy",
+      "name": "Fairium Z",
+      "name_vi": "Pha Lê Z Tiên",
+      "z_move_name": "Twinkle Tackle",
+      "z_move_name_vi": "Tinh Tú Lấp Lánh",
+      "bp_cost": 50
     }
   ],
   "shop_catalog": [
@@ -2159,6 +3828,222 @@
       "description": "Tiến hóa Scyther thành Kleavor."
     },
     {
+      "item_id": "dawn-stone",
+      "name_vi": "Đá Bình Minh (Dawn Stone)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Tiến hóa Kirlia (Nam) thành Gallade và Snorunt (Nữ) thành Froslass."
+    },
+    {
+      "item_id": "oval-stone",
+      "name_vi": "Đá Trứng (Oval Stone)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 4000,
+      "description": "Tiến hóa Happiny thành Chansey."
+    },
+    {
+      "item_id": "prism-scale",
+      "name_vi": "Vảy Lăng Kính (Prism Scale)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Feebas thành Milotic."
+    },
+    {
+      "item_id": "razor-claw",
+      "name_vi": "Vuốt Sắc (Razor Claw)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Sneasel thành Weavile."
+    },
+    {
+      "item_id": "razor-fang",
+      "name_vi": "Nanh Sắc (Razor Fang)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Gligar thành Gliscor."
+    },
+    {
+      "item_id": "reaper-cloth",
+      "name_vi": "Vải Tử Thần (Reaper Cloth)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 35,
+      "description": "Tiến hóa Dusclops thành Dusknoir."
+    },
+    {
+      "item_id": "deep-sea-tooth",
+      "name_vi": "Răng Biển Sâu (Deep Sea Tooth)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Clamperl thành Huntail."
+    },
+    {
+      "item_id": "deep-sea-scale",
+      "name_vi": "Vảy Biển Sâu (Deep Sea Scale)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Clamperl thành Gorebyss."
+    },
+    {
+      "item_id": "whipped-dream",
+      "name_vi": "Kem Ngọt (Whipped Dream)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 25,
+      "description": "Tiến hóa Swirlix thành Slurpuff."
+    },
+    {
+      "item_id": "sachet",
+      "name_vi": "Túi Hương (Sachet)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 25,
+      "description": "Tiến hóa Spritzee thành Aromatisse."
+    },
+    {
+      "item_id": "tart-apple",
+      "name_vi": "Táo Chua (Tart Apple)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Tiến hóa Applin thành Flapple."
+    },
+    {
+      "item_id": "sweet-apple",
+      "name_vi": "Táo Ngọt (Sweet Apple)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Tiến hóa Applin thành Appletun."
+    },
+    {
+      "item_id": "syrupy-apple",
+      "name_vi": "Táo Mật (Syrupy Apple)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Tiến hóa Applin thành Dipplin."
+    },
+    {
+      "item_id": "cracked-pot",
+      "name_vi": "Ấm Trà Nứt (Cracked Pot)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Tiến hóa Sinistea thành Polteageist."
+    },
+    {
+      "item_id": "chipped-pot",
+      "name_vi": "Ấm Trà Mẻ (Chipped Pot)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Tiến hóa Sinistea (Antique) thành Polteageist."
+    },
+    {
+      "item_id": "galarica-cuff",
+      "name_vi": "Vòng Tay Galarica (Galarica Cuff)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Slowpoke thành Slowbro (Galar)."
+    },
+    {
+      "item_id": "galarica-wreath",
+      "name_vi": "Vòng Hoa Galarica (Galarica Wreath)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 30,
+      "description": "Tiến hóa Slowpoke thành Slowking (Galar)."
+    },
+    {
+      "item_id": "scroll-of-darkness",
+      "name_vi": "Cuộn Trục Bóng Tối (Scroll of Darkness)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 80,
+      "description": "Tiến hóa Kubfu thành Urshifu (Single Strike)."
+    },
+    {
+      "item_id": "scroll-of-waters",
+      "name_vi": "Cuộn Trục Thủy Lưu (Scroll of Waters)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 80,
+      "description": "Tiến hóa Kubfu thành Urshifu (Rapid Strike)."
+    },
+    {
+      "item_id": "peat-block",
+      "name_vi": "Khối Than Bùn (Peat Block)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 40,
+      "description": "Tiến hóa Ursaring thành Ursaluna."
+    },
+    {
+      "item_id": "auspicious-armor",
+      "name_vi": "Giáp Cát Tường (Auspicious Armor)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 45,
+      "description": "Tiến hóa Charcadet thành Armarouge."
+    },
+    {
+      "item_id": "malicious-armor",
+      "name_vi": "Giáp Ác Ý (Malicious Armor)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 45,
+      "description": "Tiến hóa Charcadet thành Ceruledge."
+    },
+    {
+      "item_id": "leaders-crest",
+      "name_vi": "Huy Chương Thủ Lĩnh (Leader's Crest)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 45,
+      "description": "Tiến hóa Bisharp thành Kingambit."
+    },
+    {
+      "item_id": "gimmighoul-coin-pouch",
+      "name_vi": "Túi 999 Xu Gimmighoul",
+      "category": "stone",
+      "currency": "bp",
+      "price": 60,
+      "description": "Tiến hóa Gimmighoul thành Gholdengo."
+    },
+    {
+      "item_id": "unremarkable-teacup",
+      "name_vi": "Tách Trà Thường",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Tiến hóa Poltchageist thành Sinistcha."
+    },
+    {
+      "item_id": "masterpiece-teacup",
+      "name_vi": "Tách Trà Tuyệt Tác",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Tiến hóa Poltchageist (Artisan) thành Sinistcha."
+    },
+    {
+      "item_id": "metal-alloy",
+      "name_vi": "Hợp Kim Cương Thiết (Metal Alloy)",
+      "category": "stone",
+      "currency": "bp",
+      "price": 50,
+      "description": "Tiến hóa Duraludon thành Archaludon."
+    },
+    {
       "item_id": "TM09",
       "name_vi": "TM09 — protect",
       "category": "tm",
@@ -2301,6 +4186,470 @@
       "currency": "pokedollars",
       "price": 4500,
       "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Celadon Game Corner & MQ-31)."
+    },
+    {
+      "item_id": "TM61",
+      "name_vi": "TM61 — crunch",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto & Unova (Gym / Shop))."
+    },
+    {
+      "item_id": "TM62",
+      "name_vi": "TM62 — zen-headbutt",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn & Sinnoh (Gym / Shop))."
+    },
+    {
+      "item_id": "TM63",
+      "name_vi": "TM63 — shadow-claw",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Ecruteak Gym (Morty))."
+    },
+    {
+      "item_id": "TM64",
+      "name_vi": "TM64 — bug-buzz",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Azalea / Kalos Santalune)."
+    },
+    {
+      "item_id": "TM65",
+      "name_vi": "TM65 — power-gem",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh Oreburgh / Paldea Area Zero)."
+    },
+    {
+      "item_id": "TM66",
+      "name_vi": "TM66 — iron-tail",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Olivine Gym (Jasmine))."
+    },
+    {
+      "item_id": "TM67",
+      "name_vi": "TM67 — grass-knot",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh Eterna Gym (Gardenia))."
+    },
+    {
+      "item_id": "TM68",
+      "name_vi": "TM68 — hyper-voice",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Goldenrod / Unova Gym)."
+    },
+    {
+      "item_id": "TM69",
+      "name_vi": "TM69 — wild-charge",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Unova Nimbasa Gym (Elesa))."
+    },
+    {
+      "item_id": "TM70",
+      "name_vi": "TM70 — acrobatics",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Unova Mistralton Gym (Skyla))."
+    },
+    {
+      "item_id": "TM71",
+      "name_vi": "TM71 — snarl",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Galar Spikemuth / Alola Dark Trial)."
+    },
+    {
+      "item_id": "TM72",
+      "name_vi": "TM72 — avalanche",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh Snowpoint Gym (Candice))."
+    },
+    {
+      "item_id": "TM73",
+      "name_vi": "TM73 — psycho-cut",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Kalos Anistar Gym (Olympia))."
+    },
+    {
+      "item_id": "TM74",
+      "name_vi": "TM74 — night-slash",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hisui & Paldea Dark Star)."
+    },
+    {
+      "item_id": "TM75",
+      "name_vi": "TM75 — cross-poison",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hisui & Galar Poison Dojo)."
+    },
+    {
+      "item_id": "TM76",
+      "name_vi": "TM76 — leaf-blade",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn Fortree / Galar Turffield)."
+    },
+    {
+      "item_id": "TM77",
+      "name_vi": "TM77 — muddy-water",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn Sootopolis / Alola Brooklet)."
+    },
+    {
+      "item_id": "TM78",
+      "name_vi": "TM78 — rock-blast",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn Rustboro / Galar Circhester)."
+    },
+    {
+      "item_id": "TM79",
+      "name_vi": "TM79 — icicle-spear",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Mahogany / Paldea Glaseado)."
+    },
+    {
+      "item_id": "TM80",
+      "name_vi": "TM80 — gyro-ball",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh Canalave Gym (Byron))."
+    },
+    {
+      "item_id": "TM81",
+      "name_vi": "TM81 — dragon-dance",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 7500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Johto Blackthorn / Hoenn Meteor Falls)."
+    },
+    {
+      "item_id": "TM82",
+      "name_vi": "TM82 — quiver-dance",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 7500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Unova & Alola Meadow Shrine)."
+    },
+    {
+      "item_id": "TM83",
+      "name_vi": "TM83 — shell-smash",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 7500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Unova & Paldea Coastal Crater)."
+    },
+    {
+      "item_id": "TM84",
+      "name_vi": "TM84 — tailwind",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn Sky Pillar & Battle Frontier)."
+    },
+    {
+      "item_id": "TM85",
+      "name_vi": "TM85 — defog",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh Mt. Coronet Trail)."
+    },
+    {
+      "item_id": "TM86",
+      "name_vi": "TM86 — spikes",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Hoenn / Kalos Tactical Dept.)."
+    },
+    {
+      "item_id": "TM87",
+      "name_vi": "TM87 — toxic-spikes",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Sinnoh / Paldea Atticus Camp)."
+    },
+    {
+      "item_id": "TM88",
+      "name_vi": "TM88 — sticky-web",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Alola & Galar Wild Area)."
+    },
+    {
+      "item_id": "TM89",
+      "name_vi": "TM89 — electric-terrain",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Alola Melemele & Paldea Levincia)."
+    },
+    {
+      "item_id": "TM90",
+      "name_vi": "TM90 — grassy-terrain",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Alola Akala & Galar Slumbering Weald)."
+    },
+    {
+      "item_id": "TM91",
+      "name_vi": "TM91 — psychic-terrain",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Alola Ulaula & Paldea Alfornada)."
+    },
+    {
+      "item_id": "TM92",
+      "name_vi": "TM92 — misty-terrain",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Kalos Laverre & Galar Ballonlea)."
+    },
+    {
+      "item_id": "TM93",
+      "name_vi": "TM93 — trailblaze",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Paldea Artazon Gym (Brassius))."
+    },
+    {
+      "item_id": "TM94",
+      "name_vi": "TM94 — chilling-water",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Paldea Cascarrafa Gym (Kofu))."
+    },
+    {
+      "item_id": "TM95",
+      "name_vi": "TM95 — tera-blast",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 8000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Paldea Mesagoza Academy (Tera Orb))."
+    },
+    {
+      "item_id": "TM96",
+      "name_vi": "TM96 — draining-kiss",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 4500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Kalos Laverre Gym (Valerie))."
+    },
+    {
+      "item_id": "TM97",
+      "name_vi": "TM97 — mystical-fire",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 5500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Galar Motostoke / Paldea Mela)."
+    },
+    {
+      "item_id": "TM98",
+      "name_vi": "TM98 — heavy-slam",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Galar Rose Tower / Paldea Titan)."
+    },
+    {
+      "item_id": "TM99",
+      "name_vi": "TM99 — ice-spinner",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 6000,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Paldea Glaseado Gym (Grusha))."
+    },
+    {
+      "item_id": "TM100",
+      "name_vi": "TM100 — parting-shot",
+      "category": "tm",
+      "currency": "pokedollars",
+      "price": 6500,
+      "description": "Đĩa Kỹ Thuật tái sử dụng vô hạn (Alola & Galar Champion Tournament)."
+    },
+    {
+      "item_id": "normalium-z",
+      "name_vi": "Pha Lê Z Thường (Normalium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Xung Kích Phá Tốc (Breakneck Blitz) hệ Thường (1 lần/trận)."
+    },
+    {
+      "item_id": "firium-z",
+      "name_vi": "Pha Lê Z Lửa (Firium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Hỏa Ngục Cực Đại (Inferno Overdrive) hệ Lửa (1 lần/trận)."
+    },
+    {
+      "item_id": "waterium-z",
+      "name_vi": "Pha Lê Z Nước (Waterium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Xoáy Nước Khổng Lồ (Hydro Vortex) hệ Nước (1 lần/trận)."
+    },
+    {
+      "item_id": "grassium-z",
+      "name_vi": "Pha Lê Z Cỏ (Grassium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Hoa Nở Hủy Diệt (Bloom Doom) hệ Cỏ (1 lần/trận)."
+    },
+    {
+      "item_id": "electrium-z",
+      "name_vi": "Pha Lê Z Điện (Electrium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Tỷ Vôn Tàn Phá (Gigavolt Havoc) hệ Điện (1 lần/trận)."
+    },
+    {
+      "item_id": "icium-z",
+      "name_vi": "Pha Lê Z Băng (Icium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Nghiền Nát Âm Độ (Subzero Slammer) hệ Băng (1 lần/trận)."
+    },
+    {
+      "item_id": "fightinium-z",
+      "name_vi": "Pha Lê Z Giác Đấu (Fightinium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Liên Hoàn Toàn Lực (All-Out Pummeling) hệ Giác Đấu (1 lần/trận)."
+    },
+    {
+      "item_id": "poisonium-z",
+      "name_vi": "Pha Lê Z Độc (Poisonium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Mưa Axit Kịch Độc (Acid Downpour) hệ Độc (1 lần/trận)."
+    },
+    {
+      "item_id": "groundium-z",
+      "name_vi": "Pha Lê Z Đất (Groundium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Thịnh Nộ Địa Chấn (Tectonic Rage) hệ Đất (1 lần/trận)."
+    },
+    {
+      "item_id": "flyinium-z",
+      "name_vi": "Pha Lê Z Bay (Flyinium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Thiên Kích Siêu Thanh (Supersonic Skystrike) hệ Bay (1 lần/trận)."
+    },
+    {
+      "item_id": "psychium-z",
+      "name_vi": "Pha Lê Z Tâm Linh (Psychium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Niệm Lực Vỡ Vụn (Shattered Psyche) hệ Tâm Linh (1 lần/trận)."
+    },
+    {
+      "item_id": "buginium-z",
+      "name_vi": "Pha Lê Z Côn Trùng (Buginium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Kén Tơ Cuồng Nộ (Savage Spin-Out) hệ Côn Trùng (1 lần/trận)."
+    },
+    {
+      "item_id": "rockium-z",
+      "name_vi": "Pha Lê Z Đá (Rockium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Thiên Thạch Nghiền Nát (Continental Crush) hệ Đá (1 lần/trận)."
+    },
+    {
+      "item_id": "ghostium-z",
+      "name_vi": "Pha Lê Z Ma (Ghostium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Ác Mộng Vô Tận (Never-Ending Nightmare) hệ Ma (1 lần/trận)."
+    },
+    {
+      "item_id": "dragonium-z",
+      "name_vi": "Pha Lê Z Rồng (Dragonium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Long Vương Hủy Diệt (Devastating Drake) hệ Rồng (1 lần/trận)."
+    },
+    {
+      "item_id": "darkinium-z",
+      "name_vi": "Pha Lê Z Bóng Tối (Darkinium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Hố Đen Nhật Thực (Black Hole Eclipse) hệ Bóng Tối (1 lần/trận)."
+    },
+    {
+      "item_id": "steelium-z",
+      "name_vi": "Pha Lê Z Thép (Steelium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Mũi Khoan Cương Thiết (Corkscrew Crash) hệ Thép (1 lần/trận)."
+    },
+    {
+      "item_id": "fairium-z",
+      "name_vi": "Pha Lê Z Tiên (Fairium Z)",
+      "category": "relic",
+      "currency": "bp",
+      "price": 50,
+      "description": "Kích hoạt Z-Move Tinh Tú Lấp Lánh (Twinkle Tackle) hệ Tiên (1 lần/trận)."
     },
     {
       "item_id": "RLC-NOR-01",

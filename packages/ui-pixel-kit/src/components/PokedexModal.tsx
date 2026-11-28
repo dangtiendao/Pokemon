@@ -694,9 +694,9 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
                 className="rpg-dex-grid rpg-scroll"
                 style={{ flex: 1, minHeight: 0 }}
                 role="listbox"
-                aria-label="Danh sách Pokémon Kanto và Mở rộng"
+                aria-label="Danh sách Pokémon Toàn Cầu 1,025 loài"
               >
-                {filteredSpecies.map((sp) => {
+                {filteredSpecies.slice(0, natVisibleLimit).map((sp) => {
                   const isCaught = caughtSet.has(sp.id);
                   const isSeen = seenSet.has(sp.id);
                   const isSelected = selectedSpecies?.id === sp.id;
@@ -761,6 +761,17 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
                     </button>
                   );
                 })}
+
+                {filteredSpecies.length > natVisibleLimit && (
+                  <button
+                    type="button"
+                    className="rpg-btn rpg-btn-ghost rpg-btn-sm"
+                    style={{ gridColumn: '1 / -1', justifySelf: 'center', marginTop: 4 }}
+                    onClick={() => setNatVisibleLimit((n) => n + 96)}
+                  >
+                    Xem thêm ({filteredSpecies.length - natVisibleLimit} loài nữa)
+                  </button>
+                )}
 
                 {filteredSpecies.length === 0 && (
                   <div className="rpg-empty" style={{ gridColumn: '1 / -1' }}>

@@ -53,6 +53,8 @@ export interface EvolutionEdge {
   heldItemId?: string;
   minFriendship?: number;
   timeWindow?: 'day' | 'night';
+  gender?: 'male' | 'female';
+  statConstraint?: 'atk>def' | 'def>atk' | 'atk=def';
   requiredMove?: string;
   magneticZones?: string[];
   raw: string;
@@ -175,12 +177,47 @@ function parseEdgeCondition(
       raw: condRaw,
     };
   }
+  if (fromName === 'nosepass' && toName === 'probopass') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'thunder-stone', raw: condRaw };
+  }
+  if (fromName === 'charjabug' && toName === 'vikavolt') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'thunder-stone', raw: condRaw };
+  }
+  if (fromName === 'crabrawler' && toName === 'crabominable') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'ice-stone', raw: condRaw };
+  }
+  if (fromName === 'kubfu' && toName === 'urshifu') {
+    return { fromName, toName, toSpeciesId, kind: 'item', itemId: 'scroll-of-darkness', raw: condRaw };
+  }
+  if (fromName === 'bisharp' && toName === 'kingambit') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'leaders-crest', minLevel: 52, raw: condRaw };
+  }
+  if (fromName === 'gimmighoul' && toName === 'gholdengo') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'gimmighoul-coin-pouch', minLevel: 45, raw: condRaw };
+  }
+  if (fromName === 'meltan' && toName === 'melmetal') {
+    return { fromName, toName, toSpeciesId, kind: 'zone_or_stone', itemId: 'metal-alloy', minLevel: 50, raw: condRaw };
+  }
   if (condRaw === 'three-critical-hits') {
     return {
       fromName,
       toName,
       toSpeciesId,
       kind: 'three_crits',
+      raw: condRaw,
+    };
+  }
+  if (condRaw === 'shed') {
+    return null;
+  }
+  if (/^(level-up|agile-style-move|strong-style-move|use-move)$/i.test(condRaw)) {
+    const fallbackLevel = fromName === 'finizen' ? 38 : 32;
+    return {
+      fromName,
+      toName,
+      toSpeciesId,
+      kind: 'level',
+      minLevel: fallbackLevel,
       raw: condRaw,
     };
   }
@@ -209,20 +246,22 @@ function parseEdgeCondition(
     };
   }
 
-  // Evolution Stone / Direct Item (e.g. "Item:fire-stone", "Item:black-augurite")
-  const itemMatch = /^Item:([a-z0-9-]+)$/i.exec(condRaw);
+  // Evolution Stone / Direct Item (e.g. "Item:fire-stone", "Item:dawn-stone, Gender:male")
+  const itemMatch = /Item:([a-z0-9-]+)/i.exec(condRaw);
   if (itemMatch) {
+    const genderMatch = /Gender:(male|female)/i.exec(condRaw);
     return {
       fromName,
       toName,
       toSpeciesId,
       kind: 'item',
       itemId: itemMatch[1]!.toLowerCase(),
+      ...(genderMatch ? { gender: genderMatch[1]!.toLowerCase() as 'male' | 'female' } : {}),
       raw: condRaw,
     };
   }
 
-  // Hold item + Time (e.g. Happiny -> Chansey: "Hold:oval-stone, Time:day")
+  // Hold item + optional Time (e.g. Happiny -> Chansey: "Hold:oval-stone, Time:day", Sneasel -> Weavile: "Hold:razor-claw, Time:night")
   const holdDayMatch = /Hold:([a-z0-9-]+)(?:,\s*Time:(day|night))?/i.exec(condRaw);
   if (holdDayMatch) {
     return {
@@ -231,7 +270,7 @@ function parseEdgeCondition(
       toSpeciesId,
       kind: 'hold_day',
       heldItemId: holdDayMatch[1]!.toLowerCase(),
-      timeWindow: (holdDayMatch[2]?.toLowerCase() as 'day' | 'night' | undefined) ?? 'day',
+      timeWindow: (holdDayMatch[2]?.toLowerCase() as 'day' | 'night' | undefined),
       raw: condRaw,
     };
   }
@@ -250,28 +289,40 @@ function parseEdgeCondition(
   }
 
   // Friendship + optional Time (e.g. "Friendship>=160, Time:day" / "Friendship>=220")
-  const friendMatch = /Friendship>=(\d+)(?:,\s*Time:(day|night))?/i.exec(condRaw);
+  const friendMatch = /(?:Friendship|Affection)>=(\d+)(?:,\s*Time:(day|night))?/i.exec(condRaw);
   if (friendMatch) {
+    const isAffection = /Affection>=/i.test(condRaw);
     return {
       fromName,
       toName,
       toSpeciesId,
       kind: 'friendship',
-      minFriendship: Number(friendMatch[1]),
+      minFriendship: isAffection ? 160 : Number(friendMatch[1]),
       timeWindow: friendMatch[2]?.toLowerCase() as 'day' | 'night' | undefined,
       raw: condRaw,
     };
   }
 
-  // Level-up (e.g. "Lv.16")
-  const levelMatch = /^Lv\.(\d+)$/i.exec(condRaw);
+  // Level-up with optional qualifiers ("Lv.16", "Lv.20, Gender:female", "Lv.30, Special:upside-down", "Lv.50, Weather:rain", etc.)
+  const levelMatch = /Lv\.(\d+)/i.exec(condRaw);
   if (levelMatch) {
+    const genderMatch = /Gender:(male|female)/i.exec(condRaw);
+    const timeMatch = /Time:(day|night|dusk)/i.exec(condRaw);
+    const moveInsideMatch = /Move:([a-z0-9-]+)/i.exec(condRaw);
+    const statsMatch = /Stats:(ATK>DEF|DEF>ATK|ATK=DEF)/i.exec(condRaw);
+    const mappedTime = timeMatch
+      ? ((timeMatch[1]!.toLowerCase() === 'dusk' ? 'night' : timeMatch[1]!.toLowerCase()) as 'day' | 'night')
+      : undefined;
     return {
       fromName,
       toName,
       toSpeciesId,
       kind: 'level',
       minLevel: Number(levelMatch[1]),
+      ...(genderMatch ? { gender: genderMatch[1]!.toLowerCase() as 'male' | 'female' } : {}),
+      ...(mappedTime ? { timeWindow: mappedTime } : {}),
+      ...(moveInsideMatch ? { requiredMove: moveInsideMatch[1]!.toLowerCase() } : {}),
+      ...(statsMatch ? { statConstraint: statsMatch[1]!.toLowerCase() as 'atk>def' | 'def>atk' | 'atk=def' } : {}),
       raw: condRaw,
     };
   }
@@ -341,6 +392,10 @@ export function checkEvolution(
     switch (edge.kind) {
       case 'item': {
         if (trigger === 'item' && itemId === edge.itemId) {
+          const effGender = context.gender ?? pokemon.gender;
+          if (edge.gender && effGender && effGender !== edge.gender) {
+            break;
+          }
           return {
             canEvolve: true,
             targetSpeciesId: edge.toSpeciesId,
@@ -367,7 +422,8 @@ export function checkEvolution(
           if (
             (edge.toName === 'leafeon' && MOSSY_ZONES.has(z)) ||
             (edge.toName === 'glaceon' && ICY_ZONES.has(z)) ||
-            (edge.toName === 'magnezone' && MAGNETIC_ZONES.has(z))
+            ((edge.toName === 'magnezone' || edge.toName === 'probopass' || edge.toName === 'vikavolt') && MAGNETIC_ZONES.has(z)) ||
+            (edge.toName === 'crabominable' && ICY_ZONES.has(z))
           ) {
             return {
               canEvolve: true,
@@ -489,6 +545,15 @@ export function checkEvolution(
       }
 
       case 'hold_day': {
+        if (trigger === 'item' && itemId === edge.heldItemId) {
+          return {
+            canEvolve: true,
+            targetSpeciesId: edge.toSpeciesId,
+            targetSpeciesName: edge.toName,
+            method: `item:${edge.heldItemId}`,
+            consumeHeldItem: false,
+          };
+        }
         if (trigger === 'level_up' && heldItem === edge.heldItemId) {
           const timeOk =
             !edge.timeWindow ||
@@ -587,6 +652,23 @@ export function checkEvolution(
           // Guard Kanto Meowth -> Persian over Galarian Perrserker unless specified
           if (edge.fromName === 'meowth' && edge.toName === 'perrserker' && context.regionalForm !== 'galar') {
             continue;
+          }
+          const effGender = context.gender ?? pokemon.gender;
+          if (edge.gender && effGender && effGender !== 'genderless' && effGender !== edge.gender) {
+            continue;
+          }
+          if (edge.requiredMove && !knownMoves.has(edge.requiredMove)) {
+            continue;
+          }
+          if (edge.timeWindow && context.clock) {
+            const timeOk = edge.timeWindow === 'day' ? isEspeonWindow(context.clock) : isUmbreonWindow(context.clock);
+            if (!timeOk) continue;
+          }
+          if (edge.statConstraint) {
+            const { atk, def } = pokemon.stats;
+            if (edge.statConstraint === 'atk>def' && !(atk > def)) continue;
+            if (edge.statConstraint === 'def>atk' && !(def > atk)) continue;
+            if (edge.statConstraint === 'atk=def' && atk !== def) continue;
           }
           return {
             canEvolve: true,

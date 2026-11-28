@@ -248,6 +248,7 @@ export class PixelAssetManager {
   > = new Map();
   public shinyPalettes: ShinyPaletteTable = {};
   public pokemonAnchors: Map<number, PokemonAnchorPoints> = new Map();
+  public formAnchors: Map<string, PokemonAnchorPoints> = new Map();
   /** Base path for real official Pokemon Normal/Shiny PNG sprites (`{base}/{normal|shiny}/{0001..1025}.png`). */
   public pokemonSpritesBasePath = '/assets/pokemon';
   /** Optional callback fired whenever an on-demand official Pokemon sprite finishes loading. */
@@ -302,6 +303,7 @@ export class PixelAssetManager {
     this.pokemonSpeciesFrames.clear();
     this.shinyPalettes = {};
     this.pokemonAnchors.clear();
+    this.formAnchors.clear();
     this.shinyCache.clear();
     this.hdPokemonCache.clear();
     this.hdPokemonPending.clear();
@@ -430,12 +432,20 @@ export class PixelAssetManager {
         }
         this.loadedCount++;
       }),
-      this.fetchJson<RawAnchorsWrapper | Record<string, RawAnchorEntry>>(`${this.packUrl}/${anchorsFile}`).then(
+      this.fetchJson<{
+        spriteSize?: number;
+        anchors?: Record<string, RawAnchorEntry>;
+        formAnchors?: Record<string, RawAnchorEntry>;
+      } | Record<string, RawAnchorEntry>>(`${this.packUrl}/${anchorsFile}`).then(
         (raw) => {
           if (raw) {
             if ('anchors' in raw && raw.anchors && typeof raw.anchors === 'object') {
               const srcSize = Number(raw.spriteSize) || 32;
-              this.ingestAnchors(raw.anchors as Record<string, RawAnchorEntry>, srcSize);
+              this.ingestAnchors(
+                raw.anchors as Record<string, RawAnchorEntry>,
+                srcSize,
+                raw.formAnchors as Record<string, RawAnchorEntry> | undefined,
+              );
             } else {
               this.ingestAnchors(raw as Record<string, RawAnchorEntry>, 64);
             }
@@ -459,23 +469,36 @@ export class PixelAssetManager {
     this._isLoaded = true;
   }
 
-  private ingestAnchors(raw: Record<string, RawAnchorEntry>, sourceSpriteSize = 64): void {
+  private ingestAnchors(
+    raw: Record<string, RawAnchorEntry>,
+    sourceSpriteSize = 64,
+    rawForms?: Record<string, RawAnchorEntry>,
+  ): void {
     this.pokemonAnchors.clear();
+    this.formAnchors.clear();
     const scaleTo64 = sourceSpriteSize > 0 ? 64 / sourceSpriteSize : 1;
     const scalePt = (pt: { x: number; y: number }) => ({
       x: Math.round(pt.x * scaleTo64),
       y: Math.round(pt.y * scaleTo64),
     });
+    const toAnchorPts = (entry: RawAnchorEntry): PokemonAnchorPoints => ({
+      head: scalePt(parseCoord(entry.head, DEFAULT_ANCHORS.head)),
+      neck: scalePt(parseCoord(entry.neck, DEFAULT_ANCHORS.neck)),
+      aura: scalePt(parseCoord(entry.aura, DEFAULT_ANCHORS.aura)),
+      battleSize: entry.battleSize ?? entry.battle_size ?? 64,
+      overworldSize: entry.overworldSize ?? entry.overworld_size ?? 32,
+    });
     for (const [key, entry] of Object.entries(raw)) {
       const id = Number(key);
       if (!Number.isFinite(id) || !entry) continue;
-      this.pokemonAnchors.set(id, {
-        head: scalePt(parseCoord(entry.head, DEFAULT_ANCHORS.head)),
-        neck: scalePt(parseCoord(entry.neck, DEFAULT_ANCHORS.neck)),
-        aura: scalePt(parseCoord(entry.aura, DEFAULT_ANCHORS.aura)),
-        battleSize: entry.battleSize ?? entry.battle_size ?? 64,
-        overworldSize: entry.overworldSize ?? entry.overworld_size ?? 32,
-      });
+      this.pokemonAnchors.set(id, toAnchorPts(entry));
+    }
+    if (rawForms && typeof rawForms === 'object') {
+      for (const [formId, entry] of Object.entries(rawForms)) {
+        if (formId && entry) {
+          this.formAnchors.set(formId, toAnchorPts(entry));
+        }
+      }
     }
   }
 
@@ -508,8 +531,12 @@ export class PixelAssetManager {
     });
   }
 
-  /** Retrieve anchor points for attaching COS-* cosmetics to any Pokemon species. */
-  public getPokemonAnchors(speciesId: number): PokemonAnchorPoints {
+  /** Retrieve anchor points for attaching COS-* cosmetics to any Pokemon species or alternate form. */
+  public getPokemonAnchors(speciesId: number, formId?: string | null): PokemonAnchorPoints {
+    if (formId) {
+      const formPts = this.formAnchors.get(formId);
+      if (formPts) return formPts;
+    }
     return this.pokemonAnchors.get(speciesId) ?? DEFAULT_ANCHORS;
   }
 
@@ -574,13 +601,39 @@ export class PixelAssetManager {
 
   /**
    * Lazily load and cache official Normal/Shiny Pokemon PNG sprites
-   * (`/assets/pokemon/{normal|shiny|back-normal|back-shiny}/{0001..1025}.png`).
+   * (`/assets/pokemon/{normal|shiny|back-normal|back-shiny}/{0001..1025}.png`)
+   * or Alternate Form PNG sprites (`/assets/pokemon/forms/{normal|shiny}/{formId}.png`).
    */
   public getHdPokemonImage(
     speciesId: number,
     isShiny = false,
-    side: 'front' | 'back' = 'front'
+    side: 'front' | 'back' = 'front',
+    formId?: string | null
   ): HTMLImageElement | null {
+    if (formId && side === 'front') {
+      const formFolder = isShiny ? 'shiny' : 'normal';
+      const formKey = `form_${formId}_${formFolder}`;
+      const cachedForm = this.hdPokemonCache.get(formKey);
+      if (cachedForm && cachedForm.complete && cachedForm.naturalWidth > 0) {
+        return cachedForm;
+      }
+      if (typeof Image !== 'undefined' && !this.hdPokemonPending.has(formKey) && !this.hdPokemonFailed.has(formKey)) {
+        this.hdPokemonPending.add(formKey);
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          this.hdPokemonPending.delete(formKey);
+          this.hdPokemonCache.set(formKey, img);
+          this.onSpriteLoaded?.();
+        };
+        img.onerror = () => {
+          this.hdPokemonPending.delete(formKey);
+          this.hdPokemonFailed.add(formKey);
+        };
+        img.src = `${this.pokemonSpritesBasePath}/forms/${formFolder}/${formId}.png`;
+        // Fall through to base species sprite while alternate form loads asynchronously
+      }
+    }
     if (!Number.isFinite(speciesId) || speciesId < 1 || speciesId > 1025) return null;
     if (side === 'back' && speciesId > 649) return null;
     const folder =
@@ -619,13 +672,14 @@ export class PixelAssetManager {
 
   /**
    * Look up a Pokemon sprite rect. Supports authentic official Back-Sprites (`side === 'back'`)
-   * for Gen 1-5 (649 species) and official Normal/Shiny sprites for all 1,025 species!
+   * for Gen 1-5 (649 species), Alternate Forms (`formId`), and official Normal/Shiny sprites for all 1,025 species!
    */
   public getPokemonSpriteRect(
     speciesId: number,
     isShiny = false,
     frameIndex = 0,
-    side: 'front' | 'back' = 'front'
+    side: 'front' | 'back' = 'front',
+    formId?: string | null
   ): (SpriteRect & { isTrueBack?: boolean }) | null {
     if (side === 'back') {
       const backImg = this.getHdPokemonImage(speciesId, isShiny, 'back');
@@ -641,7 +695,7 @@ export class PixelAssetManager {
       }
     }
 
-    const hdImg = this.getHdPokemonImage(speciesId, isShiny, 'front');
+    const hdImg = this.getHdPokemonImage(speciesId, isShiny, 'front', formId);
     if (hdImg) {
       return {
         image: hdImg,

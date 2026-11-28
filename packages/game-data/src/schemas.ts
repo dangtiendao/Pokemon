@@ -22,6 +22,20 @@ export const PokemonTypeSchema = z.enum([
   'fairy',
 ]);
 
+export const RegionIdSchema = z.enum([
+  'kanto',
+  'sevii',
+  'johto',
+  'hoenn',
+  'sinnoh',
+  'unova',
+  'kalos',
+  'alola',
+  'galar',
+  'hisui',
+  'paldea',
+]);
+
 export const RarityTierSchema = z.enum([
   'common',
   'uncommon',
@@ -101,6 +115,8 @@ export const PokemonSpeciesSchema = z.object({
   name: z.string().min(1),
   display_name: z.string().min(1),
   is_kanto: z.boolean(),
+  generation: z.number().int().min(1).max(9).optional(),
+  region_id: RegionIdSchema.optional(),
   rarity: RarityTierSchema,
   types: z.array(PokemonTypeSchema).min(1).max(2),
   base_stats: BaseStatsSchema,
@@ -123,6 +139,28 @@ export const PokemonSpeciesSchema = z.object({
   sprite_shiny: z.string().optional(),
   evolution_chain: z.array(z.string().min(1)).min(1),
   level_up_moves: z.array(LevelUpMoveSchema).min(1),
+});
+
+export const PokemonFormDefSchema = z.object({
+  id: z.string().min(1),
+  species_id: z.number().int().min(1).max(1025),
+  pokeapi_id: z.number().int().positive(),
+  display_name: z.string().min(1),
+  form_kind: z.enum([
+    'mega',
+    'gmax',
+    'regional_alola',
+    'regional_galar',
+    'regional_hisui',
+    'regional_paldea',
+    'battle_or_variant',
+  ]),
+  types: z.array(PokemonTypeSchema).min(1).max(2),
+  base_stats: BaseStatsSchema,
+  abilities: z.array(AbilitySlotSchema).min(1),
+  level_up_moves: z.array(LevelUpMoveSchema),
+  sprite_normal: z.string().min(1),
+  sprite_shiny: z.string().min(1),
 });
 
 export const NationalPokemonEntrySchema = z.object({
@@ -193,6 +231,14 @@ export const MoveDefSchema = z.object({
   ailment_chance: z.number().int().min(0).max(100),
   effect_chance: z.number().int().min(0).max(100).nullable(),
   effect_en: z.string(),
+  stat_changes: z.array(z.object({ stat: z.string().min(1), change: z.number().int() })).optional(),
+  drain: z.number().int().optional(),
+  healing: z.number().int().optional(),
+  flinch_chance: z.number().int().min(0).max(100).optional(),
+  min_hits: z.number().int().nullable().optional(),
+  max_hits: z.number().int().nullable().optional(),
+  crit_rate: z.number().int().optional(),
+  stat_chance: z.number().int().min(0).max(100).optional(),
 });
 
 export const AbilityDefSchema = z.object({
@@ -232,17 +278,17 @@ export const TypeChartDataSchema = z.object({
 });
 
 export const TMDefSchema = z.object({
-  code: z.string().regex(/^TM(0[1-9]|[1-5][0-9]|60)$/),
+  code: z.string().regex(/^TM\d{2,3}$/),
   move_name: z.string().min(1),
   type: PokemonTypeSchema,
-  source_group: z.enum(['gym', 'celadon', 'quest', 'bfs_chest', 'raid_endgame']),
+  source_group: z.enum(['gym', 'celadon', 'quest', 'bfs_chest', 'raid_endgame', 'regional']),
   source_label: z.string().min(1),
   price: z.number().int().positive().optional(),
 });
 
 export const TutorScrollDefSchema = z.object({
-  id: z.number().int().min(1).max(35),
-  code: z.string().regex(/^TUTOR-(0[1-9]|[1-2][0-9]|3[0-5])$/),
+  id: z.number().int().min(1),
+  code: z.string().regex(/^TUTOR-\d{2,3}$/),
   move_name: z.string().min(1),
   type: PokemonTypeSchema,
   source_label: z.string().min(1),
@@ -259,8 +305,8 @@ export const BFSDefSchema = z.object({
 });
 
 export const TmsTutorsBfsBundleSchema = z.object({
-  tms: z.array(TMDefSchema).length(60),
-  tutors: z.array(TutorScrollDefSchema).length(35),
+  tms: z.array(TMDefSchema).min(60),
+  tutors: z.array(TutorScrollDefSchema).min(35),
   bfs: z.array(BFSDefSchema).length(8),
 });
 
@@ -352,6 +398,16 @@ export const ShopItemDefSchema = z.object({
   revive: z.boolean().optional(),
 });
 
+export const ZCrystalDefSchema = z.object({
+  id: z.string().min(1),
+  type: PokemonTypeSchema,
+  name: z.string().min(1),
+  name_vi: z.string().min(1),
+  z_move_name: z.string().min(1),
+  z_move_name_vi: z.string().min(1),
+  bp_cost: z.number().int().positive(),
+});
+
 export const OutfitsRelicsBundleSchema = z.object({
   outfit_sets: z.array(OutfitSetDefSchema).length(18),
   special_outfits: z.array(SpecialOutfitDefSchema).length(6),
@@ -359,7 +415,8 @@ export const OutfitsRelicsBundleSchema = z.object({
   held_items: z.array(HeldItemDefSchema).length(19),
   cosmetics: z.array(CosmeticDefSchema).length(18),
   pokeballs: z.array(PokeBallDefSchema).length(16),
-  mega_evolutions: z.array(MegaEvolutionDefSchema).length(15),
+  mega_evolutions: z.array(MegaEvolutionDefSchema).min(15),
+  z_crystals: z.array(ZCrystalDefSchema).optional(),
   shop_catalog: z.array(ShopItemDefSchema).min(100),
 });
 
@@ -396,12 +453,17 @@ export const QuestRewardsSchema = z.object({
   special_outfit: z.string().min(1).optional(),
   relic_unlock: z.string().min(1).optional(),
   key_item: z.string().min(1).optional(),
+  region_unlock: RegionIdSchema.optional(),
+  z_crystal: z.string().min(1).optional(),
+  z_ring: z.boolean().optional(),
+  dynamax_band: z.boolean().optional(),
+  tera_orb: z.boolean().optional(),
 });
 
 export const QuestDefSchema = z.object({
-  id: z.string().regex(/^(MQ|SQ|RQ|WE)-\d{2}$/),
+  id: z.string().regex(/^([A-Z]{1,3}-)?(MQ|SQ|RQ|WE)-[A-Z]?\d{2,3}$/),
   category: QuestCategorySchema,
-  chapter: z.number().int().min(0).max(10),
+  chapter: z.number().int().min(0).max(100),
   title: z.string().min(1),
   zone_id: z.string().min(1),
   npc_giver: z.string().min(1),
@@ -413,7 +475,7 @@ export const QuestDefSchema = z.object({
 });
 
 export const RaidBossDefSchema = z.object({
-  event_id: z.string().regex(/^WE-0[1-4]$/),
+  event_id: z.string().regex(/^([A-Z]{1,3}-)?WE-\d{2,3}$/),
   name_vi: z.string().min(1),
   species_id: z.number().int().positive(),
   level: z.number().int().min(1).max(100),
@@ -429,8 +491,8 @@ export const RaidBossDefSchema = z.object({
 });
 
 export const QuestsBundleSchema = z.object({
-  quests: z.array(QuestDefSchema).length(82),
-  raid_bosses: z.array(RaidBossDefSchema).length(4),
+  quests: z.array(QuestDefSchema).min(82),
+  raid_bosses: z.array(RaidBossDefSchema).min(4),
 });
 
 export const TrainerPokemonSpecSchema = z.object({
@@ -462,6 +524,13 @@ export const NpcTrainerDefSchema = z.object({
     'NURSE',
     'MART',
     'TUTOR',
+    'TRIAL_CAPTAIN',
+    'KAHUNA',
+    'TITAN',
+    'TEAM_STAR',
+    'FACTION_BOSS',
+    'NPC_QUEST',
+    'BOSS',
   ]),
   badge: z.string().min(1).optional(),
   reward_pokedollars: z.number().int().min(0),
@@ -469,7 +538,7 @@ export const NpcTrainerDefSchema = z.object({
   dialogue_intro: z.string().min(1),
   dialogue_win: z.string().min(1),
   team: z.array(TrainerPokemonSpecSchema).max(6),
-  starter_variant: z.enum(['bulbasaur', 'charmander', 'squirtle']).optional(),
+  starter_variant: z.string().min(1).optional(),
   outfit_type: PokemonTypeSchema.optional(),
 });
 
@@ -505,11 +574,29 @@ export const MapZoneDefSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   name_vi: z.string().min(1),
-  region: z.enum(['kanto', 'sevii']),
-  chapter: z.number().int().min(0).max(10),
+  region: RegionIdSchema,
+  chapter: z.number().int().min(0).max(100),
   tier_min_level: z.number().int().min(1).max(100),
   tier_max_level: z.number().int().min(1).max(100),
-  biome: z.enum(['town', 'route', 'forest', 'cave', 'water', 'indoor', 'volcano', 'ice', 'island', 'league']),
+  biome: z.enum([
+    'town',
+    'route',
+    'forest',
+    'cave',
+    'water',
+    'indoor',
+    'volcano',
+    'ice',
+    'island',
+    'league',
+    'desert',
+    'swamp',
+    'ruins',
+    'city_metro',
+    'canyon',
+    'ultra_space',
+    'area_zero',
+  ]),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
   spawn_x: z.number().int().min(0),

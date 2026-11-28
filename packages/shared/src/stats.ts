@@ -388,6 +388,10 @@ export interface CreatePokemonOptions {
   caughtAt?: string;
   otName?: string;
   friendship?: number;
+  teraType?: PokemonType;
+  gender?: 'male' | 'female' | 'genderless';
+  formId?: string | null;
+  gmaxFactor?: boolean;
 }
 
 /**
@@ -575,6 +579,7 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
   return {
     uid,
     species_id: species.id,
+    ...(opts.formId ? { form_id: opts.formId } : {}),
     ...(opts.nickname ? { nickname: opts.nickname } : {}),
     level,
     exp,
@@ -589,6 +594,9 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
     is_hidden_ability: isHiddenAbility,
     is_shiny: isShiny,
     is_alpha: isAlpha,
+    tera_type: opts.teraType ?? species.types[0] ?? 'normal',
+    ...(opts.gmaxFactor !== undefined ? { gmax_factor: opts.gmaxFactor } : {}),
+    ...(opts.gender ? { gender: opts.gender } : {}),
     friendship: clamp(opts.friendship ?? species.base_happiness, 0, 255),
     status: 'none',
     moves,

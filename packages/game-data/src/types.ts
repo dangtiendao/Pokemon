@@ -39,6 +39,33 @@ export const POKEMON_TYPES_18: readonly PokemonType[] = [
   'fairy',
 ] as const;
 
+export type RegionId =
+  | 'kanto'
+  | 'sevii'
+  | 'johto'
+  | 'hoenn'
+  | 'sinnoh'
+  | 'unova'
+  | 'kalos'
+  | 'alola'
+  | 'galar'
+  | 'hisui'
+  | 'paldea';
+
+export const REGION_IDS_ALL: readonly RegionId[] = [
+  'kanto',
+  'sevii',
+  'johto',
+  'hoenn',
+  'sinnoh',
+  'unova',
+  'kalos',
+  'alola',
+  'galar',
+  'hisui',
+  'paldea',
+] as const;
+
 export type RarityTier =
   | 'common'
   | 'uncommon'
@@ -96,6 +123,8 @@ export interface PokemonSpecies {
   name: string;
   display_name: string;
   is_kanto: boolean;
+  generation?: number;
+  region_id?: RegionId;
   rarity: RarityTier;
   types: PokemonType[];
   base_stats: BaseStats;
@@ -118,6 +147,29 @@ export interface PokemonSpecies {
   sprite_shiny?: string;
   evolution_chain: string[];
   level_up_moves: LevelUpMove[];
+}
+
+export type PokemonFormKind =
+  | 'mega'
+  | 'gmax'
+  | 'regional_alola'
+  | 'regional_galar'
+  | 'regional_hisui'
+  | 'regional_paldea'
+  | 'battle_or_variant';
+
+export interface PokemonFormDef {
+  id: string;
+  species_id: number;
+  pokeapi_id: number;
+  display_name: string;
+  form_kind: PokemonFormKind;
+  types: PokemonType[];
+  base_stats: BaseStats;
+  abilities: AbilitySlot[];
+  level_up_moves: LevelUpMove[];
+  sprite_normal: string;
+  sprite_shiny: string;
 }
 
 export interface NationalPokemonAbilityVi {
@@ -172,6 +224,11 @@ export interface NationalPokemonEntry {
   sprite_shiny: string;
 }
 
+export interface MoveStatChange {
+  stat: string;
+  change: number;
+}
+
 export interface MoveDef {
   id: number;
   name: string;
@@ -188,6 +245,24 @@ export interface MoveDef {
   ailment_chance: number;
   effect_chance: number | null;
   effect_en: string;
+  stat_changes?: MoveStatChange[];
+  drain?: number;
+  healing?: number;
+  flinch_chance?: number;
+  min_hits?: number | null;
+  max_hits?: number | null;
+  crit_rate?: number;
+  stat_chance?: number;
+}
+
+export interface ZCrystalDef {
+  id: string;
+  type: PokemonType;
+  name: string;
+  name_vi: string;
+  z_move_name: string;
+  z_move_name_vi: string;
+  bp_cost: number;
 }
 
 export interface AbilityDef {
@@ -217,10 +292,10 @@ export interface TypeChartData {
 }
 
 export interface TMDef {
-  code: string; // TM01..TM60
+  code: string; // TM01..TM120
   move_name: string;
   type: PokemonType;
-  source_group: 'gym' | 'celadon' | 'quest' | 'bfs_chest' | 'raid_endgame';
+  source_group: 'gym' | 'celadon' | 'quest' | 'bfs_chest' | 'raid_endgame' | 'regional';
   source_label: string;
   price?: number;
 }
@@ -342,6 +417,11 @@ export interface QuestRewards {
   special_outfit?: string;
   relic_unlock?: string;
   key_item?: string;
+  region_unlock?: RegionId;
+  z_crystal?: string;
+  z_ring?: boolean;
+  dynamax_band?: boolean;
+  tera_orb?: boolean;
 }
 
 export interface QuestDef {
@@ -376,14 +456,31 @@ export interface NpcTrainerDef {
   x: number;
   y: number;
   facing: 'up' | 'down' | 'left' | 'right';
-  role: 'GYM_LEADER' | 'RIVAL' | 'ROCKET' | 'ELITE_FOUR' | 'CHAMPION' | 'NPC' | 'LEGENDARY' | 'NURSE' | 'MART' | 'TUTOR';
+  role:
+    | 'GYM_LEADER'
+    | 'RIVAL'
+    | 'ROCKET'
+    | 'ELITE_FOUR'
+    | 'CHAMPION'
+    | 'NPC'
+    | 'LEGENDARY'
+    | 'NURSE'
+    | 'MART'
+    | 'TUTOR'
+    | 'TRIAL_CAPTAIN'
+    | 'KAHUNA'
+    | 'TITAN'
+    | 'TEAM_STAR'
+    | 'FACTION_BOSS'
+    | 'NPC_QUEST'
+    | 'BOSS';
   badge?: string;
   reward_pokedollars: number;
   reward_tm?: string;
   dialogue_intro: string;
   dialogue_win: string;
   team: TrainerPokemonSpec[];
-  starter_variant?: 'bulbasaur' | 'charmander' | 'squirtle';
+  starter_variant?: string;
   outfit_type?: PokemonType;
 }
 
@@ -419,11 +516,28 @@ export interface MapZoneDef {
   id: string;
   name: string;
   name_vi: string;
-  region: 'kanto' | 'sevii';
+  region: RegionId;
   chapter: number;
   tier_min_level: number;
   tier_max_level: number;
-  biome: 'town' | 'route' | 'forest' | 'cave' | 'water' | 'indoor' | 'volcano' | 'ice' | 'island' | 'league';
+  biome:
+    | 'town'
+    | 'route'
+    | 'forest'
+    | 'cave'
+    | 'water'
+    | 'indoor'
+    | 'volcano'
+    | 'ice'
+    | 'island'
+    | 'league'
+    | 'desert'
+    | 'swamp'
+    | 'ruins'
+    | 'city_metro'
+    | 'canyon'
+    | 'ultra_space'
+    | 'area_zero';
   width: number;
   height: number;
   spawn_x: number;

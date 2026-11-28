@@ -110,7 +110,7 @@ const npcTradeSchema = z.object({
 });
 
 const pvpStartSchema = z.object({
-  mode: z.enum(['PVP_RANKED', 'PVP_DRAFT', 'BATTLE_TOWER']),
+  mode: z.enum(['PVP_RANKED', 'PVP_DRAFT', 'PVP_CUSTOM', 'BATTLE_TOWER']),
   rental_relics: z.record(z.string()).optional(),
 });
 
@@ -144,6 +144,9 @@ const battleActionSchema = z.object({
       type: z.literal('MOVE'),
       move_index: z.number().int().min(0).max(3),
       mega_evolve: z.boolean().optional(),
+      z_move: z.boolean().optional(),
+      dynamax: z.boolean().optional(),
+      terastallize: z.boolean().optional(),
     }),
     z.object({
       type: z.literal('SWITCH'),

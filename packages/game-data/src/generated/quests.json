@@ -2661,6 +2661,370 @@
       }
     },
     {
+      "id": "RQ-11",
+      "category": "RESEARCH",
+      "chapter": 16,
+      "title": "Cấp 11 — Chuyên Gia Vùng Johto (250 Loài)",
+      "zone_id": "new_bark_town",
+      "npc_giver": "npc_prof_elm_johto",
+      "prereq_quests": [
+        "RQ-10"
+      ],
+      "summary": "Đăng ký 250 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq11_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 250,
+          "description": "Đăng ký 250 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 140000,
+        "bp": 350,
+        "exp": 45000,
+        "items": [
+          {
+            "item_id": "dawn-stone",
+            "qty": 2
+          },
+          {
+            "item_id": "razor-fang",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-12",
+      "category": "RESEARCH",
+      "chapter": 22,
+      "title": "Cấp 12 — Nhà Thám Hiểm Hoenn (380 Loài)",
+      "zone_id": "littleroot_town",
+      "npc_giver": "npc_prof_birch",
+      "prereq_quests": [
+        "RQ-11"
+      ],
+      "summary": "Đăng ký 380 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq12_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 380,
+          "description": "Đăng ký 380 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 160000,
+        "bp": 400,
+        "exp": 50000,
+        "items": [
+          {
+            "item_id": "deep-sea-tooth",
+            "qty": 1
+          },
+          {
+            "item_id": "deep-sea-scale",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-13",
+      "category": "RESEARCH",
+      "chapter": 28,
+      "title": "Cấp 13 — Học Giả Thần Thoại Sinnoh (490 Loài)",
+      "zone_id": "sandgem_town",
+      "npc_giver": "npc_prof_rowan",
+      "prereq_quests": [
+        "RQ-12"
+      ],
+      "summary": "Đăng ký 490 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq13_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 490,
+          "description": "Đăng ký 490 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 180000,
+        "bp": 450,
+        "exp": 55000,
+        "items": [
+          {
+            "item_id": "oval-stone",
+            "qty": 2
+          },
+          {
+            "item_id": "razor-claw",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-14",
+      "category": "RESEARCH",
+      "chapter": 34,
+      "title": "Cấp 14 — Bậc Thầy Sinh Thái Unova (640 Loài)",
+      "zone_id": "nuvema_town",
+      "npc_giver": "npc_prof_juniper",
+      "prereq_quests": [
+        "RQ-13"
+      ],
+      "summary": "Đăng ký 640 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq14_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 640,
+          "description": "Đăng ký 640 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 200000,
+        "bp": 500,
+        "exp": 60000,
+        "items": [
+          {
+            "item_id": "ability-patch",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-15",
+      "category": "RESEARCH",
+      "chapter": 40,
+      "title": "Cấp 15 — Hiền Triết Mega Kalos (720 Loài)",
+      "zone_id": "lumiose_city",
+      "npc_giver": "npc_prof_sycamore",
+      "prereq_quests": [
+        "RQ-14"
+      ],
+      "summary": "Đăng ký 720 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq15_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 720,
+          "description": "Đăng ký 720 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 220000,
+        "bp": 550,
+        "exp": 65000,
+        "items": [
+          {
+            "item_id": "whipped-dream",
+            "qty": 1
+          },
+          {
+            "item_id": "sachet",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-16",
+      "category": "RESEARCH",
+      "chapter": 46,
+      "title": "Cấp 16 — Người Gác Đền Ánh Sáng Alola (800 Loài)",
+      "zone_id": "iki_town",
+      "npc_giver": "npc_prof_kukui",
+      "prereq_quests": [
+        "RQ-15"
+      ],
+      "summary": "Đăng ký 800 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq16_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 800,
+          "description": "Đăng ký 800 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 250000,
+        "bp": 600,
+        "exp": 70000,
+        "items": [
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-17",
+      "category": "RESEARCH",
+      "chapter": 51,
+      "title": "Cấp 17 — Kỵ Sĩ Vương Quốc Galar (890 Loài)",
+      "zone_id": "wedgehurst",
+      "npc_giver": "npc_prof_magnolia",
+      "prereq_quests": [
+        "RQ-16"
+      ],
+      "summary": "Đăng ký 890 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq17_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 890,
+          "description": "Đăng ký 890 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 280000,
+        "bp": 650,
+        "exp": 75000,
+        "items": [
+          {
+            "item_id": "tart-apple",
+            "qty": 1
+          },
+          {
+            "item_id": "sweet-apple",
+            "qty": 1
+          },
+          {
+            "item_id": "galarica-cuff",
+            "qty": 1
+          },
+          {
+            "item_id": "galarica-wreath",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-18",
+      "category": "RESEARCH",
+      "chapter": 53,
+      "title": "Cấp 18 — Ký Giả Cổ Đại Hisui (905 Loài)",
+      "zone_id": "jubilife_village_hisui",
+      "npc_giver": "boss_volo_hisui",
+      "prereq_quests": [
+        "RQ-17"
+      ],
+      "summary": "Đăng ký 905 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq18_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 905,
+          "description": "Đăng ký 905 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 320000,
+        "bp": 700,
+        "exp": 80000,
+        "items": [
+          {
+            "item_id": "peat-block",
+            "qty": 2
+          },
+          {
+            "item_id": "black-augurite",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-19",
+      "category": "RESEARCH",
+      "chapter": 59,
+      "title": "Cấp 19 — Khám Phá Nghịch Lý Paldea (990 Loài)",
+      "zone_id": "mesagoza",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "RQ-18"
+      ],
+      "summary": "Đăng ký 990 loài Pokédex Toàn Quốc.",
+      "objectives": [
+        {
+          "id": "rq19_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 990,
+          "description": "Đăng ký 990 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 400000,
+        "bp": 850,
+        "exp": 95000,
+        "items": [
+          {
+            "item_id": "gimmighoul-coin-pouch",
+            "qty": 2
+          },
+          {
+            "item_id": "metal-alloy",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "RQ-20",
+      "category": "RESEARCH",
+      "chapter": 60,
+      "title": "Cấp 20 — Bậc Thầy Vạn Loài Pokédex Toàn Cầu (1,025/1,025)",
+      "zone_id": "area_zero_underdepths",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "RQ-19"
+      ],
+      "summary": "Hoàn tất trọn bộ 1,025/1,025 loài Pokémon qua tất cả 9 Thế hệ!",
+      "objectives": [
+        {
+          "id": "rq20_1",
+          "type": "CATCH_COUNT",
+          "target": "pokedex",
+          "count": 1025,
+          "description": "Đăng ký trọn 1,025/1,025 loài Pokédex"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 1000000,
+        "bp": 1500,
+        "exp": 150000,
+        "items": [
+          {
+            "item_id": "master-ball",
+            "qty": 3
+          },
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 5
+          },
+          {
+            "item_id": "ability-patch",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
       "id": "WE-01",
       "category": "WORLD_EVENT",
       "chapter": 10,
@@ -3086,6 +3450,2848 @@
           }
         ]
       }
+    },
+    {
+      "id": "MQ-J01",
+      "category": "MAIN",
+      "chapter": 11,
+      "title": "Khởi Hành Tới Vùng Đất Johto",
+      "zone_id": "new_bark_town",
+      "npc_giver": "npc_prof_elm_johto",
+      "prereq_quests": [
+        "MQ-24"
+      ],
+      "summary": "Đặt chân tới New Bark Town gặp Giáo sư Elm và nhận giấy thông hành Liên Minh Johto.",
+      "objectives": [
+        {
+          "id": "j01_1",
+          "type": "VISIT_ZONE",
+          "target": "new_bark_town",
+          "count": 1,
+          "description": "Tới New Bark Town"
+        },
+        {
+          "id": "j01_2",
+          "type": "TALK_NPC",
+          "target": "npc_prof_elm_johto",
+          "count": 1,
+          "description": "Báo danh với Giáo sư Elm"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 8000,
+        "exp": 10000,
+        "region_unlock": "johto",
+        "tms": [
+          "TM61"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J02",
+      "category": "MAIN",
+      "chapter": 11,
+      "title": "Huy Hiệu Zephyr — Tháp Sprout & Falkner",
+      "zone_id": "violet_city",
+      "npc_giver": "gym_falkner",
+      "prereq_quests": [
+        "MQ-J01"
+      ],
+      "summary": "Khám phá Sprout Tower và đánh bại Gym Leader Falkner tại Violet City.",
+      "objectives": [
+        {
+          "id": "j02_1",
+          "type": "VISIT_ZONE",
+          "target": "sprout_tower",
+          "count": 1,
+          "description": "Thăm Tháp Sprout"
+        },
+        {
+          "id": "j02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_falkner",
+          "count": 1,
+          "description": "Đánh bại Falkner"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 9000,
+        "exp": 12000,
+        "badge": "Zephyr Badge",
+        "tms": [
+          "TM62"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J03",
+      "category": "MAIN",
+      "chapter": 12,
+      "title": "Bí Ẩn Ruins of Alph & Huy Hiệu Hive",
+      "zone_id": "azalea_town",
+      "npc_giver": "gym_bugsy",
+      "prereq_quests": [
+        "MQ-J02"
+      ],
+      "summary": "Giải mã chữ cổ Unown tại Ruins of Alph và đánh bại Bugsy tại Azalea Gym.",
+      "objectives": [
+        {
+          "id": "j03_1",
+          "type": "VISIT_ZONE",
+          "target": "ruins_of_alph",
+          "count": 1,
+          "description": "Khám phá Ruins of Alph"
+        },
+        {
+          "id": "j03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_bugsy",
+          "count": 1,
+          "description": "Đánh bại Bugsy"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 10000,
+        "exp": 14000,
+        "badge": "Hive Badge",
+        "tms": [
+          "TM63"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J04",
+      "category": "MAIN",
+      "chapter": 13,
+      "title": "Đài Phát Thanh Goldenrod & Plain Badge",
+      "zone_id": "goldenrod_city",
+      "npc_giver": "gym_whitney",
+      "prereq_quests": [
+        "MQ-J03"
+      ],
+      "summary": "Đánh bại Whitney nhận Plain Badge và đẩy lùi Tư lệnh Archer tại Goldenrod.",
+      "objectives": [
+        {
+          "id": "j04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_whitney",
+          "count": 1,
+          "description": "Đánh bại Whitney"
+        },
+        {
+          "id": "j04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "rocket_archer_johto",
+          "count": 1,
+          "description": "Đánh bại Tư Lệnh Archer"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 16000,
+        "badge": "Plain Badge",
+        "tutor_scrolls": [
+          "TUTOR-36"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J05",
+      "category": "MAIN",
+      "chapter": 13,
+      "title": "Tháp Cháy Ecruteak & Fog Badge",
+      "zone_id": "ecruteak_city",
+      "npc_giver": "gym_morty",
+      "prereq_quests": [
+        "MQ-J04"
+      ],
+      "summary": "Đối đầu Kình địch Silver tại Burned Tower và giành Fog Badge từ Morty.",
+      "objectives": [
+        {
+          "id": "j05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "rival_silver_johto",
+          "count": 1,
+          "description": "Đấu với Silver tại Burned Tower"
+        },
+        {
+          "id": "j05_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_morty",
+          "count": 1,
+          "description": "Đánh bại Morty"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 13000,
+        "exp": 18000,
+        "badge": "Fog Badge",
+        "tms": [
+          "TM64"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J06",
+      "category": "MAIN",
+      "chapter": 14,
+      "title": "Hải Đăng Olivine — Storm & Mineral Badge",
+      "zone_id": "olivine_city",
+      "npc_giver": "gym_jasmine",
+      "prereq_quests": [
+        "MQ-J05"
+      ],
+      "summary": "Vượt biển tới Cianwood thắng Chuck rồi trở về thắng Jasmine ở Olivine Gym.",
+      "objectives": [
+        {
+          "id": "j06_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_chuck",
+          "count": 1,
+          "description": "Đánh bại Chuck"
+        },
+        {
+          "id": "j06_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_jasmine",
+          "count": 1,
+          "description": "Đánh bại Jasmine"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "exp": 20000,
+        "badge": "Mineral Badge",
+        "tms": [
+          "TM65"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J07",
+      "category": "MAIN",
+      "chapter": 14,
+      "title": "Hồ Thịnh Nộ & Glacier Badge",
+      "zone_id": "mahogany_town",
+      "npc_giver": "gym_pryce",
+      "prereq_quests": [
+        "MQ-J06"
+      ],
+      "summary": "Điều tra Gyarados Đỏ tại Lake of Rage và vượt Ice Path sau khi thắng Pryce.",
+      "objectives": [
+        {
+          "id": "j07_1",
+          "type": "VISIT_ZONE",
+          "target": "lake_of_rage",
+          "count": 1,
+          "description": "Tới Hồ Thịnh Nộ"
+        },
+        {
+          "id": "j07_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_pryce",
+          "count": 1,
+          "description": "Đánh bại Pryce"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 16000,
+        "exp": 22000,
+        "badge": "Glacier Badge"
+      }
+    },
+    {
+      "id": "MQ-J08",
+      "category": "MAIN",
+      "chapter": 15,
+      "title": "Thử Thách Hang Rồng Blackthorn",
+      "zone_id": "blackthorn_city",
+      "npc_giver": "gym_clair",
+      "prereq_quests": [
+        "MQ-J07"
+      ],
+      "summary": "Vượt Ice Path tới Blackthorn, hạ gục Clair để giành Rising Badge.",
+      "objectives": [
+        {
+          "id": "j08_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_clair",
+          "count": 1,
+          "description": "Đánh bại Clair"
+        },
+        {
+          "id": "j08_2",
+          "type": "VISIT_ZONE",
+          "target": "dragons_den",
+          "count": 1,
+          "description": "Nhận chứng nhận tại Dragon's Den"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 25000,
+        "badge": "Rising Badge",
+        "tutor_scrolls": [
+          "TUTOR-37"
+        ]
+      }
+    },
+    {
+      "id": "MQ-J09",
+      "category": "MAIN",
+      "chapter": 16,
+      "title": "Đăng Quang Liên Minh Johto",
+      "zone_id": "johto_indigo_league",
+      "npc_giver": "champion_lance_johto",
+      "prereq_quests": [
+        "MQ-J08"
+      ],
+      "summary": "Vượt Thác Tohjo tiến vào Johto Hall of Fame và chiến thắng Karen cùng Quán Quân Lance.",
+      "objectives": [
+        {
+          "id": "j09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_karen",
+          "count": 1,
+          "description": "Đánh bại Thiên Vương Karen"
+        },
+        {
+          "id": "j09_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_lance_johto",
+          "count": 1,
+          "description": "Đánh bại Quán Quân Lance"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "bp": 150,
+        "exp": 35000,
+        "badge": "Storm Badge"
+      }
+    },
+    {
+      "id": "MQ-J17",
+      "category": "MAIN",
+      "chapter": 16,
+      "title": "Quyết Chiến Huyền Thoại Đỉnh Mt. Silver",
+      "zone_id": "mt_silver",
+      "npc_giver": "legend_red_mtsilver",
+      "prereq_quests": [
+        "MQ-J09"
+      ],
+      "summary": "Chinh phục Mt. Silver và đối đầu Huyền Thoại Red trong trận chiến 6v6 kinh điển!",
+      "objectives": [
+        {
+          "id": "j17_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "legend_red_mtsilver",
+          "count": 1,
+          "description": "Chiến thắng Huyền Thoại Red trên đỉnh Mt. Silver"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 50000,
+        "bp": 300,
+        "exp": 50000,
+        "items": [
+          {
+            "item_id": "master-ball",
+            "qty": 1
+          },
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-J01",
+      "category": "SIDE",
+      "chapter": 12,
+      "title": "Lời Mời Của Đền Rừng Ilex — Celebi",
+      "zone_id": "ilex_forest",
+      "npc_giver": "npc_prof_elm_johto",
+      "prereq_quests": [
+        "MQ-J03"
+      ],
+      "summary": "Bảo vệ Rừng Thiêng Ilex và chiêm ngưỡng thần thời gian Celebi.",
+      "objectives": [
+        {
+          "id": "sqj01_1",
+          "type": "VISIT_ZONE",
+          "target": "ilex_forest",
+          "count": 1,
+          "description": "Thăm Đền Celebi trong Rừng Ilex"
+        },
+        {
+          "id": "sqj01_2",
+          "type": "CATCH_SPECIES",
+          "target": "251",
+          "count": 1,
+          "description": "Thu phục hoặc chạm trán Celebi"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "exp": 18000,
+        "items": [
+          {
+            "item_id": "leaf-stone",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-J02",
+      "category": "SIDE",
+      "chapter": 15,
+      "title": "Thần Biển Whirl Islands — Lugia",
+      "zone_id": "whirl_islands",
+      "npc_giver": "gym_jasmine",
+      "prereq_quests": [
+        "MQ-J06"
+      ],
+      "summary": "Lặn sâu vào Whirl Islands khiêu chiến Thần Biển Lugia.",
+      "objectives": [
+        {
+          "id": "sqj02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_lugia",
+          "count": 1,
+          "description": "Chạm trán Lugia tại Whirl Islands"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "exp": 25000,
+        "items": [
+          {
+            "item_id": "dive-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-J03",
+      "category": "SIDE",
+      "chapter": 15,
+      "title": "Phượng Hoàng Cầu Vồng — Ho-Oh",
+      "zone_id": "bell_tower",
+      "npc_giver": "gym_morty",
+      "prereq_quests": [
+        "MQ-J09"
+      ],
+      "summary": "Leo lên đỉnh Bell Tower đối diện Phượng Hoàng Ho-Oh.",
+      "objectives": [
+        {
+          "id": "sqj03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_hooh",
+          "count": 1,
+          "description": "Chạm trán Ho-Oh trên Bell Tower"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "exp": 25000,
+        "items": []
+      }
+    },
+    {
+      "id": "WE-13",
+      "category": "WORLD_EVENT",
+      "chapter": 16,
+      "title": "Co-op Raid Johto — Lugia Bão Biển",
+      "zone_id": "whirl_islands",
+      "npc_giver": "npc_prof_elm_johto",
+      "prereq_quests": [
+        "MQ-J09"
+      ],
+      "summary": "World Raid Boss Johto: Lugia Multiscale Lv.82.",
+      "objectives": [
+        {
+          "id": "we13_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-13",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Lugia Lv.82"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 200,
+        "exp": 22000
+      }
+    },
+    {
+      "id": "WE-14",
+      "category": "WORLD_EVENT",
+      "chapter": 16,
+      "title": "Co-op Raid Johto — Ho-Oh Lửa Thiêng",
+      "zone_id": "bell_tower",
+      "npc_giver": "gym_morty",
+      "prereq_quests": [
+        "MQ-J09"
+      ],
+      "summary": "World Raid Boss Johto: Ho-Oh Regenerator Lv.82.",
+      "objectives": [
+        {
+          "id": "we14_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-14",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Ho-Oh Lv.82"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "bp": 200,
+        "exp": 22000
+      }
+    },
+    {
+      "id": "MQ-H01",
+      "category": "MAIN",
+      "chapter": 17,
+      "title": "Cập Bến Hoenn — Vùng Đất Cân Bằng",
+      "zone_id": "slateport_city",
+      "npc_giver": "npc_prof_birch",
+      "prereq_quests": [
+        "MQ-J09"
+      ],
+      "summary": "Tới Littleroot Town gặp Giáo sư Birch và khám phá văn hóa vùng Hoenn.",
+      "objectives": [
+        {
+          "id": "h01_1",
+          "type": "VISIT_ZONE",
+          "target": "littleroot_town",
+          "count": 1,
+          "description": "Thăm Thị trấn Littleroot"
+        },
+        {
+          "id": "h01_2",
+          "type": "TALK_NPC",
+          "target": "npc_prof_birch",
+          "count": 1,
+          "description": "Nói chuyện với Giáo sư Birch"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 10000,
+        "exp": 16000,
+        "region_unlock": "hoenn",
+        "tms": [
+          "TM66"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H02",
+      "category": "MAIN",
+      "chapter": 17,
+      "title": "Huy Hiệu Đá & Nắm Đấm Biển Dewford",
+      "zone_id": "rustboro_city",
+      "npc_giver": "gym_roxanne",
+      "prereq_quests": [
+        "MQ-H01"
+      ],
+      "summary": "Thắng Roxanne (Rustboro) và Brawly (Dewford) lấy 2 huy hiệu Hoenn đầu tiên.",
+      "objectives": [
+        {
+          "id": "h02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_roxanne",
+          "count": 1,
+          "description": "Đánh bại Roxanne"
+        },
+        {
+          "id": "h02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_brawly",
+          "count": 1,
+          "description": "Đánh bại Brawly"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 18000,
+        "badge": "Stone Badge",
+        "tms": [
+          "TM67"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H03",
+      "category": "MAIN",
+      "chapter": 19,
+      "title": "Núi Lửa Mt. Chimney & Âm Mưu Magma",
+      "zone_id": "mt_chimney",
+      "npc_giver": "gym_flannery",
+      "prereq_quests": [
+        "MQ-H02"
+      ],
+      "summary": "Đánh bại Wattson, chặn đứng Thủ lĩnh Maxie trên Mt. Chimney và thắng Flannery.",
+      "objectives": [
+        {
+          "id": "h03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_wattson",
+          "count": 1,
+          "description": "Đánh bại Wattson"
+        },
+        {
+          "id": "h03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_maxie_magma",
+          "count": 1,
+          "description": "Đánh bại Maxie tại Mt. Chimney"
+        },
+        {
+          "id": "h03_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_flannery",
+          "count": 1,
+          "description": "Đánh bại Flannery"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 16000,
+        "exp": 22000,
+        "badge": "Heat Badge",
+        "tutor_scrolls": [
+          "TUTOR-38"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H04",
+      "category": "MAIN",
+      "chapter": 20,
+      "title": "Cân Bằng Petalburg & Bầu Trời Fortree",
+      "zone_id": "petalburg_city",
+      "npc_giver": "gym_norman",
+      "prereq_quests": [
+        "MQ-H03"
+      ],
+      "summary": "Vượt qua bài kiểm tra của Norman (Petalburg) và Winona (Fortree).",
+      "objectives": [
+        {
+          "id": "h04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_norman",
+          "count": 1,
+          "description": "Đánh bại Norman"
+        },
+        {
+          "id": "h04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_winona",
+          "count": 1,
+          "description": "Đánh bại Winona"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 25000,
+        "badge": "Feather Badge",
+        "tms": [
+          "TM68"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H05",
+      "category": "MAIN",
+      "chapter": 21,
+      "title": "Hang Đáy Biển Seafloor & Song Sinh Tâm Linh",
+      "zone_id": "seafloor_cavern",
+      "npc_giver": "gym_tate_liza",
+      "prereq_quests": [
+        "MQ-H04"
+      ],
+      "summary": "Thắng cặp song sinh Tate & Liza, ngăn Archie đánh thức Kyogre và giành Rain Badge.",
+      "objectives": [
+        {
+          "id": "h05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_tate_liza",
+          "count": 1,
+          "description": "Đánh bại Tate & Liza"
+        },
+        {
+          "id": "h05_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_archie_aqua",
+          "count": 1,
+          "description": "Đánh bại Thủ lĩnh Archie"
+        },
+        {
+          "id": "h05_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_wallace",
+          "count": 1,
+          "description": "Đánh bại Wallace"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 30000,
+        "badge": "Rain Badge",
+        "tms": [
+          "TM69"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H06",
+      "category": "MAIN",
+      "chapter": 22,
+      "title": "Đỉnh Trụ Trời Sky Pillar — Thức Tỉnh Rayquaza",
+      "zone_id": "sky_pillar",
+      "npc_giver": "legendary_rayquaza",
+      "prereq_quests": [
+        "MQ-H05"
+      ],
+      "summary": "Leo lên Sky Pillar triệu hồi Rồng Xanh Rayquaza ngăn thảm họa Thời Tiết Cổ Đại.",
+      "objectives": [
+        {
+          "id": "h06_1",
+          "type": "VISIT_ZONE",
+          "target": "sky_pillar",
+          "count": 1,
+          "description": "Lên Đỉnh Sky Pillar"
+        },
+        {
+          "id": "h06_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_rayquaza",
+          "count": 1,
+          "description": "Thu phục hoặc làm dịu Rayquaza"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "exp": 32000,
+        "tutor_scrolls": [
+          "TUTOR-39"
+        ]
+      }
+    },
+    {
+      "id": "MQ-H09",
+      "category": "MAIN",
+      "chapter": 22,
+      "title": "Quán Quân Hoenn — Steven Stone",
+      "zone_id": "ever_grande_city",
+      "npc_giver": "champion_steven_hoenn",
+      "prereq_quests": [
+        "MQ-H06"
+      ],
+      "summary": "Vượt Ever Grande Victory Road, hạ Drake và Nhà Vô Địch Steven Stone!",
+      "objectives": [
+        {
+          "id": "h09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_drake_hoenn",
+          "count": 1,
+          "description": "Đánh bại Thiên Vương Drake"
+        },
+        {
+          "id": "h09_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_steven_hoenn",
+          "count": 1,
+          "description": "Đánh bại Nhà Vô Địch Steven"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "bp": 200,
+        "exp": 42000,
+        "tms": [
+          "TM70"
+        ],
+        "items": [
+          {
+            "item_id": "prism-scale",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-H01",
+      "category": "SIDE",
+      "chapter": 19,
+      "title": "Bí Ẩn Golem Cổ Đại Sa Mạc Route 111",
+      "zone_id": "hoenn_desert_route111",
+      "npc_giver": "npc_prof_birch",
+      "prereq_quests": [
+        "MQ-H03"
+      ],
+      "summary": "Khám phá Sa Mạc Route 111 và bắt 5 Pokémon Đất/Đá bản địa Hoenn.",
+      "objectives": [
+        {
+          "id": "sqh01_1",
+          "type": "VISIT_ZONE",
+          "target": "hoenn_desert_route111",
+          "count": 1,
+          "description": "Tới Sa Mạc Route 111"
+        },
+        {
+          "id": "sqh01_2",
+          "type": "CATCH_COUNT",
+          "target": "hoenn_pokedex",
+          "count": 30,
+          "description": "Đăng ký 30 loài vùng Hoenn"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "exp": 20000,
+        "items": [
+          {
+            "item_id": "heavy-ball",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-H02",
+      "category": "SIDE",
+      "chapter": 22,
+      "title": "Khách Mời Danh Dự Battle Frontier Hoenn",
+      "zone_id": "hoenn_battle_frontier",
+      "npc_giver": "champion_steven_hoenn",
+      "prereq_quests": [
+        "MQ-H09"
+      ],
+      "summary": "Đặt chân tới Đảo Đấu Trường Battle Frontier Hoenn.",
+      "objectives": [
+        {
+          "id": "sqh02_1",
+          "type": "VISIT_ZONE",
+          "target": "hoenn_battle_frontier",
+          "count": 1,
+          "description": "Tới Hoenn Battle Frontier"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "bp": 250,
+        "exp": 26000
+      }
+    },
+    {
+      "id": "WE-15",
+      "category": "WORLD_EVENT",
+      "chapter": 22,
+      "title": "Co-op Raid Hoenn — Primal Kyogre & Groudon",
+      "zone_id": "seafloor_cavern",
+      "npc_giver": "champion_steven_hoenn",
+      "prereq_quests": [
+        "MQ-H09"
+      ],
+      "summary": "World Raid Boss Hoenn: Kyogre Drizzle Lv.86.",
+      "objectives": [
+        {
+          "id": "we15_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-15",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Kyogre Lv.86"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "bp": 220,
+        "exp": 26000
+      }
+    },
+    {
+      "id": "WE-16",
+      "category": "WORLD_EVENT",
+      "chapter": 22,
+      "title": "Co-op Raid Hoenn — Rayquaza Mega Đỉnh Sky Pillar",
+      "zone_id": "sky_pillar",
+      "npc_giver": "champion_steven_hoenn",
+      "prereq_quests": [
+        "MQ-H09"
+      ],
+      "summary": "World Raid Boss Hoenn: Rayquaza Air Lock Lv.88.",
+      "objectives": [
+        {
+          "id": "we16_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-16",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Rayquaza Lv.88"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 35000,
+        "bp": 240,
+        "exp": 28000
+      }
+    },
+    {
+      "id": "MQ-S01",
+      "category": "MAIN",
+      "chapter": 23,
+      "title": "Cập Bến Sinnoh — Lục Địa Thần Thoại",
+      "zone_id": "canalave_city",
+      "npc_giver": "npc_prof_rowan",
+      "prereq_quests": [
+        "MQ-H09"
+      ],
+      "summary": "Tới Sandgem Town gặp Giáo sư Rowan bắt đầu hành trình 8 Gym Sinnoh.",
+      "objectives": [
+        {
+          "id": "s01_1",
+          "type": "VISIT_ZONE",
+          "target": "sandgem_town",
+          "count": 1,
+          "description": "Tới Sandgem Town"
+        },
+        {
+          "id": "s01_2",
+          "type": "TALK_NPC",
+          "target": "npc_prof_rowan",
+          "count": 1,
+          "description": "Nói chuyện với Giáo sư Rowan"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 12000,
+        "exp": 20000,
+        "region_unlock": "sinnoh",
+        "tms": [
+          "TM71"
+        ]
+      }
+    },
+    {
+      "id": "MQ-S02",
+      "category": "MAIN",
+      "chapter": 24,
+      "title": "Huy Hiệu Mỏ Than & Rừng Sâu Eterna",
+      "zone_id": "eterna_city",
+      "npc_giver": "gym_gardenia",
+      "prereq_quests": [
+        "MQ-S01"
+      ],
+      "summary": "Đánh bại Roark (Oreburgh) và Gardenia (Eterna).",
+      "objectives": [
+        {
+          "id": "s02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_roark",
+          "count": 1,
+          "description": "Đánh bại Roark"
+        },
+        {
+          "id": "s02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_gardenia",
+          "count": 1,
+          "description": "Đánh bại Gardenia"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 15000,
+        "exp": 24000,
+        "badge": "Forest Badge",
+        "tms": [
+          "TM72"
+        ]
+      }
+    },
+    {
+      "id": "MQ-S03",
+      "category": "MAIN",
+      "chapter": 25,
+      "title": "Relic, Cobble & Fen Badge",
+      "zone_id": "veilstone_city",
+      "npc_giver": "gym_maylene",
+      "prereq_quests": [
+        "MQ-S02"
+      ],
+      "summary": "Đánh bại Fantina (Hearthome), Maylene (Veilstone) và Crasher Wake (Pastoria).",
+      "objectives": [
+        {
+          "id": "s03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_fantina",
+          "count": 1,
+          "description": "Đánh bại Fantina"
+        },
+        {
+          "id": "s03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_maylene",
+          "count": 1,
+          "description": "Đánh bại Maylene"
+        },
+        {
+          "id": "s03_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_wake",
+          "count": 1,
+          "description": "Đánh bại Crasher Wake"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 28000,
+        "badge": "Fen Badge",
+        "tutor_scrolls": [
+          "TUTOR-40"
+        ]
+      }
+    },
+    {
+      "id": "MQ-S04",
+      "category": "MAIN",
+      "chapter": 27,
+      "title": "Thép Canalave, Băng Snowpoint & Nắng Sunyshore",
+      "zone_id": "sunyshore_city",
+      "npc_giver": "gym_volkner",
+      "prereq_quests": [
+        "MQ-S03"
+      ],
+      "summary": "Thu thập trọn bộ 3 huy hiệu cuối từ Byron, Candice và Volkner.",
+      "objectives": [
+        {
+          "id": "s04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_byron",
+          "count": 1,
+          "description": "Đánh bại Byron"
+        },
+        {
+          "id": "s04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_candice",
+          "count": 1,
+          "description": "Đánh bại Candice"
+        },
+        {
+          "id": "s04_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_volkner",
+          "count": 1,
+          "description": "Đánh bại Volkner"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 32000,
+        "badge": "Beacon Badge",
+        "tms": [
+          "TM73"
+        ]
+      }
+    },
+    {
+      "id": "MQ-S06",
+      "category": "MAIN",
+      "chapter": 28,
+      "title": "Đỉnh Spear Pillar & Thế Giới Đảo Ngược",
+      "zone_id": "spear_pillar",
+      "npc_giver": "boss_cyrus_galactic",
+      "prereq_quests": [
+        "MQ-S04"
+      ],
+      "summary": "Ngăn Cyrus tại Spear Pillar và tiến vào Distortion World đối mặt Giratina!",
+      "objectives": [
+        {
+          "id": "s06_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_cyrus_galactic",
+          "count": 1,
+          "description": "Đánh bại Cyrus tại Spear Pillar"
+        },
+        {
+          "id": "s06_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_giratina",
+          "count": 1,
+          "description": "Đối mặt Giratina tại Distortion World"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "exp": 38000,
+        "tutor_scrolls": [
+          "TUTOR-41"
+        ]
+      }
+    },
+    {
+      "id": "MQ-S09",
+      "category": "MAIN",
+      "chapter": 28,
+      "title": "Chinh Phục Quán Quân Cynthia",
+      "zone_id": "sinnoh_league",
+      "npc_giver": "champion_cynthia_sinnoh",
+      "prereq_quests": [
+        "MQ-S06"
+      ],
+      "summary": "Vượt Sinnoh Victory Road, hạ Lucian và Quán Quân Cynthia!",
+      "objectives": [
+        {
+          "id": "s09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "e4_lucian_sinnoh",
+          "count": 1,
+          "description": "Đánh bại Lucian"
+        },
+        {
+          "id": "s09_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_cynthia_sinnoh",
+          "count": 1,
+          "description": "Đánh bại Nhà Vô Địch Cynthia"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 38000,
+        "bp": 220,
+        "exp": 48000,
+        "tms": [
+          "TM74"
+        ],
+        "items": [
+          {
+            "item_id": "dawn-stone",
+            "qty": 1
+          },
+          {
+            "item_id": "razor-claw",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-S01",
+      "category": "SIDE",
+      "chapter": 26,
+      "title": "Tam Hồ Thần Thoại Sinnoh",
+      "zone_id": "lake_acuity",
+      "npc_giver": "npc_prof_rowan",
+      "prereq_quests": [
+        "MQ-S04"
+      ],
+      "summary": "Thăm đủ 3 hồ Verity, Valor, Acuity và đăng ký 35 loài Sinnoh.",
+      "objectives": [
+        {
+          "id": "sqs01_1",
+          "type": "VISIT_ZONE",
+          "target": "lake_verity",
+          "count": 1,
+          "description": "Thăm Hồ Verity"
+        },
+        {
+          "id": "sqs01_2",
+          "type": "VISIT_ZONE",
+          "target": "lake_valor",
+          "count": 1,
+          "description": "Thăm Hồ Valor"
+        },
+        {
+          "id": "sqs01_3",
+          "type": "VISIT_ZONE",
+          "target": "lake_acuity",
+          "count": 1,
+          "description": "Thăm Hồ Acuity"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "exp": 25000,
+        "items": [
+          {
+            "item_id": "reaper-cloth",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-S02",
+      "category": "SIDE",
+      "chapter": 28,
+      "title": "Bí Mật Ác Mộng Darkrai Tại Iron Island",
+      "zone_id": "iron_island",
+      "npc_giver": "gym_byron",
+      "prereq_quests": [
+        "MQ-S06"
+      ],
+      "summary": "Khám phá Iron Island vào lúc Chạng Vạng/Đêm.",
+      "objectives": [
+        {
+          "id": "sqs02_1",
+          "type": "VISIT_ZONE",
+          "target": "iron_island",
+          "count": 1,
+          "description": "Khám phá Iron Island"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 22000,
+        "items": [
+          {
+            "item_id": "dusk-stone",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-17",
+      "category": "WORLD_EVENT",
+      "chapter": 28,
+      "title": "Co-op Raid Sinnoh — Giratina Thế Giới Ngược",
+      "zone_id": "distortion_world",
+      "npc_giver": "champion_cynthia_sinnoh",
+      "prereq_quests": [
+        "MQ-S09"
+      ],
+      "summary": "World Raid Boss Sinnoh: Giratina Pressure Lv.90.",
+      "objectives": [
+        {
+          "id": "we17_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-17",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Giratina Lv.90"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 36000,
+        "bp": 240,
+        "exp": 30000
+      }
+    },
+    {
+      "id": "WE-18",
+      "category": "WORLD_EVENT",
+      "chapter": 28,
+      "title": "Co-op Raid Sinnoh — Arceus Sáng Thế",
+      "zone_id": "spear_pillar",
+      "npc_giver": "champion_cynthia_sinnoh",
+      "prereq_quests": [
+        "MQ-S09"
+      ],
+      "summary": "World Raid Boss Sinnoh: Arceus Multitype Lv.92.",
+      "objectives": [
+        {
+          "id": "we18_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-18",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Arceus Lv.92"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 42000,
+        "bp": 280,
+        "exp": 36000
+      }
+    },
+    {
+      "id": "MQ-U01",
+      "category": "MAIN",
+      "chapter": 29,
+      "title": "Khởi Hành Tới Siêu Đô Thị Unova",
+      "zone_id": "castelia_city",
+      "npc_giver": "npc_prof_juniper",
+      "prereq_quests": [
+        "MQ-S09"
+      ],
+      "summary": "Đặt chân tới Castelia City và Nuvema Town gặp Giáo sư Juniper.",
+      "objectives": [
+        {
+          "id": "u01_1",
+          "type": "VISIT_ZONE",
+          "target": "nuvema_town",
+          "count": 1,
+          "description": "Thăm Thị trấn Nuvema"
+        },
+        {
+          "id": "u01_2",
+          "type": "TALK_NPC",
+          "target": "npc_prof_juniper",
+          "count": 1,
+          "description": "Gặp Giáo sư Juniper"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 14000,
+        "exp": 25000,
+        "region_unlock": "unova",
+        "tms": [
+          "TM75"
+        ]
+      }
+    },
+    {
+      "id": "MQ-U02",
+      "category": "MAIN",
+      "chapter": 30,
+      "title": "Bộ Ba Striaton, Roxie & Castelia Burgh",
+      "zone_id": "castelia_city",
+      "npc_giver": "gym_burgh",
+      "prereq_quests": [
+        "MQ-U01"
+      ],
+      "summary": "Giành 3 huy hiệu đầu tiên từ Striaton, Virbank và Castelia.",
+      "objectives": [
+        {
+          "id": "u02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_cilan",
+          "count": 1,
+          "description": "Đánh bại Striaton Gym"
+        },
+        {
+          "id": "u02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_roxie",
+          "count": 1,
+          "description": "Đánh bại Roxie"
+        },
+        {
+          "id": "u02_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_burgh",
+          "count": 1,
+          "description": "Đánh bại Burgh"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 28000,
+        "badge": "Insect Badge",
+        "tms": [
+          "TM76"
+        ]
+      }
+    },
+    {
+      "id": "MQ-U03",
+      "category": "MAIN",
+      "chapter": 31,
+      "title": "Ánh Đèn Nimbasa & Mạch Đất Driftveil",
+      "zone_id": "driftveil_city",
+      "npc_giver": "gym_clay",
+      "prereq_quests": [
+        "MQ-U02"
+      ],
+      "summary": "Chiến thắng Elesa tại Nimbasa và Clay tại Driftveil.",
+      "objectives": [
+        {
+          "id": "u03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_elesa",
+          "count": 1,
+          "description": "Đánh bại Elesa"
+        },
+        {
+          "id": "u03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_clay",
+          "count": 1,
+          "description": "Đánh bại Clay"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 20000,
+        "exp": 32000,
+        "badge": "Quake Badge",
+        "tutor_scrolls": [
+          "TUTOR-42"
+        ]
+      }
+    },
+    {
+      "id": "MQ-U04",
+      "category": "MAIN",
+      "chapter": 33,
+      "title": "Bầu Trời Mistralton, Rồng Opelucid & Biển Humilau",
+      "zone_id": "humilau_city",
+      "npc_giver": "gym_marlon",
+      "prereq_quests": [
+        "MQ-U03"
+      ],
+      "summary": "Chinh phục Skyla, Drayden và Marlon để tiến vào Victory Road.",
+      "objectives": [
+        {
+          "id": "u04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_skyla",
+          "count": 1,
+          "description": "Đánh bại Skyla"
+        },
+        {
+          "id": "u04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_drayden",
+          "count": 1,
+          "description": "Đánh bại Drayden"
+        },
+        {
+          "id": "u04_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_marlon",
+          "count": 1,
+          "description": "Đánh bại Marlon"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 25000,
+        "exp": 38000,
+        "badge": "Wave Badge",
+        "tms": [
+          "TM77"
+        ]
+      }
+    },
+    {
+      "id": "MQ-U06",
+      "category": "MAIN",
+      "chapter": 34,
+      "title": "Chân Lý & Lý Tưởng — N Và Ghetsis",
+      "zone_id": "giant_chasm",
+      "npc_giver": "boss_ghetsis_plasma",
+      "prereq_quests": [
+        "MQ-U04"
+      ],
+      "summary": "Đánh bại Ghetsis tại Giant Chasm và tiến vào N's Castle.",
+      "objectives": [
+        {
+          "id": "u06_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_ghetsis_plasma",
+          "count": 1,
+          "description": "Đánh bại Ghetsis"
+        },
+        {
+          "id": "u06_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_n_unova",
+          "count": 1,
+          "description": "Đối đầu Vua N tại N's Castle"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "exp": 42000,
+        "tutor_scrolls": [
+          "TUTOR-43"
+        ]
+      }
+    },
+    {
+      "id": "MQ-U09",
+      "category": "MAIN",
+      "chapter": 34,
+      "title": "Quán Quân Unova — Iris",
+      "zone_id": "unova_league",
+      "npc_giver": "champion_iris_unova",
+      "prereq_quests": [
+        "MQ-U06"
+      ],
+      "summary": "Chiến thắng Nhà Vô Địch Iris tại Unova League!",
+      "objectives": [
+        {
+          "id": "u09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_iris_unova",
+          "count": 1,
+          "description": "Đánh bại Nhà Vô Địch Iris"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 42000,
+        "bp": 250,
+        "exp": 52000,
+        "tms": [
+          "TM78"
+        ],
+        "items": [
+          {
+            "item_id": "prism-scale",
+            "qty": 1
+          },
+          {
+            "item_id": "dusk-stone",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-U01",
+      "category": "SIDE",
+      "chapter": 32,
+      "title": "Tứ Kiếm Sĩ Công Lý & Cây Bạch Kim",
+      "zone_id": "white_treehollow",
+      "npc_giver": "npc_prof_juniper",
+      "prereq_quests": [
+        "MQ-U09"
+      ],
+      "summary": "Chinh phục White Treehollow và thu thập thông tin vùng Unova.",
+      "objectives": [
+        {
+          "id": "squ01_1",
+          "type": "VISIT_ZONE",
+          "target": "white_treehollow",
+          "count": 1,
+          "description": "Tới White Treehollow"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "bp": 150,
+        "exp": 30000
+      }
+    },
+    {
+      "id": "WE-19",
+      "category": "WORLD_EVENT",
+      "chapter": 34,
+      "title": "Co-op Raid Unova — Kyurem Hợp Thể Băng Long",
+      "zone_id": "giant_chasm",
+      "npc_giver": "champion_iris_unova",
+      "prereq_quests": [
+        "MQ-U09"
+      ],
+      "summary": "World Raid Boss Unova: Kyurem Pressure Lv.92.",
+      "objectives": [
+        {
+          "id": "we19_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-19",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Kyurem Lv.92"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 260,
+        "exp": 36000
+      }
+    },
+    {
+      "id": "WE-20",
+      "category": "WORLD_EVENT",
+      "chapter": 34,
+      "title": "Co-op Raid Unova — Genesect Pháo Công Nghệ",
+      "zone_id": "ns_castle",
+      "npc_giver": "champion_iris_unova",
+      "prereq_quests": [
+        "MQ-U09"
+      ],
+      "summary": "World Raid Boss Unova: Genesect Download Lv.92.",
+      "objectives": [
+        {
+          "id": "we20_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-20",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Genesect Lv.92"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 260,
+        "exp": 36000
+      }
+    },
+    {
+      "id": "MQ-K01",
+      "category": "MAIN",
+      "chapter": 35,
+      "title": "Đặt Chân Tới Kinh Đô Ánh Sáng Lumiose",
+      "zone_id": "lumiose_city",
+      "npc_giver": "npc_prof_sycamore",
+      "prereq_quests": [
+        "MQ-U09"
+      ],
+      "summary": "Tới Lumiose City gặp Giáo sư Sycamore và bắt đầu hành trình Kalos.",
+      "objectives": [
+        {
+          "id": "k01_1",
+          "type": "VISIT_ZONE",
+          "target": "lumiose_city",
+          "count": 1,
+          "description": "Tới Lumiose City"
+        },
+        {
+          "id": "k01_2",
+          "type": "TALK_NPC",
+          "target": "npc_prof_sycamore",
+          "count": 1,
+          "description": "Gặp Giáo sư Sycamore"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 16000,
+        "exp": 30000,
+        "region_unlock": "kalos",
+        "tms": [
+          "TM79"
+        ]
+      }
+    },
+    {
+      "id": "MQ-K02",
+      "category": "MAIN",
+      "chapter": 36,
+      "title": "Bộ Ba Huy Hiệu Khởi Đầu Kalos",
+      "zone_id": "shalour_city",
+      "npc_giver": "gym_korrina",
+      "prereq_quests": [
+        "MQ-K01"
+      ],
+      "summary": "Thắng Viola, Grant và Korrina tại Tháp Tinh Thông Shalour.",
+      "objectives": [
+        {
+          "id": "k02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_viola",
+          "count": 1,
+          "description": "Đánh bại Viola"
+        },
+        {
+          "id": "k02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_grant",
+          "count": 1,
+          "description": "Đánh bại Grant"
+        },
+        {
+          "id": "k02_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_korrina",
+          "count": 1,
+          "description": "Đánh bại Korrina"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 36000,
+        "badge": "Rumble Badge",
+        "tms": [
+          "TM80"
+        ]
+      }
+    },
+    {
+      "id": "MQ-K03",
+      "category": "MAIN",
+      "chapter": 38,
+      "title": "Cảng Xanh, Lăng Kính & Cổ Tích Laverre",
+      "zone_id": "laverre_city",
+      "npc_giver": "gym_valerie",
+      "prereq_quests": [
+        "MQ-K02"
+      ],
+      "summary": "Thắng Ramos, Clemont và Valerie lấy trọn 3 huy hiệu giữa Kalos.",
+      "objectives": [
+        {
+          "id": "k03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_ramos",
+          "count": 1,
+          "description": "Đánh bại Ramos"
+        },
+        {
+          "id": "k03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_clemont",
+          "count": 1,
+          "description": "Đánh bại Clemont"
+        },
+        {
+          "id": "k03_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_valerie",
+          "count": 1,
+          "description": "Đánh bại Valerie"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "exp": 42000,
+        "badge": "Fairy Badge",
+        "tutor_scrolls": [
+          "TUTOR-44"
+        ]
+      }
+    },
+    {
+      "id": "MQ-K04",
+      "category": "MAIN",
+      "chapter": 39,
+      "title": "Vì Sao Anistar & Băng Sơn Snowbelle",
+      "zone_id": "snowbelle_city",
+      "npc_giver": "gym_wulfric",
+      "prereq_quests": [
+        "MQ-K03"
+      ],
+      "summary": "Chiến thắng Olympia và Wulfric để mở đường vào hang ổ Team Flare.",
+      "objectives": [
+        {
+          "id": "k04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_olympia",
+          "count": 1,
+          "description": "Đánh bại Olympia"
+        },
+        {
+          "id": "k04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_wulfric",
+          "count": 1,
+          "description": "Đánh bại Wulfric"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "exp": 46000,
+        "badge": "Iceberg Badge",
+        "tms": [
+          "TM81"
+        ]
+      }
+    },
+    {
+      "id": "MQ-K05",
+      "category": "MAIN",
+      "chapter": 40,
+      "title": "Ngăn Chặn Vũ Khí Tối Thượng Team Flare",
+      "zone_id": "pokemon_village",
+      "npc_giver": "boss_lysandre_flare",
+      "prereq_quests": [
+        "MQ-K04"
+      ],
+      "summary": "Đánh bại Thủ lĩnh Lysandre và bảo vệ cân bằng Kalos.",
+      "objectives": [
+        {
+          "id": "k05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_lysandre_flare",
+          "count": 1,
+          "description": "Đánh bại Lysandre"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "exp": 50000,
+        "tutor_scrolls": [
+          "TUTOR-45"
+        ]
+      }
+    },
+    {
+      "id": "MQ-K09",
+      "category": "MAIN",
+      "chapter": 40,
+      "title": "Đăng Quang Liên Minh Hoàng Gia Kalos",
+      "zone_id": "kalos_league",
+      "npc_giver": "champion_diantha_kalos",
+      "prereq_quests": [
+        "MQ-K05"
+      ],
+      "summary": "Vượt Kalos Victory Road và đánh bại Nhà Vô Địch Diantha!",
+      "objectives": [
+        {
+          "id": "k09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_diantha_kalos",
+          "count": 1,
+          "description": "Đánh bại Quán Quân Diantha"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 45000,
+        "bp": 260,
+        "exp": 58000,
+        "tms": [
+          "TM82"
+        ],
+        "items": [
+          {
+            "item_id": "whipped-dream",
+            "qty": 1
+          },
+          {
+            "item_id": "sachet",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-K01",
+      "category": "SIDE",
+      "chapter": 40,
+      "title": "Tế Bào Trật Tự Zygarde Tại Terminus Cave",
+      "zone_id": "terminus_cave",
+      "npc_giver": "npc_prof_sycamore",
+      "prereq_quests": [
+        "MQ-K05"
+      ],
+      "summary": "Thám hiểm Terminus Cave truy tìm thần giám hộ Zygarde.",
+      "objectives": [
+        {
+          "id": "sqk01_1",
+          "type": "VISIT_ZONE",
+          "target": "terminus_cave",
+          "count": 1,
+          "description": "Thám hiểm Terminus Cave"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 24000,
+        "exp": 32000
+      }
+    },
+    {
+      "id": "WE-21",
+      "category": "WORLD_EVENT",
+      "chapter": 40,
+      "title": "Co-op Raid Kalos — Xerneas Rừng Ánh Sáng",
+      "zone_id": "pokemon_village",
+      "npc_giver": "champion_diantha_kalos",
+      "prereq_quests": [
+        "MQ-K09"
+      ],
+      "summary": "World Raid Boss Kalos: Xerneas Fairy Aura Lv.94.",
+      "objectives": [
+        {
+          "id": "we21_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-21",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Xerneas Lv.94"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 42000,
+        "bp": 280,
+        "exp": 40000
+      }
+    },
+    {
+      "id": "WE-22",
+      "category": "WORLD_EVENT",
+      "chapter": 40,
+      "title": "Co-op Raid Kalos — Yveltal Kén Hủy Diệt",
+      "zone_id": "terminus_cave",
+      "npc_giver": "champion_diantha_kalos",
+      "prereq_quests": [
+        "MQ-K09"
+      ],
+      "summary": "World Raid Boss Kalos: Yveltal Dark Aura Lv.94.",
+      "objectives": [
+        {
+          "id": "we22_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-22",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Yveltal Lv.94"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 42000,
+        "bp": 280,
+        "exp": 40000
+      }
+    },
+    {
+      "id": "MQ-A01",
+      "category": "MAIN",
+      "chapter": 41,
+      "title": "Chào Mừng Tới Quần Đảo Alola & Đảo Chủ Hala",
+      "zone_id": "iki_town",
+      "npc_giver": "npc_prof_kukui",
+      "prereq_quests": [
+        "MQ-K09"
+      ],
+      "summary": "Tới Hau'oli và Iki Town gặp Kukui, hoàn thành Đại Thử Thách của Đảo Chủ Hala để mở khóa Vòng Z-Ring!",
+      "objectives": [
+        {
+          "id": "a01_1",
+          "type": "TALK_NPC",
+          "target": "npc_prof_kukui",
+          "count": 1,
+          "description": "Nói chuyện với Giáo sư Kukui"
+        },
+        {
+          "id": "a01_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "kahuna_hala",
+          "count": 1,
+          "description": "Đánh bại Đảo Chủ Hala"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 18000,
+        "exp": 34000,
+        "region_unlock": "alola",
+        "z_ring": true,
+        "z_crystal": "fightinium-z",
+        "badge": "Melemele Stamp",
+        "tms": [
+          "TM83"
+        ]
+      }
+    },
+    {
+      "id": "MQ-A02",
+      "category": "MAIN",
+      "chapter": 42,
+      "title": "Đại Thử Thách Akala — Olivia",
+      "zone_id": "konikoni_city",
+      "npc_giver": "kahuna_olivia",
+      "prereq_quests": [
+        "MQ-A01"
+      ],
+      "summary": "Vượt Núi lửa Wela, Rừng Lush và thắng Đảo Chủ Olivia tại Konikoni.",
+      "objectives": [
+        {
+          "id": "a02_1",
+          "type": "VISIT_ZONE",
+          "target": "wela_volcano_park",
+          "count": 1,
+          "description": "Thăm Công viên Núi lửa Wela"
+        },
+        {
+          "id": "a02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "kahuna_olivia",
+          "count": 1,
+          "description": "Đánh bại Đảo Chủ Olivia"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 38000,
+        "z_crystal": "rockium-z",
+        "badge": "Akala Stamp",
+        "tms": [
+          "TM84"
+        ]
+      }
+    },
+    {
+      "id": "MQ-A03",
+      "category": "MAIN",
+      "chapter": 43,
+      "title": "Đảo Aether Paradise & Đội Đầu Lâu Team Skull",
+      "zone_id": "malie_city",
+      "npc_giver": "kahuna_nanu",
+      "prereq_quests": [
+        "MQ-A02"
+      ],
+      "summary": "Dẹp loạn Guzma tại Po Town, đối đầu Lusamine và vượt qua Đảo Chủ Nanu.",
+      "objectives": [
+        {
+          "id": "a03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_guzma_skull",
+          "count": 1,
+          "description": "Đánh bại Guzma tại Po Town"
+        },
+        {
+          "id": "a03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_lusamine_aether",
+          "count": 1,
+          "description": "Đánh bại Lusamine tại Aether Paradise"
+        },
+        {
+          "id": "a03_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "kahuna_nanu",
+          "count": 1,
+          "description": "Đánh bại Đảo Chủ Nanu"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "exp": 44000,
+        "z_crystal": "darkinium-z",
+        "badge": "Ula'ula Stamp",
+        "tutor_scrolls": [
+          "TUTOR-46"
+        ]
+      }
+    },
+    {
+      "id": "MQ-A05",
+      "category": "MAIN",
+      "chapter": 45,
+      "title": "Tế Đàn Nhật Nguyệt & Ultra Megalopolis",
+      "zone_id": "vast_poni_canyon",
+      "npc_giver": "kahuna_hapu",
+      "prereq_quests": [
+        "MQ-A03"
+      ],
+      "summary": "Thắng Đảo Chủ Hapu, băng qua Hẻm Núi Poni bước vào Khe Nứt Ultra Wormhole đối đầu Necrozma.",
+      "objectives": [
+        {
+          "id": "a05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "kahuna_hapu",
+          "count": 1,
+          "description": "Đánh bại Đảo Chủ Hapu"
+        },
+        {
+          "id": "a05_2",
+          "type": "VISIT_ZONE",
+          "target": "altar_of_the_sunne",
+          "count": 1,
+          "description": "Lên Tế Đàn Nhật Nguyệt"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "exp": 50000,
+        "z_crystal": "groundium-z",
+        "badge": "Poni Stamp",
+        "tms": [
+          "TM85"
+        ]
+      }
+    },
+    {
+      "id": "MQ-A09",
+      "category": "MAIN",
+      "chapter": 46,
+      "title": "Quán Quân Đầu Tiên Alola — Mount Lanakila",
+      "zone_id": "alola_league",
+      "npc_giver": "champion_kukui_alola",
+      "prereq_quests": [
+        "MQ-A05"
+      ],
+      "summary": "Làm dịu Necrozma tại Ultra Megalopolis và đánh bại Nhà Vô Địch Kukui trên Đỉnh Lanakila!",
+      "objectives": [
+        {
+          "id": "a09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_necrozma",
+          "count": 1,
+          "description": "Chạm trán Necrozma"
+        },
+        {
+          "id": "a09_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_kukui_alola",
+          "count": 1,
+          "description": "Đánh bại Quán Quân Kukui"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 48000,
+        "bp": 280,
+        "exp": 60000,
+        "z_crystal": "electrium-z",
+        "tms": [
+          "TM86"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-47"
+        ]
+      }
+    },
+    {
+      "id": "SQ-A01",
+      "category": "SIDE",
+      "chapter": 46,
+      "title": "Thám Hiểm Hoang Dã Ultra Space Wilds",
+      "zone_id": "ultra_space_wilds",
+      "npc_giver": "npc_prof_kukui",
+      "prereq_quests": [
+        "MQ-A05"
+      ],
+      "summary": "Khám phá vùng đất các Ultra Beast và săn tìm Ngoại Hình Pha Lê Z.",
+      "objectives": [
+        {
+          "id": "sqa01_1",
+          "type": "VISIT_ZONE",
+          "target": "ultra_space_wilds",
+          "count": 1,
+          "description": "Bước vào Ultra Space Wilds"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "exp": 36000,
+        "z_crystal": "psychium-z"
+      }
+    },
+    {
+      "id": "WE-23",
+      "category": "WORLD_EVENT",
+      "chapter": 46,
+      "title": "Co-op Raid Alola — Ultra Necrozma Thiên Quang",
+      "zone_id": "ultra_megalopolis",
+      "npc_giver": "champion_kukui_alola",
+      "prereq_quests": [
+        "MQ-A09"
+      ],
+      "summary": "World Raid Boss Alola: Necrozma Prism Armor Lv.96.",
+      "objectives": [
+        {
+          "id": "we23_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-23",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Necrozma Lv.96"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 44000,
+        "bp": 300,
+        "exp": 42000
+      }
+    },
+    {
+      "id": "WE-24",
+      "category": "WORLD_EVENT",
+      "chapter": 46,
+      "title": "Co-op Raid Alola — Solgaleo & Lunala Hộ Pháp",
+      "zone_id": "altar_of_the_sunne",
+      "npc_giver": "kahuna_hapu",
+      "prereq_quests": [
+        "MQ-A09"
+      ],
+      "summary": "World Raid Boss Alola: Solgaleo Full Metal Body Lv.95.",
+      "objectives": [
+        {
+          "id": "we24_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-24",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Solgaleo Lv.95"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 42000,
+        "bp": 290,
+        "exp": 40000
+      }
+    },
+    {
+      "id": "MQ-G01",
+      "category": "MAIN",
+      "chapter": 47,
+      "title": "Khám Phá Galar & Giải Đấu Vòng Tròn Vô Địch",
+      "zone_id": "wedgehurst",
+      "npc_giver": "npc_prof_magnolia",
+      "prereq_quests": [
+        "MQ-A09"
+      ],
+      "summary": "Tới Galar gặp Giáo sư Magnolia và thắng Milo tại Turffield để mở khóa Dynamax Band!",
+      "objectives": [
+        {
+          "id": "g01_1",
+          "type": "TALK_NPC",
+          "target": "npc_prof_magnolia",
+          "count": 1,
+          "description": "Nói chuyện với Giáo sư Magnolia"
+        },
+        {
+          "id": "g01_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_milo",
+          "count": 1,
+          "description": "Đánh bại Thủ Lĩnh Milo"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 22000,
+        "exp": 40000,
+        "region_unlock": "galar",
+        "dynamax_band": true,
+        "badge": "Galar Grass Badge",
+        "tms": [
+          "TM87"
+        ]
+      }
+    },
+    {
+      "id": "MQ-G02",
+      "category": "MAIN",
+      "chapter": 48,
+      "title": "Cảng Hulbury, Lửa Motostoke & Cổ Thành Stow",
+      "zone_id": "motostoke",
+      "npc_giver": "gym_kabu",
+      "prereq_quests": [
+        "MQ-G01"
+      ],
+      "summary": "Giành trọn huy hiệu từ Nessa, Kabu và Bea.",
+      "objectives": [
+        {
+          "id": "g02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_nessa",
+          "count": 1,
+          "description": "Đánh bại Nessa"
+        },
+        {
+          "id": "g02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_kabu",
+          "count": 1,
+          "description": "Đánh bại Kabu"
+        },
+        {
+          "id": "g02_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_bea",
+          "count": 1,
+          "description": "Đánh bại Bea"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 28000,
+        "exp": 48000,
+        "badge": "Galar Fire Badge",
+        "tms": [
+          "TM88"
+        ]
+      }
+    },
+    {
+      "id": "MQ-G03",
+      "category": "MAIN",
+      "chapter": 50,
+      "title": "Ballonlea, Circhester, Spikemuth & Raihan",
+      "zone_id": "hammerlocke",
+      "npc_giver": "gym_raihan",
+      "prereq_quests": [
+        "MQ-G02"
+      ],
+      "summary": "Đánh bại 4 Thủ Lĩnh nửa sau Galar trước khi tới Đấu Trường Wyndon.",
+      "objectives": [
+        {
+          "id": "g03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_opal",
+          "count": 1,
+          "description": "Đánh bại Opal"
+        },
+        {
+          "id": "g03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_gordie",
+          "count": 1,
+          "description": "Đánh bại Gordie"
+        },
+        {
+          "id": "g03_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_piers",
+          "count": 1,
+          "description": "Đánh bại Piers"
+        },
+        {
+          "id": "g03_4",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_raihan",
+          "count": 1,
+          "description": "Đánh bại Raihan"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 34000,
+        "exp": 55000,
+        "badge": "Galar Dragon Badge",
+        "tutor_scrolls": [
+          "TUTOR-48"
+        ]
+      }
+    },
+    {
+      "id": "MQ-G05",
+      "category": "MAIN",
+      "chapter": 51,
+      "title": "Ngăn Ngày Đen Tối & Hạ Nhà Vô Địch Leon",
+      "zone_id": "wyndon_stadium",
+      "npc_giver": "champion_leon_galar",
+      "prereq_quests": [
+        "MQ-G03"
+      ],
+      "summary": "Đánh bại Chủ Tịch Rose tại Hammerlocke và soán ngôi Quán Quân Bất Bại Leon!",
+      "objectives": [
+        {
+          "id": "g05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_rose_eternatus",
+          "count": 1,
+          "description": "Đánh bại Chủ Tịch Rose"
+        },
+        {
+          "id": "g05_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_leon_galar",
+          "count": 1,
+          "description": "Đánh bại Quán Quân Leon tại Wyndon"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 52000,
+        "bp": 300,
+        "exp": 68000,
+        "tms": [
+          "TM89"
+        ],
+        "items": [
+          {
+            "item_id": "scroll-of-darkness",
+            "qty": 1
+          },
+          {
+            "item_id": "scroll-of-waters",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-G09",
+      "category": "MAIN",
+      "chapter": 53,
+      "title": "Khe Nứt Cổ Đại Hisui — Quyết Đấu Volo",
+      "zone_id": "hisui_distortion_rift",
+      "npc_giver": "boss_volo_hisui",
+      "prereq_quests": [
+        "MQ-G05"
+      ],
+      "summary": "Bước qua Khe Nứt Thời Gian tại Crown Tundra tới vùng đất cổ Hisui (mở khóa Hisui) và đánh bại Volo!",
+      "objectives": [
+        {
+          "id": "g09_1",
+          "type": "VISIT_ZONE",
+          "target": "jubilife_village_hisui",
+          "count": 1,
+          "description": "Tới Làng Cổ Jubilife (Hisui)"
+        },
+        {
+          "id": "g09_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_volo_hisui",
+          "count": 1,
+          "description": "Đánh bại Volo tại Khe Nứt Hisui"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 60000,
+        "bp": 350,
+        "exp": 75000,
+        "region_unlock": "hisui",
+        "tms": [
+          "TM90"
+        ],
+        "items": [
+          {
+            "item_id": "peat-block",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-G01",
+      "category": "SIDE",
+      "chapter": 51,
+      "title": "Thử Thách Võ Đường Isle of Armor & Vương Miện Calyrex",
+      "zone_id": "isle_of_armor",
+      "npc_giver": "npc_prof_magnolia",
+      "prereq_quests": [
+        "MQ-G05"
+      ],
+      "summary": "Khám phá Isle of Armor và Crown Tundra tìm kiếm Kubfu & Calyrex.",
+      "objectives": [
+        {
+          "id": "sqg01_1",
+          "type": "VISIT_ZONE",
+          "target": "isle_of_armor",
+          "count": 1,
+          "description": "Thăm Isle of Armor"
+        },
+        {
+          "id": "sqg01_2",
+          "type": "VISIT_ZONE",
+          "target": "crown_tundra",
+          "count": 1,
+          "description": "Thăm Crown Tundra"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 30000,
+        "exp": 45000
+      }
+    },
+    {
+      "id": "WE-25",
+      "category": "WORLD_EVENT",
+      "chapter": 51,
+      "title": "Co-op Raid Galar — Eternamax Eternatus",
+      "zone_id": "hammerlocke",
+      "npc_giver": "champion_leon_galar",
+      "prereq_quests": [
+        "MQ-G05"
+      ],
+      "summary": "World Raid Boss Galar: Eternatus Pressure Lv.98.",
+      "objectives": [
+        {
+          "id": "we25_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-25",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Eternatus Lv.98"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 46000,
+        "bp": 320,
+        "exp": 48000
+      }
+    },
+    {
+      "id": "WE-26",
+      "category": "WORLD_EVENT",
+      "chapter": 53,
+      "title": "Co-op Raid Hisui — Calyrex & Vua Băng Tuyết",
+      "zone_id": "crown_tundra",
+      "npc_giver": "boss_volo_hisui",
+      "prereq_quests": [
+        "MQ-G09"
+      ],
+      "summary": "World Raid Boss Crown Tundra: Calyrex Unnerve Lv.98.",
+      "objectives": [
+        {
+          "id": "we26_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-26",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Calyrex Lv.98"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 46000,
+        "bp": 320,
+        "exp": 48000
+      }
+    },
+    {
+      "id": "MQ-P01",
+      "category": "MAIN",
+      "chapter": 54,
+      "title": "Hành Trình Kho Báu Paldea & Ngọc Tera Orb",
+      "zone_id": "mesagoza",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "MQ-G09"
+      ],
+      "summary": "Tới Học viện Mesagoza gặp Hiệu trưởng Clavell để mở khóa Vùng Paldea và Ngọc Terastallize Orb!",
+      "objectives": [
+        {
+          "id": "p01_1",
+          "type": "VISIT_ZONE",
+          "target": "mesagoza",
+          "count": 1,
+          "description": "Tới Thành phố Học viện Mesagoza"
+        },
+        {
+          "id": "p01_2",
+          "type": "TALK_NPC",
+          "target": "npc_director_clavell",
+          "count": 1,
+          "description": "Nhận Tera Orb từ Hiệu trưởng Clavell"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 26000,
+        "exp": 50000,
+        "region_unlock": "paldea",
+        "tera_orb": true,
+        "tms": [
+          "TM91"
+        ]
+      }
+    },
+    {
+      "id": "MQ-P02",
+      "category": "MAIN",
+      "chapter": 55,
+      "title": "Con Đường Quán Quân #1 — 4 Huy Hiệu Đầu Paldea",
+      "zone_id": "cascarrafa",
+      "npc_giver": "gym_kofu",
+      "prereq_quests": [
+        "MQ-P01"
+      ],
+      "summary": "Chiến thắng Katy, Brassius, Iono và Kofu.",
+      "objectives": [
+        {
+          "id": "p02_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_katy",
+          "count": 1,
+          "description": "Đánh bại Katy"
+        },
+        {
+          "id": "p02_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_brassius",
+          "count": 1,
+          "description": "Đánh bại Brassius"
+        },
+        {
+          "id": "p02_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_iono",
+          "count": 1,
+          "description": "Đánh bại Iono"
+        },
+        {
+          "id": "p02_4",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_kofu",
+          "count": 1,
+          "description": "Đánh bại Kofu"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 32000,
+        "exp": 58000,
+        "badge": "Paldea Water Badge",
+        "tms": [
+          "TM92",
+          "TM93"
+        ]
+      }
+    },
+    {
+      "id": "MQ-P03",
+      "category": "MAIN",
+      "chapter": 57,
+      "title": "Con Đường Titan & Chiến Dịch Team Star",
+      "zone_id": "asado_desert",
+      "npc_giver": "boss_arven_titan",
+      "prereq_quests": [
+        "MQ-P02"
+      ],
+      "summary": "Chinh phục Con Đường Titan (Arven) và Chiến Dịch Starfall (Penny).",
+      "objectives": [
+        {
+          "id": "p03_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_arven_titan",
+          "count": 1,
+          "description": "Hoàn thành Con Đường Titan cùng Arven"
+        },
+        {
+          "id": "p03_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_penny_star",
+          "count": 1,
+          "description": "Hoàn thành Starfall cùng Cassiopeia"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 36000,
+        "exp": 64000,
+        "tutor_scrolls": [
+          "TUTOR-49"
+        ],
+        "items": [
+          {
+            "item_id": "auspicious-armor",
+            "qty": 1
+          },
+          {
+            "item_id": "malicious-armor",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-P04",
+      "category": "MAIN",
+      "chapter": 58,
+      "title": "Con Đường Quán Quân #2 — 4 Huy Hiệu Cuối Paldea",
+      "zone_id": "glaseado_mountain",
+      "npc_giver": "gym_grusha",
+      "prereq_quests": [
+        "MQ-P03"
+      ],
+      "summary": "Vượt qua Larry, Ryme, Tulip và Grusha tại Đỉnh Tuyết Glaseado.",
+      "objectives": [
+        {
+          "id": "p04_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_larry",
+          "count": 1,
+          "description": "Đánh bại Larry"
+        },
+        {
+          "id": "p04_2",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_ryme",
+          "count": 1,
+          "description": "Đánh bại Ryme"
+        },
+        {
+          "id": "p04_3",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_tulip",
+          "count": 1,
+          "description": "Đánh bại Tulip"
+        },
+        {
+          "id": "p04_4",
+          "type": "DEFEAT_TRAINER",
+          "target": "gym_grusha",
+          "count": 1,
+          "description": "Đánh bại Grusha"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "exp": 70000,
+        "badge": "Paldea Ice Badge",
+        "tms": [
+          "TM94",
+          "TM95"
+        ]
+      }
+    },
+    {
+      "id": "MQ-P05",
+      "category": "MAIN",
+      "chapter": 59,
+      "title": "Top Champion Geeta & Chìa Khóa Vùng Số Không",
+      "zone_id": "paldea_league",
+      "npc_giver": "champion_geeta_paldea",
+      "prereq_quests": [
+        "MQ-P04"
+      ],
+      "summary": "Đánh bại Top Champion Geeta mở cánh cổng tiến xuống Great Crater Area Zero!",
+      "objectives": [
+        {
+          "id": "p05_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "champion_geeta_paldea",
+          "count": 1,
+          "description": "Đánh bại Top Champion Geeta"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 55000,
+        "bp": 350,
+        "exp": 80000,
+        "tms": [
+          "TM96",
+          "TM97"
+        ],
+        "items": [
+          {
+            "item_id": "leaders-crest",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "MQ-P09",
+      "category": "MAIN",
+      "chapter": 60,
+      "title": "Đáy Vực Nghịch Lý — Giao Thức Area Zero",
+      "zone_id": "area_zero_depths",
+      "npc_giver": "boss_ai_sada_turo",
+      "prereq_quests": [
+        "MQ-P05"
+      ],
+      "summary": "Tiến xuống Phòng Thí Nghiệm Area Zero đánh bại AI Giáo Sư và thức tỉnh Terapagos!",
+      "objectives": [
+        {
+          "id": "p09_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "boss_ai_sada_turo",
+          "count": 1,
+          "description": "Đánh bại AI Giáo Sư Area Zero"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 75000,
+        "bp": 450,
+        "exp": 100000,
+        "tms": [
+          "TM98",
+          "TM99",
+          "TM100"
+        ],
+        "tutor_scrolls": [
+          "TUTOR-50"
+        ],
+        "items": [
+          {
+            "item_id": "master-ball",
+            "qty": 1
+          },
+          {
+            "item_id": "gold-bottle-cap",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-P01",
+      "category": "SIDE",
+      "chapter": 60,
+      "title": "Kho Báu Ẩn Area Zero — Pha Lê Terapagos",
+      "zone_id": "area_zero_underdepths",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "MQ-P09"
+      ],
+      "summary": "Khám phá Hầm Pha Lê Underdepths chạm trán Terapagos Lv.100.",
+      "objectives": [
+        {
+          "id": "sqp01_1",
+          "type": "DEFEAT_TRAINER",
+          "target": "legendary_terapagos",
+          "count": 1,
+          "description": "Đối mặt Terapagos tại Underdepths"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 40000,
+        "bp": 300,
+        "exp": 60000,
+        "items": [
+          {
+            "item_id": "metal-alloy",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "SQ-P02",
+      "category": "SIDE",
+      "chapter": 59,
+      "title": "Chuyến Thực Địa Kitakami & Học Viện Blueberry",
+      "zone_id": "kitakami_mossui",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "MQ-P05"
+      ],
+      "summary": "Thám hiểm Xứ Kitakami và Học viện Blueberry Terarium.",
+      "objectives": [
+        {
+          "id": "sqp02_1",
+          "type": "VISIT_ZONE",
+          "target": "kitakami_mossui",
+          "count": 1,
+          "description": "Tới Kitakami"
+        },
+        {
+          "id": "sqp02_2",
+          "type": "VISIT_ZONE",
+          "target": "blueberry_terarium",
+          "count": 1,
+          "description": "Tới Blueberry Terarium"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 35000,
+        "bp": 250,
+        "exp": 50000,
+        "items": [
+          {
+            "item_id": "unremarkable-teacup",
+            "qty": 1
+          },
+          {
+            "item_id": "masterpiece-teacup",
+            "qty": 1
+          },
+          {
+            "item_id": "syrupy-apple",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "WE-27",
+      "category": "WORLD_EVENT",
+      "chapter": 60,
+      "title": "Co-op Raid Paldea — Koraidon & Miraidon Đỉnh Điểm",
+      "zone_id": "area_zero_depths",
+      "npc_giver": "champion_geeta_paldea",
+      "prereq_quests": [
+        "MQ-P09"
+      ],
+      "summary": "World Raid Boss Paldea: Koraidon Orichalcum Pulse Lv.100.",
+      "objectives": [
+        {
+          "id": "we27_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-27",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Koraidon Lv.100"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 55000,
+        "bp": 380,
+        "exp": 60000
+      }
+    },
+    {
+      "id": "WE-28",
+      "category": "WORLD_EVENT",
+      "chapter": 60,
+      "title": "Co-op Raid Tối Thượng — Terapagos Stellar Crown",
+      "zone_id": "area_zero_underdepths",
+      "npc_giver": "npc_director_clavell",
+      "prereq_quests": [
+        "MQ-P09"
+      ],
+      "summary": "World Raid Boss Tối Thượng: Terapagos Tera Shell Lv.100.",
+      "objectives": [
+        {
+          "id": "we28_1",
+          "type": "RAID_CLEAR",
+          "target": "WE-28",
+          "count": 1,
+          "description": "Hạ gục Raid Boss Terapagos Lv.100"
+        }
+      ],
+      "rewards": {
+        "pokedollars": 65000,
+        "bp": 450,
+        "exp": 75000
+      }
     }
   ],
   "raid_bosses": [
@@ -3181,6 +6387,374 @@
         "RLC-FLY-01"
       ],
       "featured_tm": "TM59"
+    },
+    {
+      "event_id": "WE-13",
+      "name_vi": "Lugia Bão Biển (Johto)",
+      "species_id": 249,
+      "level": 82,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 4,
+      "moves": [
+        "aeroblast",
+        "psychic",
+        "hydro-pump",
+        "recover"
+      ],
+      "ability": "multiscale",
+      "reward_emblems": 260,
+      "reward_bp": 200,
+      "featured_relics": [
+        "RLC-FLY-01",
+        "RLC-PSY-02"
+      ],
+      "featured_tm": "TM64"
+    },
+    {
+      "event_id": "WE-14",
+      "name_vi": "Ho-Oh Lửa Thiêng (Johto)",
+      "species_id": 250,
+      "level": 82,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 4,
+      "moves": [
+        "sacred-fire",
+        "brave-bird",
+        "earthquake",
+        "recover"
+      ],
+      "ability": "regenerator",
+      "reward_emblems": 260,
+      "reward_bp": 200,
+      "featured_relics": [
+        "RLC-FIR-01",
+        "RLC-FLY-02"
+      ],
+      "featured_tm": "TM65"
+    },
+    {
+      "event_id": "WE-15",
+      "name_vi": "Kyogre Nguyên Thủy (Hoenn)",
+      "species_id": 382,
+      "level": 86,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 4,
+      "moves": [
+        "origin-pulse",
+        "ice-beam",
+        "thunder",
+        "calm-mind"
+      ],
+      "ability": "drizzle",
+      "reward_emblems": 280,
+      "reward_bp": 220,
+      "featured_relics": [
+        "RLC-WAT-01",
+        "RLC-WAT-02"
+      ],
+      "featured_tm": "TM68"
+    },
+    {
+      "event_id": "WE-16",
+      "name_vi": "Rayquaza Thiên Đỉnh (Hoenn)",
+      "species_id": 384,
+      "level": 88,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "dragon-ascent",
+        "draco-meteor",
+        "extreme-speed",
+        "dragon-dance"
+      ],
+      "ability": "air-lock",
+      "reward_emblems": 300,
+      "reward_bp": 240,
+      "featured_relics": [
+        "RLC-DRA-01",
+        "RLC-FLY-01"
+      ],
+      "featured_tm": "TM70"
+    },
+    {
+      "event_id": "WE-17",
+      "name_vi": "Giratina Thế Giới Ngược (Sinnoh)",
+      "species_id": 487,
+      "level": 90,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "shadow-force",
+        "draco-meteor",
+        "aura-sphere",
+        "will-o-wisp"
+      ],
+      "ability": "pressure",
+      "reward_emblems": 300,
+      "reward_bp": 240,
+      "featured_relics": [
+        "RLC-GHO-01",
+        "RLC-DRA-02"
+      ],
+      "featured_tm": "TM73"
+    },
+    {
+      "event_id": "WE-18",
+      "name_vi": "Arceus Đấng Sáng Thế (Sinnoh)",
+      "species_id": 493,
+      "level": 92,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 6,
+      "moves": [
+        "judgment",
+        "extreme-speed",
+        "earth-power",
+        "recover"
+      ],
+      "ability": "multitype",
+      "reward_emblems": 340,
+      "reward_bp": 280,
+      "featured_relics": [
+        "RLC-NOR-01",
+        "RLC-DRA-01"
+      ],
+      "featured_tm": "TM74"
+    },
+    {
+      "event_id": "WE-19",
+      "name_vi": "Kyurem Hợp Thể Băng Long (Unova)",
+      "species_id": 646,
+      "level": 92,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "glaciate",
+        "draco-meteor",
+        "earth-power",
+        "blizzard"
+      ],
+      "ability": "pressure",
+      "reward_emblems": 320,
+      "reward_bp": 260,
+      "featured_relics": [
+        "RLC-ICE-01",
+        "RLC-DRA-01"
+      ],
+      "featured_tm": "TM77"
+    },
+    {
+      "event_id": "WE-20",
+      "name_vi": "Genesect Pháo Công Nghệ (Unova)",
+      "species_id": 649,
+      "level": 92,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "techno-blast",
+        "bug-buzz",
+        "flash-cannon",
+        "thunderbolt"
+      ],
+      "ability": "download",
+      "reward_emblems": 320,
+      "reward_bp": 260,
+      "featured_relics": [
+        "RLC-BUG-01",
+        "RLC-STE-01"
+      ],
+      "featured_tm": "TM78"
+    },
+    {
+      "event_id": "WE-21",
+      "name_vi": "Xerneas Ánh Sáng Vĩnh Cửu (Kalos)",
+      "species_id": 716,
+      "level": 94,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "moonblast",
+        "geomancy",
+        "thunderbolt",
+        "focus-blast"
+      ],
+      "ability": "fairy-aura",
+      "reward_emblems": 340,
+      "reward_bp": 280,
+      "featured_relics": [
+        "RLC-FAI-01",
+        "RLC-FAI-02"
+      ],
+      "featured_tm": "TM81"
+    },
+    {
+      "event_id": "WE-22",
+      "name_vi": "Yveltal Cánh Đen Hủy Diệt (Kalos)",
+      "species_id": 717,
+      "level": 94,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "oblivion-wing",
+        "dark-pulse",
+        "heat-wave",
+        "sucker-punch"
+      ],
+      "ability": "dark-aura",
+      "reward_emblems": 340,
+      "reward_bp": 280,
+      "featured_relics": [
+        "RLC-DAR-01",
+        "RLC-FLY-01"
+      ],
+      "featured_tm": "TM82"
+    },
+    {
+      "event_id": "WE-23",
+      "name_vi": "Ultra Necrozma Thiên Quang (Alola)",
+      "species_id": 800,
+      "level": 96,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "photon-geyser",
+        "prismatic-laser",
+        "dragon-pulse",
+        "heat-wave"
+      ],
+      "ability": "prism-armor",
+      "reward_emblems": 360,
+      "reward_bp": 300,
+      "featured_relics": [
+        "RLC-PSY-01",
+        "RLC-DRA-01"
+      ],
+      "featured_tm": "TM85"
+    },
+    {
+      "event_id": "WE-24",
+      "name_vi": "Solgaleo Nhật Thần (Alola)",
+      "species_id": 791,
+      "level": 95,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "sunsteel-strike",
+        "flare-blitz",
+        "earthquake",
+        "morning-sun"
+      ],
+      "ability": "full-metal-body",
+      "reward_emblems": 350,
+      "reward_bp": 290,
+      "featured_relics": [
+        "RLC-STE-01",
+        "RLC-FIR-01"
+      ],
+      "featured_tm": "TM86"
+    },
+    {
+      "event_id": "WE-25",
+      "name_vi": "Eternatus Vô Cực Hạt Wishing Star (Galar)",
+      "species_id": 890,
+      "level": 98,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 6,
+      "moves": [
+        "eternabeam",
+        "dynamax-cannon",
+        "sludge-bomb",
+        "flamethrower"
+      ],
+      "ability": "pressure",
+      "reward_emblems": 380,
+      "reward_bp": 320,
+      "featured_relics": [
+        "RLC-POI-01",
+        "RLC-DRA-01"
+      ],
+      "featured_tm": "TM89"
+    },
+    {
+      "event_id": "WE-26",
+      "name_vi": "Calyrex Bạch Vương Lãnh Nguyên (Galar)",
+      "species_id": 898,
+      "level": 98,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 5,
+      "moves": [
+        "astral-barrage",
+        "psychic",
+        "energy-ball",
+        "calm-mind"
+      ],
+      "ability": "unnerve",
+      "reward_emblems": 380,
+      "reward_bp": 320,
+      "featured_relics": [
+        "RLC-PSY-01",
+        "RLC-ICE-01"
+      ],
+      "featured_tm": "TM90"
+    },
+    {
+      "event_id": "WE-27",
+      "name_vi": "Koraidon Nghịch Lý Cổ Đại (Paldea)",
+      "species_id": 1007,
+      "level": 100,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 6,
+      "moves": [
+        "collision-course",
+        "flare-blitz",
+        "outrage",
+        "swords-dance"
+      ],
+      "ability": "orichalcum-pulse",
+      "reward_emblems": 420,
+      "reward_bp": 380,
+      "featured_relics": [
+        "RLC-FIG-01",
+        "RLC-DRA-01"
+      ],
+      "featured_tm": "TM99"
+    },
+    {
+      "event_id": "WE-28",
+      "name_vi": "Terapagos Tinh Thể Bất Tử (Area Zero)",
+      "species_id": 1024,
+      "level": 100,
+      "hp_mult_4p": 12,
+      "hp_mult_12p": 36,
+      "shield_bars": 6,
+      "moves": [
+        "tera-starstorm",
+        "earth-power",
+        "ice-beam",
+        "calm-mind"
+      ],
+      "ability": "tera-shell",
+      "reward_emblems": 500,
+      "reward_bp": 450,
+      "featured_relics": [
+        "RLC-NOR-01",
+        "RLC-NOR-02"
+      ],
+      "featured_tm": "TM100"
     }
   ]
 }

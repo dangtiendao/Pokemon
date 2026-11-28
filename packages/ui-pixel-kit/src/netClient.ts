@@ -346,7 +346,7 @@ export class GameNetClient {
 
   /** 22. POST /api/pvp/start */
   public startPvp(payload: {
-    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'BATTLE_TOWER';
+    mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM' | 'BATTLE_TOWER';
     rental_relics?: Record<string, string>;
   }): Promise<{ battle: BattleSnapshot }> {
     return this.request<{ battle: BattleSnapshot }>('POST', '/api/pvp/start', payload);

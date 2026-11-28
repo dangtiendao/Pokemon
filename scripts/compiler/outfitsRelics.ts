@@ -9,6 +9,7 @@ import type {
   ShopItemDef,
   SpecialOutfitDef,
   TMDef,
+  ZCrystalDef,
 } from '../../packages/game-data/src/types.ts';
 
 export const TYPE_META_18: Record<PokemonType, { name_vi: string; color: string }> = {
@@ -498,6 +499,27 @@ export const MEGA_EVOLUTIONS_15: MegaEvolutionDef[] = [
   { id: 'mega-lucario', species_id: 448, name: 'Mega Lucario', stone_name: 'Lucarionite', types: ['fighting', 'steel'], ability: 'adaptability', base_stats: { hp: 70, atk: 145, def: 88, spa: 140, spd: 70, spe: 112, bst: 625 } },
 ];
 
+export const Z_CRYSTALS_18: ZCrystalDef[] = [
+  { id: 'normalium-z', type: 'normal', name: 'Normalium Z', name_vi: 'Pha Lê Z Thường', z_move_name: 'Breakneck Blitz', z_move_name_vi: 'Xung Kích Phá Tốc', bp_cost: 50 },
+  { id: 'firium-z', type: 'fire', name: 'Firium Z', name_vi: 'Pha Lê Z Lửa', z_move_name: 'Inferno Overdrive', z_move_name_vi: 'Hỏa Ngục Cực Đại', bp_cost: 50 },
+  { id: 'waterium-z', type: 'water', name: 'Waterium Z', name_vi: 'Pha Lê Z Nước', z_move_name: 'Hydro Vortex', z_move_name_vi: 'Xoáy Nước Khổng Lồ', bp_cost: 50 },
+  { id: 'grassium-z', type: 'grass', name: 'Grassium Z', name_vi: 'Pha Lê Z Cỏ', z_move_name: 'Bloom Doom', z_move_name_vi: 'Hoa Nở Hủy Diệt', bp_cost: 50 },
+  { id: 'electrium-z', type: 'electric', name: 'Electrium Z', name_vi: 'Pha Lê Z Điện', z_move_name: 'Gigavolt Havoc', z_move_name_vi: 'Tỷ Vôn Tàn Phá', bp_cost: 50 },
+  { id: 'icium-z', type: 'ice', name: 'Icium Z', name_vi: 'Pha Lê Z Băng', z_move_name: 'Subzero Slammer', z_move_name_vi: 'Nghiền Nát Âm Độ', bp_cost: 50 },
+  { id: 'fightinium-z', type: 'fighting', name: 'Fightinium Z', name_vi: 'Pha Lê Z Giác Đấu', z_move_name: 'All-Out Pummeling', z_move_name_vi: 'Liên Hoàn Toàn Lực', bp_cost: 50 },
+  { id: 'poisonium-z', type: 'poison', name: 'Poisonium Z', name_vi: 'Pha Lê Z Độc', z_move_name: 'Acid Downpour', z_move_name_vi: 'Mưa Axit Kịch Độc', bp_cost: 50 },
+  { id: 'groundium-z', type: 'ground', name: 'Groundium Z', name_vi: 'Pha Lê Z Đất', z_move_name: 'Tectonic Rage', z_move_name_vi: 'Thịnh Nộ Địa Chấn', bp_cost: 50 },
+  { id: 'flyinium-z', type: 'flying', name: 'Flyinium Z', name_vi: 'Pha Lê Z Bay', z_move_name: 'Supersonic Skystrike', z_move_name_vi: 'Thiên Kích Siêu Thanh', bp_cost: 50 },
+  { id: 'psychium-z', type: 'psychic', name: 'Psychium Z', name_vi: 'Pha Lê Z Tâm Linh', z_move_name: 'Shattered Psyche', z_move_name_vi: 'Niệm Lực Vỡ Vụn', bp_cost: 50 },
+  { id: 'buginium-z', type: 'bug', name: 'Buginium Z', name_vi: 'Pha Lê Z Côn Trùng', z_move_name: 'Savage Spin-Out', z_move_name_vi: 'Kén Tơ Cuồng Nộ', bp_cost: 50 },
+  { id: 'rockium-z', type: 'rock', name: 'Rockium Z', name_vi: 'Pha Lê Z Đá', z_move_name: 'Continental Crush', z_move_name_vi: 'Thiên Thạch Nghiền Nát', bp_cost: 50 },
+  { id: 'ghostium-z', type: 'ghost', name: 'Ghostium Z', name_vi: 'Pha Lê Z Ma', z_move_name: 'Never-Ending Nightmare', z_move_name_vi: 'Ác Mộng Vô Tận', bp_cost: 50 },
+  { id: 'dragonium-z', type: 'dragon', name: 'Dragonium Z', name_vi: 'Pha Lê Z Rồng', z_move_name: 'Devastating Drake', z_move_name_vi: 'Long Vương Hủy Diệt', bp_cost: 50 },
+  { id: 'darkinium-z', type: 'dark', name: 'Darkinium Z', name_vi: 'Pha Lê Z Bóng Tối', z_move_name: 'Black Hole Eclipse', z_move_name_vi: 'Hố Đen Nhật Thực', bp_cost: 50 },
+  { id: 'steelium-z', type: 'steel', name: 'Steelium Z', name_vi: 'Pha Lê Z Thép', z_move_name: 'Corkscrew Crash', z_move_name_vi: 'Mũi Khoan Cương Thiết', bp_cost: 50 },
+  { id: 'fairium-z', type: 'fairy', name: 'Fairium Z', name_vi: 'Pha Lê Z Tiên', z_move_name: 'Twinkle Tackle', z_move_name_vi: 'Tinh Tú Lấp Lánh', bp_cost: 50 },
+];
+
 export function buildShopCatalog(tms: TMDef[]): ShopItemDef[] {
   const catalog: ShopItemDef[] = [];
 
@@ -554,12 +576,40 @@ export function buildShopCatalog(tms: TMDef[]): ShopItemDef[] {
     { item_id: 'electirizer', name_vi: 'Bộ Kích Điện (Electirizer)', category: 'stone', currency: 'bp', price: 35, description: 'Tiến hóa Electabuzz thành Electivire.' },
     { item_id: 'magmarizer', name_vi: 'Bộ Kích Dung Nham (Magmarizer)', category: 'stone', currency: 'bp', price: 35, description: 'Tiến hóa Magmar thành Magmortar.' },
     { item_id: 'black-augurite', name_vi: 'Khoáng Thạch Đen (Black Augurite)', category: 'stone', currency: 'bp', price: 40, description: 'Tiến hóa Scyther thành Kleavor.' },
+    // Gen 2-9 Evolution Stones & Items
+    { item_id: 'dawn-stone', name_vi: 'Đá Bình Minh (Dawn Stone)', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Kirlia (Nam) thành Gallade và Snorunt (Nữ) thành Froslass.' },
+    { item_id: 'oval-stone', name_vi: 'Đá Trứng (Oval Stone)', category: 'stone', currency: 'pokedollars', price: 4000, description: 'Tiến hóa Happiny thành Chansey.' },
+    { item_id: 'prism-scale', name_vi: 'Vảy Lăng Kính (Prism Scale)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Feebas thành Milotic.' },
+    { item_id: 'razor-claw', name_vi: 'Vuốt Sắc (Razor Claw)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Sneasel thành Weavile.' },
+    { item_id: 'razor-fang', name_vi: 'Nanh Sắc (Razor Fang)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Gligar thành Gliscor.' },
+    { item_id: 'reaper-cloth', name_vi: 'Vải Tử Thần (Reaper Cloth)', category: 'stone', currency: 'bp', price: 35, description: 'Tiến hóa Dusclops thành Dusknoir.' },
+    { item_id: 'deep-sea-tooth', name_vi: 'Răng Biển Sâu (Deep Sea Tooth)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Clamperl thành Huntail.' },
+    { item_id: 'deep-sea-scale', name_vi: 'Vảy Biển Sâu (Deep Sea Scale)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Clamperl thành Gorebyss.' },
+    { item_id: 'whipped-dream', name_vi: 'Kem Ngọt (Whipped Dream)', category: 'stone', currency: 'bp', price: 25, description: 'Tiến hóa Swirlix thành Slurpuff.' },
+    { item_id: 'sachet', name_vi: 'Túi Hương (Sachet)', category: 'stone', currency: 'bp', price: 25, description: 'Tiến hóa Spritzee thành Aromatisse.' },
+    { item_id: 'tart-apple', name_vi: 'Táo Chua (Tart Apple)', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Applin thành Flapple.' },
+    { item_id: 'sweet-apple', name_vi: 'Táo Ngọt (Sweet Apple)', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Applin thành Appletun.' },
+    { item_id: 'syrupy-apple', name_vi: 'Táo Mật (Syrupy Apple)', category: 'stone', currency: 'pokedollars', price: 6000, description: 'Tiến hóa Applin thành Dipplin.' },
+    { item_id: 'cracked-pot', name_vi: 'Ấm Trà Nứt (Cracked Pot)', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Sinistea thành Polteageist.' },
+    { item_id: 'chipped-pot', name_vi: 'Ấm Trà Mẻ (Chipped Pot)', category: 'stone', currency: 'pokedollars', price: 6000, description: 'Tiến hóa Sinistea (Antique) thành Polteageist.' },
+    { item_id: 'galarica-cuff', name_vi: 'Vòng Tay Galarica (Galarica Cuff)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Slowpoke thành Slowbro (Galar).' },
+    { item_id: 'galarica-wreath', name_vi: 'Vòng Hoa Galarica (Galarica Wreath)', category: 'stone', currency: 'bp', price: 30, description: 'Tiến hóa Slowpoke thành Slowking (Galar).' },
+    { item_id: 'scroll-of-darkness', name_vi: 'Cuộn Trục Bóng Tối (Scroll of Darkness)', category: 'stone', currency: 'bp', price: 80, description: 'Tiến hóa Kubfu thành Urshifu (Single Strike).' },
+    { item_id: 'scroll-of-waters', name_vi: 'Cuộn Trục Thủy Lưu (Scroll of Waters)', category: 'stone', currency: 'bp', price: 80, description: 'Tiến hóa Kubfu thành Urshifu (Rapid Strike).' },
+    { item_id: 'peat-block', name_vi: 'Khối Than Bùn (Peat Block)', category: 'stone', currency: 'bp', price: 40, description: 'Tiến hóa Ursaring thành Ursaluna.' },
+    { item_id: 'auspicious-armor', name_vi: 'Giáp Cát Tường (Auspicious Armor)', category: 'stone', currency: 'bp', price: 45, description: 'Tiến hóa Charcadet thành Armarouge.' },
+    { item_id: 'malicious-armor', name_vi: 'Giáp Ác Ý (Malicious Armor)', category: 'stone', currency: 'bp', price: 45, description: 'Tiến hóa Charcadet thành Ceruledge.' },
+    { item_id: 'leaders-crest', name_vi: 'Huy Chương Thủ Lĩnh (Leader\'s Crest)', category: 'stone', currency: 'bp', price: 45, description: 'Tiến hóa Bisharp thành Kingambit.' },
+    { item_id: 'gimmighoul-coin-pouch', name_vi: 'Túi 999 Xu Gimmighoul', category: 'stone', currency: 'bp', price: 60, description: 'Tiến hóa Gimmighoul thành Gholdengo.' },
+    { item_id: 'unremarkable-teacup', name_vi: 'Tách Trà Thường', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Poltchageist thành Sinistcha.' },
+    { item_id: 'masterpiece-teacup', name_vi: 'Tách Trà Tuyệt Tác', category: 'stone', currency: 'pokedollars', price: 6000, description: 'Tiến hóa Poltchageist (Artisan) thành Sinistcha.' },
+    { item_id: 'metal-alloy', name_vi: 'Hợp Kim Cương Thiết (Metal Alloy)', category: 'stone', currency: 'bp', price: 50, description: 'Tiến hóa Duraludon thành Archaludon.' },
   ];
   catalog.push(...stones);
 
-  // 4. Celadon Shop TMs (TM09-TM26)
+  // 4. Shop TMs (Celadon TM09-TM26 + Regional TM61-TM100)
   for (const tm of tms) {
-    if (tm.source_group === 'celadon' && tm.price) {
+    if ((tm.source_group === 'celadon' || tm.source_group === 'regional') && tm.price) {
       catalog.push({
         item_id: tm.code,
         name_vi: `${tm.code} — ${tm.move_name}`,
@@ -569,6 +619,18 @@ export function buildShopCatalog(tms: TMDef[]): ShopItemDef[] {
         description: `Đĩa Kỹ Thuật tái sử dụng vô hạn (${tm.source_label}).`,
       });
     }
+  }
+
+  // 4B. 18 Z-Crystals (BP Shop)
+  for (const zc of Z_CRYSTALS_18) {
+    catalog.push({
+      item_id: zc.id,
+      name_vi: `${zc.name_vi} (${zc.name})`,
+      category: 'relic',
+      currency: 'bp',
+      price: zc.bp_cost,
+      description: `Kích hoạt Z-Move ${zc.z_move_name_vi} (${zc.z_move_name}) hệ ${TYPE_META_18[zc.type].name_vi} (1 lần/trận).`,
+    });
   }
 
   // 5. All 36 Battle Relics (BP Shop: 40 BP)

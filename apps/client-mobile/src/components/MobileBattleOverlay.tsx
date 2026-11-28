@@ -54,6 +54,7 @@ const MODE_LABELS: Record<string, { label: string; bg: string; text: string }> =
   LEGENDARY: { label: 'HUYỀN THOẠI', bg: '#B8252A', text: '#FFFDF7' },
   PVP_RANKED: { label: 'PVP RANKED', bg: '#264063', text: '#FFFDF7' },
   PVP_DRAFT: { label: 'PVP DRAFT', bg: '#2364AA', text: '#FFFDF7' },
+  PVP_CUSTOM: { label: 'PVP TỰ DO', bg: '#7E22CE', text: '#FFFDF7' },
   RAID_4P: { label: 'CO-OP RAID 4P', bg: '#B8252A', text: '#FFFDF7' },
   BATTLE_TOWER: { label: 'THÁP CHIẾN ĐẤU', bg: '#9C5A0E', text: '#FFFDF7' },
 };
@@ -125,6 +126,9 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
 
   const [tab, setTab] = useState<BattleTab>('moves');
   const [megaArmed, setMegaArmed] = useState(false);
+  const [zMoveArmed, setZMoveArmed] = useState(false);
+  const [dynamaxArmed, setDynamaxArmed] = useState(false);
+  const [teraArmed, setTeraArmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showFullLog, setShowFullLog] = useState(false);
   const [inspectMove, setInspectMove] = useState<{
@@ -287,8 +291,21 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
       hapticAction();
     }
     const useMega = megaArmed && activeBattle.can_mega && !activeBattle.mega_used;
+    const useZ = zMoveArmed && Boolean(activeBattle.can_z_move) && !activeBattle.z_move_used;
+    const useDmax = dynamaxArmed && Boolean(activeBattle.can_dynamax) && !activeBattle.dynamax_used;
+    const useTera = teraArmed && Boolean(activeBattle.can_tera) && !activeBattle.tera_used;
     setMegaArmed(false);
-    void runAction({ type: 'MOVE', move_index: idx, mega_evolve: useMega || undefined });
+    setZMoveArmed(false);
+    setDynamaxArmed(false);
+    setTeraArmed(false);
+    void runAction({
+      type: 'MOVE',
+      move_index: idx,
+      ...(useMega ? { mega_evolve: true } : {}),
+      ...(useZ ? { z_move: true } : {}),
+      ...(useDmax ? { dynamax: true } : {}),
+      ...(useTera ? { terastallize: true } : {}),
+    });
   };
 
   const handleRaidCallout = (msg: string) => {
@@ -637,7 +654,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                       ))}
                     </div>
 
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
                       {activeBattle.can_mega && !activeBattle.mega_used && (
                         <button
                           type="button"
@@ -646,10 +663,61 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                           onClick={() => {
                             hapticCelebrate();
                             setMegaArmed((v) => !v);
+                            setZMoveArmed(false);
+                            setDynamaxArmed(false);
                           }}
                         >
                           <RpgSparkleIcon size={13} />
-                          {megaArmed ? 'MEGA: BẬT!' : 'Mega'}
+                          {megaArmed ? 'MEGA!' : 'Mega'}
+                        </button>
+                      )}
+
+                      {activeBattle.can_z_move && !activeBattle.z_move_used && (
+                        <button
+                          type="button"
+                          className={`rpg-btn rpg-btn-xs ${zMoveArmed ? 'rpg-btn-gold' : 'rpg-btn-plum'}`}
+                          style={{ minHeight: 30 }}
+                          onClick={() => {
+                            hapticCelebrate();
+                            setZMoveArmed((v) => !v);
+                            setMegaArmed(false);
+                            setDynamaxArmed(false);
+                          }}
+                        >
+                          <RpgSparkleIcon size={13} />
+                          {zMoveArmed ? 'Z!' : 'Z-Move'}
+                        </button>
+                      )}
+
+                      {activeBattle.can_dynamax && !activeBattle.dynamax_used && (
+                        <button
+                          type="button"
+                          className={`rpg-btn rpg-btn-xs ${dynamaxArmed ? 'rpg-btn-crimson' : 'rpg-btn-plum'}`}
+                          style={{ minHeight: 30 }}
+                          onClick={() => {
+                            hapticCelebrate();
+                            setDynamaxArmed((v) => !v);
+                            setMegaArmed(false);
+                            setZMoveArmed(false);
+                          }}
+                        >
+                          <RpgSparkleIcon size={13} />
+                          {dynamaxArmed ? 'DMAX!' : 'Dmax'}
+                        </button>
+                      )}
+
+                      {activeBattle.can_tera && !activeBattle.tera_used && (
+                        <button
+                          type="button"
+                          className={`rpg-btn rpg-btn-xs ${teraArmed ? 'rpg-btn-cobalt' : 'rpg-btn-plum'}`}
+                          style={{ minHeight: 30 }}
+                          onClick={() => {
+                            hapticCelebrate();
+                            setTeraArmed((v) => !v);
+                          }}
+                        >
+                          <RpgSparkleIcon size={13} />
+                          {teraArmed ? 'TERA!' : 'Tera'}
                         </button>
                       )}
 

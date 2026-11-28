@@ -515,8 +515,8 @@ function makeBattleSnapshot(overrides: Partial<BattleSnapshot> = {}): BattleSnap
 }
 
 describe('Canonical Move VFX Catalog, Renderers & Battle Choreography', () => {
-  it('resolves 100% of all 551 moves in MOVES_LIST to valid canonical specs with accurate iconic styles', () => {
-    expect(MOVES_LIST.length).toBe(551);
+  it('resolves 100% of all 816 moves in MOVES_LIST to valid canonical specs with accurate iconic styles', () => {
+    expect(MOVES_LIST.length).toBeGreaterThanOrEqual(800);
     expect(Object.keys(CANONICAL_MOVE_VFX_OVERRIDES).length).toBeGreaterThanOrEqual(180);
 
     const validStyles = new Set<string>(ALL_MOVE_VFX_STYLES);

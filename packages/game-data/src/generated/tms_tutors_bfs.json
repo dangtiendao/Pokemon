@@ -437,6 +437,326 @@
       "type": "fairy",
       "source_group": "raid_endgame",
       "source_label": "SQ-28 & Co-op Raid 5★ Gardevoir/Sylveon/Clefable"
+    },
+    {
+      "code": "TM61",
+      "move_name": "crunch",
+      "type": "dark",
+      "source_group": "regional",
+      "source_label": "Johto & Unova (Gym / Shop)",
+      "price": 4500
+    },
+    {
+      "code": "TM62",
+      "move_name": "zen-headbutt",
+      "type": "psychic",
+      "source_group": "regional",
+      "source_label": "Hoenn & Sinnoh (Gym / Shop)",
+      "price": 4500
+    },
+    {
+      "code": "TM63",
+      "move_name": "shadow-claw",
+      "type": "ghost",
+      "source_group": "regional",
+      "source_label": "Johto Ecruteak Gym (Morty)",
+      "price": 4500
+    },
+    {
+      "code": "TM64",
+      "move_name": "bug-buzz",
+      "type": "bug",
+      "source_group": "regional",
+      "source_label": "Johto Azalea / Kalos Santalune",
+      "price": 5000
+    },
+    {
+      "code": "TM65",
+      "move_name": "power-gem",
+      "type": "rock",
+      "source_group": "regional",
+      "source_label": "Sinnoh Oreburgh / Paldea Area Zero",
+      "price": 4500
+    },
+    {
+      "code": "TM66",
+      "move_name": "iron-tail",
+      "type": "steel",
+      "source_group": "regional",
+      "source_label": "Johto Olivine Gym (Jasmine)",
+      "price": 5000
+    },
+    {
+      "code": "TM67",
+      "move_name": "grass-knot",
+      "type": "grass",
+      "source_group": "regional",
+      "source_label": "Sinnoh Eterna Gym (Gardenia)",
+      "price": 4500
+    },
+    {
+      "code": "TM68",
+      "move_name": "hyper-voice",
+      "type": "normal",
+      "source_group": "regional",
+      "source_label": "Johto Goldenrod / Unova Gym",
+      "price": 5500
+    },
+    {
+      "code": "TM69",
+      "move_name": "wild-charge",
+      "type": "electric",
+      "source_group": "regional",
+      "source_label": "Unova Nimbasa Gym (Elesa)",
+      "price": 5500
+    },
+    {
+      "code": "TM70",
+      "move_name": "acrobatics",
+      "type": "flying",
+      "source_group": "regional",
+      "source_label": "Unova Mistralton Gym (Skyla)",
+      "price": 5000
+    },
+    {
+      "code": "TM71",
+      "move_name": "snarl",
+      "type": "dark",
+      "source_group": "regional",
+      "source_label": "Galar Spikemuth / Alola Dark Trial",
+      "price": 4500
+    },
+    {
+      "code": "TM72",
+      "move_name": "avalanche",
+      "type": "ice",
+      "source_group": "regional",
+      "source_label": "Sinnoh Snowpoint Gym (Candice)",
+      "price": 4500
+    },
+    {
+      "code": "TM73",
+      "move_name": "psycho-cut",
+      "type": "psychic",
+      "source_group": "regional",
+      "source_label": "Kalos Anistar Gym (Olympia)",
+      "price": 4500
+    },
+    {
+      "code": "TM74",
+      "move_name": "night-slash",
+      "type": "dark",
+      "source_group": "regional",
+      "source_label": "Hisui & Paldea Dark Star",
+      "price": 4500
+    },
+    {
+      "code": "TM75",
+      "move_name": "cross-poison",
+      "type": "poison",
+      "source_group": "regional",
+      "source_label": "Hisui & Galar Poison Dojo",
+      "price": 4500
+    },
+    {
+      "code": "TM76",
+      "move_name": "leaf-blade",
+      "type": "grass",
+      "source_group": "regional",
+      "source_label": "Hoenn Fortree / Galar Turffield",
+      "price": 5500
+    },
+    {
+      "code": "TM77",
+      "move_name": "muddy-water",
+      "type": "water",
+      "source_group": "regional",
+      "source_label": "Hoenn Sootopolis / Alola Brooklet",
+      "price": 5500
+    },
+    {
+      "code": "TM78",
+      "move_name": "rock-blast",
+      "type": "rock",
+      "source_group": "regional",
+      "source_label": "Hoenn Rustboro / Galar Circhester",
+      "price": 4500
+    },
+    {
+      "code": "TM79",
+      "move_name": "icicle-spear",
+      "type": "ice",
+      "source_group": "regional",
+      "source_label": "Johto Mahogany / Paldea Glaseado",
+      "price": 4500
+    },
+    {
+      "code": "TM80",
+      "move_name": "gyro-ball",
+      "type": "steel",
+      "source_group": "regional",
+      "source_label": "Sinnoh Canalave Gym (Byron)",
+      "price": 4500
+    },
+    {
+      "code": "TM81",
+      "move_name": "dragon-dance",
+      "type": "dragon",
+      "source_group": "regional",
+      "source_label": "Johto Blackthorn / Hoenn Meteor Falls",
+      "price": 7500
+    },
+    {
+      "code": "TM82",
+      "move_name": "quiver-dance",
+      "type": "bug",
+      "source_group": "regional",
+      "source_label": "Unova & Alola Meadow Shrine",
+      "price": 7500
+    },
+    {
+      "code": "TM83",
+      "move_name": "shell-smash",
+      "type": "normal",
+      "source_group": "regional",
+      "source_label": "Unova & Paldea Coastal Crater",
+      "price": 7500
+    },
+    {
+      "code": "TM84",
+      "move_name": "tailwind",
+      "type": "flying",
+      "source_group": "regional",
+      "source_label": "Hoenn Sky Pillar & Battle Frontier",
+      "price": 6000
+    },
+    {
+      "code": "TM85",
+      "move_name": "defog",
+      "type": "flying",
+      "source_group": "regional",
+      "source_label": "Sinnoh Mt. Coronet Trail",
+      "price": 4500
+    },
+    {
+      "code": "TM86",
+      "move_name": "spikes",
+      "type": "ground",
+      "source_group": "regional",
+      "source_label": "Hoenn / Kalos Tactical Dept.",
+      "price": 5000
+    },
+    {
+      "code": "TM87",
+      "move_name": "toxic-spikes",
+      "type": "poison",
+      "source_group": "regional",
+      "source_label": "Sinnoh / Paldea Atticus Camp",
+      "price": 5000
+    },
+    {
+      "code": "TM88",
+      "move_name": "sticky-web",
+      "type": "bug",
+      "source_group": "regional",
+      "source_label": "Alola & Galar Wild Area",
+      "price": 5000
+    },
+    {
+      "code": "TM89",
+      "move_name": "electric-terrain",
+      "type": "electric",
+      "source_group": "regional",
+      "source_label": "Alola Melemele & Paldea Levincia",
+      "price": 5500
+    },
+    {
+      "code": "TM90",
+      "move_name": "grassy-terrain",
+      "type": "grass",
+      "source_group": "regional",
+      "source_label": "Alola Akala & Galar Slumbering Weald",
+      "price": 5500
+    },
+    {
+      "code": "TM91",
+      "move_name": "psychic-terrain",
+      "type": "psychic",
+      "source_group": "regional",
+      "source_label": "Alola Ulaula & Paldea Alfornada",
+      "price": 5500
+    },
+    {
+      "code": "TM92",
+      "move_name": "misty-terrain",
+      "type": "fairy",
+      "source_group": "regional",
+      "source_label": "Kalos Laverre & Galar Ballonlea",
+      "price": 5500
+    },
+    {
+      "code": "TM93",
+      "move_name": "trailblaze",
+      "type": "grass",
+      "source_group": "regional",
+      "source_label": "Paldea Artazon Gym (Brassius)",
+      "price": 5000
+    },
+    {
+      "code": "TM94",
+      "move_name": "chilling-water",
+      "type": "water",
+      "source_group": "regional",
+      "source_label": "Paldea Cascarrafa Gym (Kofu)",
+      "price": 5000
+    },
+    {
+      "code": "TM95",
+      "move_name": "tera-blast",
+      "type": "normal",
+      "source_group": "regional",
+      "source_label": "Paldea Mesagoza Academy (Tera Orb)",
+      "price": 8000
+    },
+    {
+      "code": "TM96",
+      "move_name": "draining-kiss",
+      "type": "fairy",
+      "source_group": "regional",
+      "source_label": "Kalos Laverre Gym (Valerie)",
+      "price": 4500
+    },
+    {
+      "code": "TM97",
+      "move_name": "mystical-fire",
+      "type": "fire",
+      "source_group": "regional",
+      "source_label": "Galar Motostoke / Paldea Mela",
+      "price": 5500
+    },
+    {
+      "code": "TM98",
+      "move_name": "heavy-slam",
+      "type": "steel",
+      "source_group": "regional",
+      "source_label": "Galar Rose Tower / Paldea Titan",
+      "price": 6000
+    },
+    {
+      "code": "TM99",
+      "move_name": "ice-spinner",
+      "type": "ice",
+      "source_group": "regional",
+      "source_label": "Paldea Glaseado Gym (Grusha)",
+      "price": 6000
+    },
+    {
+      "code": "TM100",
+      "move_name": "parting-shot",
+      "type": "dark",
+      "source_group": "regional",
+      "source_label": "Alola & Galar Champion Tournament",
+      "price": 6500
     }
   ],
   "tutors": [
@@ -719,6 +1039,126 @@
       "type": "ice",
       "source_label": "Sư Phụ Victory Road & BP Shop WE-12 (Cặp Classic TM16)",
       "bp_cost": 30
+    },
+    {
+      "id": 36,
+      "code": "TUTOR-36",
+      "move_name": "megahorn",
+      "type": "bug",
+      "source_label": "Sư Phụ Johto Blackthorn & Sinnoh Fight Area",
+      "bp_cost": 45
+    },
+    {
+      "id": 37,
+      "code": "TUTOR-37",
+      "move_name": "flip-turn",
+      "type": "water",
+      "source_label": "Sư Phụ Hoenn Battle Frontier & Galar Armor",
+      "bp_cost": 45
+    },
+    {
+      "id": 38,
+      "code": "TUTOR-38",
+      "move_name": "triple-axel",
+      "type": "ice",
+      "source_label": "Sư Phụ Galar Crown Tundra & Paldea Glaseado",
+      "bp_cost": 50
+    },
+    {
+      "id": 39,
+      "code": "TUTOR-39",
+      "move_name": "dual-wingbeat",
+      "type": "flying",
+      "source_label": "Sư Phụ Hoenn Sky Pillar & Galar Armor",
+      "bp_cost": 40
+    },
+    {
+      "id": 40,
+      "code": "TUTOR-40",
+      "move_name": "scale-shot",
+      "type": "dragon",
+      "source_label": "Sư Phụ Unova Dragonspiral & Paldea Area Zero",
+      "bp_cost": 50
+    },
+    {
+      "id": 41,
+      "code": "TUTOR-41",
+      "move_name": "poltergeist",
+      "type": "ghost",
+      "source_label": "Sư Phụ Sinnoh Old Chateau & Alola Megamart",
+      "bp_cost": 45
+    },
+    {
+      "id": 42,
+      "code": "TUTOR-42",
+      "move_name": "scorching-sands",
+      "type": "ground",
+      "source_label": "Sư Phụ Hoenn Desert & Unova Relic Castle",
+      "bp_cost": 40
+    },
+    {
+      "id": 43,
+      "code": "TUTOR-43",
+      "move_name": "grassy-glide",
+      "type": "grass",
+      "source_label": "Sư Phụ Galar Isle of Armor & Paldea Kitakami",
+      "bp_cost": 45
+    },
+    {
+      "id": 44,
+      "code": "TUTOR-44",
+      "move_name": "rising-voltage",
+      "type": "electric",
+      "source_label": "Sư Phụ Alola Aether & Paldea Area Zero",
+      "bp_cost": 45
+    },
+    {
+      "id": 45,
+      "code": "TUTOR-45",
+      "move_name": "steel-beam",
+      "type": "steel",
+      "source_label": "Sư Phụ Galar Hammerlocke Vault",
+      "bp_cost": 55
+    },
+    {
+      "id": 46,
+      "code": "TUTOR-46",
+      "move_name": "meteor-beam",
+      "type": "rock",
+      "source_label": "Sư Phụ Hoenn Mossdeep Space Center",
+      "bp_cost": 55
+    },
+    {
+      "id": 47,
+      "code": "TUTOR-47",
+      "move_name": "coaching",
+      "type": "fighting",
+      "source_label": "Sư Phụ Galar Master Dojo",
+      "bp_cost": 40
+    },
+    {
+      "id": 48,
+      "code": "TUTOR-48",
+      "move_name": "lash-out",
+      "type": "dark",
+      "source_label": "Sư Phụ Unova Twist Mountain",
+      "bp_cost": 40
+    },
+    {
+      "id": 49,
+      "code": "TUTOR-49",
+      "move_name": "terrain-pulse",
+      "type": "normal",
+      "source_label": "Sư Phụ Kalos Anistar Sundial",
+      "bp_cost": 40
+    },
+    {
+      "id": 50,
+      "code": "TUTOR-50",
+      "move_name": "misty-explosion",
+      "type": "fairy",
+      "source_label": "Sư Phụ Galar Ballonlea Forest",
+      "bp_cost": 45
     }
   ],
   "bfs": [

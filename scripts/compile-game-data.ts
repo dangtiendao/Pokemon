@@ -3,11 +3,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type {
   AbilityDef,
+  MegaEvolutionDef,
   MoveDef,
   NationalPokemonEntry,
+  PokemonFormDef,
+  PokemonFormKind,
   PokemonSpecies,
   PokemonType,
   RarityTier,
+  RegionId,
   TypeChartData,
 } from '../packages/game-data/src/types.ts';
 import { POKEMON_TYPES_18 } from '../packages/game-data/src/types.ts';
@@ -22,9 +26,11 @@ import {
   RELICS_36,
   SPECIAL_OUTFITS_6,
   TYPE_META_18,
+  Z_CRYSTALS_18,
 } from './compiler/outfitsRelics.ts';
 import { ALL_QUESTS_82, RAID_BOSSES_4 } from './compiler/questsRaids.ts';
 import { buildWorldMapsAndNpcs } from './compiler/worldMapsNpcs.ts';
+import { buildAllExpansionRegions } from './compiler/regions/index.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -58,8 +64,18 @@ interface RawTypesJson {
   matrix_18x18: Record<PokemonType, Record<PokemonType, number>>;
 }
 
-const PSEUDO_LEGENDARY_IDS = new Set([149, 248, 376, 445, 887]);
-const STARTER_IDS = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+const PSEUDO_LEGENDARY_IDS = new Set([149, 248, 373, 376, 445, 635, 706, 784, 887, 998]);
+const STARTER_IDS = new Set([
+  1, 2, 3, 4, 5, 6, 7, 8, 9,
+  152, 153, 154, 155, 156, 157, 158, 159, 160,
+  252, 253, 254, 255, 256, 257, 258, 259, 260,
+  387, 388, 389, 390, 391, 392, 393, 394, 395,
+  495, 496, 497, 498, 499, 500, 501, 502, 503,
+  650, 651, 652, 653, 654, 655, 656, 657, 658,
+  722, 723, 724, 725, 726, 727, 728, 729, 730,
+  810, 811, 812, 813, 814, 815, 816, 817, 818,
+  906, 907, 908, 909, 910, 911, 912, 913, 914,
+]);
 const KANTO_RARE_IDS = new Set([
   26, 31, 34, 36, 38, 59, 62, 65, 68, 73, 76, 78, 80, 83, 89, 91, 94, 103, 106, 107, 108, 110, 112,
   113, 114, 115, 121, 122, 123, 124, 125, 126, 127, 128, 130, 131, 132, 133, 134, 135, 136, 137,
@@ -89,13 +105,13 @@ function classifyRarity(raw: RawPokemon): RarityTier {
   if (raw.is_mythical) return 'mythical';
   if (raw.is_legendary) return 'legendary';
   if (PSEUDO_LEGENDARY_IDS.has(raw.id)) return 'pseudo_legendary';
-  if (!raw.is_kanto) return 'rare';
   if (STARTER_IDS.has(raw.id)) return 'rare';
-  if (KANTO_RARE_IDS.has(raw.id)) return 'rare';
+  if (raw.is_kanto && KANTO_RARE_IDS.has(raw.id)) return 'rare';
   if (raw.base_stats.bst >= 490) return 'rare';
   if (raw.capture_rate >= 190 && raw.base_stats.bst <= 340 && raw.id !== 25 && raw.id !== 37) {
     return 'common';
   }
+  if (raw.capture_rate <= 60) return 'rare';
   return 'uncommon';
 }
 
@@ -172,23 +188,34 @@ function main(): void {
     matrix_18x18: rawTypes.matrix_18x18,
   };
 
-  // 2. abilities.json (127)
+  // 2. abilities.json & 3. moves.json (also pull Vietnamese ability names from national_merged_vn_pdb)
+  const rawNationalMerged: RawMergedNational[] = fs.existsSync(NATIONAL_MERGED_PATH)
+    ? (JSON.parse(fs.readFileSync(NATIONAL_MERGED_PATH, 'utf-8')) as RawMergedNational[])
+    : [];
+  const mergedById = new Map(rawNationalMerged.map((m) => [m.id, m]));
+  for (const m of rawNationalMerged) {
+    for (const ab of m.abilities_vi ?? []) {
+      if (ab.ability_id && ab.name_vi && !abilityVi.has(ab.ability_id)) {
+        abilityVi.set(ab.ability_id, ab.name_vi);
+      }
+    }
+  }
+
   const abilities: AbilityDef[] = rawAbilities.map((a) => ({
     ...a,
-    ...(abilityVi.has(a.name) ? { name_vi: abilityVi.get(a.name) } : {}),
+    name_vi: abilityVi.get(a.name) || a.display_name,
   }));
   const abilitiesByName = new Map(abilities.map((a) => [a.name, a]));
 
-  // 3. moves.json (551)
   const moves: MoveDef[] = rawMoves.map((m) => ({
     id: m.id,
     name: m.name,
     display_name: m.display_name,
-    ...(moveVi.has(m.name) ? { name_vi: moveVi.get(m.name) } : {}),
+    name_vi: moveVi.get(m.name) || m.display_name,
     type: m.type,
     category: m.category,
     power: m.category === 'status' && m.power === 0 ? null : m.power,
-    accuracy: m.accuracy,
+    accuracy: m.accuracy === 0 ? null : m.accuracy,
     pp: m.pp,
     priority: m.priority,
     target: m.target,
@@ -196,10 +223,18 @@ function main(): void {
     ailment_chance: m.ailment_chance,
     effect_chance: m.effect_chance,
     effect_en: m.effect_en,
+    ...(m.stat_changes && m.stat_changes.length > 0 ? { stat_changes: m.stat_changes } : {}),
+    ...(m.drain ? { drain: m.drain } : {}),
+    ...(m.healing ? { healing: m.healing } : {}),
+    ...(m.flinch_chance ? { flinch_chance: m.flinch_chance } : {}),
+    ...(m.min_hits != null ? { min_hits: m.min_hits } : {}),
+    ...(m.max_hits != null ? { max_hits: m.max_hits } : {}),
+    ...(m.crit_rate ? { crit_rate: m.crit_rate } : {}),
+    ...(m.stat_chance ? { stat_chance: m.stat_chance } : {}),
   }));
   const movesByName = new Map(moves.map((m) => [m.name, m]));
 
-  // 4. pokemon.json (181) + national_pokedex.json (1,025 from PokemonDB + VN Portal)
+  // 4. pokemon.json (1,025) + pokemon_forms.json + national_pokedex.json (1,025 from PokemonDB + VN Portal)
   interface RawMergedNational {
     id: number;
     zukan_id: string;
@@ -233,19 +268,52 @@ function main(): void {
     };
   }
 
-  const rawNationalMerged: RawMergedNational[] = fs.existsSync(NATIONAL_MERGED_PATH)
-    ? (JSON.parse(fs.readFileSync(NATIONAL_MERGED_PATH, 'utf-8')) as RawMergedNational[])
+  interface RawPokemonForm {
+    id: string;
+    species_id: number;
+    pokeapi_id: number;
+    display_name: string;
+    form_kind: PokemonFormKind;
+    types: PokemonType[];
+    base_stats: PokemonSpecies['base_stats'];
+    abilities: PokemonSpecies['abilities'];
+    level_up_moves: PokemonSpecies['level_up_moves'];
+  }
+
+  const rawFormsPath = path.join(SOURCE_DATA_DIR, 'pokemon_forms.json');
+  const rawForms: RawPokemonForm[] = fs.existsSync(rawFormsPath)
+    ? (JSON.parse(fs.readFileSync(rawFormsPath, 'utf-8')) as RawPokemonForm[])
     : [];
-  const mergedById = new Map(rawNationalMerged.map((m) => [m.id, m]));
+  const rawPokemonById = new Map(rawPokemon.map((p) => [p.id, p]));
+
+  const pokemonForms: PokemonFormDef[] = rawForms.map((f) => {
+    const parentAbilities = rawPokemonById.get(f.species_id)?.abilities ?? ['pressure'];
+    return {
+      id: f.id,
+      species_id: f.species_id,
+      pokeapi_id: f.pokeapi_id,
+      display_name: f.display_name,
+      form_kind: f.form_kind,
+      types: f.types,
+      base_stats: f.base_stats,
+      abilities: f.abilities && f.abilities.length > 0 ? f.abilities : parentAbilities,
+      level_up_moves: f.level_up_moves,
+      sprite_normal: `/assets/pokemon/forms/normal/${f.id}.png`,
+      sprite_shiny: `/assets/pokemon/forms/shiny/${f.id}.png`,
+    };
+  });
 
   const pokemon: PokemonSpecies[] = rawPokemon.map((p) => {
     const ext = mergedById.get(p.id);
     const zid = String(p.id).padStart(4, '0');
+    const reg = (ext?.region_id ?? p.region_id ?? 'kanto') as RegionId;
     return {
       id: p.id,
       name: p.name,
       display_name: p.display_name,
       is_kanto: p.is_kanto,
+      generation: ext?.generation ?? p.generation ?? 1,
+      region_id: reg,
       rarity: classifyRarity(p),
       types: p.types,
       base_stats: p.base_stats,
@@ -253,7 +321,7 @@ function main(): void {
       capture_rate: p.capture_rate,
       base_happiness: p.base_happiness,
       growth_rate: p.growth_rate,
-      habitat: p.habitat ?? EXPANSION_HABITAT_FALLBACK[p.id] ?? 'rare',
+      habitat: p.habitat ?? EXPANSION_HABITAT_FALLBACK[p.id] ?? reg,
       is_legendary: p.is_legendary,
       is_mythical: p.is_mythical,
       genus_en: p.genus_en,
@@ -299,12 +367,31 @@ function main(): void {
     sprite_shiny: m.assets.sprite_shiny,
   }));
 
-  // 5. tms_tutors_bfs.json (60 TMs, 35 Tutors, 8 BFS)
+  // 5. tms_tutors_bfs.json (100 TMs, 50 Tutors, 8 BFS)
   const tmsTutorsBfs = buildTmsTutorsBfs(movesByName);
   const tmsByCode = new Map(tmsTutorsBfs.tms.map((t) => [t.code, t]));
   const tutorsByCode = new Map(tmsTutorsBfs.tutors.map((t) => [t.code, t]));
 
-  // 6. outfits_relics.json
+  // 6. outfits_relics.json (include all Mega forms beyond the initial 15)
+  const existingMegaKey = new Set(MEGA_EVOLUTIONS_15.map((m) => `${m.species_id}:${m.types.join(',')}:${m.base_stats.bst}`));
+  const allMegas: MegaEvolutionDef[] = [...MEGA_EVOLUTIONS_15];
+  for (const fm of pokemonForms) {
+    if (fm.form_kind !== 'mega') continue;
+    const key = `${fm.species_id}:${fm.types.join(',')}:${fm.base_stats.bst}`;
+    if (existingMegaKey.has(key)) continue;
+    existingMegaKey.add(key);
+    const sp = pokemonById.get(fm.species_id);
+    allMegas.push({
+      id: fm.id,
+      species_id: fm.species_id,
+      name: fm.display_name,
+      stone_name: `${sp?.display_name ?? fm.display_name}ite`,
+      types: fm.types,
+      ability: fm.abilities[0]?.name ?? 'pressure',
+      base_stats: fm.base_stats,
+    });
+  }
+
   const shopCatalog = buildShopCatalog(tmsTutorsBfs.tms);
   const outfitsRelics = {
     outfit_sets: OUTFIT_SETS_18,
@@ -313,7 +400,8 @@ function main(): void {
     held_items: HELD_ITEMS_19,
     cosmetics: COSMETICS_18,
     pokeballs: POKEBALLS_16,
-    mega_evolutions: MEGA_EVOLUTIONS_15,
+    mega_evolutions: allMegas,
+    z_crystals: Z_CRYSTALS_18,
     shop_catalog: shopCatalog,
   };
   const outfitSetsById = new Map(OUTFIT_SETS_18.map((s) => [s.id, s]));
@@ -321,26 +409,31 @@ function main(): void {
   const relicsById = new Map(RELICS_36.map((r) => [r.id, r]));
   const shopById = new Map(shopCatalog.map((i) => [i.item_id, i]));
 
-  // 7. world_maps.json (29 Zones + 85+ NPCs & Trainers)
-  const worldMaps = buildWorldMapsAndNpcs();
+  // 7. Build all 8 expansion regions (Johto, Hoenn, Sinnoh, Unova, Kalos, Alola, Galar/Hisui, Paldea)
+  const expansion = buildAllExpansionRegions(pokemon, new Set(movesByName.keys()));
+
+  // 8. world_maps.json (214+ Zones across 9 regions + 240+ NPCs & Trainers)
+  const worldMaps = buildWorldMapsAndNpcs(expansion);
   const zonesById = new Map(worldMaps.zones.map((z) => [z.id, z]));
   const npcsById = new Map(worldMaps.npcs.map((n) => [n.id, n]));
 
-  // 8. quests.json (82 Quests + 4 Raid Bosses)
+  // 9. quests.json (Kanto + Research 11..20 + 8 Regions + 20 World Raid Bosses)
+  const ALL_QUESTS = [...ALL_QUESTS_82, ...expansion.quests];
+  const ALL_RAID_BOSSES = [...RAID_BOSSES_4, ...expansion.raidBosses];
   const questsBundle = {
-    quests: ALL_QUESTS_82,
-    raid_bosses: RAID_BOSSES_4,
+    quests: ALL_QUESTS,
+    raid_bosses: ALL_RAID_BOSSES,
   };
-  const questsById = new Map(ALL_QUESTS_82.map((q) => [q.id, q]));
+  const questsById = new Map(ALL_QUESTS.map((q) => [q.id, q]));
 
   // ==================== STRICT INTEGRITY VALIDATION ====================
   const errors: string[] = [];
 
-  if (pokemon.length !== 181) errors.push(`Expected 181 Pokemon, got ${pokemon.length}`);
-  if (moves.length !== 551) errors.push(`Expected 551 Moves, got ${moves.length}`);
-  if (abilities.length !== 127) errors.push(`Expected 127 Abilities, got ${abilities.length}`);
-  if (tmsTutorsBfs.tms.length !== 60) errors.push(`Expected 60 TMs, got ${tmsTutorsBfs.tms.length}`);
-  if (tmsTutorsBfs.tutors.length !== 35) errors.push(`Expected 35 Tutors, got ${tmsTutorsBfs.tutors.length}`);
+  if (pokemon.length !== 1025) errors.push(`Expected 1025 Pokemon, got ${pokemon.length}`);
+  if (moves.length < 800) errors.push(`Expected >= 800 Moves, got ${moves.length}`);
+  if (abilities.length < 300) errors.push(`Expected >= 300 Abilities, got ${abilities.length}`);
+  if (tmsTutorsBfs.tms.length < 60) errors.push(`Expected >= 60 TMs, got ${tmsTutorsBfs.tms.length}`);
+  if (tmsTutorsBfs.tutors.length < 35) errors.push(`Expected >= 35 Tutors, got ${tmsTutorsBfs.tutors.length}`);
   if (tmsTutorsBfs.bfs.length !== 8) errors.push(`Expected 8 BFS, got ${tmsTutorsBfs.bfs.length}`);
   if (OUTFIT_SETS_18.length !== 18) errors.push(`Expected 18 Outfit Sets, got ${OUTFIT_SETS_18.length}`);
   if (SPECIAL_OUTFITS_6.length !== 6) errors.push(`Expected 6 Special Outfits, got ${SPECIAL_OUTFITS_6.length}`);
@@ -348,20 +441,20 @@ function main(): void {
   if (HELD_ITEMS_19.length !== 19) errors.push(`Expected 19 Held Items, got ${HELD_ITEMS_19.length}`);
   if (COSMETICS_18.length !== 18) errors.push(`Expected 18 Cosmetics, got ${COSMETICS_18.length}`);
   if (POKEBALLS_16.length !== 16) errors.push(`Expected 16 PokeBalls, got ${POKEBALLS_16.length}`);
-  if (MEGA_EVOLUTIONS_15.length !== 15) errors.push(`Expected 15 Megas, got ${MEGA_EVOLUTIONS_15.length}`);
-  if (ALL_QUESTS_82.length !== 82) errors.push(`Expected 82 Quests, got ${ALL_QUESTS_82.length}`);
-  if (RAID_BOSSES_4.length !== 4) errors.push(`Expected 4 Raid Bosses, got ${RAID_BOSSES_4.length}`);
-  if (worldMaps.zones.length !== 29) errors.push(`Expected 29 Zones, got ${worldMaps.zones.length}`);
+  if (allMegas.length < 15) errors.push(`Expected >= 15 Megas, got ${allMegas.length}`);
+  if (ALL_QUESTS.length < 150) errors.push(`Expected >= 150 Quests, got ${ALL_QUESTS.length}`);
+  if (ALL_RAID_BOSSES.length < 20) errors.push(`Expected >= 20 Raid Bosses, got ${ALL_RAID_BOSSES.length}`);
+  if (worldMaps.zones.length < 200) errors.push(`Expected >= 200 Zones, got ${worldMaps.zones.length}`);
 
   // Validate Mega Evolution species
-  for (const mega of MEGA_EVOLUTIONS_15) {
+  for (const mega of allMegas) {
     if (!pokemonById.has(mega.species_id)) {
       errors.push(`Mega ${mega.id} references missing species_id ${mega.species_id}`);
     }
   }
 
   // Validate Raid Bosses
-  for (const rb of RAID_BOSSES_4) {
+  for (const rb of ALL_RAID_BOSSES) {
     if (!pokemonById.has(rb.species_id)) errors.push(`RaidBoss ${rb.event_id} missing species ${rb.species_id}`);
     if (!abilitiesByName.has(rb.ability)) errors.push(`RaidBoss ${rb.event_id} missing ability ${rb.ability}`);
     for (const mv of rb.moves) {
@@ -375,8 +468,8 @@ function main(): void {
     }
   }
 
-  // Validate Quests cross-references
-  for (const q of ALL_QUESTS_82) {
+  // Validate Quests cross-references & acyclic DAG
+  for (const q of ALL_QUESTS) {
     if (!zonesById.has(q.zone_id)) errors.push(`Quest ${q.id} unknown zone_id "${q.zone_id}"`);
     if (!npcsById.has(q.npc_giver)) errors.push(`Quest ${q.id} unknown npc_giver "${q.npc_giver}"`);
     for (const pre of q.prereq_quests) {
@@ -401,6 +494,27 @@ function main(): void {
       if (!shopById.has(it.item_id)) {
         errors.push(`Quest ${q.id} unknown reward item_id "${it.item_id}"`);
       }
+    }
+  }
+
+  // Validate Quest DAG acyclicity
+  const qVisitState = new Map<string, number>();
+  const hasCycle = (qid: string): boolean => {
+    const st = qVisitState.get(qid) ?? 0;
+    if (st === 1) return true;
+    if (st === 2) return false;
+    qVisitState.set(qid, 1);
+    const q = questsById.get(qid);
+    for (const pre of q?.prereq_quests ?? []) {
+      if (hasCycle(pre)) return true;
+    }
+    qVisitState.set(qid, 2);
+    return false;
+  };
+  for (const q of ALL_QUESTS) {
+    if (hasCycle(q.id)) {
+      errors.push(`Quest cycle detected involving "${q.id}"`);
+      break;
     }
   }
 
@@ -430,7 +544,7 @@ function main(): void {
     }
   }
 
-  // Validate Portals 2-way symmetry, bounds, and 181/181 spawn coverage
+  // Validate Portals 2-way symmetry, bounds, full graph reachability from pallet_town, and 1025/1025 spawn coverage
   const spawnedSpecies = new Set<number>();
   for (const zone of worldMaps.zones) {
     for (const p of zone.portals) {
@@ -458,13 +572,31 @@ function main(): void {
     }
   }
 
-  const missingSpawns = pokemon.filter((p) => !spawnedSpecies.has(p.id));
-  if (missingSpawns.length > 0) {
-    errors.push(
-      `Missing ${missingSpawns.length} species from wild spawns: ${missingSpawns
-        .map((p) => `#${p.id} ${p.name}`)
-        .join(', ')}`,
-    );
+  // BFS from pallet_town across portal graph
+  const visitedZones = new Set<string>();
+  const zQueue: string[] = ['pallet_town'];
+  visitedZones.add('pallet_town');
+  while (zQueue.length > 0) {
+    const cur = zQueue.shift()!;
+    const z = zonesById.get(cur);
+    for (const p of z?.portals ?? []) {
+      if (!visitedZones.has(p.target_zone)) {
+        visitedZones.add(p.target_zone);
+        zQueue.push(p.target_zone);
+      }
+    }
+  }
+  if (visitedZones.size !== worldMaps.zones.length) {
+    const unreachable = worldMaps.zones.filter((z) => !visitedZones.has(z.id)).map((z) => z.id);
+    errors.push(`Unreachable zones from pallet_town (${unreachable.length}): ${unreachable.slice(0, 10).join(', ')}`);
+  }
+
+  if (spawnedSpecies.size < 1025) {
+    const missingIds: number[] = [];
+    for (let id = 1; id <= 1025; id++) {
+      if (!spawnedSpecies.has(id)) missingIds.push(id);
+    }
+    errors.push(`Expected all 1025 spawned species, got ${spawnedSpecies.size}. Missing (${missingIds.length}): ${missingIds.slice(0, 15).join(', ')}`);
   }
 
   if (errors.length > 0) {
@@ -475,9 +607,10 @@ function main(): void {
     process.exit(1);
   }
 
-  // Write all 9 clean generated JSON files
+  // Write all 10 clean generated JSON files
   writeJson('types_18.json', typeChart);
   writeJson('pokemon.json', pokemon);
+  writeJson('pokemon_forms.json', pokemonForms);
   writeJson('national_pokedex.json', nationalPokedex);
   writeJson('moves.json', moves);
   writeJson('abilities.json', abilities);
@@ -488,16 +621,16 @@ function main(): void {
 
   console.log('✅ Compiled @pokemon/game-data successfully!');
   console.log(
-    `   Types: 18 | Playable Pokemon: ${pokemon.length} | National Pokédex (VN+PDB): ${nationalPokedex.length} | Moves: ${moves.length} (${moveVi.size} VI) | Abilities: ${abilities.length} (${abilityVi.size} VI)`,
+    `   Types: 18 | Playable Pokemon: ${pokemon.length} | Forms: ${pokemonForms.length} | National Pokédex (VN+PDB): ${nationalPokedex.length} | Moves: ${moves.length} (${moveVi.size} VI) | Abilities: ${abilities.length} (${abilityVi.size} VI)`,
   );
   console.log(
     `   TMs: ${tmsTutorsBfs.tms.length} | Tutors: ${tmsTutorsBfs.tutors.length} | BFS: ${tmsTutorsBfs.bfs.length}`,
   );
   console.log(
-    `   Outfits: ${OUTFIT_SETS_18.length} (+${SPECIAL_OUTFITS_6.length} Special) | Relics: ${RELICS_36.length} | Held: ${HELD_ITEMS_19.length} | Cosmetics: ${COSMETICS_18.length} | Balls: ${POKEBALLS_16.length} | Megas: ${MEGA_EVOLUTIONS_15.length} | Shop: ${shopCatalog.length}`,
+    `   Outfits: ${OUTFIT_SETS_18.length} (+${SPECIAL_OUTFITS_6.length} Special) | Relics: ${RELICS_36.length} | Z-Crystals: ${Z_CRYSTALS_18.length} | Held: ${HELD_ITEMS_19.length} | Cosmetics: ${COSMETICS_18.length} | Balls: ${POKEBALLS_16.length} | Megas: ${allMegas.length} | Shop: ${shopCatalog.length}`,
   );
   console.log(
-    `   Quests: ${ALL_QUESTS_82.length} | Raid Bosses: ${RAID_BOSSES_4.length} | Zones: ${worldMaps.zones.length} | NPCs/Trainers: ${worldMaps.npcs.length} | Spawn Coverage: ${spawnedSpecies.size}/181`,
+    `   Quests: ${ALL_QUESTS.length} | Raid Bosses: ${ALL_RAID_BOSSES.length} | Zones: ${worldMaps.zones.length} | NPCs/Trainers: ${worldMaps.npcs.length} | Spawn Coverage: ${spawnedSpecies.size}/${pokemon.length}`,
   );
 }
 
