@@ -18,10 +18,13 @@ body,
   font-family: var(--px-font-body, 'Be Vietnam Pro', system-ui, sans-serif);
 }
 
-/* Fullscreen Overworld Viewport Container */
+/* Overworld Viewport Container starting cleanly below unified Top Header (zero header occlusion!) */
 .pc-stage {
   position: fixed;
-  inset: 0;
+  top: 52px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: #1B1511;
   display: flex;
   align-items: center;
@@ -30,12 +33,11 @@ body,
   z-index: 1;
 }
 
-/* CRITICAL: Preserve silky-smooth 3x HD overworld canvas rendering */
+/* CRITICAL: Fill .pc-stage seamlessly at native 270px GBA/DS zoom with zero crop or distortion */
 .pc-overworld-canvas {
   display: block;
   width: 100% !important;
   height: 100% !important;
-  object-fit: cover;
   image-rendering: auto !important;
   cursor: crosshair;
   background: #1B1511;
@@ -53,7 +55,7 @@ body,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 8px 12px 10px;
+  padding: 6px 12px 10px;
   gap: 8px;
 }
 
@@ -61,7 +63,7 @@ body,
   pointer-events: auto;
 }
 
-/* Top Handheld Command Bar — Compact single-row parchment bar (fits cleanly inside 1280px, clear of top:66px Minimap!) */
+/* Top Handheld Command Bar — Clean single unified parchment bar above .pc-stage */
 .pc-topbar {
   display: flex;
   align-items: center;
@@ -266,6 +268,27 @@ body,
   flex-direction: column;
   gap: 8px;
   pointer-events: none;
+}
+
+.pc-right-rail-collapsed {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: #FAF4E4;
+  color: #2A211C;
+  border: 2px solid #2A211C;
+  border-radius: 999px;
+  box-shadow: 0 2px 0 #2A211C;
+  font-family: var(--px-font-body);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pc-right-rail-collapsed:hover {
+  background: #FFF5D6;
 }
 
 .pc-rail-card {

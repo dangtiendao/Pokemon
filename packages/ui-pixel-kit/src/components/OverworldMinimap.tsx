@@ -48,6 +48,8 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
   const zonePlayers = useGameStore((s) => s.zonePlayers);
   const activeBattle = useGameStore((s) => s.activeBattle);
   const activeModal = useGameStore((s) => s.activeModal);
+  const hudHidden = useGameStore((s) => s.hudHidden);
+  const requestWalkTo = useGameStore((s) => s.requestWalkTo);
 
   const [collapsed, setCollapsed] = useState(variant === 'mobile');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -158,6 +160,29 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
 
   if (!profile || !zone || activeBattle || activeModal) return null;
 
+  const handleMinimapClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (!tilemap || !canvasRef.current) return;
+    const rect = canvasRef.current.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const tx = Math.max(0, Math.min(tilemap.width - 1, Math.floor(((e.clientX - rect.left) / rect.width) * tilemap.width)));
+    const ty = Math.max(0, Math.min(tilemap.height - 1, Math.floor(((e.clientY - rect.top) / rect.height) * tilemap.height)));
+    // Snap to nearest portal if clicking near an azure portal beacon (radius <= 2.5 tiles)
+    let bestPortal: (typeof tilemap.portals)[number] | null = null;
+    let bestDist = 2.6;
+    for (const pt of tilemap.portals) {
+      const d = Math.hypot(pt.x - tx, pt.y - ty);
+      if (d <= bestDist) {
+        bestDist = d;
+        bestPortal = pt;
+      }
+    }
+    if (bestPortal) {
+      requestWalkTo(bestPortal.x, bestPortal.y);
+      return;
+    }
+    requestWalkTo(tx, ty);
+  };
+
   const posStyle: React.CSSProperties =
     variant === 'pc'
       ? {
@@ -244,6 +269,8 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
           >
             <canvas
               ref={canvasRef}
+              onClick={handleMinimapClick}
+              title="Click lên Minimap để tự bước tới"
               style={{
                 width: '100%',
                 height: 'auto',
@@ -251,6 +278,7 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
                 borderRadius: 3,
                 border: '1px solid #2A211C',
                 imageRendering: 'pixelated',
+                cursor: 'pointer',
               }}
             />
           </div>

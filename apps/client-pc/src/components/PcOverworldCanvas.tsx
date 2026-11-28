@@ -115,6 +115,8 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
   const activeModal = useGameStore((s) => s.activeModal);
   const dialogue = useGameStore((s) => s.dialogue);
   const chatMessages = useGameStore((s) => s.chatMessages);
+  const requestedWalkTarget = useGameStore((s) => s.requestedWalkTarget);
+  const clearWalkRequest = useGameStore((s) => s.clearWalkRequest);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -132,6 +134,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
   const npcsRef = useRef<OverworldNpcEntity[]>([]);
   const pendingNpcIdRef = useRef<string | null>(null);
   const pendingBfsRef = useRef<BFSId | null>(null);
+  const pendingDoorRef = useRef<'pokecenter' | 'pokemart' | null>(null);
   const isSteppingRef = useRef<boolean>(false);
   const stepProgressRef = useRef<number>(0);
   const lastEncounterMsRef = useRef<number>(0);
@@ -266,6 +269,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
     const renderer = new PixelOverworldRenderer({
       assets: resolvedAssets,
       mode: 'pc',
+      adaptivePcFill: true,
       targetFps: 60,
       batterySaver: false,
     });
@@ -484,11 +488,32 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
           pendingBfsRef.current = null;
         }
 
-        // Check if clicked directly on current portal
+        // Check if clicked directly on current portal (or 1-tile edge adjacent portal)
         const clickedPortal = tm.portals.find((p) => p.x === ev.x && p.y === ev.y);
         if (clickedPortal && pos.x === clickedPortal.x && pos.y === clickedPortal.y) {
           tryEnterPortal(clickedPortal, state);
           return;
+        }
+
+        // Check if clicked directly on a PokéCenter / PokéMart door
+        const clickedDoor = tm.buildings.find(
+          (b) =>
+            (b.kind === 'pokecenter' || b.kind === 'pokemart') &&
+            b.doorX === ev.x &&
+            (b.doorY === ev.y || b.doorY + 1 === ev.y),
+        );
+        if (clickedDoor && (clickedDoor.kind === 'pokecenter' || clickedDoor.kind === 'pokemart')) {
+          const doorDist = Math.abs(clickedDoor.doorX - pos.x) + Math.abs(clickedDoor.doorY - pos.y);
+          if (doorDist <= 1) {
+            controller.clearPath();
+            renderer.setActivePath([]);
+            if (clickedDoor.kind === 'pokecenter') void state.healParty();
+            else state.setActiveModal('shop');
+            return;
+          }
+          pendingDoorRef.current = clickedDoor.kind;
+        } else {
+          pendingDoorRef.current = null;
         }
 
         // Build extraBlocked (NPC positions + locked BFS obstacles) for A* Pathfinder
@@ -675,6 +700,17 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
             void state.interactNpc(target.id);
             return false;
           }
+        } else if (pendingDoorRef.current) {
+          const doorKind = pendingDoorRef.current;
+          const bld = tm.buildings.find((b) => b.kind === doorKind);
+          if (bld && Math.abs(bld.doorX - nx) + Math.abs(bld.doorY - ny) <= 1) {
+            pendingDoorRef.current = null;
+            controller.clearPath();
+            renderer.setActivePath([]);
+            if (doorKind === 'pokecenter') void state.healParty();
+            else state.setActiveModal('shop');
+            return false;
+          }
         } else if (pendingBfsRef.current) {
           const obs = tm.obstacles.find((o) => o.bfs_id === pendingBfsRef.current);
           if (obs && Math.abs(obs.x - nx) + Math.abs(obs.y - ny) <= 1) {
@@ -823,6 +859,45 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
     if (!renderer) return;
     renderer.setWorldClock(worldClock ?? getWorldClock());
   }, [worldClock]);
+
+  // Trigger A* auto-walk when user clicks a portal on the Minimap
+  useEffect(() => {
+    if (!requestedWalkTarget || !profile) return;
+    const renderer = rendererRef.current;
+    const controller = controllerRef.current;
+    const tm = tilemapRef.current;
+    if (!renderer || !controller || !tm || requestedWalkTarget.zoneId !== tm.zoneId) {
+      clearWalkRequest();
+      return;
+    }
+
+    const pos = localPosRef.current;
+    if (pos.x === requestedWalkTarget.x && pos.y === requestedWalkTarget.y) {
+      const portalHere = tm.portals.find((p) => p.x === pos.x && p.y === pos.y);
+      if (portalHere) {
+        useGameStore.getState().usePortal(portalHere);
+      }
+      clearWalkRequest();
+      return;
+    }
+
+    const extraBlocked = new Set<string>();
+    for (const n of npcsRef.current) extraBlocked.add(`${n.x},${n.y}`);
+    for (const obs of tm.obstacles) {
+      if (!profile.unlocked_bfs.includes(obs.bfs_id)) extraBlocked.add(`${obs.x},${obs.y}`);
+    }
+
+    const path = findGridPath(tm, pos.x, pos.y, requestedWalkTarget.x, requestedWalkTarget.y, {
+      allowGoalBlocked: true,
+      extraBlocked,
+    });
+    pendingNpcIdRef.current = null;
+    pendingBfsRef.current = null;
+    pendingDoorRef.current = null;
+    controller.setPath(path);
+    renderer.setActivePath(path);
+    clearWalkRequest();
+  }, [requestedWalkTarget, profile, clearWalkRequest]);
 
   // Show floating pixel chat bubbles for incoming zone chat messages
   useEffect(() => {

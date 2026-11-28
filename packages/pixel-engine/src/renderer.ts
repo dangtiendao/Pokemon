@@ -34,6 +34,8 @@ export interface ViewportConfig {
   devicePixelRatio?: number;
   /** 'pc' uses strict 480x270 Integer Pixel Scaling; 'mobile' adds Safe-Area Tile Expansion for ultrawide screens. */
   mode: 'pc' | 'mobile';
+  /** Expand PC virtual viewport with square pixels to fill container 1:1 without object-fit: cover cropping. */
+  adaptivePcFill?: boolean;
   /** Notch / Dynamic Island / gesture bar safe-area insets in CSS pixels. */
   safeAreaInsets?: Partial<SafeAreaInsets>;
 }
@@ -77,6 +79,32 @@ export function computeViewportLayout(config: ViewportConfig): ViewportLayout {
   const isPortrait = availH > availW;
 
   if (config.mode === 'pc') {
+    if (config.adaptivePcFill) {
+      const aspect = availW / availH;
+      const baseAspect = VIRTUAL_WIDTH / VIRTUAL_HEIGHT;
+      // Preserve iconic 270px GBA/DS vertical zoom and only expand tiles slightly to match window aspect
+      const virtualWidth =
+        aspect >= baseAspect ? Math.round(VIRTUAL_HEIGHT * aspect) : VIRTUAL_WIDTH;
+      const virtualHeight =
+        aspect >= baseAspect ? VIRTUAL_HEIGHT : Math.round(VIRTUAL_WIDTH / aspect);
+      const scale = Math.max(
+        1,
+        Math.floor(Math.min((availW * dpr) / virtualWidth, (availH * dpr) / virtualHeight))
+      );
+      const extraTilesX = Math.max(0, Math.round((virtualWidth - VIRTUAL_WIDTH) / TILE_SIZE));
+      return {
+        virtualWidth,
+        virtualHeight,
+        scale,
+        displayWidth: availW,
+        displayHeight: availH,
+        offsetX: safeLeft,
+        offsetY: safeTop,
+        extraTilesX,
+        isPortrait: availH > availW,
+      };
+    }
+
     const scale = Math.max(1, Math.floor(Math.min(availW / VIRTUAL_WIDTH, availH / VIRTUAL_HEIGHT)));
     const displayWidth = VIRTUAL_WIDTH * scale;
     const displayHeight = VIRTUAL_HEIGHT * scale;
@@ -211,9 +239,11 @@ export interface CameraPositionSnapshot {
 export interface OverworldRendererOptions {
   assets?: PixelAssetManager | null;
   mode?: 'pc' | 'mobile';
+  adaptivePcFill?: boolean;
   targetFps?: 60 | 30;
   batterySaver?: boolean;
   safeAreaInsets?: Partial<SafeAreaInsets>;
+  cameraPadding?: Partial<SafeAreaInsets>;
 }
 
 /**
@@ -233,9 +263,11 @@ export class PixelOverworldRenderer {
   private ctx: CanvasRenderingContext2D | null = null;
   private assets: PixelAssetManager | null;
   private mode: 'pc' | 'mobile';
+  private adaptivePcFill: boolean;
   private targetFps: 60 | 30;
   private batterySaver: boolean;
   private safeAreaInsets: Partial<SafeAreaInsets>;
+  private cameraPadding: SafeAreaInsets;
 
   private tilemap: ZoneTilemap | null = null;
   private localPlayerId: string | null = null;
@@ -277,9 +309,26 @@ export class PixelOverworldRenderer {
   constructor(opts?: OverworldRendererOptions) {
     this.assets = opts?.assets ?? null;
     this.mode = opts?.mode ?? 'pc';
+    this.adaptivePcFill = opts?.adaptivePcFill ?? false;
     this.batterySaver = opts?.batterySaver ?? false;
     this.targetFps = opts?.targetFps ?? (this.batterySaver ? 30 : 60);
     this.safeAreaInsets = opts?.safeAreaInsets ?? {};
+    this.cameraPadding = {
+      top: Math.max(0, opts?.cameraPadding?.top ?? 0),
+      right: Math.max(0, opts?.cameraPadding?.right ?? 0),
+      bottom: Math.max(0, opts?.cameraPadding?.bottom ?? 0),
+      left: Math.max(0, opts?.cameraPadding?.left ?? 0),
+    };
+  }
+
+  /** Set safe-area CSS pixel padding for HUD bars/rails so edge portals stay unobstructed by overlays. */
+  public setCameraPadding(padding: Partial<SafeAreaInsets>): void {
+    this.cameraPadding = {
+      top: Math.max(0, padding.top ?? this.cameraPadding.top),
+      right: Math.max(0, padding.right ?? this.cameraPadding.right),
+      bottom: Math.max(0, padding.bottom ?? this.cameraPadding.bottom),
+      left: Math.max(0, padding.left ?? this.cameraPadding.left),
+    };
   }
 
   public attach(canvas: HTMLCanvasElement): void {
@@ -550,6 +599,7 @@ export class PixelOverworldRenderer {
       containerHeight,
       devicePixelRatio,
       mode: this.mode,
+      adaptivePcFill: this.adaptivePcFill,
       safeAreaInsets: this.safeAreaInsets,
     });
     this.applyCanvasLayout();
@@ -595,8 +645,44 @@ export class PixelOverworldRenderer {
     if (!this.canvas || !this.tilemap) return null;
     const rect = this.canvas.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return null;
-    const vx = ((clientX - rect.left) / rect.width) * this.layout.virtualWidth;
-    const vy = ((clientY - rect.top) / rect.height) * this.layout.virtualHeight;
+
+    let renderL = rect.left;
+    let renderT = rect.top;
+    let renderW = rect.width;
+    let renderH = rect.height;
+
+    const cs =
+      typeof window !== 'undefined' && typeof window.getComputedStyle === 'function'
+        ? window.getComputedStyle(this.canvas)
+        : null;
+    const fit = cs?.objectFit;
+    const srcAspect = this.layout.virtualWidth / Math.max(1, this.layout.virtualHeight);
+    const boxAspect = rect.width / rect.height;
+
+    if (fit === 'cover' && Math.abs(srcAspect - boxAspect) > 0.001) {
+      if (boxAspect > srcAspect) {
+        renderW = rect.width;
+        renderH = rect.width / srcAspect;
+        renderT = rect.top + (rect.height - renderH) / 2;
+      } else {
+        renderH = rect.height;
+        renderW = rect.height * srcAspect;
+        renderL = rect.left + (rect.width - renderW) / 2;
+      }
+    } else if (fit === 'contain' && Math.abs(srcAspect - boxAspect) > 0.001) {
+      if (boxAspect > srcAspect) {
+        renderH = rect.height;
+        renderW = rect.height * srcAspect;
+        renderL = rect.left + (rect.width - renderW) / 2;
+      } else {
+        renderW = rect.width;
+        renderH = rect.width / srcAspect;
+        renderT = rect.top + (rect.height - renderH) / 2;
+      }
+    }
+
+    const vx = ((clientX - renderL) / renderW) * this.layout.virtualWidth;
+    const vy = ((clientY - renderT) / renderH) * this.layout.virtualHeight;
     const worldX = vx + this.cameraX;
     const worldY = vy + this.cameraY;
     const tileX = Math.floor(worldX / TILE_SIZE);

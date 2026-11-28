@@ -47,7 +47,10 @@ body,
 
 .mob-overworld-stage {
   position: fixed;
-  inset: 0;
+  top: calc(var(--sat) + 40px);
+  left: 0;
+  right: 0;
+  bottom: 0;
   background: #1B1511;
   overflow: hidden;
   touch-action: none;
@@ -134,7 +137,7 @@ body,
 .mob-hud-group {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 4px;
   pointer-events: auto;
   max-width: 52%;

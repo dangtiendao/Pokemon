@@ -12,6 +12,20 @@ export interface ZoneBannerProps {
  * that slides in smoothly whenever the player enters a zone, displaying the
  * Vietnamese zone name, region, and wild level tier.
  */
+const REGION_LABELS: Record<string, string> = {
+  kanto: 'Vùng Kanto',
+  sevii: 'Quần Đảo Sevii',
+  johto: 'Vùng Johto',
+  hoenn: 'Vùng Hoenn',
+  sinnoh: 'Vùng Sinnoh',
+  unova: 'Vùng Unova',
+  kalos: 'Vùng Kalos',
+  alola: 'Quần Đảo Alola',
+  galar: 'Vùng Galar',
+  hisui: 'Cổ Địa Hisui',
+  paldea: 'Vùng Paldea',
+};
+
 export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
   const zoneId = useGameStore((s) => s.profile?.zone_id ?? null);
   const activeBattle = useGameStore((s) => s.activeBattle);
@@ -30,7 +44,7 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
   const zone = ZONES_BY_ID[visibleZoneId];
   if (!zone) return null;
 
-  const regionLabel = zone.region === 'sevii' ? 'Quần Đảo Sevii' : 'Vùng Kanto';
+  const regionLabel = REGION_LABELS[zone.region] ?? 'Vùng Kanto';
 
   return (
     <div

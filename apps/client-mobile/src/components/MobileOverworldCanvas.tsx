@@ -148,6 +148,8 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
   const dialogue = useGameStore((s) => s.dialogue);
   const chatMessages = useGameStore((s) => s.chatMessages);
   const batterySaver = useGameStore((s) => s.batterySaver);
+  const requestedWalkTarget = useGameStore((s) => s.requestedWalkTarget);
+  const clearWalkRequest = useGameStore((s) => s.clearWalkRequest);
 
   const usePortal = useGameStore((s) => s.usePortal);
   const interactNpc = useGameStore((s) => s.interactNpc);
@@ -179,6 +181,7 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
   const lastPortalMsRef = useRef(0);
   const grassStepsRef = useRef(0);
   const pendingNpcRef = useRef<string | null>(null);
+  const pendingDoorRef = useRef<'pokecenter' | 'pokemart' | null>(null);
   const lastChatIdRef = useRef<string | null>(null);
 
   const currentZone: MapZoneDef = useMemo(() => {
@@ -456,6 +459,48 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
     pushPlayersToRenderer();
   }, [zonePlayers, activeBattle, pushPlayersToRenderer]);
 
+  // Trigger A* auto-walk when user clicks a portal on Minimap or Cổng menu
+  useEffect(() => {
+    if (!requestedWalkTarget || !profile || requestedWalkTarget.zoneId !== tilemap.zoneId) {
+      if (requestedWalkTarget) clearWalkRequest();
+      return;
+    }
+    const pos = localPosRef.current;
+    if (pos.x === requestedWalkTarget.x && pos.y === requestedWalkTarget.y) {
+      const portalHere = tilemap.portals.find((p) => p.x === pos.x && p.y === pos.y);
+      if (portalHere) {
+        hapticTap();
+        usePortal(portalHere);
+      }
+      clearWalkRequest();
+      return;
+    }
+
+    const unlockedSet = new Set(profile.unlocked_bfs);
+    const extraBlocked = new Set<string>();
+    for (const n of npcEntities) extraBlocked.add(`${n.x},${n.y}`);
+    for (const obs of tilemap.obstacles) {
+      if (!unlockedSet.has(obs.bfs_id)) extraBlocked.add(`${obs.x},${obs.y}`);
+    }
+
+    pendingNpcRef.current = null;
+    pendingDoorRef.current = null;
+    const path = controller.planPathToTile(
+      tilemap,
+      pos.x,
+      pos.y,
+      requestedWalkTarget.x,
+      requestedWalkTarget.y,
+      extraBlocked,
+    );
+    if (path.length > 0) {
+      hapticTap();
+      rendererRef.current?.setActivePath(path);
+      setPathStepsRemaining(path.length);
+    }
+    clearWalkRequest();
+  }, [requestedWalkTarget, profile, tilemap, npcEntities, controller, usePortal, clearWalkRequest]);
+
   // Sync 12x World Clock & Weather
   useEffect(() => {
     const renderer = rendererRef.current;
@@ -648,6 +693,15 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
                 hapticAction();
                 void state.interactNpc(targetNpc.id);
               }
+            } else if (pendingDoorRef.current) {
+              const doorKind = pendingDoorRef.current;
+              const bld = tm.buildings.find((b) => b.kind === doorKind);
+              pendingDoorRef.current = null;
+              if (bld && Math.abs(bld.doorX - pos.x) + Math.abs(bld.doorY - pos.y) <= 1) {
+                hapticAction();
+                if (doorKind === 'pokecenter') void state.healParty();
+                else state.setActiveModal('shop');
+              }
             }
           }
           return false;
@@ -788,6 +842,36 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
         hapticAction();
         void interactNpc(tappedNpc.id);
         return;
+      }
+
+      // If tapping current portal tile directly, transition immediately
+      const tappedPortal = tilemap.portals.find((p) => p.x === tile.x && p.y === tile.y);
+      if (tappedPortal && pos.x === tappedPortal.x && pos.y === tappedPortal.y) {
+        hapticTap();
+        usePortal(tappedPortal);
+        return;
+      }
+
+      // If tapping a PokéCenter / PokéMart door, trigger immediately if adjacent or queue auto-trigger on arrival
+      const tappedDoor = tilemap.buildings.find(
+        (b) =>
+          (b.kind === 'pokecenter' || b.kind === 'pokemart') &&
+          b.doorX === tile.x &&
+          (b.doorY === tile.y || b.doorY + 1 === tile.y),
+      );
+      if (tappedDoor && (tappedDoor.kind === 'pokecenter' || tappedDoor.kind === 'pokemart')) {
+        if (Math.abs(tappedDoor.doorX - pos.x) + Math.abs(tappedDoor.doorY - pos.y) <= 1) {
+          controller.clearPath();
+          renderer.setActivePath([]);
+          setPathStepsRemaining(0);
+          hapticAction();
+          if (tappedDoor.kind === 'pokecenter') void healParty();
+          else setActiveModal('shop');
+          return;
+        }
+        pendingDoorRef.current = tappedDoor.kind;
+      } else {
+        pendingDoorRef.current = null;
       }
 
       // Build dynamic obstacle blocklist (NPCs + locked BFS tiles)

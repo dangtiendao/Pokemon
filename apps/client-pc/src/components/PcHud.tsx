@@ -132,6 +132,7 @@ export const PcHud: React.FC = () => {
   const activeBattle = useGameStore((s) => s.activeBattle);
   const muted = useGameStore((s) => s.muted);
   const chatMessages = useGameStore((s) => s.chatMessages);
+  const rightRailCollapsed = useGameStore((s) => s.rightRailCollapsed);
 
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const switchChannel = useGameStore((s) => s.switchChannel);
@@ -142,6 +143,7 @@ export const PcHud: React.FC = () => {
   const sendChat = useGameStore((s) => s.sendChat);
   const claimQuest = useGameStore((s) => s.claimQuest);
   const logout = useGameStore((s) => s.logout);
+  const toggleRightRail = useGameStore((s) => s.toggleRightRail);
 
   const [chatTab, setChatTab] = useState<ChatTab>('zone');
   const [chatCollapsed, setChatCollapsed] = useState(false);
@@ -334,6 +336,18 @@ export const PcHud: React.FC = () => {
 
       {/* ==================== RIGHT SIDEBAR ==================== */}
       <div className="pc-hud-middle">
+        {rightRailCollapsed ? (
+          <button
+            type="button"
+            className="pc-right-rail-collapsed"
+            onClick={toggleRightRail}
+            title="Mở rộng Đội hình & Nhiệm vụ"
+          >
+            <RpgBagIcon size={14} />
+            <span>Đội ({profile.party.length}/6)</span>
+            <ChevronToggleSvg up={false} />
+          </button>
+        ) : (
         <aside className="pc-right-rail">
           {/* Party Hotbar 6 Pokémon */}
           <section className="pc-rail-card">
@@ -342,6 +356,7 @@ export const PcHud: React.FC = () => {
                 <RpgBagIcon size={15} />
                 <span>ĐỘI HÌNH ({profile.party.length}/6)</span>
               </span>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
               {zone?.has_pokecenter ? (
                 <button
                   type="button"
@@ -360,6 +375,16 @@ export const PcHud: React.FC = () => {
                   Mở Box [B]
                 </button>
               )}
+              <button
+                type="button"
+                className="pc-rail-link-btn"
+                onClick={toggleRightRail}
+                title="Thu gọn bảng phải để tránh che mép map"
+                aria-label="Thu gọn bảng phải"
+              >
+                <ChevronToggleSvg up />
+              </button>
+              </div>
             </div>
 
             <div className="pc-rail-body">
@@ -595,6 +620,7 @@ export const PcHud: React.FC = () => {
             </button>
           )}
         </aside>
+        )}
       </div>
 
       {/* ==================== BOTTOM-LEFT: PARCHMENT CHAT + F1-F8 BFS ==================== */}

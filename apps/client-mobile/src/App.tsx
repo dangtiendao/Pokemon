@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Plane, X } from 'lucide-react';
-import { ZONES_LIST } from '@pokemon/game-data';
+import { ZONES_LIST, type RegionId } from '@pokemon/game-data';
 import {
   PixelAssetManager,
   UnifiedInputController,
@@ -47,7 +47,7 @@ export const App: React.FC = () => {
   const [interactHint, setInteractHint] = useState<string | null>(null);
   const [dpadMinimized, setDpadMinimized] = useState(false);
   const [flySheetOpen, setFlySheetOpen] = useState(false);
-  const [flyRegion, setFlyRegion] = useState<'all' | 'kanto' | 'sevii'>('all');
+  const [flyRegion, setFlyRegion] = useState<'all' | RegionId>('all');
 
   // Initialize Cross-Save session strictly as 'mobile'
   useEffect(() => {
@@ -182,7 +182,7 @@ export const App: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <Plane size={18} color="#38bdf8" />
                 <h2 className="px-title-pixel" style={{ margin: 0, fontSize: 14, color: '#fbbf24' }}>
-                  Bay Nhanh (BFS-04) — Kanto & Sevii
+                  Bay Nhanh (BFS-04) — Toàn Thế Giới
                 </h2>
               </div>
               <button
@@ -195,18 +195,34 @@ export const App: React.FC = () => {
               </button>
             </div>
 
-            <div className="px-modal-tabs">
-              {(['all', 'kanto', 'sevii'] as const).map((r) => (
+            <div className="px-modal-tabs" style={{ overflowX: 'auto', flexWrap: 'nowrap' }}>
+              {(
+                [
+                  ['all', `Tất cả (${ZONES_LIST.length})`],
+                  ['kanto', 'Kanto'],
+                  ['sevii', 'Sevii'],
+                  ['johto', 'Johto'],
+                  ['hoenn', 'Hoenn'],
+                  ['sinnoh', 'Sinnoh'],
+                  ['unova', 'Unova'],
+                  ['kalos', 'Kalos'],
+                  ['alola', 'Alola'],
+                  ['galar', 'Galar'],
+                  ['hisui', 'Hisui'],
+                  ['paldea', 'Paldea'],
+                ] as const
+              ).map(([r, label]) => (
                 <button
                   key={r}
                   type="button"
                   className={`px-tab ${flyRegion === r ? 'px-tab-active' : ''}`}
+                  style={{ whiteSpace: 'nowrap' }}
                   onClick={() => {
                     hapticTap();
                     setFlyRegion(r);
                   }}
                 >
-                  {r === 'all' ? 'Tất cả (29)' : r === 'kanto' ? 'Kanto' : 'Quần Đảo Sevii'}
+                  {label}
                 </button>
               ))}
             </div>

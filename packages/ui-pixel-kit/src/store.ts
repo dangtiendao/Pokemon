@@ -116,6 +116,13 @@ export interface GameState {
   daycareBreed: () => Promise<PokemonInstance | null>;
 
   // UI Helpers
+  requestedWalkTarget: { x: number; y: number; zoneId: string; ts: number } | null;
+  hudHidden: boolean;
+  rightRailCollapsed: boolean;
+  requestWalkTo: (x: number, y: number) => void;
+  clearWalkRequest: () => void;
+  toggleHudHidden: () => void;
+  toggleRightRail: () => void;
   dismissDialogue: () => void;
   setActiveModal: (modal: ActiveModal) => void;
   toggleBatterySaver: () => void;
@@ -307,6 +314,9 @@ export const useGameStore = create<GameState>((set, get) => {
     batterySaver: initialBattery,
     muted: initialMuted,
     selectedStarter: 'charmander',
+    requestedWalkTarget: null,
+    hudHidden: false,
+    rightRailCollapsed: false,
 
     initSession: async (platform) => {
       ensureWsListeners();
@@ -853,6 +863,16 @@ export const useGameStore = create<GameState>((set, get) => {
         return null;
       }
     },
+
+    requestWalkTo: (x, y) => {
+      const prof = get().profile;
+      if (!prof) return;
+      set({ requestedWalkTarget: { x, y, zoneId: prof.zone_id, ts: Date.now() } });
+    },
+
+    clearWalkRequest: () => set({ requestedWalkTarget: null }),
+    toggleHudHidden: () => set((s) => ({ hudHidden: !s.hudHidden })),
+    toggleRightRail: () => set((s) => ({ rightRailCollapsed: !s.rightRailCollapsed })),
 
     dismissDialogue: () => {
       pixelSfx.click();

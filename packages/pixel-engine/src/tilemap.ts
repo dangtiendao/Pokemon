@@ -1695,17 +1695,23 @@ function drawPortalMat(
   const pulse = 0.5 + 0.35 * Math.sin(timeMs * 0.005);
   const cx = sx + 8;
   const cy = sy + 8;
-  // Soft glowing golden-cyan travel pad
+  // Soft glowing golden-cyan travel pad + high-contrast rim so portals stand out near edges
   if (typeof ctx.createRadialGradient === 'function') {
     const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 8.5);
-    g.addColorStop(0, `rgba(125, 211, 252, ${pulse * 0.85})`);
-    g.addColorStop(0.65, `rgba(56, 189, 248, ${pulse * 0.4})`);
+    g.addColorStop(0, `rgba(125, 211, 252, ${Math.min(0.95, pulse + 0.15)})`);
+    g.addColorStop(0.68, `rgba(56, 189, 248, ${pulse * 0.55})`);
     g.addColorStop(1, 'rgba(56, 189, 248, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
     ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + pulse * 0.35})`;
+  ctx.lineWidth = 1.0;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 6.2, 0, Math.PI * 2);
+  ctx.stroke();
+
   // Directional chevron pointing toward map exit
   let angle = 0;
   if (row === 0) angle = -Math.PI / 2;
@@ -1718,10 +1724,17 @@ function drawPortalMat(
   ctx.translate(cx, cy);
   ctx.rotate(angle);
   const shift = Math.sin(timeMs * 0.007) * 1.3;
-  ctx.strokeStyle = '#FEF08A';
-  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = '#0F172A';
+  ctx.lineWidth = 2.8;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-2.5 + shift, -3.5);
+  ctx.lineTo(1.5 + shift, 0);
+  ctx.lineTo(-2.5 + shift, 3.5);
+  ctx.stroke();
+  ctx.strokeStyle = '#FEF08A';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
   ctx.moveTo(-2.5 + shift, -3.5);
   ctx.lineTo(1.5 + shift, 0);

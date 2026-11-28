@@ -282,6 +282,111 @@ describe('computeViewportLayout (PC Integer Scaling & Mobile Safe-Area Tile Expa
     expect(portrait.virtualHeight).toBeGreaterThan(VIRTUAL_HEIGHT);
     expect(portrait.scale).toBeGreaterThanOrEqual(1);
   });
+
+  it('preserves 270px GBA/DS zoom on wide PC stages and square pixels on taller stages', () => {
+    for (const [w, h, wide] of [
+      [1280, 668, true],
+      [1366, 716, true],
+      [1920, 1028, true],
+      [1440, 848, false],
+    ] as const) {
+      const vp = computeViewportLayout({
+        containerWidth: w,
+        containerHeight: h,
+        mode: 'pc',
+        adaptivePcFill: true,
+      });
+      if (wide) expect(vp.virtualHeight).toBe(VIRTUAL_HEIGHT);
+      else expect(vp.virtualWidth).toBe(VIRTUAL_WIDTH);
+      expect(vp.displayWidth).toBe(w);
+      expect(vp.displayHeight).toBe(h);
+      const ratioX = vp.displayWidth / vp.virtualWidth;
+      const ratioY = vp.displayHeight / vp.virtualHeight;
+      expect(Math.abs(ratioX - ratioY)).toBeLessThan(0.02);
+    }
+  });
+
+  it('maps screenToTile accurately below top header and under object-fit cover', () => {
+    const zone = makeZone({ width: 30, height: 24 });
+    const tm = buildZoneTilemap(zone);
+    const renderer = new PixelOverworldRenderer({
+      mode: 'pc',
+      adaptivePcFill: true,
+    });
+    const fakeCanvas = {
+      width: 0,
+      height: 0,
+      style: {} as Record<string, string>,
+      getContext: () => null,
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 52,
+        width: 1280,
+        height: 668,
+        right: 1280,
+        bottom: 720,
+      }),
+    } as unknown as HTMLCanvasElement;
+
+    renderer.attach(fakeCanvas);
+    renderer.resize(1280, 668, 1);
+    renderer.setTilemap(tm);
+    renderer.setLocalPlayerId('p1');
+    renderer.upsertPlayer({
+      player_id: 'p1',
+      display_name: 'Red',
+      zone_id: tm.zoneId,
+      channel: 1,
+      x: 14,
+      y: 0,
+      facing: 'up',
+      platform: 'pc',
+      outfit_visual: { HEAD: null, BODY: null, LEGS_BOOTS: null, ACCESSORY_CLOAK: null },
+      outfit_tier: 1,
+      partner_species_id: null,
+      partner_is_shiny: false,
+      partner_is_alpha: false,
+      partner_cosmetic_id: null,
+      in_battle: false,
+    });
+
+    const mockCtx = {
+      save() {},
+      restore() {},
+      scale() {},
+      fillRect() {},
+      strokeRect() {},
+      beginPath() {},
+      moveTo() {},
+      lineTo() {},
+      closePath() {},
+      fill() {},
+      stroke() {},
+      arc() {},
+      ellipse() {},
+      quadraticCurveTo() {},
+      fillText() {},
+      measureText: () => ({ width: 40 }),
+      drawImage() {},
+      translate() {},
+      rotate() {},
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createRadialGradient: () => ({ addColorStop() {} }),
+    } as unknown as CanvasRenderingContext2D;
+
+    renderer.renderFrame(1000, 16, mockCtx);
+    const cam = renderer.getCameraPosition();
+    expect(cam.y).toBe(0); // strictly inside map bounds (no dark void above y=0!)
+
+    // Clicking inside top row right below 52px header maps directly to tile y=0!
+    const vp = renderer.getViewportLayout();
+    const scaleX = 1280 / vp.virtualWidth;
+    const scaleY = 668 / vp.virtualHeight;
+    const clickX = (14 * TILE_SIZE + 8 - cam.x) * scaleX;
+    const clickY = 52 + (0 * TILE_SIZE + 8 - cam.y) * scaleY;
+    const tile = renderer.screenToTile(clickX, clickY);
+    expect(tile).toEqual({ x: 14, y: 0 });
+  });
 });
 
 describe('Lighting & Weather (4 SSOT-3 Time Periods + 50% Mobile Low-Power Mode)', () => {
