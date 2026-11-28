@@ -10,8 +10,11 @@ Dự án **Game Phiêu lưu Thu phục Pokémon Online (MMORPG)** đa nền tả
 - **Engine Chiến Đấu & Thu Phục Thuần TypeScript (`@pokemon/shared`):** Công thức Gen IX đầy đủ (Song hệ `4×/2×/1×/0.5×/0.25×/0×`, STAB `1.5×`, Physical/Special Split, 5 Trạng thái chính + Trạng thái phụ, 5 Thời tiết [Heavy Fog không phạt `0.6×` Acc], 4 Địa hình, 4 Bẫy sân, Ability hooks, Mega Evolution, Raid Boss Shield Break, **Tường lửa PvP Zero-P2W Lv.50 + Competitive Rental Box**).
 - **Đồ Họa Modern HD-Pixel Art (`@pokemon/pixel-engine` & `scripts/generate-pixel-assets.py`):** Khung gốc `480×270 px`, ô bản đồ `16×16 px`, `Nearest-Neighbor` sắc nét 100%, **Paper-Doll 5 Lớp** ghép động 18 Bộ Trang phục + Transmog, **Anchor Points** cho 18 `COS-*`, **Shiny Palette-Swap LUT**, Ánh sáng 4 khung giờ Ngày/Đêm `12×`, Hạt Thời tiết Pixel và Chiptune WebAudio SFX 16-bit.
 - **Authoritative MMO Server (`apps/server`, Port `3001`):** Chạy ngay không cần Docker nhờ **Node 24 built-in `node:sqlite`** (kèm Production PostgreSQL DDL tại `apps/server/migrations/001_postgres_schema.sql` & `docker-compose.yml`), WebSocket Multi-Channel (`Ch.1`–`Ch.20`), Cross-Play PC ↔ Mobile thời gian thực, Cross-Save, Anti-Dupe Quest Claims, Chợ Đấu Giá GTS, Bang Hội & Daycare Lai tạo.
-- **Bản PC (`apps/client-pc`, Port `5173`):** Integer Scaling 16:9, điều khiển `WASD`/Arrows/Gamepad/Click-to-Walk A*, phím tắt `1`–`4` & `F1`–`F8`, Hover Tooltip khắc hệ trực tiếp, Party Hotbar, Multi-Channel Chat, sẵn cấu hình Tauri v2 Desktop.
-- **Bản Mobile (`apps/client-mobile`, Port `5174`):** Responsive Landscape & Portrait Safe-Area, Virtual D-Pad + Tap-to-Move A*, nút `BFS` Ngữ cảnh thông minh, lưới Battle cảm ứng `2×2` gắn huy hiệu khắc hệ góc nút, Raid Quick-Callouts, chế độ Tiết kiệm Pin `30/60 FPS`, Haptics, PWA Manifest & Capacitor 6 Android/iOS config.
+- **Bản PC (`apps/client-pc`, Port `5173`):** Integer Scaling 16:9, điều khiển `WASD`/Arrows/Gamepad/Click-to-Walk A*, phím tắt `1`–`4` & `F1`–`F8`, Hover Tooltip khắc hệ trực tiếp, Party Hotbar, Multi-Channel Chat, đóng gói Desktop **Tauri v2** (`apps/client-pc/src-tauri/`) kèm icon Pokéball nền trong suốt.
+- **Bản Mobile (`apps/client-mobile`, Port `5174`):** Responsive Landscape & Portrait Safe-Area, Virtual D-Pad + Tap-to-Move A*, nút `BFS` Ngữ cảnh thông minh, lưới Battle cảm ứng `2×2` gắn huy hiệu khắc hệ góc nút, Raid Quick-Callouts, chế độ Tiết kiệm Pin `30/60 FPS`, Haptics, PWA Manifest & project **Capacitor 6 Android** (`apps/client-mobile/android/`).
+- **Chế Độ Offline & Lưu Trữ Bền Vững (`VITE_OFFLINE=true`):**
+  - Chạy toàn bộ logic game (`BattleService`, `QuestService`, `EconomyService` trong `@pokemon/shared`) trực tiếp trên máy qua `OfflineGameClient` (không cần bật `apps/server`), hỗ trợ Solo + AI Bot cho PvP, Battle Tower, Raid, Chợ GTS và Bang Hội.
+  - Tự động lưu vào **IndexedDB**, đồng thời đồng bộ bản sao mã hóa **`.pkmsave` (`AES-GCM` + `HMAC-SHA256`)** ra `Documents/PokemonAdventure/save.pkmsave` (qua Tauri FS trên PC và `@capacitor/filesystem` + `android:allowBackup="true"` trên Android) để **giữ dữ liệu khi gỡ game cài lại**, kèm nút **Xuất / Nhập `.pkmsave`** (tách biệt hoàn toàn với Server Online).
 
 ---
 
@@ -47,9 +50,31 @@ npm run typecheck
 # Chạy toàn bộ Unit Tests + Server Integration + Full-Stack Cross-Play E2E
 npm run test
 
-# Build production cho toàn bộ packages + Server + PC + Mobile
+# Build production (mặc định dùng bản Offline cho PC & Mobile + Server)
 npm run build
+
+# Build riêng bản Offline Static cho PC & Mobile (không cần server)
+npm run build:pc:offline
+npm run build:mobile:offline
+
+# Sync bản Mobile Offline vào project Android Capacitor
+npm run cap:sync:android
 ```
+
+---
+
+## Đóng Gói App Cài Đặt Offline (PC `.exe`/`.msi` & Android `.apk`/`.aab`)
+
+### 1. Build tự động trên GitHub Actions (Khuyên dùng — không cần cài Rust / Android Studio trên máy)
+Workflow [`.github/workflows/build-offline.yml`](.github/workflows/build-offline.yml) tự động chạy khi push lên `main`/`master` hoặc bấm **Actions → Build Offline PC & Android → Run workflow**, xuất ra:
+- **PC Windows:** `Pokemon Adventure Offline` (`.exe` / `.msi` trong artifact `pokemon-adventure-pc-windows-offline`).
+- **Android Debug:** `Pokemon-Adventure-Offline-debug.apk` (cài trực tiếp lên điện thoại Android, trong artifact `pokemon-adventure-android-offline-apk`).
+- **Android Release đã ký số (tùy chọn):** Tự động build `Pokemon-Adventure-Offline-release.apk` & `.aab` khi bạn thêm 4 Repository Secrets trên GitHub:
+  - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+### 2. Build thủ công trên máy cá nhân
+- **PC (Tauri v2):** Cài Rust (`rustup`), sau đó chạy `cd apps/client-pc && npx @tauri-apps/cli@2 build`.
+- **Android (Capacitor 6):** Cài Android SDK (Android Studio hoặc Command Line Tools) + chạy `npm run cap:sync:android`, sau đó mở `apps/client-mobile/android` hoặc chạy `./gradlew assembleDebug` (file xuất ra tại `apps/client-mobile/android/app/build/outputs/apk/debug/Pokemon-Adventure-Offline-debug.apk`).
 
 ---
 
