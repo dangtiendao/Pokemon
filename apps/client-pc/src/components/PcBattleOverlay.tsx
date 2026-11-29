@@ -138,6 +138,8 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
   const battle = useGameStore((s) => s.activeBattle);
   const profile = useGameStore((s) => s.profile);
   const worldClock = useGameStore((s) => s.worldClock);
+  const battleSpriteScale = useGameStore((s) => s.battleSpriteScale);
+  const toggleBattleSpriteScale = useGameStore((s) => s.toggleBattleSpriteScale);
   const sendBattleAction = useGameStore((s) => s.sendBattleAction);
   const closeBattle = useGameStore((s) => s.closeBattle);
 
@@ -169,6 +171,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
       targetFps: 60,
       lowPowerMode: false,
       showHud: true,
+      playerScaleMode: useGameStore.getState().battleSpriteScale,
     });
     renderer.attach(canvas);
     renderer.start();
@@ -184,6 +187,10 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
       rendererRef.current = null;
     };
   }, [resolvedAssets, currentZone?.biome, worldClock?.period]);
+
+  useEffect(() => {
+    rendererRef.current?.setPlayerScaleMode(battleSpriteScale);
+  }, [battleSpriteScale]);
 
   // Feed authoritative BattleSnapshot updates into PixelBattleRenderer
   useEffect(() => {
@@ -562,6 +569,21 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                 <RpgRaidIcon size={14} /> CO-OP RAID SHIELD ({shieldCur}/{shieldMax || 6})
               </span>
             )}
+
+            <button
+              type="button"
+              className="rpg-pill"
+              onClick={toggleBattleSpriteScale}
+              title="Chuyển tỷ lệ kích thước Pokémon phe mình: 1:1 Bằng nhau (Mặc định) hoặc 1.18× Gần camera"
+              style={{
+                cursor: 'pointer',
+                background: battleSpriteScale === 'perspective' ? '#2364AA' : '#3F332C',
+                color: '#FAF4E4',
+                borderColor: battleSpriteScale === 'perspective' ? '#7DD3FC' : '#5B4B40',
+              }}
+            >
+              {battleSpriteScale === 'equal' ? 'Tỷ lệ: 1:1' : 'Tỷ lệ: 1.18×'}
+            </button>
 
             {isFinished && (
               <button

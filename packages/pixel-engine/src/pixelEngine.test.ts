@@ -15,6 +15,7 @@ import {
   VIRTUAL_WIDTH,
   applyShinyPaletteToImageData,
   buildZoneTilemap,
+  computeTrimmedAlphaBounds,
   computeViewportLayout,
   detectContextBfs,
   drawCanonicalOffensiveVfx,
@@ -26,6 +27,7 @@ import {
   getWeatherParticleCount,
   isStatusVfxStyle,
   isTileWalkable,
+  resolveBattleSpriteSize,
   resolveMoveVfxSpec,
   type BattleSnapshot,
   type InputActionEvent,
@@ -1104,5 +1106,40 @@ describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
 
     mgr.manifest = { pack: 'pixel-test', pixelCrisp: true };
     expect(mgr.isPixelCrisp).toBe(true);
+  });
+
+  it('trims transparent sprite margins, keeps equal Lv.49/Lv.50 base size, and supports 1:1 / 1.18x battle scale mode', () => {
+    const w = 96;
+    const h = 96;
+    const rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 33; y < 63; y++) {
+      for (let x = 30; x < 62; x++) {
+        const off = (y * w + x) * 4;
+        rgba[off] = 80;
+        rgba[off + 1] = 200;
+        rgba[off + 2] = 120;
+        rgba[off + 3] = 255;
+      }
+    }
+    expect(computeTrimmedAlphaBounds(rgba, w, h)).toEqual({ sx: 30, sy: 33, sw: 32, sh: 30 });
+    expect(computeTrimmedAlphaBounds(new Uint8ClampedArray(w * h * 4), w, h)).toEqual({ sx: 0, sy: 0, sw: 96, sh: 96 });
+
+    const snap = makeBattleSnapshot();
+    const lv49 = { ...snap.opponent_active, level: 49 };
+    const lv50 = { ...snap.player_active, level: 50 };
+    expect(resolveBattleSpriteSize(lv49, false)).toBe(64);
+    expect(resolveBattleSpriteSize(lv50, false)).toBe(64);
+    expect(resolveBattleSpriteSize({ ...lv50, is_mega: true }, false)).toBe(96);
+    expect(resolveBattleSpriteSize(lv50, true)).toBe(128);
+
+    const renderer = new PixelBattleRenderer({ targetFps: 60 });
+    expect(renderer.getPlayerScaleMode()).toBe('equal');
+    renderer.setPlayerScaleMode('perspective');
+    expect(renderer.getPlayerScaleMode()).toBe('perspective');
+
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    renderer.setSnapshot(snap);
+    renderer.render(ctx, 1000);
+    expect(saveDepth()).toBe(0);
   });
 });

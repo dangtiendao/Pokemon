@@ -26,6 +26,8 @@ export interface PokemonOverworldOptions {
   emote?: '!' | 'heart' | '?' | null;
 }
 
+export type BattleSpriteScaleMode = 'equal' | 'perspective';
+
 export interface PokemonBattleOptions {
   speciesId: number;
   formId?: string | null;
@@ -35,8 +37,10 @@ export interface PokemonBattleOptions {
   y: number;
   /** 'front' (opponent) or 'back' (player). */
   side: 'front' | 'back';
-  /** Target pixel sprite size: 64 (stage 1-2), 96 (final/mega/legendary), 128 (Raid Boss). */
+  /** Target pixel sprite size: 64 (default species), 96 (mega/alpha/dynamax), 128 (Raid Boss). */
   size?: 64 | 96 | 128;
+  /** Player sprite scale mode: 'equal' (1:1 baseline) or 'perspective' (1.18x foreground). */
+  playerScaleMode?: BattleSpriteScaleMode;
   timeMs?: number;
   isShiny?: boolean;
   isAlpha?: boolean;
@@ -121,19 +125,24 @@ export function drawPokemonOverworld(
     drawCosmeticOverlay(ctx, cosmetic, pt.x, pt.y, Math.max(1, Math.round(size / 32)), timeMs);
   }
 
-  // Sprite draw (official HD PokemonDB sprite or pixel sheet fallback)
+  // Sprite draw (official HD PokemonDB sprite or pixel sheet fallback, aspect-preserved bottom-aligned)
   const owFrame = Math.floor(timeMs / 460) % 2;
   const rect = assets?.getPokemonSpriteRect(opts.speciesId, isShiny, owFrame, 'front', opts.formId) ?? null;
+  const owFit = rect ? Math.min(size / Math.max(1, rect.sw), size / Math.max(1, rect.sh)) : 1;
+  const owDrawW = rect ? Math.max(1, Math.round(rect.sw * owFit)) : size;
+  const owDrawH = rect ? Math.max(1, Math.round(rect.sh * owFit)) : size;
+  const owDrawX = Math.round(opts.x - owDrawW / 2);
+  const owDrawY = Math.round(opts.y + 1 + hopY - owDrawH);
   ctx.save();
-  if (rect && rect.sw >= 96) {
+  if (!(assets?.isPixelCrisp ?? false) && rect && Math.max(rect.sw, rect.sh) >= 48) {
     ctx.imageSmoothingEnabled = true;
     if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
   }
   if (flipX) {
-    ctx.translate(dx + size, dy);
+    ctx.translate(owDrawX + owDrawW, owDrawY);
     ctx.scale(-1, 1);
     if (rect) {
-      ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, size, size);
+      ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, owDrawW, owDrawH);
     } else if (assets) {
       assets.drawFallbackPokemon(ctx, opts.speciesId, 0, 0, size, {
         isShiny,
@@ -145,7 +154,7 @@ export function drawPokemonOverworld(
     }
   } else {
     if (rect) {
-      ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, dx, dy, size, size);
+      ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, owDrawX, owDrawY, owDrawW, owDrawH);
     } else if (assets) {
       assets.drawFallbackPokemon(ctx, opts.speciesId, dx, dy, size, {
         isShiny,
@@ -307,6 +316,12 @@ export function drawPokemonBattle(
 
   // Hit-flash blink skip on alternating frames for authentic RPG battle impact feel
   const skipFlashFrame = hitFlash > 0.1 && Math.floor(timeMs / 55) % 2 === 1;
+  const scaleMult = isBack && opts.playerScaleMode === 'perspective' ? 1.18 : 1;
+  const targetBox = Math.round(size * scaleMult);
+  let effDrawX = Math.round(opts.x + lungeX + hitJitterX - targetBox / 2);
+  let effDrawY = Math.round(opts.y + bobY + lungeY + faintSinkY - targetBox);
+  let effDrawSize = targetBox;
+
   if (!skipFlashFrame) {
     const battleFrame = Math.floor(timeMs / 520) % 2;
     const rect =
@@ -318,12 +333,16 @@ export function drawPokemonBattle(
         opts.formId,
       ) ?? null;
     const isTrueBack = Boolean(rect?.isTrueBack);
-    // Crisp Gen V 96x96 back sprites use nearest-neighbor; 128x128 HOME smooth renders use high-quality scaling
-    const useSmoothHd = !(assets?.isPixelCrisp ?? false) && Boolean(rect && (rect.sw >= 120 || !isTrueBack));
-    // Slightly larger scale for authentic back-sprite foreground perspective!
-    const drawSize = isTrueBack ? Math.round(size * 1.18) : isBack ? Math.round(size * 1.08) : size;
-    const drawX = Math.round(dx - (drawSize - size) / 2);
-    const drawY = isTrueBack || isBack ? Math.round(dy - (drawSize - size) + 6) : dy;
+    // High-quality smooth scaling for BOTH front HOME and trimmed back sprites in HD-2D mode
+    const useSmoothHd = !(assets?.isPixelCrisp ?? false);
+    const fit = rect ? Math.min(targetBox / Math.max(1, rect.sw), targetBox / Math.max(1, rect.sh)) : 1;
+    const drawW = rect ? Math.max(1, Math.round(rect.sw * fit)) : targetBox;
+    const drawH = rect ? Math.max(1, Math.round(rect.sh * fit)) : targetBox;
+    const drawX = Math.round(opts.x + lungeX + hitJitterX - drawW / 2);
+    const drawY = Math.round(opts.y + bobY + lungeY + faintSinkY - drawH);
+    effDrawX = drawX;
+    effDrawY = drawY;
+    effDrawSize = Math.max(drawW, drawH);
 
     ctx.save();
     // Apply smooth foot-anchored breathing squash-and-stretch when idle/alive
@@ -336,24 +355,24 @@ export function drawPokemonBattle(
     }
 
     if (isBack && !isTrueBack) {
-      // Mirror horizontally when falling back to front-view sprite (Gen 6-9 / Forms) + subtle rear depth shading
+      // Mirror horizontally when falling back to front-view sprite (Gen 6-9 / Forms)
       ctx.save();
       if (useSmoothHd) {
         ctx.imageSmoothingEnabled = true;
         if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
       }
-      ctx.translate(drawX + drawSize, drawY);
+      ctx.translate(drawX + drawW, drawY);
       ctx.scale(-1, 1);
       if (rect) {
-        ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, drawSize, drawSize);
+        ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, 0, 0, drawW, drawH);
       } else if (assets) {
-        assets.drawFallbackPokemon(ctx, opts.speciesId, 0, 0, drawSize, {
+        assets.drawFallbackPokemon(ctx, opts.speciesId, 0, 0, targetBox, {
           isShiny,
           isBack: true,
           primaryType: opts.primaryType,
         });
       } else {
-        drawEmergencyPokemonBlock(ctx, 0, 0, drawSize, isShiny);
+        drawEmergencyPokemonBlock(ctx, 0, 0, targetBox, isShiny);
       }
       ctx.restore();
     } else {
@@ -365,15 +384,15 @@ export function drawPokemonBattle(
         setPixelCrisp(ctx);
       }
       if (rect) {
-        ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, drawX, drawY, drawSize, drawSize);
+        ctx.drawImage(rect.image, rect.sx, rect.sy, rect.sw, rect.sh, drawX, drawY, drawW, drawH);
       } else if (assets) {
-        assets.drawFallbackPokemon(ctx, opts.speciesId, drawX, drawY, drawSize, {
+        assets.drawFallbackPokemon(ctx, opts.speciesId, drawX, drawY, targetBox, {
           isShiny,
           isBack,
           primaryType: opts.primaryType,
         });
       } else {
-        drawEmergencyPokemonBlock(ctx, drawX, drawY, drawSize, isShiny);
+        drawEmergencyPokemonBlock(ctx, drawX, drawY, targetBox, isShiny);
       }
       ctx.restore();
     }
@@ -381,26 +400,26 @@ export function drawPokemonBattle(
     // Brief white impact flash overlay
     if (hitFlash > 0.55) {
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, hitFlash * 0.7)})`;
-      ctx.fillRect(dx + Math.round(size * 0.18), dy + Math.round(size * 0.18), Math.round(size * 0.64), Math.round(size * 0.64));
+      ctx.fillRect(drawX + Math.round(drawW * 0.15), drawY + Math.round(drawH * 0.15), Math.round(drawW * 0.7), Math.round(drawH * 0.7));
     }
     ctx.restore();
   }
 
   // Front-socket cosmetic (head / neck)
   if (cosmetic && cosmetic.anchor !== 'aura') {
-    const pt = resolveAnchorPixel(anchors, cosmetic.anchor, dx, dy, size, isBack);
+    const pt = resolveAnchorPixel(anchors, cosmetic.anchor, effDrawX, effDrawY, effDrawSize, isBack);
     drawCosmeticOverlay(ctx, cosmetic, pt.x, pt.y, cosScale, timeMs);
   }
 
   // Foreground effects: Shiny stars, Alpha embers, Mega orbiting crystals
   if (isShiny) {
-    drawShinySparkles(ctx, dx, dy, size, timeMs);
+    drawShinySparkles(ctx, effDrawX, effDrawY, effDrawSize, timeMs);
   }
   if (isAlpha) {
-    drawAlphaMotes(ctx, dx, dy, size, timeMs);
+    drawAlphaMotes(ctx, effDrawX, effDrawY, effDrawSize, timeMs);
   }
   if (isMega) {
-    drawMegaForegroundParticles(ctx, dx, dy, size, timeMs);
+    drawMegaForegroundParticles(ctx, effDrawX, effDrawY, effDrawSize, timeMs);
   }
 
   ctx.restore();

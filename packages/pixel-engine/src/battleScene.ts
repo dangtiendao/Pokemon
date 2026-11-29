@@ -11,7 +11,7 @@ import {
   VIRTUAL_WIDTH,
   resolvePokeBallColors,
 } from './palette';
-import { drawPokemonBattle } from './pokemonSprite';
+import { drawPokemonBattle, type BattleSpriteScaleMode } from './pokemonSprite';
 import type {
   BattleCombatantView,
   BattleSideHazards,
@@ -86,6 +86,7 @@ export interface BattleRendererOptions {
   targetFps?: 60 | 30;
   lowPowerMode?: boolean;
   showHud?: boolean;
+  playerScaleMode?: BattleSpriteScaleMode;
 }
 
 const OPPONENT_POS = { x: 350, y: 126 };
@@ -111,6 +112,7 @@ export class PixelBattleRenderer {
   private targetFps: 60 | 30;
   private lowPowerMode: boolean;
   private showHud: boolean;
+  private playerScaleMode: BattleSpriteScaleMode;
 
   private rafId: number | null = null;
   private lastFrameMs = 0;
@@ -142,6 +144,7 @@ export class PixelBattleRenderer {
     this.targetFps = opts?.targetFps ?? 60;
     this.lowPowerMode = opts?.lowPowerMode ?? false;
     this.showHud = opts?.showHud ?? true;
+    this.playerScaleMode = opts?.playerScaleMode ?? 'equal';
   }
 
   public attach(canvas: HTMLCanvasElement): void {
@@ -177,6 +180,14 @@ export class PixelBattleRenderer {
 
   public setShowHud(show: boolean): void {
     this.showHud = show;
+  }
+
+  public setPlayerScaleMode(mode: BattleSpriteScaleMode): void {
+    this.playerScaleMode = mode;
+  }
+
+  public getPlayerScaleMode(): BattleSpriteScaleMode {
+    return this.playerScaleMode;
   }
 
   public setSnapshot(snapshot: BattleSnapshot, nowMs = performanceNow()): void {
@@ -706,6 +717,7 @@ export class PixelBattleRenderer {
       y: PLAYER_POS.y,
       side: 'back',
       size: playerSize,
+      playerScaleMode: this.playerScaleMode,
       timeMs,
       isShiny: snap.player_active.is_shiny,
       isAlpha: snap.player_active.is_alpha,
@@ -1096,9 +1108,10 @@ function performanceNow(): number {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
 }
 
-function resolveBattleSpriteSize(unit: BattleCombatantView, isRaidBoss: boolean): 64 | 96 | 128 {
+/** Resolve consistent battle base sprite size by form/boss tier without level-based size jumps. */
+export function resolveBattleSpriteSize(unit: BattleCombatantView, isRaidBoss: boolean): 64 | 96 | 128 {
   if (isRaidBoss || (unit.max_shield_bars ?? 0) > 0) return 128;
-  if (unit.is_mega || unit.is_alpha || unit.level >= 50) return 96;
+  if (unit.is_mega || unit.is_alpha || unit.is_dynamax) return 96;
   return 64;
 }
 

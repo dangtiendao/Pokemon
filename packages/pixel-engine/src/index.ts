@@ -56,10 +56,12 @@ export {
 export {
   PixelAssetManager,
   applyShinyPaletteToImageData,
+  computeTrimmedAlphaBounds,
   type AssetPackManifest,
   type PokemonSheetManifestEntry,
   type ShinyPaletteEntry,
   type ShinyPaletteTable,
+  type TrimmedBounds,
 } from './assetLoader';
 
 export {
@@ -86,6 +88,7 @@ export {
   drawPokemonBattle,
   drawPokemonOverworld,
   resolveAnchorPixel,
+  type BattleSpriteScaleMode,
   type PokemonBattleOptions,
   type PokemonOverworldOptions,
 } from './pokemonSprite';
@@ -102,6 +105,7 @@ export {
 export {
   PixelBattleRenderer,
   drawElementalMoveVfx,
+  resolveBattleSpriteSize,
   type BattleRendererOptions,
   type TriggerMoveVfxOptions,
 } from './battleScene';

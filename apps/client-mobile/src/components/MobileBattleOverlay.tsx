@@ -112,6 +112,8 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
   const profile = useGameStore((s) => s.profile);
   const worldClock = useGameStore((s) => s.worldClock);
   const batterySaver = useGameStore((s) => s.batterySaver);
+  const battleSpriteScale = useGameStore((s) => s.battleSpriteScale);
+  const toggleBattleSpriteScale = useGameStore((s) => s.toggleBattleSpriteScale);
   const sendBattleAction = useGameStore((s) => s.sendBattleAction);
   const closeBattle = useGameStore((s) => s.closeBattle);
   const sendChat = useGameStore((s) => s.sendChat);
@@ -157,6 +159,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
       targetFps: batterySaver ? 30 : 60,
       lowPowerMode: batterySaver,
       showHud: true,
+      playerScaleMode: battleSpriteScale,
     });
     rendererRef.current = renderer;
     renderer.attach(canvas);
@@ -176,14 +179,15 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBattle?.battle_id, assets]);
 
-  // Sync biome & battery saver dynamically
+  // Sync biome, battery saver & battle sprite scale dynamically
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
     r.setBiome(zoneBiome);
     r.setLowPowerMode(batterySaver);
     r.setTargetFps(batterySaver ? 30 : 60);
-  }, [zoneBiome, batterySaver]);
+    r.setPlayerScaleMode(battleSpriteScale);
+  }, [zoneBiome, batterySaver, battleSpriteScale]);
 
   // Feed snapshots & trigger Haptics on Shiny / Catch / Crit / Super Effective / Shield Break
   useEffect(() => {
@@ -367,6 +371,25 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+            <button
+              type="button"
+              className="rpg-pill"
+              onClick={() => {
+                hapticTap();
+                toggleBattleSpriteScale();
+              }}
+              title="Chuyển tỷ lệ kích thước phe mình: 1:1 Bằng nhau (Mặc định) / 1.18× Phối cảnh"
+              style={{
+                cursor: 'pointer',
+                fontSize: 9.5,
+                padding: '1px 6px',
+                background: battleSpriteScale === 'perspective' ? '#2364AA' : '#3F332C',
+                color: '#FAF4E4',
+                borderColor: battleSpriteScale === 'perspective' ? '#7DD3FC' : '#5B4B40',
+              }}
+            >
+              {battleSpriteScale === 'equal' ? '1:1' : '1.18×'}
+            </button>
             {activeBattle.mode === 'RAID_4P' &&
               (oppActive.max_shield_bars ?? 0) > 0 && (
                 <span className="rpg-pill rpg-pill-gold" style={{ fontSize: 9.5, padding: '1px 6px' }}>

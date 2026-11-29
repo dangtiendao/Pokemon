@@ -184,6 +184,53 @@ export function applyShinyPaletteToImageData(
   return pixels;
 }
 
+export interface TrimmedBounds {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+}
+
+/**
+ * Scan RGBA pixel data and return the tight bounding box around non-transparent pixels (`alpha > threshold`).
+ * Falls back to full frame if empty. Pure helper usable cleanly in Node/Vitest and Canvas runtimes.
+ */
+export function computeTrimmedAlphaBounds(
+  pixels: Uint8ClampedArray,
+  width: number,
+  height: number,
+  alphaThreshold = 10
+): TrimmedBounds {
+  const w = Math.max(1, Math.floor(width));
+  const h = Math.max(1, Math.floor(height));
+  let minX = w;
+  let minY = h;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < h; y++) {
+    const rowOff = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      if (pixels[rowOff + x * 4 + 3] > alphaThreshold) {
+        if (x < minX) minX = x;
+        if (y < minY) minY = y;
+        if (x > maxX) maxX = x;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) {
+    return { sx: 0, sy: 0, sw: w, sh: h };
+  }
+  return {
+    sx: minX,
+    sy: minY,
+    sw: maxX - minX + 1,
+    sh: maxY - minY + 1,
+  };
+}
+
 function createScratchCanvas(w: number, h: number): HTMLCanvasElement | OffscreenCanvas | null {
   if (typeof OffscreenCanvas !== 'undefined') {
     return new OffscreenCanvas(w, h);
@@ -266,6 +313,7 @@ export class PixelAssetManager {
   private hdPokemonCache: Map<string, HTMLImageElement> = new Map();
   private hdPokemonPending: Set<string> = new Set();
   private hdPokemonFailed: Set<string> = new Set();
+  private trimmedBoundsCache: Map<string, TrimmedBounds> = new Map();
   private customArtCache: Map<string, HTMLImageElement> = new Map();
   private customArtPending: Set<string> = new Set();
   private customArtFailed: Set<string> = new Set();
@@ -319,6 +367,7 @@ export class PixelAssetManager {
     this.hdPokemonCache.clear();
     this.hdPokemonPending.clear();
     this.hdPokemonFailed.clear();
+    this.trimmedBoundsCache.clear();
     this.customArtCache.clear();
     this.customArtPending.clear();
     this.customArtFailed.clear();
@@ -729,6 +778,45 @@ export class PixelAssetManager {
   }
 
   /**
+   * Measure and cache the non-transparent bounding box of an official Pokemon sprite
+   * so excessive padding inside `back-normal` (96x96) and `normal` (128x128) is trimmed cleanly.
+   */
+  private getTrimmedImageBounds(cacheKey: string, img: HTMLImageElement): TrimmedBounds {
+    const cached = this.trimmedBoundsCache.get(cacheKey);
+    if (cached) return cached;
+
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const full: TrimmedBounds = { sx: 0, sy: 0, sw: Math.max(1, w), sh: Math.max(1, h) };
+    if (w <= 0 || h <= 0) return full;
+
+    const scratch = createScratchCanvas(w, h);
+    if (!scratch) {
+      this.trimmedBoundsCache.set(cacheKey, full);
+      return full;
+    }
+    try {
+      const ctx = scratch.getContext('2d', { willReadFrequently: true } as CanvasRenderingContext2DSettings) as
+        | CanvasRenderingContext2D
+        | OffscreenCanvasRenderingContext2D
+        | null;
+      if (!ctx || typeof ctx.getImageData !== 'function') {
+        this.trimmedBoundsCache.set(cacheKey, full);
+        return full;
+      }
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      const bounds = computeTrimmedAlphaBounds(data, w, h);
+      this.trimmedBoundsCache.set(cacheKey, bounds);
+      return bounds;
+    } catch {
+      this.trimmedBoundsCache.set(cacheKey, full);
+      return full;
+    }
+  }
+
+  /**
    * Look up a Pokemon sprite rect. Supports authentic official Back-Sprites (`side === 'back'`)
    * for Gen 1-5 (649 species), Alternate Forms (`formId`), and official Normal/Shiny sprites for all 1,025 species!
    */
@@ -742,12 +830,10 @@ export class PixelAssetManager {
     if (side === 'back' && formId) {
       const formImg = this.getHdPokemonImage(speciesId, isShiny, 'front', formId);
       if (formImg) {
+        const bounds = this.getTrimmedImageBounds(`form_${formId}_${isShiny ? 'shiny' : 'normal'}`, formImg);
         return {
           image: formImg,
-          sx: 0,
-          sy: 0,
-          sw: formImg.naturalWidth,
-          sh: formImg.naturalHeight,
+          ...bounds,
           isTrueBack: false,
         };
       }
@@ -756,12 +842,10 @@ export class PixelAssetManager {
     if (side === 'back') {
       const backImg = this.getHdPokemonImage(speciesId, isShiny, 'back');
       if (backImg) {
+        const bounds = this.getTrimmedImageBounds(`${speciesId}_${isShiny ? 'back-shiny' : 'back-normal'}`, backImg);
         return {
           image: backImg,
-          sx: 0,
-          sy: 0,
-          sw: backImg.naturalWidth,
-          sh: backImg.naturalHeight,
+          ...bounds,
           isTrueBack: true,
         };
       }
@@ -769,12 +853,13 @@ export class PixelAssetManager {
 
     const hdImg = this.getHdPokemonImage(speciesId, isShiny, 'front', formId);
     if (hdImg) {
+      const folder = formId
+        ? `form_${formId}_${isShiny ? 'shiny' : 'normal'}`
+        : `${speciesId}_${isShiny ? 'shiny' : 'normal'}`;
+      const bounds = this.getTrimmedImageBounds(folder, hdImg);
       return {
         image: hdImg,
-        sx: 0,
-        sy: 0,
-        sw: hdImg.naturalWidth,
-        sh: hdImg.naturalHeight,
+        ...bounds,
         isTrueBack: false,
       };
     }

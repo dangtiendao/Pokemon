@@ -44,6 +44,7 @@ export interface GameState {
   platform: 'pc' | 'mobile';
   batterySaver: boolean;
   muted: boolean;
+  battleSpriteScale: 'equal' | 'perspective';
   offlineMode: boolean;
   isOfflineBuild: boolean;
   selectedStarter: 'bulbasaur' | 'charmander' | 'squirtle';
@@ -133,6 +134,7 @@ export interface GameState {
   setActiveModal: (modal: ActiveModal) => void;
   toggleBatterySaver: () => void;
   toggleMute: () => void;
+  toggleBattleSpriteScale: () => void;
   pushToast: (level: ToastItem['level'], text: string) => void;
   dismissToast: (id: string) => void;
   clearError: () => void;
@@ -141,6 +143,7 @@ export interface GameState {
 const STORAGE_TOKEN_KEY = 'pokemon_mmo_token';
 const STORAGE_MUTED_KEY = 'pokemon_mmo_muted';
 const STORAGE_BATTERY_KEY = 'pokemon_mmo_battery_saver';
+const STORAGE_BATTLE_SCALE_KEY = 'pokemon_mmo_battle_scale';
 const STORAGE_OFFLINE_KEY = 'pokemon_offline_mode';
 
 function detectOfflineBuildFlag(): boolean {
@@ -355,6 +358,7 @@ export const useGameStore = create<GameState>((set, get) => {
     platform: 'pc',
     batterySaver: initialBattery,
     muted: initialMuted,
+    battleSpriteScale: readStorage(STORAGE_BATTLE_SCALE_KEY) === 'perspective' ? 'perspective' : 'equal',
     offlineMode: currentOfflineMode,
     isOfflineBuild: detectOfflineBuildFlag(),
     selectedStarter: 'charmander',
@@ -981,6 +985,12 @@ export const useGameStore = create<GameState>((set, get) => {
       const next = pixelSfx.toggleMute();
       writeStorage(STORAGE_MUTED_KEY, next ? '1' : '0');
       set({ muted: next });
+    },
+
+    toggleBattleSpriteScale: () => {
+      const next = get().battleSpriteScale === 'equal' ? 'perspective' : 'equal';
+      writeStorage(STORAGE_BATTLE_SCALE_KEY, next);
+      set({ battleSpriteScale: next });
     },
 
     pushToast: (level, text) => pushToastInternal(level, text),
