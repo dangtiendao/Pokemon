@@ -31,6 +31,7 @@ import {
   levelFromExp,
   NATURE_NAMES,
   NATURES,
+  resolveActiveLeadPokemon,
   SeededRng,
   type PokemonInstance,
   type StatBlock,
@@ -2248,5 +2249,17 @@ describe('@pokemon/shared — Core Gameplay Systems (SSOT v1.2)', () => {
     const gholdRes = checkEvolution(gimmighoul, 'item', { itemId: 'gimmighoul-coin-pouch' });
     expect(gholdRes.canEvolve).toBe(true);
     expect(gholdRes.targetSpeciesId).toBe(1000);
+  });
+
+  it('31. resolveActiveLeadPokemon mirrors battle lead selection (first alive or slot 0)', () => {
+    const monA = createPokemonInstance({ speciesId: 25, level: 12, formId: 'pikachu-cap', rng: new SeededRng(301) });
+    const monB = createPokemonInstance({ speciesId: 6, level: 36, rng: new SeededRng(302) });
+
+    expect(resolveActiveLeadPokemon([])).toBeNull();
+    expect(resolveActiveLeadPokemon([monA, monB])?.uid).toBe(monA.uid);
+
+    const faintedA = { ...monA, current_hp: 0 };
+    expect(resolveActiveLeadPokemon([faintedA, monB])?.uid).toBe(monB.uid);
+    expect(resolveActiveLeadPokemon([{ ...monA, current_hp: 0 }, { ...monB, current_hp: 0 }])?.uid).toBe(monA.uid);
   });
 });

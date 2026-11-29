@@ -24,6 +24,7 @@ import {
 } from '@pokemon/pixel-engine';
 import {
   getWorldClock,
+  resolveActiveLeadPokemon,
   type OverworldPlayerState,
   type PlayerProfile,
 } from '@pokemon/shared';
@@ -85,8 +86,7 @@ function buildLocalOverworldPlayer(
   pos: LocalPosState,
   inBattle: boolean,
 ): OverworldPlayerState {
-  const partner =
-    profile.party.find((p) => p.uid === profile.partner_uid) ?? profile.party[0] ?? null;
+  const partner = resolveActiveLeadPokemon(profile.party);
 
   return {
     player_id: profile.id,
@@ -100,6 +100,7 @@ function buildLocalOverworldPlayer(
     outfit_visual: buildOutfitVisual(profile),
     outfit_tier: resolveHighestOutfitTier(profile),
     partner_species_id: partner ? partner.species_id : null,
+    partner_form_id: partner?.form_id ?? null,
     partner_is_shiny: partner ? partner.is_shiny : false,
     partner_is_alpha: partner ? partner.is_alpha : false,
     partner_cosmetic_id: partner ? partner.cosmetic_id : null,

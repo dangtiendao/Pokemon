@@ -41,8 +41,8 @@ export const TIME_LIGHTING_PRESETS: Record<TimePeriod, TimeLightingConfig> = {
   },
   DAY_10_18: {
     period: 'DAY_10_18',
-    tintColor: 'rgba(255, 253, 240, 0.02)',
-    horizonTint: 'rgba(186, 230, 253, 0.05)',
+    tintColor: 'rgba(255, 244, 212, 0.05)',
+    horizonTint: 'rgba(254, 232, 182, 0.08)',
     darknessAlpha: 0,
     lampIntensity: 0,
   },

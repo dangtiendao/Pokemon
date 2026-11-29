@@ -69,11 +69,42 @@ VALID_LANDMARKS = {
     "tower",
 }
 
+VALID_TERRAINS = {
+    "grass",
+    "tall_grass",
+    "dirt_path",
+    "stone_plaza",
+    "sand",
+    "snow",
+    "water",
+    "wood_bridge",
+}
+
+VALID_PROPS = {
+    "tree",
+    "pine_tree",
+    "palm_tree",
+    "bush",
+    "fence",
+    "sign",
+    "rock",
+    "statue",
+    "flowers",
+    "tall_grass",
+}
+
+TALL_PROPS = {"tree", "pine_tree", "palm_tree"}
+
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 BATTLE_OUT_W = 960
 BATTLE_OUT_H = 540
 LANDMARK_MAX_W = 160
 LANDMARK_MAX_H = 144
+TERRAIN_OUT_SIZE = 256  # 4x4 grid of 64x64 HD sub-tiles (4x overworld painted clarity)
+TALL_PROP_MAX_W = 72
+TALL_PROP_MAX_H = 88
+SMALL_PROP_MAX_W = 44
+SMALL_PROP_MAX_H = 48
 
 
 # =============================================================================
@@ -476,7 +507,102 @@ def process_landmark(src_path: Path) -> Tuple[int, int, bytes]:
     return dw, dh, encode_png(dw, dh, resized)
 
 
-def sync_manifest(pack_dir: Path, battle_bgs: Sequence[str], landmarks: Sequence[str]) -> None:
+def make_tileable_seamless(rgba: bytearray, w: int, h: int, seam_px: int = 24) -> bytearray:
+    """
+    Two-pass 1D toroidal cross-fade producing 100% seamless tile edges with zero center cross seams:
+      Pass 1 (X): shift X by w//2 so edges (0, w-1) are adjacent interior pixels; blend around w//2 using unshifted src.
+      Pass 2 (Y): shift Y by h//2 so top/bottom (0, h-1) are adjacent interior pixels; blend around h//2 using pass1.
+    """
+    seam_x = max(6, min(seam_px, w // 3))
+    seam_y = max(6, min(seam_px, h // 3))
+    half_x = w // 2
+    half_y = h // 2
+
+    # Pass 1: Horizontal wrap seamlessly blended at center column half_x
+    pass1 = bytearray(len(rgba))
+    for y in range(h):
+        row_off = y * w * 4
+        for x in range(w):
+            sx = (x + half_x) % w
+            si = row_off + sx * 4
+            ui = row_off + x * 4
+            di = row_off + x * 4
+            dist = abs(x - half_x)
+            if dist < seam_x:
+                # Smoothstep blend from unshifted center (t=0) to shifted outer region (t=1)
+                raw_t = dist / seam_x
+                t = raw_t * raw_t * (3.0 - 2.0 * raw_t)
+                inv = 1.0 - t
+                for c in range(3):
+                    pass1[di + c] = int(round(rgba[ui + c] * inv + rgba[si + c] * t))
+            else:
+                pass1[di] = rgba[si]
+                pass1[di + 1] = rgba[si + 1]
+                pass1[di + 2] = rgba[si + 2]
+            pass1[di + 3] = 255
+
+    # Pass 2: Vertical wrap seamlessly blended at center row half_y
+    out = bytearray(len(rgba))
+    for y in range(h):
+        sy = (y + half_y) % h
+        dist = abs(y - half_y)
+        if dist < seam_y:
+            raw_t = dist / seam_y
+            t = raw_t * raw_t * (3.0 - 2.0 * raw_t)
+        else:
+            t = 1.0
+        inv = 1.0 - t
+        for x in range(w):
+            di = (y * w + x) * 4
+            ui = (y * w + x) * 4
+            si = (sy * w + x) * 4
+            if t < 1.0:
+                for c in range(3):
+                    out[di + c] = int(round(pass1[ui + c] * inv + pass1[si + c] * t))
+            else:
+                out[di] = pass1[si]
+                out[di + 1] = pass1[si + 1]
+                out[di + 2] = pass1[si + 2]
+            out[di + 3] = 255
+
+    return out
+
+
+def process_terrain(src_path: Path) -> bytes:
+    """
+    Crop clean top-left 88% (removes bottom-right watermark), downsample to 128x128 (4x4 of 32x32),
+    and blend wrap seams so adjacent tiles tile infinitely without visible grid lines.
+    """
+    w, h, rgba = decode_png(src_path)
+    side = max(32, int(min(w, h) * 0.88))
+    cropped = crop_rgba(rgba, w, h, 0, 0, side, side)
+    resized = resize_bilinear_rgba(cropped, side, side, TERRAIN_OUT_SIZE, TERRAIN_OUT_SIZE)
+    seamless = make_tileable_seamless(resized, TERRAIN_OUT_SIZE, TERRAIN_OUT_SIZE, seam_px=36)
+    return encode_png(TERRAIN_OUT_SIZE, TERRAIN_OUT_SIZE, seamless)
+
+
+def process_prop(src_path: Path, prop_kind: str) -> Tuple[int, int, bytes]:
+    w, h, rgba = decode_png(src_path)
+    bg_rgb = detect_border_bg_color(rgba, w, h)
+    if bg_rgb is not None:
+        rgba = remove_solid_background_floodfill(rgba, w, h, bg_rgb)
+    tw, th, trimmed = trim_transparent_bbox(rgba, w, h)
+    max_w = TALL_PROP_MAX_W if prop_kind in TALL_PROPS else SMALL_PROP_MAX_W
+    max_h = TALL_PROP_MAX_H if prop_kind in TALL_PROPS else SMALL_PROP_MAX_H
+    scale = min(max_w / max(1, tw), max_h / max(1, th), 1.0)
+    dw = max(12, int(round(tw * scale)))
+    dh = max(12, int(round(th * scale)))
+    resized = resize_bilinear_rgba(trimmed, tw, th, dw, dh)
+    return dw, dh, encode_png(dw, dh, resized)
+
+
+def sync_manifest(
+    pack_dir: Path,
+    battle_bgs: Sequence[str],
+    landmarks: Sequence[str],
+    terrains: Sequence[str] = (),
+    props: Sequence[str] = (),
+) -> None:
     manifest_path = pack_dir / "manifest.json"
     if manifest_path.is_file():
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -493,6 +619,18 @@ def sync_manifest(pack_dir: Path, battle_bgs: Sequence[str], landmarks: Sequence
         existing_lms[kind] = f"landmarks/{kind}.png"
     manifest["landmarks"] = dict(sorted(existing_lms.items()))
 
+    if terrains or manifest.get("terrains"):
+        existing_terrains = manifest.get("terrains") or {}
+        for t in terrains:
+            existing_terrains[t] = f"terrains/{t}.png"
+        manifest["terrains"] = dict(sorted(existing_terrains.items()))
+
+    if props or manifest.get("props"):
+        existing_props = manifest.get("props") or {}
+        for p in props:
+            existing_props[p] = f"props/{p}.png"
+        manifest["props"] = dict(sorted(existing_props.items()))
+
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -504,18 +642,26 @@ def main() -> int:
 
     bg_inbox = INBOX_DIR / "battle_bg"
     lm_inbox = INBOX_DIR / "landmarks"
+    tr_inbox = INBOX_DIR / "terrains"
+    pr_inbox = INBOX_DIR / "props"
     bg_files = sorted(bg_inbox.glob("*.png")) if bg_inbox.is_dir() else []
     lm_files = sorted(lm_inbox.glob("*.png")) if lm_inbox.is_dir() else []
+    tr_files = sorted(tr_inbox.glob("*.png")) if tr_inbox.is_dir() else []
+    pr_files = sorted(pr_inbox.glob("*.png")) if pr_inbox.is_dir() else []
 
-    if not bg_files and not lm_files:
+    if not bg_files and not lm_files and not tr_files and not pr_files:
         print(f"[import-custom-art] No PNG files found in {INBOX_DIR}.")
         print("  Drop Gemini Chrome PNGs into:")
         print(f"    - {bg_inbox}\\<biome>.png  (biomes: {', '.join(sorted(VALID_BIOMES))})")
         print(f"    - {lm_inbox}\\<kind>.png   (kinds: {', '.join(sorted(VALID_LANDMARKS))})")
+        print(f"    - {tr_inbox}\\<tile>.png   (terrains: {', '.join(sorted(VALID_TERRAINS))})")
+        print(f"    - {pr_inbox}\\<prop>.png   (props: {', '.join(sorted(VALID_PROPS))})")
         return 0
 
     imported_bgs: List[str] = []
     imported_lms: List[str] = []
+    imported_trs: List[str] = []
+    imported_prs: List[str] = []
 
     for f in bg_files:
         biome = f.stem.lower()
@@ -554,12 +700,52 @@ def main() -> int:
         imported_lms.append(kind)
         print(f"[OK] landmarks/{kind}.png -> {dw}x{dh} transparent ({len(png_bytes) // 1024} KB)")
 
-    if not args.dry_run and (imported_bgs or imported_lms):
+    for f in tr_files:
+        terrain = f.stem.lower()
+        if terrain not in VALID_TERRAINS:
+            print(f"[WARN] Skipping unknown terrain '{f.name}'. Valid: {sorted(VALID_TERRAINS)}")
+            continue
+        if args.dry_run:
+            w, h, _ = decode_png(f)
+            print(f"[DRY-RUN] terrains/{f.name}: {w}x{h} -> {TERRAIN_OUT_SIZE}x{TERRAIN_OUT_SIZE}")
+            imported_trs.append(terrain)
+            continue
+        png_bytes = process_terrain(f)
+        for base in TARGETS:
+            out_path = base / args.pack / "terrains" / f"{terrain}.png"
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(png_bytes)
+        imported_trs.append(terrain)
+        print(f"[OK] terrains/{terrain}.png -> {TERRAIN_OUT_SIZE}x{TERRAIN_OUT_SIZE} seamless ({len(png_bytes) // 1024} KB)")
+
+    for f in pr_files:
+        prop = f.stem.lower()
+        if prop not in VALID_PROPS:
+            print(f"[WARN] Skipping unknown prop '{f.name}'. Valid: {sorted(VALID_PROPS)}")
+            continue
+        if args.dry_run:
+            w, h, rgba = decode_png(f)
+            bg = detect_border_bg_color(rgba, w, h)
+            print(f"[DRY-RUN] props/{f.name}: {w}x{h}, detected border bg={bg}")
+            imported_prs.append(prop)
+            continue
+        dw, dh, png_bytes = process_prop(f, prop)
+        for base in TARGETS:
+            out_path = base / args.pack / "props" / f"{prop}.png"
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(png_bytes)
+        imported_prs.append(prop)
+        print(f"[OK] props/{prop}.png -> {dw}x{dh} transparent ({len(png_bytes) // 1024} KB)")
+
+    if not args.dry_run and (imported_bgs or imported_lms or imported_trs or imported_prs):
         for base in TARGETS:
             pack_dir = base / args.pack
             if pack_dir.is_dir():
-                sync_manifest(pack_dir, imported_bgs, imported_lms)
-        print(f"[DONE] Synced {len(imported_bgs)} battle BGs and {len(imported_lms)} landmarks to PC & Mobile.")
+                sync_manifest(pack_dir, imported_bgs, imported_lms, imported_trs, imported_prs)
+        print(
+            f"[DONE] Synced {len(imported_bgs)} battle BGs, {len(imported_lms)} landmarks, "
+            f"{len(imported_trs)} terrains, and {len(imported_prs)} props to PC & Mobile."
+        )
 
     return 0
 

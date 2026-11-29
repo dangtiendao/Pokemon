@@ -18,7 +18,7 @@ import {
   ZONES_BY_ID,
   type PokemonType,
 } from '@pokemon/game-data';
-import { checkEvolution, getDirectEvolutionEdges, type PokemonInstance } from '@pokemon/shared';
+import { checkEvolution, getDirectEvolutionEdges, resolveActiveLeadPokemon, type PokemonInstance } from '@pokemon/shared';
 import { useGameStore } from '../store';
 import { useLandscapeCompact } from '../useLandscapeCompact';
 import { PokemonThumb } from './PokemonThumb';
@@ -549,7 +549,19 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
     else setActiveModal(null);
   };
 
-  // Party & PC Box store mutations (100% preserved + quick Lead & Box Swap)
+  const byUid = useMemo(() => {
+    const map = new Map<string, PokemonInstance>();
+    for (const m of party) map.set(m.uid, m);
+    for (const m of pcBox) map.set(m.uid, m);
+    return map;
+  }, [party, pcBox]);
+
+  const resolveLeadUid = (nextPartyUids: readonly string[]): string | null => {
+    const ordered = nextPartyUids.map((id) => byUid.get(id)).filter((m): m is PokemonInstance => Boolean(m));
+    return resolveActiveLeadPokemon(ordered)?.uid ?? nextPartyUids[0] ?? null;
+  };
+
+  // Party & PC Box store mutations (always keep Partner synced 100% with active battle lead!)
   const moveInParty = (uid: string, delta: -1 | 1) => {
     const idx = party.findIndex((p) => p.uid === uid);
     if (idx < 0) return;
@@ -559,29 +571,28 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
     const tmp = nextParty[idx]!;
     nextParty[idx] = nextParty[nextIdx]!;
     nextParty[nextIdx] = tmp;
-    void reorderParty(nextParty, pcBox.map((p) => p.uid), profile.partner_uid);
+    void reorderParty(nextParty, pcBox.map((p) => p.uid), resolveLeadUid(nextParty));
   };
 
   const makePartyLead = (uid: string) => {
     const idx = party.findIndex((p) => p.uid === uid);
     if (idx <= 0) return;
     const nextParty = [uid, ...party.filter((p) => p.uid !== uid).map((p) => p.uid)];
-    void reorderParty(nextParty, pcBox.map((p) => p.uid), profile.partner_uid);
+    void reorderParty(nextParty, pcBox.map((p) => p.uid), resolveLeadUid(nextParty));
   };
 
   const sendToBox = (uid: string) => {
     if (party.length <= 1) return;
     const nextParty = party.filter((p) => p.uid !== uid).map((p) => p.uid);
     const nextBox = [...pcBox.map((p) => p.uid), uid];
-    const nextPartner = profile.partner_uid === uid ? (nextParty[0] ?? null) : profile.partner_uid;
-    void reorderParty(nextParty, nextBox, nextPartner);
+    void reorderParty(nextParty, nextBox, resolveLeadUid(nextParty));
   };
 
   const bringToParty = (uid: string) => {
     if (party.length >= 6) return;
     const nextParty = [...party.map((p) => p.uid), uid];
     const nextBox = pcBox.filter((p) => p.uid !== uid).map((p) => p.uid);
-    void reorderParty(nextParty, nextBox, profile.partner_uid);
+    void reorderParty(nextParty, nextBox, resolveLeadUid(nextParty));
     setSelectedPartyUid(uid);
   };
 
@@ -593,17 +604,18 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
     const nextBox = pcBox.map((p) => p.uid);
     nextParty[pIdx] = boxUid;
     nextBox[bIdx] = partyUid;
-    const nextPartner = profile.partner_uid === partyUid ? boxUid : profile.partner_uid;
-    void reorderParty(nextParty, nextBox, nextPartner);
+    void reorderParty(nextParty, nextBox, resolveLeadUid(nextParty));
     setSelectedBoxUid(partyUid);
     setSelectedPartyUid(boxUid);
   };
 
   const setAsPartner = (uid: string) => {
+    const inParty = party.some((p) => p.uid === uid);
+    const nextParty = inParty ? [uid, ...party.filter((p) => p.uid !== uid).map((p) => p.uid)] : party.map((p) => p.uid);
     void reorderParty(
-      party.map((p) => p.uid),
+      nextParty,
       pcBox.map((p) => p.uid),
-      profile.partner_uid === uid ? null : uid,
+      resolveLeadUid(nextParty),
     );
   };
 

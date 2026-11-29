@@ -14,6 +14,7 @@
     "merge:pokedex:vn": "python scripts/merge-portal-pokemon.py",
     "scrape:pokemondb": "python scripts/scrape-pokemondb.py --workers 16",
     "compile:data": "tsx scripts/compile-game-data.ts",
+    "seed:admin": "tsx scripts/seed-admin.ts",
     "build:packages": "npm run build -w @pokemon/game-data && npm run build -w @pokemon/shared && npm run build -w @pokemon/pixel-engine && npm run build -w @pokemon/ui-pixel-kit",
     "build": "npm run build:packages && npm run build:pc:offline && npm run build:mobile:offline && npm run build -w @pokemon/server",
     "build:pc:offline": "npm run build:offline -w @pokemon/client-pc",

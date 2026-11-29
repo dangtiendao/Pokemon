@@ -20,8 +20,8 @@ export interface PokemonOverworldOptions {
   isAlpha?: boolean;
   cosmeticId?: string | null;
   primaryType?: PokemonType;
-  /** Force explicit size (default 32 for normal, 48 for Alpha). */
-  size?: 32 | 48;
+  /** Force explicit size (default 24 for normal follower, 32 for Alpha so Trainer stays taller). */
+  size?: number;
   /** Optional expression icon above partner Pokemon. */
   emote?: '!' | 'heart' | '?' | null;
 }
@@ -93,7 +93,7 @@ export function drawPokemonOverworld(
   const timeMs = opts.timeMs ?? 0;
   const isAlpha = Boolean(opts.isAlpha);
   const isShiny = Boolean(opts.isShiny);
-  const size = opts.size ?? (isAlpha ? 48 : 32);
+  const size = opts.size ?? (isAlpha ? 32 : 24);
   const walk = ((opts.walkFrame ?? 0) % 4 + 4) % 4;
   const hopY = walk === 1 || walk === 3 ? -2 : Math.floor(Math.sin(timeMs * 0.005) > 0.5 ? -1 : 0);
 

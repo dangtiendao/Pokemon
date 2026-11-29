@@ -99,3 +99,67 @@
 
 6. **`tower.png`** (`tower` — Tháp Cổ / Đài Kỷ Niệm)
    > Single standalone 2D top-down 3/4 view RPG building sprite of a traditional mystical stone-and-pagoda Pokémon Tower, tiered dark indigo roofs with golden spire, stone lantern doorway, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow on background.
+
+
+---
+
+## Phần 3: 8 Bộ Texture Mặt Đất Seamless (`assets/art_inbox/terrains/`)
+
+*(Tỷ lệ `1:1` — full-bleed lặp 4 cạnh để `npm run import:art` cắt `88%` bỏ góc watermark, hòa rìa liền mạch và chia lưới `128×128` 4×4 ô `32×32px`).*
+
+1. `assets/art_inbox/terrains/grass.png`
+   > Seamless top-down 2D RPG meadow grass terrain tile texture, soft painterly olive-green and sage moss tufts with subtle soil speckles and scattered tiny clover leaves, warm sunlit HD-2D game ground texture, flat straight overhead view, uniform tiling surface with no horizon, no objects, no border, no text.
+
+2. `assets/art_inbox/terrains/tall_grass.png`
+   > Seamless top-down 2D RPG lush wild tall grass encounter patch texture, dense layered emerald and olive grass blades softly swaying in sunlight with dark mossy shadows underneath, painterly HD-2D game ground texture, flat overhead view, no characters, no monsters, no border, no text.
+
+3. `assets/art_inbox/terrains/dirt_path.png`
+   > Seamless top-down 2D RPG countryside dirt trail ground texture, warm packed ochre-tan earth with fine sand grain, tiny smooth pebbles and subtle warm sunlight mottling, painterly HD-2D game ground texture, flat overhead view, uniform surface, no border, no text.
+
+4. `assets/art_inbox/terrains/stone_plaza.png`
+   > Seamless top-down 2D RPG town cobblestone plaza pavement texture, weathered warm cream and sandstone flagstones with gentle mossy crevices and hand-painted stone grain, painterly HD-2D game ground texture, flat overhead view, no border, no text.
+
+5. `assets/art_inbox/terrains/sand.png`
+   > Seamless top-down 2D RPG golden sandy shore and desert ground texture, fine warm wind-rippled sand grains with tiny shell fragments and soft shadow undulations, painterly HD-2D game ground texture, flat overhead view, no border, no text.
+
+6. `assets/art_inbox/terrains/snow.png`
+   > Seamless top-down 2D RPG alpine packed snow ground texture, soft ivory-white snow drifts with subtle cool pale-blue shadow pockets and crisp sparkling frost grain, painterly HD-2D game ground texture, flat overhead view, no border, no text.
+
+7. `assets/art_inbox/terrains/water.png`
+   > Seamless top-down 2D RPG clear cerulean pond and river water surface texture, gentle translucent turquoise-blue ripples and soft sunlight caustics, painterly HD-2D game ground texture, flat overhead view, no shoreline, no fish, no border, no text.
+
+8. `assets/art_inbox/terrains/wood_bridge.png`
+   > Seamless top-down 2D RPG rustic wooden bridge plank flooring texture, weathered oak timber planks laid horizontally with hand-painted wood grain, knots, iron nail heads and thin dark gaps between boards, painterly HD-2D game ground texture, flat overhead view, no railing, no text.
+
+---
+
+## Phần 4: 9 Vật Thể Thiên Nhiên & Gỗ Đá (`assets/art_inbox/props/`)
+
+*(Tỷ lệ `1:1` trên nền trắng `#FFFFFF` — cùng nét mực tối vẽ tay với 6 Landmark để tách nền trong suốt).*
+
+1. `assets/art_inbox/props/tree.png`
+   > Single standalone 2D top-down 3/4 view RPG broadleaf oak tree sprite, lush layered sage-and-emerald leafy canopy with warm sunlit crown clusters, sturdy textured brown bark trunk and roots, crisp dark ink outline, clean HD-2D RPG game art matching cozy hand-painted town buildings, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+2. `assets/art_inbox/props/pine_tree.png`
+   > Single standalone 2D top-down 3/4 view RPG evergreen pine conifer tree sprite, multi-tiered spiky forest-green needle boughs with warm sunlit highlights and rugged bark trunk, crisp dark ink outline, clean HD-2D RPG game art matching hand-painted buildings, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+3. `assets/art_inbox/props/palm_tree.png`
+   > Single standalone 2D top-down 3/4 view RPG tropical coconut palm tree sprite, curved textured ringed trunk topped with lush arching emerald palm fronds and clusters of coconuts, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+4. `assets/art_inbox/props/bush.png`
+   > Single standalone 2D top-down 3/4 view RPG leafy shrub bush sprite, rounded dense sage-green foliage cluster with tiny wildflowers and visible branch texture inside, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+5. `assets/art_inbox/props/fence.png`
+   > Single standalone 2D top-down 3/4 view RPG rustic wooden picket fence segment sprite spanning horizontally, weathered warm oak wooden rails and posts with visible wood grain and iron nails, crisp dark ink outline, clean HD-2D RPG game art matching hand-painted cottages, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+6. `assets/art_inbox/props/sign.png`
+   > Single standalone 2D top-down 3/4 view RPG rustic wooden town signpost sprite, sturdy oak wooden post holding a weathered timber signboard with horizontal wood grain and carved blank plaque (no letters), crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+7. `assets/art_inbox/props/rock.png`
+   > Single standalone 2D top-down 3/4 view RPG weathered granite boulder rock sprite, craggy warm slate-and-brown stone facets with patches of soft green moss along the crevices, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+8. `assets/art_inbox/props/statue.png`
+   > Single standalone 2D top-down 3/4 view RPG ornate Gym monument stone pillar statue sprite, carved limestone pedestal topped with a golden Poké-crest sphere ornament and subtle moss accents, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+9. `assets/art_inbox/props/flowers.png`
+   > Single standalone 2D top-down 3/4 view RPG wildflower garden cluster sprite, delicate blossoms in warm cream, soft coral pink, and buttercup yellow nestled among natural green leaves, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.

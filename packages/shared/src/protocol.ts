@@ -132,10 +132,22 @@ export interface OverworldPlayerState {
   outfit_visual: Record<OutfitSlot, string | null>;
   outfit_tier: OutfitTier;
   partner_species_id: number | null;
+  partner_form_id?: string | null;
   partner_is_shiny: boolean;
   partner_is_alpha: boolean;
   partner_cosmetic_id: string | null;
   in_battle: boolean;
+}
+
+/**
+ * Resolve the active lead battle Pokémon (first alive in party, falling back to slot 0).
+ * Keeps Overworld follower Pokémon 100% synced with the Pokémon that leads every battle.
+ */
+export function resolveActiveLeadPokemon(
+  party: readonly PokemonInstance[] | null | undefined,
+): PokemonInstance | null {
+  if (!party || party.length === 0) return null;
+  return party.find((p) => p.current_hp > 0) ?? party[0] ?? null;
 }
 
 export type BattleMode =

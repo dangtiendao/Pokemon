@@ -10,7 +10,7 @@ import {
   type OutfitSlot,
   type OutfitTier,
 } from '@pokemon/game-data';
-import { getWorldClock, type OverworldPlayerState } from '@pokemon/shared';
+import { getWorldClock, resolveActiveLeadPokemon, type OverworldPlayerState } from '@pokemon/shared';
 import {
   PixelOverworldRenderer,
   TileId,
@@ -107,11 +107,7 @@ function buildLocalOverworldPlayer(
     if (tier > highestTier) highestTier = tier;
   }
 
-  const partner =
-    (profile.partner_uid
-      ? profile.party.find((p) => p.uid === profile.partner_uid) ??
-        profile.pc_box.find((p) => p.uid === profile.partner_uid)
-      : undefined) ?? profile.party[0];
+  const partner = resolveActiveLeadPokemon(profile.party);
 
   return {
     player_id: profile.id,
@@ -125,6 +121,7 @@ function buildLocalOverworldPlayer(
     outfit_visual: outfitVisual,
     outfit_tier: highestTier,
     partner_species_id: partner?.species_id ?? null,
+    partner_form_id: partner?.form_id ?? null,
     partner_is_shiny: partner?.is_shiny ?? false,
     partner_is_alpha: partner?.is_alpha ?? false,
     partner_cosmetic_id: partner?.cosmetic_id ?? null,

@@ -9,7 +9,7 @@ import {
   type WeatherType,
 } from '@pokemon/game-data';
 import { STATUS_COLORS } from '@pokemon/pixel-engine';
-import { getWorldClock } from '@pokemon/shared';
+import { getWorldClock, resolveActiveLeadPokemon } from '@pokemon/shared';
 import {
   PokemonThumb,
   RpgBagIcon,
@@ -410,7 +410,8 @@ export const PcHud: React.FC = () => {
                     ? Math.max(0, Math.min(100, Math.round((mon.current_hp / mon.max_hp) * 100)))
                     : 0;
                 const hpClass = pct > 50 ? 'high' : pct > 20 ? 'mid' : 'low';
-                const isPartner = mon.uid === profile.partner_uid;
+                const activeLeadUid = resolveActiveLeadPokemon(profile.party)?.uid ?? null;
+                const isPartner = mon.uid === activeLeadUid;
 
                 return (
                   <div
@@ -423,6 +424,7 @@ export const PcHud: React.FC = () => {
                   >
                     <PokemonThumb
                       speciesId={mon.species_id}
+                      formId={mon.form_id}
                       size={34}
                       isShiny={mon.is_shiny}
                       isAlpha={mon.is_alpha}

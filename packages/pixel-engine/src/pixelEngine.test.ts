@@ -1142,4 +1142,27 @@ describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
     renderer.render(ctx, 1000);
     expect(saveDepth()).toBe(0);
   });
+
+  it('supports manifest terrain textures, nature props, directional characters, and partner_form_id without leaking canvas stack', () => {
+    const mgr = new PixelAssetManager('default', '/assets/packs');
+    expect(mgr.getTerrainTexture('grass')).toBeNull();
+    expect(mgr.getPropImage('tree')).toBeNull();
+    expect(mgr.getPropImage('tall_grass')).toBeNull();
+    expect(mgr.getCharacterImage('player_classic', 'down')).toBeNull();
+    expect(mgr.getCharacterImage('player_classic', 'right', 1)).toBeNull();
+    expect(mgr.hasCharacterWalkFrames('player_classic', 'left')).toBe(false);
+
+    const ow = new PixelOverworldRenderer({ assets: mgr, mode: 'pc', targetFps: 60 });
+    const map = buildZoneTilemap(makeZone({ id: 'overworld-form-test', biome: 'town', has_pokecenter: true }));
+    ow.setTilemap(map);
+    ow.setPlayers([
+      makeOverworldPlayer({
+        partner_species_id: 25,
+        partner_form_id: 'pikachu-alola-cap',
+      }),
+    ]);
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    ow.renderFrame(1200, 16.67, ctx);
+    expect(saveDepth()).toBe(0);
+  });
 });

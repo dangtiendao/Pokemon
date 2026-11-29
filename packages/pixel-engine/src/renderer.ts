@@ -803,8 +803,9 @@ export class PixelOverworldRenderer {
 
     for (const npc of this.npcs) {
       const worldFeetY = (npc.y + 1) * TILE_SIZE;
-      const sx = snap(npc.x * TILE_SIZE - camX);
-      const sy = snap(npc.y * TILE_SIZE - 8 - camY);
+      const npcScale = 1.1;
+      const sx = snap(npc.x * TILE_SIZE + TILE_SIZE * (1 - npcScale) * 0.5 - camX);
+      const sy = snap(npc.y * TILE_SIZE - (24 * npcScale - TILE_SIZE) - camY);
       dynamicItems.push({
         sortY: worldFeetY,
         draw: (c) => {
@@ -813,6 +814,7 @@ export class PixelOverworldRenderer {
             y: sy,
             facing: npc.facing,
             walkFrame: 0,
+            scale: npcScale,
             npcRole: npc.role,
             fallbackType: npc.outfitType,
             npcName: npc.name,
@@ -826,8 +828,9 @@ export class PixelOverworldRenderer {
       const actor = this.actors.get(player.player_id);
       const vx = actor ? actor.visualX : player.x * TILE_SIZE;
       const vy = actor ? actor.visualY : player.y * TILE_SIZE;
-      const sx = snap(vx - camX);
-      const sy = snap(vy - 8 - camY);
+      const trainerScale = 1.1;
+      const sx = snap(vx + TILE_SIZE * (1 - trainerScale) * 0.5 - camX);
+      const sy = snap(vy - (24 * trainerScale - TILE_SIZE) - camY);
       const walkFrame = actor ? actor.walkFrame : 0;
 
       // Partner Follower Pokemon glides smoothly along the exact trail 1 tile behind trainer
@@ -846,6 +849,9 @@ export class PixelOverworldRenderer {
         const pFracY = pyScreen - pIntY;
         const pFacing = actor ? actor.partnerFacing : player.facing;
         const pWalkFrame = actor?.partnerIsMoving ? walkFrame : 0;
+        const pFormId = player.partner_form_id ?? null;
+        const anchorSize = this.assets?.getPokemonAnchors(player.partner_species_id, pFormId).battleSize ?? 64;
+        const followerSize = player.partner_is_alpha ? 32 : anchorSize >= 96 ? 26 : 23;
 
         dynamicItems.push({
           sortY: pWorldY - 0.5,
@@ -856,6 +862,8 @@ export class PixelOverworldRenderer {
             }
             drawPokemonOverworld(c, this.assets, {
               speciesId: player.partner_species_id!,
+              formId: pFormId,
+              size: followerSize,
               x: pIntX,
               y: pIntY,
               facing: pFacing,
@@ -870,7 +878,7 @@ export class PixelOverworldRenderer {
         });
       }
 
-      // Trainer Paper-Doll (Chibi 32x48 sub-pixel art + 18 Elemental Outfits + Tier IV aura)
+      // Trainer Paper-Doll (Cel-shaded HD-2D Chibi ~26.4px + 18 Elemental Outfits + Tier IV aura)
       dynamicItems.push({
         sortY: vy + TILE_SIZE,
         draw: (c) => {
@@ -879,6 +887,7 @@ export class PixelOverworldRenderer {
             y: sy,
             facing: player.facing,
             walkFrame,
+            scale: trainerScale,
             outfitVisual: player.outfit_visual,
             outfitTier: player.outfit_tier,
             timeMs: nowMs,
@@ -1087,11 +1096,11 @@ export class PixelOverworldRenderer {
     const viewH = this.layout.virtualHeight * s;
     for (const npc of this.npcs) {
       const cx = Math.round((npc.x * TILE_SIZE + TILE_SIZE / 2 - camX) * s);
-      const topY = Math.round((npc.y * TILE_SIZE - 11 - camY) * s);
+      const topY = Math.round((npc.y * TILE_SIZE - 16 - camY) * s);
       if (cx < -120 || cx > viewW + 120 || topY < -40 || topY > viewH + 40) continue;
 
       if (npc.questMarker) {
-        const qSize = Math.round(9 * s);
+        const qSize = Math.round(9.5 * s);
         const qy = Math.round(topY - 12 * s + bob);
         drawRoundedPill(
           ctx,
@@ -1100,18 +1109,18 @@ export class PixelOverworldRenderer {
           qSize,
           qSize,
           Math.round(3 * s),
-          npc.questMarker === '!' ? '#FACC15' : '#38BDF8',
-          '#0F172A',
-          Math.max(1, Math.round(0.8 * s))
+          npc.questMarker === '!' ? '#F5B731' : '#2563EB',
+          '#2A211C',
+          Math.max(1, Math.round(0.9 * s))
         );
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = npc.questMarker === '!' ? '#2A211C' : '#FAF4E4';
         ctx.font = `800 ${Math.round(6.5 * s)}px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(npc.questMarker, cx, qy + 0.5 * s);
       }
 
-      drawNameplate(ctx, npc.name, cx, topY, '#FEF08A', 'rgba(250, 204, 21, 0.45)', s);
+      drawNameplate(ctx, npc.name, cx, topY, '#7D4E06', '#2A211C', s);
     }
   }
 
@@ -1121,7 +1130,7 @@ export class PixelOverworldRenderer {
     for (const player of this.players.values()) {
       const actor = this.actors.get(player.player_id);
       const cx = Math.round(((actor ? actor.visualX : player.x * TILE_SIZE) + TILE_SIZE / 2 - camX) * s);
-      const topY = Math.round(((actor ? actor.visualY : player.y * TILE_SIZE) - 11 - camY) * s);
+      const topY = Math.round(((actor ? actor.visualY : player.y * TILE_SIZE) - 16 - camY) * s);
       const isLocal = player.player_id === this.localPlayerId;
 
       const label = player.platform === 'mobile' ? `${player.display_name} [M]` : player.display_name;
@@ -1130,18 +1139,18 @@ export class PixelOverworldRenderer {
         label,
         cx,
         topY,
-        isLocal ? '#86EFAC' : '#F1F5F9',
-        isLocal ? 'rgba(74, 222, 128, 0.55)' : 'rgba(148, 163, 184, 0.4)',
+        isLocal ? '#1E5A3D' : '#1B4F8A',
+        isLocal ? '#2C6B4E' : '#2A211C',
         s
       );
 
-      // In-Battle status badge
+      // In-Battle status badge (Warm Crimson Parchment Stamp)
       if (player.in_battle) {
-        const bw = Math.round(28 * s);
-        const bh = Math.round(10 * s);
+        const bw = Math.round(30 * s);
+        const bh = Math.round(10.5 * s);
         const by = Math.round(topY - 19 * s + bob);
-        drawRoundedPill(ctx, cx - bw / 2, by, bw, bh, Math.round(4 * s), 'rgba(185, 28, 28, 0.92)', '#FACC15', Math.max(1, s * 0.6));
-        ctx.fillStyle = '#FEF08A';
+        drawRoundedPill(ctx, cx - bw / 2, by, bw, bh, Math.round(4 * s), '#C23B3B', '#2A211C', Math.max(1, s * 0.65));
+        ctx.fillStyle = '#FFFDF7';
         ctx.font = `800 ${Math.round(5.5 * s)}px "Be Vietnam Pro", system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1375,17 +1384,17 @@ function drawTapPathOverlay(
     const cx = pt.x * TILE_SIZE + TILE_SIZE / 2 - camX;
     const cy = pt.y * TILE_SIZE + TILE_SIZE / 2 - camY;
     if (i === path.length - 1) {
-      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse + 0.15})`;
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = `rgba(245, 183, 49, ${pulse + 0.18})`;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
       ctx.arc(cx, cy, 4.5 + pulse * 1.5, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = `rgba(224, 242, 254, ${pulse})`;
+      ctx.fillStyle = `rgba(250, 244, 228, ${pulse})`;
       ctx.beginPath();
       ctx.arc(cx, cy, 2, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = 'rgba(224, 242, 254, 0.55)';
+      ctx.fillStyle = 'rgba(250, 244, 228, 0.68)';
       ctx.beginPath();
       ctx.arc(cx, cy, 1.3, 0, Math.PI * 2);
       ctx.fill();
@@ -1445,9 +1454,9 @@ function drawNameplate(
   const px = Math.round(cx - pw / 2);
   const py = Math.round(y - ph);
 
-  // Subtle drop shadow + sleek translucent pill
-  drawRoundedPill(ctx, px, py + Math.max(1, Math.round(0.7 * s)), pw, ph, Math.round(3.5 * s), 'rgba(2, 6, 23, 0.45)');
-  drawRoundedPill(ctx, px, py, pw, ph, Math.round(3.5 * s), 'rgba(15, 23, 42, 0.84)', borderColor, Math.max(1, s * 0.45));
+  // Warm tabletop drop shadow + Warm Archival Parchment nameplate pill
+  drawRoundedPill(ctx, px + Math.max(1, Math.round(0.5 * s)), py + Math.max(1, Math.round(0.9 * s)), pw, ph, Math.round(3.5 * s), 'rgba(28, 20, 14, 0.36)');
+  drawRoundedPill(ctx, px, py, pw, ph, Math.round(3.5 * s), 'rgba(250, 244, 228, 0.94)', borderColor, Math.max(1, s * 0.55));
 
   ctx.fillStyle = textColor;
   ctx.fillText(name, cx, py + ph / 2 + 0.4);
@@ -1471,16 +1480,16 @@ function drawChatBubble(
   const left = Math.round(cx - bw / 2);
   const top = Math.round(bottomY - bh);
 
-  drawRoundedPill(ctx, left, top, bw, bh, Math.round(4 * s), '#FFFFFF', '#0F172A', Math.max(1, s * 0.55));
+  drawRoundedPill(ctx, left, top, bw, bh, Math.round(4 * s), '#FAF4E4', '#2A211C', Math.max(1, s * 0.6));
   // Pointer triangle
   ctx.beginPath();
   ctx.moveTo(cx - 2.5 * s, top + bh - 0.5);
   ctx.lineTo(cx + 2.5 * s, top + bh - 0.5);
   ctx.lineTo(cx, top + bh + 3 * s);
   ctx.closePath();
-  ctx.fillStyle = '#FFFFFF';
+  ctx.fillStyle = '#FAF4E4';
   ctx.fill();
 
-  ctx.fillStyle = '#0F172A';
+  ctx.fillStyle = '#2A211C';
   ctx.fillText(display, cx, top + bh / 2 + 0.3);
 }

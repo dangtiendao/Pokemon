@@ -44,8 +44,9 @@ export function drawTrainerPaperDoll(
   const visual = opts.outfitVisual ?? {};
   const tier = opts.outfitTier ?? 1;
 
-  // Dynamic bounce on walking frames + subtle breathing idle
-  const walkBob = walk === 1 || walk === 3 ? -0.9 : 0;
+  // Dynamic bounce on walking frames + subtle breathing idle (gentler hop on straight vertical walks)
+  const isVerticalWalk = opts.facing === 'up' || opts.facing === 'down';
+  const walkBob = walk === 1 || walk === 3 ? (isVerticalWalk ? -0.45 : -0.9) : 0;
   const idleBreath = walk === 0 ? Math.sin(timeMs * 0.0045) * 0.25 : 0;
   const ox = opts.x;
   const oy = opts.y + (walkBob + idleBreath) * scale;
@@ -70,6 +71,109 @@ export function drawTrainerPaperDoll(
   const cloakColors = resolveOutfitPieceColors(visual.ACCESSORY_CLOAK, opts.fallbackType);
   if (tier >= 4) {
     drawMasterworkAuraBack(ctx, ox, oy, scale, cloakColors.light, cloakColors.main, timeMs);
+  }
+
+  // Primary HD-2D illustrated character sprite (Gemini turnaround + walk cycle assets)
+  const charKey = resolveHdCharacterKey(opts);
+  const charImg = assets?.getCharacterImage(charKey, opts.facing, walk) ?? null;
+  const hasWalkSprites = assets?.hasCharacterWalkFrames(charKey, opts.facing) ?? false;
+  if (charImg) {
+    const primaryPiece = visual.BODY ?? visual.HEAD ?? visual.LEGS_BOOTS ?? visual.ACCESSORY_CLOAK;
+    const gearColors = resolveOutfitPieceColors(primaryPiece, opts.fallbackType);
+    const hasCustomGear = Boolean(visual.BODY || visual.HEAD || visual.LEGS_BOOTS || visual.ACCESSORY_CLOAK);
+
+    // Equipped 24-outfit elemental ground emblem ring + optional flowing cloak/wings overlay
+    if (hasCustomGear || tier >= 2) {
+      ctx.save();
+      ctx.strokeStyle = gearColors.main;
+      ctx.lineWidth = Math.max(0.85, 0.9 * scale);
+      ctx.globalAlpha = tier >= 3 ? 0.65 : 0.42;
+      ctx.beginPath();
+      ctx.ellipse(ox + 8 * scale, opts.y + 22.9 * scale, 6.8 * scale, 2.55 * scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (visual.ACCESSORY_CLOAK) {
+      const cloakArch = resolveCloakArchetype(visual.ACCESSORY_CLOAK, opts.npcRole, opts.fallbackType);
+      const wave = Math.sin(timeMs * 0.005) * 1.1 * scale;
+      ctx.save();
+      ctx.globalAlpha = 0.88;
+      ctx.fillStyle = cloakColors.main;
+      ctx.strokeStyle = '#241C18';
+      ctx.lineWidth = Math.max(0.7, 0.65 * scale);
+      if (cloakArch === 'wings') {
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(ox + (8 + side * 3.2) * scale, oy + 9.5 * scale);
+          ctx.quadraticCurveTo(
+            ox + (8 + side * 11.2) * scale,
+            oy + 5.5 * scale + wave * 0.6,
+            ox + (8 + side * 9.8) * scale,
+            oy + 16.5 * scale
+          );
+          ctx.quadraticCurveTo(
+            ox + (8 + side * 5.2) * scale,
+            oy + 17.5 * scale,
+            ox + (8 + side * 2.8) * scale,
+            oy + 13.8 * scale
+          );
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(ox + 4.2 * scale, oy + 9.8 * scale);
+        ctx.lineTo(ox + 11.8 * scale, oy + 9.8 * scale);
+        ctx.quadraticCurveTo(
+          ox + 13.2 * scale + wave * 0.5,
+          oy + 16.5 * scale,
+          ox + 11.5 * scale + wave * 0.7,
+          oy + 21.4 * scale
+        );
+        ctx.lineTo(ox + 4.5 * scale + wave * 0.7, oy + 21.4 * scale);
+        ctx.quadraticCurveTo(ox + 2.8 * scale + wave * 0.5, oy + 16.5 * scale, ox + 4.2 * scale, oy + 9.8 * scale);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const drawW = 20 * scale;
+    const drawH = 25.7 * scale;
+    const isStep = walk === 1 || walk === 3;
+    const tilt = hasWalkSprites
+      ? isStep
+        ? opts.facing === 'left'
+          ? -0.026
+          : opts.facing === 'right'
+            ? 0.026
+            : 0
+        : 0
+      : walk === 1
+        ? -0.058
+        : walk === 3
+          ? 0.058
+          : 0;
+    const extraHopY = !hasWalkSprites && isStep ? -0.55 * scale : 0;
+    const strideSx = !hasWalkSprites && isStep ? 1.035 : 1;
+    const strideSy = !hasWalkSprites && isStep ? 0.965 : 1;
+    const flipX = opts.facing === 'right' ? -1 : 1;
+
+    ctx.save();
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.translate(ox + 8 * scale, oy + 23.2 * scale + extraHopY);
+    if (tilt !== 0) ctx.rotate(tilt);
+    ctx.scale(flipX * strideSx, strideSy);
+    ctx.drawImage(charImg, -drawW / 2, -drawH, drawW, drawH);
+    ctx.restore();
+
+    if (tier >= 4) {
+      drawMasterworkSparklesFront(ctx, ox, oy, scale, cloakColors.light, timeMs);
+    }
+    return;
   }
 
   // Optional custom 5-layer sprite-sheet opt-in
@@ -116,10 +220,10 @@ export function drawTrainerPaperDoll(
   const isRocket = opts.npcRole === 'ROCKET';
   const isPlayer = !opts.npcRole;
 
-  const skin = '#FAD4B4';
-  const skinShade = '#E2A882';
-  const blush = 'rgba(244, 114, 182, 0.35)';
-  const outline = '#1F1B2E';
+  const skin = '#F6C9A2';
+  const skinShade = '#D69970';
+  const blush = 'rgba(229, 115, 138, 0.34)';
+  const outline = '#241C18';
 
   const hairMain = isProfOak
     ? '#94A3B8'
@@ -229,46 +333,52 @@ export function drawTrainerPaperDoll(
 
   if (opts.facing === 'left' || opts.facing === 'right') {
     const faceDir = opts.facing === 'right' ? 1 : -1;
-    // Backpack on the back side for Player Trainer
+    // Backpack on the back side for Player Trainer (weathered canvas texture look)
     if (isPlayer) {
-      const bpX = faceDir > 0 ? 3.2 : 10.2;
-      drawCapsule(ctx, bpX, 11.8, 2.8, 5.2, 1.1, '#1E3A8A', '#0F172A');
-      drawCapsule(ctx, bpX + 0.4, 12.6, 2.0, 1.6, 0.6, '#38BDF8', '#0F172A');
+      const bpX = faceDir > 0 ? 3.1 : 10.1;
+      drawShadedCapsule(ctx, bpX, 11.7, 2.9, 5.4, 1.1, '#3B82F6', '#1D4ED8', '#172554', outline);
+      drawCapsule(ctx, bpX + 0.4, 12.6, 2.1, 1.6, 0.6, '#EAB308', outline);
     }
-    // Torso profile
-    drawCapsule(ctx, 5.1, 11.4, 5.8, 6.7, 1.8, bodyPal.main, outline);
-    // Highlight stripe on chest
+    // Torso profile with collar and cloth fold
+    drawShadedCapsule(ctx, 5.0, 11.3, 6.0, 6.8, 1.8, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
     ctx.fillStyle = bodyPal.light;
-    ctx.fillRect(faceDir > 0 ? 9.2 : 5.7, 12.2, 1.1, 4.8);
-    // Front swinging arm
-    drawCapsule(ctx, 6.8 + stride * 0.7, 12.1, 2.4, 4.4, 1.1, bodyPal.main, outline);
+    ctx.fillRect(faceDir > 0 ? 9.1 : 5.7, 12.1, 1.2, 4.9);
+    // Crisp collar lapel
+    ctx.fillStyle = '#F8F4EA';
+    ctx.fillRect(faceDir > 0 ? 8.3 : 6.4, 11.4, 1.4, 1.2);
+    // Front swinging arm with cuff shading
+    drawShadedCapsule(ctx, 6.8 + stride * 0.7, 12.1, 2.4, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
     ctx.beginPath();
-    ctx.arc(8.0 + stride * 0.7, 16.4, 1.0, 0, Math.PI * 2);
+    ctx.arc(8.0 + stride * 0.7, 16.5, 1.0, 0, Math.PI * 2);
     ctx.fillStyle = skin;
     ctx.fill();
+    ctx.strokeStyle = outline;
+    ctx.lineWidth = 0.55;
+    ctx.stroke();
   } else {
-    // Left & Right sleeves + hands
-    drawCapsule(ctx, 2.6, 12.0 + armSwingL, 2.4, 4.3, 1.1, bodyPal.main, outline);
+    // Left & Right sleeves + cuffs + hands
+    drawShadedCapsule(ctx, 2.5, 11.9 + armSwingL, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
     ctx.beginPath();
     ctx.arc(3.7, 16.4 + armSwingL, 1.0, 0, Math.PI * 2);
     ctx.fillStyle = skin;
     ctx.fill();
     ctx.strokeStyle = outline;
-    ctx.lineWidth = 0.5;
+    ctx.lineWidth = 0.55;
     ctx.stroke();
 
-    drawCapsule(ctx, 11.0, 12.0 + armSwingR, 2.4, 4.3, 1.1, bodyPal.main, outline);
+    drawShadedCapsule(ctx, 11.0, 11.9 + armSwingR, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
     ctx.beginPath();
     ctx.arc(12.3, 16.4 + armSwingR, 1.0, 0, Math.PI * 2);
     ctx.fillStyle = skin;
     ctx.fill();
     ctx.stroke();
 
-    // Main jacket / dress / coat body
-    drawCapsule(ctx, 4.2, 11.3, 7.6, 6.9, 1.9, bodyPal.main, outline);
-    // Subtle lower shading
-    ctx.fillStyle = bodyPal.dark;
-    ctx.fillRect(4.8, 16.7, 6.4, 1.1);
+    // Tapered jacket / coat torso with cel-shaded gradient & hem folds
+    drawShadedCapsule(ctx, 4.1, 11.2, 7.8, 7.0, 1.9, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
+    ctx.fillStyle = 'rgba(36, 28, 24, 0.20)';
+    ctx.fillRect(4.8, 16.6, 6.4, 1.2);
+    ctx.fillStyle = 'rgba(255, 248, 226, 0.22)';
+    ctx.fillRect(4.9, 11.6, 6.2, 0.8);
 
     if (opts.facing === 'down') {
       if (isProfOak || bodyArch === 'coat') {
@@ -318,28 +428,27 @@ export function drawTrainerPaperDoll(
         ctx.fillRect(7.3, 16.5, 1.4, 1.0);
       }
     } else if (isPlayer) {
-      // Back view: traveler's blue-and-cyan Poké-backpack!
-      drawCapsule(ctx, 4.9, 11.7, 6.2, 5.3, 1.4, '#1D4ED8', outline);
-      drawCapsule(ctx, 5.7, 12.3, 4.6, 2.1, 0.8, '#38BDF8', '#1E3A8A');
+      // Back view: traveler's textured canvas backpack with leather straps & brass buckle
+      drawShadedCapsule(ctx, 4.8, 11.6, 6.4, 5.4, 1.4, '#3B82F6', '#1D4ED8', '#172554', outline);
+      drawShadedCapsule(ctx, 5.6, 12.1, 4.8, 2.2, 0.8, '#60A5FA', '#38BDF8', '#1D4ED8', outline);
       ctx.fillStyle = '#FACC15';
-      ctx.fillRect(7.4, 14.2, 1.2, 0.9);
+      ctx.fillRect(7.4, 14.1, 1.2, 1.0);
     }
 
     if (tier >= 2 || bodyArch === 'armor') {
       // Tier II+ or Armored outfit glowing shoulder pauldrons
-      drawCapsule(ctx, 3.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.dark);
-      drawCapsule(ctx, 10.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.dark);
+      drawShadedCapsule(ctx, 3.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
+      drawShadedCapsule(ctx, 10.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
     }
   }
 
-  // --- LAYER 3: ROUNDED CHIBI HEAD, HAIR & EXPRESSIVE FACE ---
-  // Back hair layer
+  // --- LAYER 3: CEL-SHADED CHIBI HEAD, LAYERED HAIR & EXPRESSIVE FACE ---
   ctx.beginPath();
-  ctx.ellipse(8.0, 6.8, 5.0, 4.6, 0, 0, Math.PI * 2);
-  ctx.fillStyle = hairMain;
+  ctx.ellipse(8.0, 6.8, 5.1, 4.7, 0, 0, Math.PI * 2);
+  ctx.fillStyle = makeShadedFill(ctx, 3.0, 2.1, 10.2, 9.4, hairHighlight, hairMain, hairDark);
   ctx.fill();
   ctx.strokeStyle = outline;
-  ctx.lineWidth = 0.7;
+  ctx.lineWidth = 0.72;
   ctx.stroke();
 
   if (isNurse) {
@@ -603,15 +712,33 @@ export function drawTrainerPaperDoll(
   }
 }
 
-function drawCapsule(
+function makeShadedFill(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
-  r: number,
-  fill: string,
-  stroke?: string
+  light: string,
+  main: string,
+  dark: string
+): string | CanvasGradient {
+  if (typeof ctx.createLinearGradient !== 'function') {
+    return main;
+  }
+  const grad = ctx.createLinearGradient(x, y, x + w * 0.45, y + h);
+  grad.addColorStop(0, light);
+  grad.addColorStop(0.45, main);
+  grad.addColorStop(1, dark);
+  return grad;
+}
+
+function drawCapsulePath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
 ): void {
   const rr = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
@@ -625,11 +752,46 @@ function drawCapsule(
   ctx.lineTo(x, y + rr);
   ctx.quadraticCurveTo(x, y, x + rr, y);
   ctx.closePath();
+}
+
+function drawShadedCapsule(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  light: string,
+  main: string,
+  dark: string,
+  stroke?: string
+): void {
+  drawCapsulePath(ctx, x, y, w, h, r);
+  ctx.fillStyle = makeShadedFill(ctx, x, y, w, h, light, main, dark);
+  ctx.fill();
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 0.62;
+    ctx.stroke();
+  }
+}
+
+function drawCapsule(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+  stroke?: string
+): void {
+  drawCapsulePath(ctx, x, y, w, h, r);
   ctx.fillStyle = fill;
   ctx.fill();
   if (stroke) {
     ctx.strokeStyle = stroke;
-    ctx.lineWidth = 0.55;
+    ctx.lineWidth = 0.6;
     ctx.stroke();
   }
 }
@@ -644,9 +806,9 @@ function drawLeg(
   shade: string,
   outline: string
 ): void {
-  drawCapsule(ctx, x, y, w, h, 0.9, fill, outline);
+  drawShadedCapsule(ctx, x, y, w, h, 0.9, fill, fill, shade, outline);
   ctx.fillStyle = shade;
-  ctx.fillRect(x + w * 0.6, y + 0.4, w * 0.28, h - 0.8);
+  ctx.fillRect(x + w * 0.58, y + 0.4, w * 0.28, h - 0.8);
 }
 
 function drawShoe(
@@ -659,20 +821,25 @@ function drawShoe(
   trim: string,
   outline: string
 ): void {
-  drawCapsule(ctx, x, y, w, h, 0.85, fill, outline);
+  drawShadedCapsule(ctx, x, y, w, h, 0.85, fill, fill, '#181412', outline);
   ctx.fillStyle = trim;
-  ctx.fillRect(x + 0.5, y + h - 0.85, w - 1.0, 0.5);
+  ctx.fillRect(x + 0.5, y + h - 0.85, w - 1.0, 0.55);
 }
 
 function drawChibiEye(ctx: CanvasRenderingContext2D, cx: number, cy: number): void {
-  ctx.fillStyle = '#1E1B4B';
+  ctx.fillStyle = '#241C18';
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 0.85, 1.15, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx, cy, 0.9, 1.2, 0, 0, Math.PI * 2);
   ctx.fill();
-  // Glossy white anime catchlight
+  // Warm lower iris tint
+  ctx.fillStyle = '#4A3A32';
+  ctx.beginPath();
+  ctx.arc(cx, cy + 0.4, 0.45, 0, Math.PI * 2);
+  ctx.fill();
+  // Glossy anime catchlight
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
-  ctx.arc(cx - 0.28, cy - 0.42, 0.36, 0, Math.PI * 2);
+  ctx.arc(cx - 0.26, cy - 0.42, 0.36, 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -861,4 +1028,44 @@ function resolveRoleOrOutfit(
     return { main: '#3B5998', dark: '#1E293B', light: '#93C5FD' };
   }
   return resolveOutfitPieceColors(null, fallbackType ?? 'fire');
+}
+
+function resolveHdCharacterKey(opts: TrainerPaperDollOptions): string {
+  const lower = (opts.npcName ?? '').toLowerCase();
+  if (!opts.npcRole) {
+    return opts.baseStyle === 'alt' ? 'player_alt' : 'player_classic';
+  }
+  if (lower.includes('oak') || lower.includes('giáo sư') || lower.includes('prof')) {
+    return 'oak';
+  }
+  if (lower === 'mom' || lower.includes('mẹ')) {
+    return 'villager';
+  }
+  switch (opts.npcRole) {
+    case 'NURSE':
+      return 'nurse';
+    case 'MART':
+      return 'mart';
+    case 'ROCKET':
+      return 'rocket';
+    case 'RIVAL':
+    case 'TEAM_STAR':
+      return 'rival';
+    case 'CHAMPION':
+    case 'GYM_LEADER':
+    case 'ELITE_FOUR':
+    case 'BOSS':
+    case 'FACTION_BOSS':
+    case 'TRIAL_CAPTAIN':
+    case 'KAHUNA':
+    case 'TITAN':
+    case 'LEGENDARY':
+      return 'gym';
+    case 'TUTOR':
+      return lower.includes('sư') || lower.includes('master') ? 'oak' : 'villager';
+    case 'NPC':
+    case 'NPC_QUEST':
+    default:
+      return 'villager';
+  }
 }

@@ -48,6 +48,12 @@ export interface AssetPackManifest {
   battleBackgrounds?: Record<string, string>;
   /** Custom transparent overworld landmark building PNGs keyed by kind (`pokecenter`, `pokemart`, `gym`, `house`, `oak_lab`, `tower`). */
   landmarks?: Record<string, string>;
+  /** Custom 256x256 seamless painted terrain textures keyed by surface (`grass`, `tall_grass`, `dirt_path`, `stone_plaza`, `sand`, `snow`, `water`, `wood_bridge`). */
+  terrains?: Record<string, string>;
+  /** Custom transparent HD-2D nature & map prop PNGs keyed by kind (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`). */
+  props?: Record<string, string>;
+  /** Custom transparent directional HD-2D character sprites keyed by `<role>_<down|left|up>`. */
+  characters?: Record<string, string>;
 }
 
 export type ShinyPaletteEntry =
@@ -704,6 +710,50 @@ export class PixelAssetManager {
   /** Retrieve custom transparent overworld landmark PNG (`pokecenter`, `pokemart`, `gym`, `house`, `oak_lab`, `tower`). */
   public getLandmarkImage(kind: string): HTMLImageElement | null {
     return this.getManifestCustomImage(`landmark:${kind}`, this.manifest?.landmarks?.[kind]);
+  }
+
+  /** Retrieve custom 256x256 seamless painted terrain texture (`grass`, `tall_grass`, `dirt_path`, `stone_plaza`, `sand`, `snow`, `water`, `wood_bridge`). */
+  public getTerrainTexture(kind: string): HTMLImageElement | null {
+    return this.getManifestCustomImage(`terrain:${kind}`, this.manifest?.terrains?.[kind]);
+  }
+
+  /** Retrieve custom transparent HD-2D overworld nature/wood prop (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`). */
+  public getPropImage(kind: string): HTMLImageElement | null {
+    return this.getManifestCustomImage(`prop:${kind}`, this.manifest?.props?.[kind]);
+  }
+
+  /** Retrieve directional HD-2D overworld character sprite (`player_classic`, `nurse`, `mart`, `oak`, etc.) with optional 4-beat walk frame (`0/2=idle`, `1=walk1`, `3=walk2`). */
+  public getCharacterImage(
+    roleKey: string,
+    facing: 'up' | 'down' | 'left' | 'right',
+    walkFrame = 0
+  ): HTMLImageElement | null {
+    const chars = this.manifest?.characters;
+    if (!chars) return null;
+    const dirKey = facing === 'right' ? (chars[`${roleKey}_right`] ? 'right' : 'left') : facing;
+    const step = ((walkFrame % 4) + 4) % 4;
+    const candidates =
+      step === 1
+        ? [`${roleKey}_${dirKey}_walk1`, `${roleKey}_${dirKey}`]
+        : step === 3
+          ? [`${roleKey}_${dirKey}_walk2`, `${roleKey}_${dirKey}_walk1`, `${roleKey}_${dirKey}`]
+          : [`${roleKey}_${dirKey}`];
+    for (const key of candidates) {
+      const rel = chars[key];
+      if (rel) {
+        const img = this.getManifestCustomImage(`char:${key}`, rel);
+        if (img) return img;
+      }
+    }
+    return null;
+  }
+
+  /** Whether this character + direction has dedicated multi-frame walk sprites loaded in the manifest. */
+  public hasCharacterWalkFrames(roleKey: string, facing: 'up' | 'down' | 'left' | 'right'): boolean {
+    const chars = this.manifest?.characters;
+    if (!chars) return false;
+    const dirKey = facing === 'right' ? (chars[`${roleKey}_right`] ? 'right' : 'left') : facing;
+    return Boolean(chars[`${roleKey}_${dirKey}_walk1`]);
   }
 
   /**
