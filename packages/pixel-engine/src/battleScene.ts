@@ -129,6 +129,9 @@ export class PixelBattleRenderer {
   private lastLogCount = 0;
   private lastPlayerHp: number | null = null;
   private lastOpponentHp: number | null = null;
+  private displayedPlayerHp: number | null = null;
+  private displayedOpponentHp: number | null = null;
+  private lastRenderTimeMs = 0;
   private lastOpponentShields: number | null = null;
   private lastBattleId: string | null = null;
 
@@ -145,12 +148,15 @@ export class PixelBattleRenderer {
     this.canvas = canvas;
     this.canvas.width = VIRTUAL_WIDTH * BATTLE_HD_SCALE;
     this.canvas.height = VIRTUAL_HEIGHT * BATTLE_HD_SCALE;
-    this.canvas.style.imageRendering = 'auto';
+    this.canvas.style.imageRendering = this.assets?.isPixelCrisp ? 'pixelated' : 'auto';
     this.ctx = canvas.getContext('2d');
   }
 
   public setAssets(assets: PixelAssetManager | null): void {
     this.assets = assets;
+    if (this.canvas) {
+      this.canvas.style.imageRendering = assets?.isPixelCrisp ? 'pixelated' : 'auto';
+    }
   }
 
   public setBiome(biome: MapZoneDef['biome']): void {
@@ -180,6 +186,8 @@ export class PixelBattleRenderer {
       this.lastLogCount = snapshot.logs.length;
       this.lastPlayerHp = snapshot.player_active.current_hp;
       this.lastOpponentHp = snapshot.opponent_active.current_hp;
+      this.displayedPlayerHp = snapshot.player_active.current_hp;
+      this.displayedOpponentHp = snapshot.opponent_active.current_hp;
       this.lastOpponentShields = snapshot.opponent_active.shield_bars ?? null;
       this.activeVfx = [];
       this.floatingNumbers = [];
@@ -534,6 +542,21 @@ export class PixelBattleRenderer {
     const scale =
       this.canvas && this.canvas.width >= VIRTUAL_WIDTH * BATTLE_HD_SCALE ? BATTLE_HD_SCALE : 1;
 
+    // Smooth HP interpolation step (lerps displayed HP toward authoritative HP for crisp RPG drain feel)
+    const dtMs = this.lastRenderTimeMs > 0 ? Math.min(64, Math.max(0, timeMs - this.lastRenderTimeMs)) : 16.67;
+    this.lastRenderTimeMs = timeMs;
+    if (snap) {
+      const targetOpp = snap.opponent_active.current_hp;
+      const targetPlr = snap.player_active.current_hp;
+      if (this.displayedOpponentHp === null) this.displayedOpponentHp = targetOpp;
+      if (this.displayedPlayerHp === null) this.displayedPlayerHp = targetPlr;
+      const hpSmooth = 1 - Math.exp(-dtMs * 0.011);
+      const stepHp = (curr: number, target: number) =>
+        Math.abs(target - curr) < 0.35 ? target : curr + (target - curr) * hpSmooth;
+      this.displayedOpponentHp = stepHp(this.displayedOpponentHp, targetOpp);
+      this.displayedPlayerHp = stepHp(this.displayedPlayerHp, targetPlr);
+    }
+
     // Prune completed timeline queues (preserve future staggered entries!)
     this.activeVfx = this.activeVfx.filter((v) => timeMs < v.startedAtMs + v.durationMs);
     this.floatingNumbers = this.floatingNumbers.filter((f) => timeMs < f.startedAtMs + f.durationMs);
@@ -584,7 +607,7 @@ export class PixelBattleRenderer {
     ctx.translate(shakeX, shakeY);
 
     // 1. Layered 2.5D Biome Background & Smooth 3D Battle Platforms
-    drawBiomeBattleBackground(ctx, this.biome, this.timePeriod, timeMs);
+    drawBiomeBattleBackground(ctx, this.biome, this.timePeriod, timeMs, this.assets);
     drawBattlePlatforms(ctx, this.biome, snap?.terrain ?? 'none', timeMs);
 
     // 1.5 Atmospheric Canonical Move Screen Tint behind combatants (Thunder storm, Psychic, Solar Beam, etc.)
@@ -802,22 +825,24 @@ export class PixelBattleRenderer {
         drawBattleUnitPlate(
           ctx,
           snap.opponent_active,
-          14,
           12,
-          192,
+          10,
+          202,
           snap.mode === 'RAID_4P',
           shieldFlash,
-          'opponent'
+          'opponent',
+          this.displayedOpponentHp ?? snap.opponent_active.current_hp
         );
         drawBattleUnitPlate(
           ctx,
           snap.player_active,
-          VIRTUAL_WIDTH - 208,
-          VIRTUAL_HEIGHT - 56,
-          194,
+          VIRTUAL_WIDTH - 216,
+          VIRTUAL_HEIGHT - 60,
+          204,
           false,
           false,
-          'player'
+          'player',
+          this.displayedPlayerHp ?? snap.player_active.current_hp
         );
       }
       ctx.restore();
@@ -1010,7 +1035,7 @@ function drawMoveNameBanner(
   if (alpha <= 0.02) return;
 
   const pal = TYPE_PALETTE[vfx.moveType] ?? TYPE_PALETTE.normal;
-  const sideColor = vfx.actorSide === 'player' ? '#22D3EE' : '#F43F5E';
+  const sideColor = vfx.actorSide === 'player' ? '#2364AA' : '#C23B3B';
   const sideArrow = vfx.actorSide === 'player' ? '▶' : '◀';
   const displayLabel = rawLabel.length > 20 ? `${rawLabel.slice(0, 19)}…` : rawLabel;
 
@@ -1019,31 +1044,32 @@ function drawMoveNameBanner(
   ctx.font = '800 8.5px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
   const measured =
     typeof ctx.measureText === 'function' ? ctx.measureText(displayLabel).width : displayLabel.length * 5.6;
-  const pillW = Math.max(92, Math.min(156, Math.ceil(measured + 30)));
-  const pillH = 19;
-  // Centered near top-center while staying strictly clear of opponent plate (x: 14..206) & right edge (466)
-  const pillX = Math.max(214, Math.min(VIRTUAL_WIDTH - pillW - 14, Math.round(288 - pillW * 0.5)));
+  const pillW = Math.max(92, Math.min(158, Math.ceil(measured + 30)));
+  const pillH = 20;
+  // Centered near top-center while staying strictly clear of opponent plate (x: 12..214) & right edge (468)
+  const pillX = Math.max(220, Math.min(VIRTUAL_WIDTH - pillW - 12, Math.round(296 - pillW * 0.5)));
   const slideOffset = progress < 0.14 ? (1 - progress / 0.14) * -4 : 0;
-  const pillY = 8 + slideOffset;
+  const pillY = 9 + slideOffset;
 
-  // Soft drop shadow + dark translucent glass pill
-  drawRoundedRect(ctx, pillX + 1, pillY + 2, pillW, pillH, 9.5, 'rgba(2, 6, 23, 0.45)');
-  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 9.5, 'rgba(11, 17, 32, 0.84)', 'rgba(148, 163, 184, 0.42)', 1);
+  // Warm drop shadow + Archival Parchment RPG Banner
+  drawRoundedRect(ctx, pillX + 1, pillY + 2, pillW, pillH, 6, 'rgba(26, 18, 12, 0.42)');
+  drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6, '#FAF4E4', '#2A211C', 1.4);
+  drawRoundedRect(ctx, pillX + 1.5, pillY + 1.5, pillW - 3, pillH - 3, 4.5, 'transparent', '#FFFDF7', 0.8);
 
   // Canonical type-colored accent bar on left
-  drawRoundedRect(ctx, pillX + 3, pillY + 3.5, 4, pillH - 7, 2, pal.main);
+  drawRoundedRect(ctx, pillX + 4, pillY + 4, 4, pillH - 8, 2, pal.main, '#2A211C', 0.6);
 
   // Actor side directional indicator
   ctx.fillStyle = sideColor;
   ctx.font = '800 7px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(sideArrow, pillX + 11, pillY + pillH * 0.5 + 0.3);
+  ctx.fillText(sideArrow, pillX + 11.5, pillY + pillH * 0.5 + 0.3);
 
-  // Crisp move name label
-  ctx.fillStyle = '#F8FAFC';
+  // Crisp ink move name label
+  ctx.fillStyle = '#2A211C';
   ctx.font = '800 8.5px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(displayLabel, pillX + 20, pillY + pillH * 0.5 + 0.3);
+  ctx.fillText(displayLabel, pillX + 21, pillY + pillH * 0.5 + 0.3);
 
   ctx.restore();
 }
@@ -1085,8 +1111,35 @@ function drawBiomeBattleBackground(
   ctx: CanvasRenderingContext2D,
   biome: MapZoneDef['biome'],
   period: TimePeriod,
-  timeMs: number
+  timeMs: number,
+  assets: PixelAssetManager | null = null
 ): void {
+  // 0. Prefer custom 960x540 Gemini/Art-pack battle background PNG when registered in manifest.json
+  const customBg = assets?.getBattleBackgroundImage(biome) ?? null;
+  if (customBg) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = !(assets?.isPixelCrisp ?? false);
+    if ('imageSmoothingQuality' in ctx && ctx.imageSmoothingEnabled) {
+      ctx.imageSmoothingQuality = 'high';
+    }
+    ctx.drawImage(customBg, 0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    const isOutdoor = biome !== 'cave' && biome !== 'indoor' && biome !== 'league';
+    if (isOutdoor) {
+      if (period === 'MORNING_06_10') {
+        ctx.fillStyle = 'rgba(255, 214, 150, 0.12)';
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      } else if (period === 'DUSK_18_20') {
+        ctx.fillStyle = 'rgba(228, 108, 68, 0.20)';
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      } else if (period === 'NIGHT_20_06') {
+        ctx.fillStyle = 'rgba(12, 20, 58, 0.34)';
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      }
+    }
+    ctx.restore();
+    return;
+  }
+
   const horizonY = 122;
   const isOutdoor = biome !== 'cave' && biome !== 'indoor' && biome !== 'league';
   const isNight = isOutdoor && period === 'NIGHT_20_06';
@@ -1113,16 +1166,16 @@ function drawBiomeBattleBackground(
     skyGrad.addColorStop(1, '#701A75');
   } else if (biome === 'area_zero') {
     skyGrad.addColorStop(0, '#0F172A');
-    skyGrad.addColorStop(0.5, '#1E3A5F');
-    skyGrad.addColorStop(1, '#38BDF8');
+    skyGrad.addColorStop(0.5, '#164E63');
+    skyGrad.addColorStop(1, '#22D3EE');
   } else if (biome === 'volcano') {
     skyGrad.addColorStop(0, '#2A080C');
     skyGrad.addColorStop(0.55, '#7C2D12');
     skyGrad.addColorStop(1, '#EA580C');
   } else if (biome === 'desert' || biome === 'canyon') {
-    skyGrad.addColorStop(0, '#B45309');
-    skyGrad.addColorStop(0.55, '#F59E0B');
-    skyGrad.addColorStop(1, '#FEF3C7');
+    skyGrad.addColorStop(0, isNight ? '#1E1B4B' : '#B45309');
+    skyGrad.addColorStop(0.55, isNight ? '#312E81' : '#F59E0B');
+    skyGrad.addColorStop(1, isNight ? '#6366F1' : '#FEF3C7');
   } else if (biome === 'swamp') {
     skyGrad.addColorStop(0, '#1E293B');
     skyGrad.addColorStop(0.55, '#3F6212');
@@ -1131,6 +1184,10 @@ function drawBiomeBattleBackground(
     skyGrad.addColorStop(0, '#27272A');
     skyGrad.addColorStop(0.55, '#52525B');
     skyGrad.addColorStop(1, '#A1A1AA');
+  } else if (biome === 'city_metro') {
+    skyGrad.addColorStop(0, isNight ? '#09102E' : '#1D4ED8');
+    skyGrad.addColorStop(0.55, isNight ? '#1E293B' : '#60A5FA');
+    skyGrad.addColorStop(1, isNight ? '#38BDF8' : '#FDE68A');
   } else if (isNight) {
     skyGrad.addColorStop(0, '#09102E');
     skyGrad.addColorStop(0.55, '#172554');
@@ -1240,6 +1297,48 @@ function drawBiomeBattleBackground(
     }
     ctx.fillStyle = '#1E293B';
     ctx.fillRect(0, horizonY - 12, VIRTUAL_WIDTH, 12);
+  } else if (biome === 'city_metro') {
+    // Metropolis skyline silhouettes with illuminated night/evening windows
+    ctx.fillStyle = '#1E293B';
+    const bWidths = [34, 42, 28, 52, 36, 46, 30, 44, 38, 48, 32];
+    let bx = 0;
+    for (let i = 0; i < bWidths.length; i++) {
+      const bw = bWidths[i];
+      const bh = 36 + ((i * 23) % 44);
+      ctx.fillStyle = i % 2 === 0 ? '#1E293B' : '#334155';
+      ctx.fillRect(bx, horizonY - bh, bw - 2, bh);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(253, 224, 71, 0.55)';
+      for (let wy = horizonY - bh + 6; wy < horizonY - 8; wy += 9) {
+        for (let wx = bx + 5; wx < bx + bw - 8; wx += 8) {
+          ctx.fillRect(wx, wy, 4, 5);
+        }
+      }
+      bx += bw;
+    }
+  } else if (biome === 'ruins') {
+    // Ancient weathered temple columns
+    ctx.fillStyle = '#44403C';
+    for (let x = 22; x < VIRTUAL_WIDTH; x += 84) {
+      const ch = 46 + ((x * 13) % 28);
+      ctx.fillRect(x, horizonY - ch, 18, ch);
+      ctx.fillStyle = '#4D7C0F';
+      ctx.fillRect(x, horizonY - ch + 8, 18, 5);
+      ctx.fillStyle = '#44403C';
+    }
+  } else if (biome === 'ultra_space' || biome === 'area_zero') {
+    const isZero = biome === 'area_zero';
+    ctx.fillStyle = isZero ? '#0E7490' : '#581C87';
+    for (let i = 0; i < 8; i++) {
+      const cx = 24 + i * 62;
+      const cy = horizonY - 12 - (i % 3) * 14;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 22);
+      ctx.lineTo(cx + 12, cy);
+      ctx.lineTo(cx, cy + 16);
+      ctx.lineTo(cx - 12, cy);
+      ctx.closePath();
+      ctx.fill();
+    }
   } else {
     // Far rolling mountain ridge
     const farColor =
@@ -1249,11 +1348,13 @@ function drawBiomeBattleBackground(
           ? '#60A5FA'
           : biome === 'water' || biome === 'island'
             ? '#0284C7'
-            : isNight
-              ? '#1E293B'
-              : isDusk
-                ? '#581C47'
-                : '#529B6B';
+            : biome === 'desert' || biome === 'canyon'
+              ? '#B45309'
+              : isNight
+                ? '#1E293B'
+                : isDusk
+                  ? '#581C47'
+                  : '#529B6B';
     ctx.fillStyle = farColor;
     ctx.beginPath();
     ctx.moveTo(0, horizonY);
@@ -1273,11 +1374,15 @@ function drawBiomeBattleBackground(
           ? '#93C5FD'
           : biome === 'water'
             ? '#0369A1'
-            : isNight
-              ? '#14332B'
-              : isDusk
-                ? '#2F483E'
-                : '#2E7D47';
+            : biome === 'desert' || biome === 'canyon'
+              ? '#9A3412'
+              : biome === 'swamp'
+                ? '#365314'
+                : isNight
+                  ? '#14332B'
+                  : isDusk
+                    ? '#2F483E'
+                    : '#2E7D47';
     ctx.fillStyle = midColor;
     ctx.beginPath();
     ctx.moveTo(0, horizonY);
@@ -1290,7 +1395,7 @@ function drawBiomeBattleBackground(
     ctx.fill();
   }
 
-  // --- 4. PERSPECTIVE BATTLEFIELD GROUND PLANE ---
+  // --- 4. PERSPECTIVE BATTLEFIELD GROUND PLANE (All 17 Biomes!) ---
   const gGrad = ctx.createLinearGradient(0, horizonY, 0, VIRTUAL_HEIGHT);
   if (biome === 'cave') {
     gGrad.addColorStop(0, '#44403C');
@@ -1307,6 +1412,27 @@ function drawBiomeBattleBackground(
   } else if (biome === 'island') {
     gGrad.addColorStop(0, '#FDE68A');
     gGrad.addColorStop(1, '#D9B26F');
+  } else if (biome === 'desert') {
+    gGrad.addColorStop(0, '#F5D284');
+    gGrad.addColorStop(1, '#C98E42');
+  } else if (biome === 'canyon') {
+    gGrad.addColorStop(0, '#D97746');
+    gGrad.addColorStop(1, '#8C2F12');
+  } else if (biome === 'swamp') {
+    gGrad.addColorStop(0, '#58782D');
+    gGrad.addColorStop(1, '#2C4219');
+  } else if (biome === 'ruins') {
+    gGrad.addColorStop(0, '#78716C');
+    gGrad.addColorStop(1, '#44403C');
+  } else if (biome === 'city_metro') {
+    gGrad.addColorStop(0, '#64748B');
+    gGrad.addColorStop(1, '#334155');
+  } else if (biome === 'ultra_space') {
+    gGrad.addColorStop(0, '#4C1D95');
+    gGrad.addColorStop(1, '#1E1B4B');
+  } else if (biome === 'area_zero') {
+    gGrad.addColorStop(0, '#155E75');
+    gGrad.addColorStop(1, '#0B2B3C');
   } else if (biome === 'indoor') {
     gGrad.addColorStop(0, '#CBD5E1');
     gGrad.addColorStop(1, '#94A3B8');
@@ -1629,7 +1755,8 @@ function drawPokeballSequence(
 }
 
 /**
- * Sleek angled Gen V/IX HiDPI Battle Unit HP Plate (rendered at full 2x HD clarity!).
+ * Handcrafted Warm Archival Parchment Battle Unit HP Plate (#FAF4E4 + #2A211C ink)
+ * rendered at full 2x HD clarity with smooth lerped HP and compact elemental type chips.
  */
 function drawBattleUnitPlate(
   ctx: CanvasRenderingContext2D,
@@ -1639,61 +1766,85 @@ function drawBattleUnitPlate(
   w: number,
   isRaid: boolean,
   shieldFlash: boolean,
-  side: 'player' | 'opponent'
+  side: 'player' | 'opponent',
+  displayedHp: number = unit.current_hp
 ): void {
   const hasShields = (unit.max_shield_bars ?? 0) > 0;
-  const h = hasShields ? 52 : 42;
-  const accentColor = side === 'player' ? '#22D3EE' : '#F43F5E';
+  const h = hasShields ? 54 : 44;
+  const accentColor = side === 'player' ? '#2364AA' : '#C23B3B';
 
   ctx.save();
 
-  // Drop shadow
-  drawRoundedRect(ctx, x + 2, y + 3, w, h, 7, 'rgba(2, 6, 23, 0.55)');
+  // Warm tabletop drop shadow
+  drawRoundedRect(ctx, x + 1.5, y + 2.5, w, h, 7, 'rgba(26, 18, 12, 0.42)');
 
-  // Sleek metallic dark glass body
+  // Warm Parchment plate body + crisp ink border + ivory inner highlight
   const bgGrad = ctx.createLinearGradient(x, y, x, y + h);
-  bgGrad.addColorStop(0, 'rgba(22, 33, 56, 0.94)');
-  bgGrad.addColorStop(1, 'rgba(11, 17, 32, 0.96)');
-  drawRoundedRect(ctx, x, y, w, h, 7, bgGrad, '#475569', 1.2);
+  bgGrad.addColorStop(0, '#FFFDF7');
+  bgGrad.addColorStop(1, '#F2E7CF');
+  drawRoundedRect(ctx, x, y, w, h, 7, bgGrad, '#2A211C', 1.4);
+  drawRoundedRect(ctx, x + 1.4, y + 1.4, w - 2.8, h - 2.8, 5.5, 'transparent', '#FFFDF7', 0.8);
 
-  // Colored left/right accent bar
+  // Colored left/right enamel accent bar
   ctx.fillStyle = accentColor;
-  ctx.fillRect(side === 'opponent' ? x + 1.5 : x + w - 4.5, y + 5, 3, h - 10);
+  ctx.fillRect(side === 'opponent' ? x + 2.5 : x + w - 5.5, y + 5, 3, h - 10);
 
-  // Name + Shiny/Alpha/Mega badge + Level
+  // Name + Shiny/Alpha/Mega prefix + Level
   const prefix = unit.is_mega ? '✦ Mega ' : unit.is_alpha ? 'α ' : unit.is_shiny ? '★ ' : '';
   const title = `${prefix}${unit.name}${isRaid ? ' [RAID]' : ''}`;
-  ctx.font = '800 10px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
+  ctx.font = '800 9.5px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#F8FAFC';
-  ctx.fillText(title.slice(0, 22), x + 10, y + 12.5);
+  ctx.fillStyle = '#2A211C';
+  ctx.fillText(title.slice(0, 20), x + 10, y + 12);
 
+  // Compact elemental type dots next to Lv.
+  const types = unit.types ?? [];
+  let rightCursor = x + w - 10;
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#FDE047';
-  ctx.font = '800 9.5px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
-  ctx.fillText(`Lv.${unit.level}`, x + w - 10, y + 12.5);
+  ctx.fillStyle = '#9C5A0E';
+  ctx.font = '800 9px "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif';
+  ctx.fillText(`Lv.${unit.level}`, rightCursor, y + 12);
+  rightCursor -= ctx.measureText(`Lv.${unit.level}`).width + 5;
 
-  // HP Bar track + smooth gradient fill
-  const hpRatio = unit.max_hp > 0 ? Math.max(0, Math.min(1, unit.current_hp / unit.max_hp)) : 0;
+  for (let i = types.length - 1; i >= 0; i--) {
+    const tPal = TYPE_PALETTE[types[i]] ?? TYPE_PALETTE.normal;
+    ctx.fillStyle = tPal.main;
+    ctx.beginPath();
+    ctx.arc(rightCursor - 3, y + 12, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#2A211C';
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+    rightCursor -= 8.5;
+  }
+
+  // HP Bar track + ghost trailing bar + smooth lerped HP fill
+  const targetRatio = unit.max_hp > 0 ? Math.max(0, Math.min(1, unit.current_hp / unit.max_hp)) : 0;
+  const shownRatio = unit.max_hp > 0 ? Math.max(0, Math.min(1, displayedHp / unit.max_hp)) : 0;
   const barX = x + 10;
-  const barY = y + 21;
+  const barY = y + 20.5;
   const barW = w - 20;
-  const barH = 7;
+  const barH = 7.5;
 
-  drawRoundedRect(ctx, barX, barY, barW, barH, 3.5, '#070B14', '#334155', 0.9);
-  const fillW = Math.max(hpRatio > 0 ? 4 : 0, (barW - 2) * hpRatio);
+  drawRoundedRect(ctx, barX, barY, barW, barH, 3.5, '#E8DAC0', '#2A211C', 1.0);
+  if (shownRatio > targetRatio + 0.005) {
+    const ghostW = Math.max(3, (barW - 2) * shownRatio);
+    drawRoundedRect(ctx, barX + 1, barY + 1, ghostW, barH - 2, 2.5, '#FCA5A5');
+  }
+  const fillRatio = shownRatio > targetRatio ? targetRatio : shownRatio;
+  const fillW = Math.max(fillRatio > 0 ? 4 : 0, (barW - 2) * fillRatio);
   if (fillW > 0) {
     const hpGrad = ctx.createLinearGradient(barX, barY, barX, barY + barH);
-    if (hpRatio > 0.5) {
+    if (fillRatio > 0.5) {
       hpGrad.addColorStop(0, '#4ADE80');
-      hpGrad.addColorStop(1, '#16A34A');
-    } else if (hpRatio > 0.2) {
-      hpGrad.addColorStop(0, '#FDE047');
-      hpGrad.addColorStop(1, '#D97706');
+      hpGrad.addColorStop(1, '#1E7A48');
+    } else if (fillRatio > 0.2) {
+      hpGrad.addColorStop(0, '#FACC15');
+      hpGrad.addColorStop(1, '#C27803');
     } else {
-      hpGrad.addColorStop(0, '#FB7185');
-      hpGrad.addColorStop(1, '#DC2626');
+      hpGrad.addColorStop(0, '#F87171');
+      hpGrad.addColorStop(1, '#B8252A');
     }
     drawRoundedRect(ctx, barX + 1, barY + 1, fillW, barH - 2, 2.5, hpGrad);
   }
@@ -1701,22 +1852,23 @@ function drawBattleUnitPlate(
   // Status badge pill (left) + numeric HP readout (right)
   if (unit.status !== 'none') {
     const st = STATUS_COLORS[unit.status];
-    drawRoundedRect(ctx, x + 10, y + 30.5, 28, 9.5, 3, st.bg);
+    drawRoundedRect(ctx, x + 10, y + 31, 28, 9.5, 3, st.bg, '#2A211C', 0.7);
     ctx.fillStyle = st.text;
     ctx.font = '800 6.8px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(st.label, x + 24, y + 35.5);
+    ctx.fillText(st.label, x + 24, y + 36);
   } else {
-    ctx.fillStyle = '#94A3B8';
-    ctx.font = '700 7.2px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.fillStyle = '#6A5A4D';
+    ctx.font = '800 7.2px "Be Vietnam Pro", system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('HP', x + 10, y + 35.2);
+    ctx.fillText('HP', x + 10, y + 36);
   }
 
-  ctx.fillStyle = '#E2E8F0';
-  ctx.font = '700 8px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillStyle = '#2A211C';
+  ctx.font = '800 8px "Be Vietnam Pro", system-ui, sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(`${Math.max(0, unit.current_hp)} / ${unit.max_hp}`, x + w - 10, y + 35.2);
+  const shownHpInt = Math.max(0, Math.round(displayedHp));
+  ctx.fillText(`${shownHpInt} / ${unit.max_hp}`, x + w - 10, y + 36);
 
   // Raid Boss Multi-Segment Crystal Shield Bar
   if (hasShields) {
@@ -1724,7 +1876,7 @@ function drawBattleUnitPlate(
     const activeSegs = Math.max(0, Math.min(maxSegs, unit.shield_bars ?? 0));
     const gap = 3;
     const segW = Math.max(6, (barW - gap * (maxSegs - 1)) / maxSegs);
-    const sy = y + 41.5;
+    const sy = y + 43;
     for (let i = 0; i < maxSegs; i++) {
       const sx = barX + i * (segW + gap);
       drawRoundedRect(
@@ -1734,9 +1886,9 @@ function drawBattleUnitPlate(
         segW,
         6,
         2.5,
-        i < activeSegs ? (shieldFlash ? '#FFFFFF' : '#38BDF8') : '#1E293B',
-        '#0F172A',
-        0.7
+        i < activeSegs ? (shieldFlash ? '#FFFFFF' : '#2364AA') : '#D9C7AE',
+        '#2A211C',
+        0.75
       );
     }
   }

@@ -52,20 +52,19 @@ body,
   right: 0;
   bottom: 0;
   background: #1B1511;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   overflow: hidden;
   touch-action: none;
   z-index: 1;
 }
 
-/* CRITICAL: Preserve silky-smooth HD overworld canvas rendering */
+/* Preserve exact square-pixel display dimensions computed by computeViewportLayout */
 .mob-overworld-canvas {
-  position: absolute;
-  left: 0 !important;
-  top: 0 !important;
-  width: 100% !important;
-  height: 100% !important;
   display: block;
-  image-rendering: auto !important;
+  max-width: 100%;
+  max-height: 100%;
   touch-action: none;
 }
 
@@ -711,12 +710,26 @@ body,
   overflow: hidden;
 }
 
-/* CRITICAL: Preserve silky-smooth HD battle canvas rendering */
+/* Preserve silky-smooth HD battle canvas rendering (or pixelated when pixelCrisp pack active) */
 .mob-battle-canvas {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: auto !important;
+}
+
+.mob-battle-enter-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  background: radial-gradient(circle at center, rgba(255, 253, 247, 0.95) 0%, rgba(27, 21, 17, 0.92) 100%);
+  animation: mobBattleFlash 420ms ease-out forwards;
+}
+
+@keyframes mobBattleFlash {
+  0% { opacity: 0.95; transform: scale(1.04); }
+  35% { opacity: 0.65; }
+  100% { opacity: 0; transform: scale(1); }
 }
 
 .mob-battle-log-strip {

@@ -387,13 +387,14 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
           </div>
         </div>
 
-        {/* Crisp 480x270 PixelBattleRenderer Canvas */}
+        {/* Crisp 960x540 PixelBattleRenderer Canvas */}
         <div className="mob-battle-canvas-box">
           <canvas
             ref={canvasRef}
-            className="mob-battle-canvas pixelated"
+            className={`mob-battle-canvas ${assets.isPixelCrisp ? 'pixelated' : ''}`}
             aria-label="Sân đấu Pokémon HD-Pixel"
           />
+          <div key={activeBattle.battle_id} className="mob-battle-enter-flash" aria-hidden="true" />
         </div>
 
         {/* Concise 2-Line Latest Parchment Battle Log (Tap to toggle full history) */}

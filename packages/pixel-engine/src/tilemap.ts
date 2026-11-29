@@ -34,6 +34,11 @@ export const TileId = {
   TALL_GRASS: 15,
   FLOWERS: 16,
   PLAZA_TILE: 17,
+  SWAMP_WATER: 18,
+  RUINS_FLOOR: 19,
+  METRO_ROAD: 20,
+  ULTRA_FLOOR: 21,
+  ZERO_FLOOR: 22,
 
   // Decor / Structure / Obstacle layer (32+)
   NONE: 32,
@@ -75,6 +80,16 @@ export const TileId = {
   BFS_STRENGTH: 75,
   BFS_WATERFALL: 76,
   BFS_DIVE_WHIRLPOOL: 77,
+
+  // Biome-Specific Scenic Props (80+)
+  DESERT_CACTUS: 80,
+  SWAMP_TREE: 81,
+  RUINS_PILLAR: 82,
+  CANYON_ROCK: 83,
+  METRO_LAMP: 84,
+  METRO_PLANTER: 85,
+  ULTRA_CRYSTAL: 86,
+  ZERO_CRYSTAL: 87,
 } as const;
 
 export type TileIdValue = (typeof TileId)[keyof typeof TileId];
@@ -89,10 +104,13 @@ export interface ZoneBuilding {
   doorY: number;
   label: string;
   accentColor: string;
+  region?: MapZoneDef['region'];
+  zoneId?: string;
 }
 
 export interface ZoneTilemap {
   zoneId: string;
+  region?: MapZoneDef['region'];
   biome: MapZoneDef['biome'];
   accentColor: string;
   width: number;
@@ -254,16 +272,18 @@ export function buildZoneTilemap(
       } else if (zone.biome === 'desert') {
         g = TileId.SAND;
       } else if (zone.biome === 'swamp') {
-        g = h < 20 ? TileId.GRASS_ALT : h < 32 ? TileId.WATER : TileId.DIRT_PATH;
-        if (g === TileId.WATER) solid = true;
+        g = h < 22 ? TileId.GRASS_ALT : h < 36 ? TileId.SWAMP_WATER : TileId.DIRT_PATH;
+        if (g === TileId.SWAMP_WATER) solid = true;
       } else if (zone.biome === 'ruins') {
-        g = h < 35 ? TileId.STONE_PATH : TileId.CAVE_FLOOR;
+        g = h < 42 ? TileId.RUINS_FLOOR : h < 65 ? TileId.STONE_PATH : TileId.CAVE_FLOOR;
       } else if (zone.biome === 'city_metro') {
-        g = h < 40 ? TileId.PLAZA_TILE : TileId.STONE_PATH;
+        g = h < 48 ? TileId.METRO_ROAD : TileId.PLAZA_TILE;
       } else if (zone.biome === 'canyon') {
-        g = h < 35 ? TileId.DIRT_PATH : TileId.CAVE_FLOOR;
-      } else if (zone.biome === 'ultra_space' || zone.biome === 'area_zero') {
-        g = h < 30 ? TileId.PLAZA_TILE : TileId.ICE_FLOOR;
+        g = h < 48 ? TileId.DIRT_PATH : TileId.CAVE_FLOOR;
+      } else if (zone.biome === 'ultra_space') {
+        g = h < 35 ? TileId.PLAZA_TILE : TileId.ULTRA_FLOOR;
+      } else if (zone.biome === 'area_zero') {
+        g = h < 38 ? TileId.ZERO_FLOOR : TileId.GRASS_ALT;
       }
 
       // Perimeter border framing
@@ -456,7 +476,19 @@ export function buildZoneTilemap(
             intensity: 1.0,
           });
 
-          const b: ZoneBuilding = { kind, x: bx, y: by, w: bw, h: bh, doorX, doorY, label, accentColor };
+          const b: ZoneBuilding = {
+            kind,
+            x: bx,
+            y: by,
+            w: bw,
+            h: bh,
+            doorX,
+            doorY,
+            label,
+            accentColor,
+            region: zone.region,
+            zoneId: zone.id,
+          };
           buildings.push(b);
           return b;
         }
@@ -490,7 +522,12 @@ export function buildZoneTilemap(
   const pathTile = getBiomePathTile(zone.biome);
   const carveTileWalkable = (x: number, y: number, layPath: boolean) => {
     if (x < 0 || y < 0 || x >= width || y >= height) return;
-    if (ground[y][x] === TileId.WATER || ground[y][x] === TileId.DEEP_WATER || ground[y][x] === TileId.LAVA) {
+    if (
+      ground[y][x] === TileId.WATER ||
+      ground[y][x] === TileId.DEEP_WATER ||
+      ground[y][x] === TileId.SWAMP_WATER ||
+      ground[y][x] === TileId.LAVA
+    ) {
       ground[y][x] = TileId.BRIDGE;
     } else if (layPath && ground[y][x] !== TileId.TALL_GRASS) {
       ground[y][x] = pathTile;
@@ -585,9 +622,9 @@ export function buildZoneTilemap(
     encounter[o.y][o.x] = false;
   }
 
-  // 6. Place decorative street lamps along town/league/route roads (never blocking paths)
-  if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'route') {
-    const lampTarget = zone.biome === 'town' ? 6 : 4;
+  // 6. Place decorative street lamps along town/league/route/city_metro roads (never blocking paths)
+  if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'route' || zone.biome === 'city_metro') {
+    const lampTarget = zone.biome === 'city_metro' ? 8 : zone.biome === 'town' ? 6 : 4;
     let placedLamps = 0;
     for (let attempt = 0; attempt < 40 && placedLamps < lampTarget; attempt++) {
       const lx = 2 + Math.floor(rng() * (width - 4));
@@ -599,13 +636,13 @@ export function buildZoneTilemap(
         ground[ly - 1][lx] === pathTile ||
         ground[ly + 1][lx] === pathTile;
       if (!nearPath || ground[ly][lx] === pathTile) continue;
-      decor[ly][lx] = TileId.LAMP_POST;
+      decor[ly][lx] = zone.biome === 'city_metro' ? TileId.METRO_LAMP : TileId.LAMP_POST;
       collision[ly][lx] = true;
       lightSources.push({
         x: lx + 0.5,
         y: ly + 0.25,
-        color: '#FFD27D',
-        radius: 40,
+        color: zone.biome === 'city_metro' ? '#7DD3FC' : '#FFD27D',
+        radius: zone.biome === 'city_metro' ? 46 : 40,
         intensity: 0.95,
       });
       placedLamps++;
@@ -650,6 +687,7 @@ export function buildZoneTilemap(
 
   return {
     zoneId: zone.id,
+    region: zone.region,
     biome: zone.biome,
     accentColor: zone.accent_color || '#7AC74C',
     width,
@@ -680,31 +718,31 @@ function getBiomeBaseGround(biome: MapZoneDef['biome']): TileIdValue {
     case 'island':
     case 'desert': return TileId.SAND;
     case 'swamp': return TileId.DIRT_PATH;
-    case 'ruins':
+    case 'ruins': return TileId.RUINS_FLOOR;
     case 'canyon': return TileId.CAVE_FLOOR;
-    case 'city_metro': return TileId.PLAZA_TILE;
-    case 'ultra_space':
-    case 'area_zero': return TileId.ICE_FLOOR;
+    case 'city_metro': return TileId.METRO_ROAD;
+    case 'ultra_space': return TileId.ULTRA_FLOOR;
+    case 'area_zero': return TileId.ZERO_FLOOR;
     default: return TileId.GRASS;
   }
 }
 
 function getBiomeBorderDecor(biome: MapZoneDef['biome']): TileIdValue {
   switch (biome) {
-    case 'forest':
-    case 'swamp': return TileId.PINE_TREE;
-    case 'cave':
-    case 'ruins':
-    case 'canyon': return TileId.CAVE_WALL;
+    case 'forest': return TileId.PINE_TREE;
+    case 'swamp': return TileId.SWAMP_TREE;
+    case 'cave': return TileId.CAVE_WALL;
+    case 'ruins': return TileId.RUINS_PILLAR;
+    case 'canyon': return TileId.CANYON_ROCK;
     case 'volcano': return TileId.VOLCANO_ROCK;
-    case 'ice':
-    case 'ultra_space':
-    case 'area_zero': return TileId.ICE_PILLAR;
+    case 'ice': return TileId.ICE_PILLAR;
+    case 'ultra_space': return TileId.ULTRA_CRYSTAL;
+    case 'area_zero': return TileId.ZERO_CRYSTAL;
     case 'indoor':
-    case 'league':
-    case 'city_metro': return TileId.INDOOR_WALL;
-    case 'island':
-    case 'desert': return TileId.PALM_TREE;
+    case 'league': return TileId.INDOOR_WALL;
+    case 'city_metro': return TileId.METRO_PLANTER;
+    case 'island': return TileId.PALM_TREE;
+    case 'desert': return TileId.DESERT_CACTUS;
     default: return TileId.TREE;
   }
 }
@@ -712,16 +750,16 @@ function getBiomeBorderDecor(biome: MapZoneDef['biome']): TileIdValue {
 function getBiomePathTile(biome: MapZoneDef['biome']): TileIdValue {
   switch (biome) {
     case 'town':
-    case 'city_metro':
     case 'ruins': return TileId.STONE_PATH;
+    case 'city_metro': return TileId.METRO_ROAD;
     case 'league': return TileId.LEAGUE_CARPET;
     case 'indoor': return TileId.INDOOR_FLOOR;
     case 'cave':
     case 'canyon': return TileId.CAVE_FLOOR;
     case 'volcano': return TileId.VOLCANO_FLOOR;
-    case 'ice':
-    case 'ultra_space':
-    case 'area_zero': return TileId.ICE_FLOOR;
+    case 'ice': return TileId.ICE_FLOOR;
+    case 'ultra_space': return TileId.PLAZA_TILE;
+    case 'area_zero': return TileId.STONE_PATH;
     case 'water': return TileId.BRIDGE;
     case 'island':
     case 'desert': return TileId.SAND;
@@ -775,15 +813,28 @@ function addBiomeScenicFeatures(
     decor[y][x] === TileId.NONE &&
     !collision[y][x];
 
-  // Add small scenic water pond or lava pool
-  if (biome === 'town' || biome === 'route' || biome === 'cave' || biome === 'volcano' || biome === 'ice') {
-    const poolCount = biome === 'volcano' ? 3 : 1;
+  // Add small scenic water pond, swamp pool, crystal pool or lava pool
+  if (
+    biome === 'town' ||
+    biome === 'route' ||
+    biome === 'cave' ||
+    biome === 'volcano' ||
+    biome === 'ice' ||
+    biome === 'swamp' ||
+    biome === 'area_zero'
+  ) {
+    const poolCount = biome === 'volcano' ? 3 : biome === 'swamp' ? 2 : 1;
     for (let p = 0; p < poolCount; p++) {
       const px = 3 + Math.floor(rng() * Math.max(1, width - 8));
       const py = 3 + Math.floor(rng() * Math.max(1, height - 7));
       const pw = 2 + Math.floor(rng() * 3);
       const ph = 2 + Math.floor(rng() * 2);
-      const liquid = biome === 'volcano' ? TileId.LAVA : TileId.WATER;
+      const liquid =
+        biome === 'volcano'
+          ? TileId.LAVA
+          : biome === 'swamp'
+            ? TileId.SWAMP_WATER
+            : TileId.WATER;
       for (let dy = 0; dy < ph; dy++) {
         for (let dx = 0; dx < pw; dx++) {
           const x = px + dx;
@@ -795,27 +846,43 @@ function addBiomeScenicFeatures(
       }
       if (biome === 'volcano') {
         lightSources.push({ x: px + pw / 2, y: py + ph / 2, color: '#FF6B35', radius: 48, intensity: 1.1 });
+      } else if (biome === 'area_zero') {
+        lightSources.push({ x: px + pw / 2, y: py + ph / 2, color: '#67E8F9', radius: 42, intensity: 0.9 });
       }
     }
   }
 
-  // Scatter biome trees, rocks, pillars, palms, or bushes
+  // Scatter biome trees, rocks, pillars, palms, crystals, or bushes
   const obstacleTile =
     biome === 'forest'
       ? TileId.PINE_TREE
-      : biome === 'cave'
-        ? TileId.ROCK
-        : biome === 'volcano'
-          ? TileId.VOLCANO_ROCK
-          : biome === 'ice'
-            ? TileId.ICE_PILLAR
-            : biome === 'island'
-              ? TileId.PALM_TREE
-              : biome === 'league'
-                ? TileId.STATUE
-                : biome === 'indoor'
-                  ? TileId.BUSH
-                  : TileId.TREE;
+      : biome === 'swamp'
+        ? TileId.SWAMP_TREE
+        : biome === 'cave'
+          ? TileId.ROCK
+          : biome === 'ruins'
+            ? TileId.RUINS_PILLAR
+            : biome === 'canyon'
+              ? TileId.CANYON_ROCK
+              : biome === 'volcano'
+                ? TileId.VOLCANO_ROCK
+                : biome === 'ice'
+                  ? TileId.ICE_PILLAR
+                  : biome === 'ultra_space'
+                    ? TileId.ULTRA_CRYSTAL
+                    : biome === 'area_zero'
+                      ? TileId.ZERO_CRYSTAL
+                      : biome === 'island'
+                        ? TileId.PALM_TREE
+                        : biome === 'desert'
+                          ? TileId.DESERT_CACTUS
+                          : biome === 'city_metro'
+                            ? TileId.METRO_PLANTER
+                            : biome === 'league'
+                              ? TileId.STATUE
+                              : biome === 'indoor'
+                                ? TileId.BUSH
+                                : TileId.TREE;
 
   const density =
     biome === 'forest'
@@ -972,6 +1039,7 @@ function ensureConnectivity(
         if (
           ground[cy][cx] === TileId.WATER ||
           ground[cy][cx] === TileId.DEEP_WATER ||
+          ground[cy][cx] === TileId.SWAMP_WATER ||
           ground[cy][cx] === TileId.LAVA
         ) {
           ground[cy][cx] = TileId.BRIDGE;
@@ -1166,10 +1234,83 @@ export function findGridPath(
 // HD-PIXEL TILEMAP LAYER RENDERER (Frustum-Culled, Animated, Y-Sorted)
 // =============================================================================
 
+const GROUND_CACHE_SCALE = 2;
+const MAX_CACHED_ZONES = 6;
+const staticGroundCache = new Map<string, HTMLCanvasElement>();
+
+function isAnimatedGroundTile(tile: TileIdValue): boolean {
+  return (
+    tile === TileId.WATER ||
+    tile === TileId.DEEP_WATER ||
+    tile === TileId.SWAMP_WATER ||
+    tile === TileId.TALL_GRASS ||
+    tile === TileId.FLOWERS ||
+    tile === TileId.LAVA ||
+    tile === TileId.ULTRA_FLOOR ||
+    tile === TileId.ZERO_FLOOR
+  );
+}
+
+function getOrBakeStaticGround(tilemap: ZoneTilemap): HTMLCanvasElement | null {
+  if (typeof document === 'undefined') return null;
+  const key = `${tilemap.zoneId}:${tilemap.seed}:${tilemap.width}x${tilemap.height}`;
+  const existing = staticGroundCache.get(key);
+  if (existing) {
+    // Refresh LRU order
+    staticGroundCache.delete(key);
+    staticGroundCache.set(key, existing);
+    return existing;
+  }
+
+  const canvas = document.createElement('canvas');
+  canvas.width = tilemap.width * TILE_SIZE * GROUND_CACHE_SCALE;
+  canvas.height = tilemap.height * TILE_SIZE * GROUND_CACHE_SCALE;
+  const bCtx = canvas.getContext('2d');
+  if (!bCtx) return null;
+
+  bCtx.save();
+  bCtx.scale(GROUND_CACHE_SCALE, GROUND_CACHE_SCALE);
+  for (let row = 0; row < tilemap.height; row++) {
+    const sy = row * TILE_SIZE;
+    for (let col = 0; col < tilemap.width; col++) {
+      const sx = col * TILE_SIZE;
+      const tile = tilemap.ground[row][col];
+      if (!isAnimatedGroundTile(tile)) {
+        drawHdGroundTile(bCtx, tilemap, tile, sx, sy, col, row, 0, 0);
+      }
+      if (row > 0) {
+        const northDecor = tilemap.decor[row - 1][col];
+        if (
+          northDecor !== TileId.NONE &&
+          northDecor !== TileId.PORTAL_MAT &&
+          northDecor !== TileId.SIGN &&
+          northDecor !== TileId.LAMP_POST &&
+          northDecor !== TileId.METRO_LAMP &&
+          tilemap.decor[row][col] === TileId.NONE
+        ) {
+          bCtx.fillStyle = 'rgba(12, 24, 38, 0.16)';
+          bCtx.fillRect(sx, sy, TILE_SIZE + 0.08, 3.5);
+          bCtx.fillStyle = 'rgba(12, 24, 38, 0.07)';
+          bCtx.fillRect(sx, sy + 3.5, TILE_SIZE + 0.08, 2);
+        }
+      }
+    }
+  }
+  bCtx.restore();
+
+  if (staticGroundCache.size >= MAX_CACHED_ZONES) {
+    const oldest = staticGroundCache.keys().next().value;
+    if (oldest) staticGroundCache.delete(oldest);
+  }
+  staticGroundCache.set(key, canvas);
+  return canvas;
+}
+
 /**
  * Render ground tiles with 4-bit cardinal Auto-Tiling (smooth path borders,
  * animated water shorelines with foam, sunlit meadow grass, cast ambient-occlusion
  * shadows, swaying tall grass/flowers, and glowing portal chevrons).
+ * Uses a 2x HD Offscreen static ground cache for high FPS across PC & Mobile.
  */
 export function renderTilemapGround(
   ctx: CanvasRenderingContext2D,
@@ -1187,6 +1328,29 @@ export function renderTilemapGround(
   const endRow = Math.min(tilemap.height - 1, Math.ceil((cameraY + viewH) / TILE_SIZE));
 
   const animFrame = Math.floor(timeMs / 220) % 4;
+  const hasExplicitTileMap = Boolean(
+    assets?.manifest?.tileMap && Object.keys(assets.manifest.tileMap).length > 0
+  );
+
+  // Fast blit static ground layer from 2x Offscreen cache when using procedural HD-2D renderer
+  const baked = !hasExplicitTileMap ? getOrBakeStaticGround(tilemap) : null;
+  if (baked) {
+    const srcX = Math.max(0, startCol * TILE_SIZE);
+    const srcY = Math.max(0, startRow * TILE_SIZE);
+    const srcW = Math.max(TILE_SIZE, (endCol - startCol + 1) * TILE_SIZE);
+    const srcH = Math.max(TILE_SIZE, (endRow - startRow + 1) * TILE_SIZE);
+    ctx.drawImage(
+      baked,
+      srcX * GROUND_CACHE_SCALE,
+      srcY * GROUND_CACHE_SCALE,
+      srcW * GROUND_CACHE_SCALE,
+      srcH * GROUND_CACHE_SCALE,
+      srcX - cameraX,
+      srcY - cameraY,
+      srcW,
+      srcH
+    );
+  }
 
   for (let row = startRow; row <= endRow; row++) {
     const sy = row * TILE_SIZE - cameraY;
@@ -1194,40 +1358,47 @@ export function renderTilemapGround(
       const sx = col * TILE_SIZE - cameraX;
       const tile = tilemap.ground[row][col];
 
-      const hasExplicitTileMap = Boolean(
-        assets?.manifest?.tileMap && assets.manifest.tileMap[String(tile)] !== undefined
-      );
-      const rect = hasExplicitTileMap ? (assets?.getTileRect(tile) ?? null) : null;
-      if (rect && tile !== TileId.WATER && tile !== TileId.TALL_GRASS && tile !== TileId.LAVA) {
-        ctx.drawImage(
-          rect.image,
-          rect.sx,
-          rect.sy,
-          rect.sw,
-          rect.sh,
-          sx,
-          sy,
-          TILE_SIZE + 0.08,
-          TILE_SIZE + 0.08
-        );
+      if (baked) {
+        if (isAnimatedGroundTile(tile)) {
+          drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs);
+        }
       } else {
-        drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs);
-      }
+        const tileMapped = Boolean(
+          assets?.manifest?.tileMap && assets.manifest.tileMap[String(tile)] !== undefined
+        );
+        const rect = tileMapped ? (assets?.getTileRect(tile) ?? null) : null;
+        if (rect && !isAnimatedGroundTile(tile)) {
+          ctx.drawImage(
+            rect.image,
+            rect.sx,
+            rect.sy,
+            rect.sw,
+            rect.sh,
+            sx,
+            sy,
+            TILE_SIZE + 0.08,
+            TILE_SIZE + 0.08
+          );
+        } else {
+          drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs);
+        }
 
-      // Subtle cast ambient-occlusion shadow directly south of trees, walls & buildings
-      if (row > 0) {
-        const northDecor = tilemap.decor[row - 1][col];
-        if (
-          northDecor !== TileId.NONE &&
-          northDecor !== TileId.PORTAL_MAT &&
-          northDecor !== TileId.SIGN &&
-          northDecor !== TileId.LAMP_POST &&
-          tilemap.decor[row][col] === TileId.NONE
-        ) {
-          ctx.fillStyle = 'rgba(12, 24, 38, 0.16)';
-          ctx.fillRect(sx, sy, TILE_SIZE + 0.08, 3.5);
-          ctx.fillStyle = 'rgba(12, 24, 38, 0.07)';
-          ctx.fillRect(sx, sy + 3.5, TILE_SIZE + 0.08, 2);
+        // Subtle cast ambient-occlusion shadow directly south of trees, walls & buildings
+        if (row > 0) {
+          const northDecor = tilemap.decor[row - 1][col];
+          if (
+            northDecor !== TileId.NONE &&
+            northDecor !== TileId.PORTAL_MAT &&
+            northDecor !== TileId.SIGN &&
+            northDecor !== TileId.LAMP_POST &&
+            northDecor !== TileId.METRO_LAMP &&
+            tilemap.decor[row][col] === TileId.NONE
+          ) {
+            ctx.fillStyle = 'rgba(12, 24, 38, 0.16)';
+            ctx.fillRect(sx, sy, TILE_SIZE + 0.08, 3.5);
+            ctx.fillStyle = 'rgba(12, 24, 38, 0.07)';
+            ctx.fillRect(sx, sy + 3.5, TILE_SIZE + 0.08, 2);
+          }
         }
       }
 
@@ -1279,7 +1450,7 @@ export function renderTilemapDecorAndEntities(
     }
     drawList.push({
       sortY: (b.y + b.h) * TILE_SIZE,
-      draw: (c) => drawCompositeBuilding(c, b, bxPx, byPx, bwPx, bhPx, timeMs),
+      draw: (c) => drawCompositeBuilding(c, b, bxPx, byPx, bwPx, bhPx, timeMs, assets),
     });
   }
 
@@ -1324,11 +1495,17 @@ function isBuildingTile(tile: TileIdValue): boolean {
 }
 
 function isPathTile(t: TileIdValue | undefined): boolean {
-  return t === TileId.DIRT_PATH || t === TileId.STONE_PATH || t === TileId.PLAZA_TILE || t === TileId.BRIDGE;
+  return (
+    t === TileId.DIRT_PATH ||
+    t === TileId.STONE_PATH ||
+    t === TileId.PLAZA_TILE ||
+    t === TileId.METRO_ROAD ||
+    t === TileId.BRIDGE
+  );
 }
 
 function isWaterTile(t: TileIdValue | undefined): boolean {
-  return t === TileId.WATER || t === TileId.DEEP_WATER;
+  return t === TileId.WATER || t === TileId.DEEP_WATER || t === TileId.SWAMP_WATER;
 }
 
 function getGroundNeighbor(tilemap: ZoneTilemap, col: number, row: number): TileIdValue | undefined {
@@ -1677,6 +1854,80 @@ function drawHdGroundTile(
       ctx.fillRect(sx + 14.6, sy, 1.48, tileFill);
       break;
 
+    case TileId.SWAMP_WATER: {
+      // Murky marshland water with lily pads and mossy ripple highlights
+      ctx.fillStyle = '#365314';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#4D7C0F';
+      ctx.fillRect(sx + 1, sy + 2, 14, 12);
+      const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
+      ctx.fillStyle = 'rgba(190, 242, 100, 0.35)';
+      drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 5, 6, 1.4, 0.7, 'rgba(190, 242, 100, 0.35)');
+      if ((h & 3) === 0) {
+        // Floating lily pad
+        ctx.fillStyle = '#22C55E';
+        ctx.beginPath();
+        ctx.arc(sx + 9, sy + 10 + wave * 0.25, 3.1, 0.2, Math.PI * 1.85);
+        ctx.lineTo(sx + 9, sy + 10 + wave * 0.25);
+        ctx.closePath();
+        ctx.fill();
+      }
+      break;
+    }
+
+    case TileId.RUINS_FLOOR:
+      ctx.fillStyle = '#57534E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 1.4, '#78716C', '#44403C', 0.6);
+      if ((h % 5) === 0) {
+        // Carved ancient glyph line
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(sx + 4, sy + 4, 8, 8);
+      } else if ((h % 4) === 1) {
+        // Moss patch creeping into cracked stone
+        ctx.fillStyle = '#4D7C0F';
+        ctx.fillRect(sx + 1.5, sy + 10.5, 4.2, 3.2);
+      }
+      break;
+
+    case TileId.METRO_ROAD:
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#3E4C63';
+      ctx.fillRect(sx + 0.5, sy + 0.5, 15, 15);
+      if ((col + row) % 2 === 0 && (h % 6) === 0) {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.38)';
+        ctx.fillRect(sx + 5, sy + 7.2, 6, 1.6);
+      }
+      break;
+
+    case TileId.ULTRA_FLOOR: {
+      const glow = 0.35 + 0.2 * Math.sin(timeMs * 0.003 + col * 0.7 + row * 0.5);
+      ctx.fillStyle = '#1E1B4B';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2, '#312E81', '#6D28D9', 0.65);
+      ctx.fillStyle = `rgba(217, 70, 239, ${glow})`;
+      ctx.beginPath();
+      ctx.moveTo(sx + 8, sy + 3);
+      ctx.lineTo(sx + 13, sy + 8);
+      ctx.lineTo(sx + 8, sy + 13);
+      ctx.lineTo(sx + 3, sy + 8);
+      ctx.closePath();
+      ctx.fill();
+      break;
+    }
+
+    case TileId.ZERO_FLOOR: {
+      const shimmer = 0.32 + 0.22 * Math.sin(timeMs * 0.0035 + col * 0.5 + row * 0.7);
+      ctx.fillStyle = '#0F293A';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.2, '#164E63', '#22D3EE', 0.55);
+      ctx.fillStyle = `rgba(103, 232, 249, ${shimmer})`;
+      ctx.fillRect(sx + 5, sy + 5, 6, 6);
+      break;
+    }
+
     default:
       ctx.fillStyle = '#6AC054';
       ctx.fillRect(sx, sy, tileFill, tileFill);
@@ -1755,8 +2006,32 @@ function drawCompositeBuilding(
   y: number,
   w: number,
   h: number,
-  timeMs: number
+  timeMs: number,
+  assets: PixelAssetManager | null = null
 ): void {
+  // Prefer user-imported transparent Landmark PNG if registered in manifest.json
+  const landmarkKey =
+    b.zoneId === 'pallet_town' && b.kind === 'house' && assets?.getLandmarkImage('oak_lab')
+      ? 'oak_lab'
+      : b.zoneId?.includes('tower') && b.kind === 'house' && assets?.getLandmarkImage('tower')
+        ? 'tower'
+        : b.kind;
+  const landmarkImg = assets?.getLandmarkImage(landmarkKey) ?? null;
+  if (landmarkImg) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(12, 22, 38, 0.28)';
+    drawRoundRect(ctx, x - 2, y + h - 4, w + 5, 7, 3, 'rgba(12, 22, 38, 0.28)');
+    const prevSmooth = ctx.imageSmoothingEnabled;
+    ctx.imageSmoothingEnabled = !(assets?.isPixelCrisp ?? false);
+    if ('imageSmoothingQuality' in ctx && ctx.imageSmoothingEnabled) {
+      ctx.imageSmoothingQuality = 'high';
+    }
+    ctx.drawImage(landmarkImg, x - 2, y - 6, w + 4, h + 6);
+    ctx.imageSmoothingEnabled = prevSmooth;
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
 
   const roofH = Math.round(h * 0.52);
@@ -1772,6 +2047,11 @@ function drawCompositeBuilding(
   ctx.fillStyle = 'rgba(12, 22, 38, 0.28)';
   drawRoundRect(ctx, x - 2, y + h - 4, w + 5, 7, 3, 'rgba(12, 22, 38, 0.28)');
 
+  const reg = b.region ?? 'kanto';
+  const isTropical = reg === 'alola' || reg === 'sevii' || reg === 'hoenn';
+  const isTraditional = reg === 'johto' || reg === 'hisui';
+  const isModern = reg === 'unova' || reg === 'kalos' || reg === 'galar' || reg === 'paldea';
+
   // --- WALL FACADE ---
   const wallBase =
     b.kind === 'gym'
@@ -1780,9 +2060,21 @@ function drawCompositeBuilding(
         ? '#FFF7ED'
         : b.kind === 'pokemart'
           ? '#F8FAFC'
-          : '#FEFCE8';
+          : isTropical
+            ? '#FEF3C7'
+            : isTraditional
+              ? '#F5E8D0'
+              : isModern
+                ? '#E2E8F0'
+                : '#FEFCE8';
   const wallBottom =
-    b.kind === 'gym' ? '#94A3B8' : b.kind === 'pokecenter' ? '#E2D4C4' : '#CBD5E1';
+    b.kind === 'gym'
+      ? '#94A3B8'
+      : b.kind === 'pokecenter'
+        ? '#E2D4C4'
+        : isTraditional
+          ? '#A88B68'
+          : '#CBD5E1';
 
   drawRoundRect(ctx, x + 2, wallY, w - 4, wallH, 2.5, wallBase, '#1E293B', 1.1);
   // Stone foundation wainscot
@@ -1793,6 +2085,10 @@ function drawCompositeBuilding(
   ctx.fillRect(x + 2.6, wallY, w - 5.2, 4.5);
 
   // --- SLOPED 2.5D ROOF ---
+  const houseRoofMain = isTropical ? '#0D9488' : isTraditional ? '#475569' : isModern ? '#4F46E5' : '#C25B3E';
+  const houseRoofLight = isTropical ? '#5EEAD4' : isTraditional ? '#94A3B8' : isModern ? '#818CF8' : '#E07A5F';
+  const houseRoofDark = isTropical ? '#115E59' : isTraditional ? '#1E293B' : isModern ? '#312E81' : '#8C3B26';
+
   const roofMain =
     b.kind === 'pokecenter'
       ? '#DC2626'
@@ -1800,7 +2096,7 @@ function drawCompositeBuilding(
         ? '#2563EB'
         : b.kind === 'gym'
           ? b.accentColor || '#7C3AED'
-          : '#C25B3E';
+          : houseRoofMain;
   const roofLight =
     b.kind === 'pokecenter'
       ? '#F87171'
@@ -1808,7 +2104,7 @@ function drawCompositeBuilding(
         ? '#60A5FA'
         : b.kind === 'gym'
           ? '#FDE047'
-          : '#E07A5F';
+          : houseRoofLight;
   const roofDark =
     b.kind === 'pokecenter'
       ? '#991B1B'
@@ -1816,7 +2112,7 @@ function drawCompositeBuilding(
         ? '#1D4ED8'
         : b.kind === 'gym'
           ? '#1E293B'
-          : '#8C3B26';
+          : houseRoofDark;
 
   // Sloped trapezoid roof silhouette overhanging 3px above & sides
   ctx.beginPath();
@@ -2289,6 +2585,127 @@ function drawHdDecorTile(
       ctx.beginPath();
       ctx.arc(sx + 8, sy + 8, 2.5, 0, Math.PI * 2);
       ctx.fill();
+      break;
+    }
+
+    case TileId.DESERT_CACTUS: {
+      const cx = sx + 8;
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.24)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.2, 5.5, 2.0, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, cx - 2.3, sy + 1, 4.6, 13, 2, '#16A34A', '#14532D', 0.8);
+      drawRoundRect(ctx, cx - 5.6, sy + 5, 3.6, 4.2, 1.4, '#15803D', '#14532D', 0.7);
+      drawRoundRect(ctx, cx + 2.0, sy + 3.5, 3.6, 4.6, 1.4, '#22C55E', '#14532D', 0.7);
+      ctx.fillStyle = '#86EFAC';
+      ctx.fillRect(cx - 0.8, sy + 2.5, 1.2, 9.5);
+      break;
+    }
+
+    case TileId.SWAMP_TREE: {
+      const cx = sx + 8;
+      const sway = Math.sin(timeMs * 0.002 + col + row) * 0.5;
+      ctx.fillStyle = 'rgba(20, 30, 12, 0.30)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.2, 7.5, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, cx - 2.4, sy + 6.5, 4.8, 8, 1.2, '#4B3621', '#1F140A', 0.75);
+      ctx.fillStyle = '#3F6212';
+      ctx.beginPath();
+      ctx.ellipse(cx + sway, sy + 2.5, 8.8, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#1A2E05';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      // Hanging willow moss strands
+      ctx.fillStyle = '#84CC16';
+      ctx.fillRect(cx - 5 + sway, sy + 5, 1.4, 5.2);
+      ctx.fillRect(cx + 3.8 + sway, sy + 4.5, 1.4, 5.8);
+      break;
+    }
+
+    case TileId.RUINS_PILLAR:
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14.5, 6.5, 2.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 3, sy - 2, 10, 16, 1.5, '#A8A29E', '#292524', 0.9);
+      ctx.fillStyle = '#D6D3D1';
+      ctx.fillRect(sx + 4.5, sy - 0.5, 2.4, 12.5);
+      // Vine moss wrap
+      ctx.fillStyle = '#4D7C0F';
+      ctx.fillRect(sx + 3.4, sy + 4, 9.2, 2.2);
+      ctx.fillRect(sx + 6, sy + 9, 6.4, 2.0);
+      break;
+
+    case TileId.CANYON_ROCK:
+      ctx.fillStyle = 'rgba(67, 20, 7, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14, 7.5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 1.2, sy + 1, 13.6, 13.4, 3.2, '#C2410C', '#431407', 0.95);
+      drawRoundRect(ctx, sx + 2.4, sy + 2.2, 11.2, 4.4, 1.6, '#FB923C');
+      ctx.fillStyle = '#9A3412';
+      ctx.fillRect(sx + 2, sy + 8.5, 12, 1.8);
+      break;
+
+    case TileId.METRO_LAMP: {
+      const cx = sx + 8;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(cx, sy + 14.5, 4.2, 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, cx - 1, sy + 2.5, 2, 12, 0.5, '#64748B', '#0F172A', 0.6);
+      drawRoundRect(ctx, cx - 4.5, sy - 1.5, 9, 4.2, 1.4, '#38BDF8', '#0F172A', 0.75);
+      ctx.fillStyle = '#E0F2FE';
+      ctx.fillRect(cx - 2.8, sy - 0.5, 5.6, 2);
+      break;
+    }
+
+    case TileId.METRO_PLANTER:
+      drawRoundRect(ctx, sx + 1.5, sy + 7.5, 13, 7, 1.6, '#94A3B8', '#1E293B', 0.8);
+      ctx.fillStyle = '#15803D';
+      ctx.beginPath();
+      ctx.arc(sx + 5.5, sy + 6, 3.8, 0, Math.PI * 2);
+      ctx.arc(sx + 10.5, sy + 6, 3.8, 0, Math.PI * 2);
+      ctx.arc(sx + 8, sy + 3.8, 4.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#F472B6';
+      ctx.fillRect(sx + 4.5, sy + 4.2, 1.8, 1.8);
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(sx + 9.5, sy + 4.5, 1.8, 1.8);
+      break;
+
+    case TileId.ULTRA_CRYSTAL:
+    case TileId.ZERO_CRYSTAL: {
+      const isZero = tile === TileId.ZERO_CRYSTAL;
+      const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.005 + col + row);
+      const body = isZero ? '#06B6D4' : '#9333EA';
+      const hi = isZero ? '#A5F3FC' : '#F0ABFC';
+      const dark = isZero ? '#0E7490' : '#4C1D95';
+      ctx.save();
+      ctx.globalAlpha = pulse;
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(sx + 8, sy - 2);
+      ctx.lineTo(sx + 13.5, sy + 6.5);
+      ctx.lineTo(sx + 11.5, sy + 14.5);
+      ctx.lineTo(sx + 4.5, sy + 14.5);
+      ctx.lineTo(sx + 2.5, sy + 6.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = dark;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+      ctx.fillStyle = hi;
+      ctx.beginPath();
+      ctx.moveTo(sx + 8, sy - 1);
+      ctx.lineTo(sx + 11, sy + 6.2);
+      ctx.lineTo(sx + 7.5, sy + 12);
+      ctx.lineTo(sx + 5, sy + 6.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
       break;
     }
 

@@ -24,6 +24,10 @@ export interface PokemonSheetManifestEntry {
 export interface AssetPackManifest {
   pack?: string;
   version?: string;
+  /** When true, enforces Nearest-Neighbor pixelated rendering across canvases. */
+  pixelCrisp?: boolean;
+  /** When true, uses 5-layer trainer_paperdoll.png spritesheet instead of vector chibi renderer. */
+  paperdollFiveLayer?: boolean;
   tileSize?: number;
   tileset?: string;
   tilesetCols?: number;
@@ -40,6 +44,10 @@ export interface AssetPackManifest {
   pokemonCellSize?: number;
   pokemonPerSheet?: number;
   pokemonCols?: number;
+  /** Custom 960x540 battle biome background PNGs keyed by biome id. */
+  battleBackgrounds?: Record<string, string>;
+  /** Custom transparent overworld landmark building PNGs keyed by kind (`pokecenter`, `pokemart`, `gym`, `house`, `oak_lab`, `tower`). */
+  landmarks?: Record<string, string>;
 }
 
 export type ShinyPaletteEntry =
@@ -258,6 +266,9 @@ export class PixelAssetManager {
   private hdPokemonCache: Map<string, HTMLImageElement> = new Map();
   private hdPokemonPending: Set<string> = new Set();
   private hdPokemonFailed: Set<string> = new Set();
+  private customArtCache: Map<string, HTMLImageElement> = new Map();
+  private customArtPending: Set<string> = new Set();
+  private customArtFailed: Set<string> = new Set();
   private loadingPromise: Promise<void> | null = null;
   private loadedCount = 0;
   private totalCount = 1;
@@ -308,6 +319,9 @@ export class PixelAssetManager {
     this.hdPokemonCache.clear();
     this.hdPokemonPending.clear();
     this.hdPokemonFailed.clear();
+    this.customArtCache.clear();
+    this.customArtPending.clear();
+    this.customArtFailed.clear();
     this.loadingPromise = null;
     this._isLoaded = false;
     this.loadedCount = 0;
@@ -599,6 +613,50 @@ export class PixelAssetManager {
     };
   }
 
+  public get isPixelCrisp(): boolean {
+    return Boolean(this.manifest?.pixelCrisp);
+  }
+
+  /** Lazily load a manifest-registered custom PNG (battle_bg or landmark) without 404 probes. */
+  private getManifestCustomImage(cacheKey: string, relPath: string | undefined): HTMLImageElement | null {
+    if (!relPath) return null;
+    const cached = this.customArtCache.get(cacheKey);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      return cached;
+    }
+    if (
+      typeof Image === 'undefined' ||
+      this.customArtPending.has(cacheKey) ||
+      this.customArtFailed.has(cacheKey)
+    ) {
+      return null;
+    }
+    this.customArtPending.add(cacheKey);
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      this.customArtPending.delete(cacheKey);
+      this.customArtCache.set(cacheKey, img);
+      this.onSpriteLoaded?.();
+    };
+    img.onerror = () => {
+      this.customArtPending.delete(cacheKey);
+      this.customArtFailed.add(cacheKey);
+    };
+    img.src = relPath.startsWith('/') || relPath.startsWith('http') ? relPath : `${this.packUrl}/${relPath}`;
+    return null;
+  }
+
+  /** Retrieve custom 960x540 battle background PNG for a biome if registered in manifest.json. */
+  public getBattleBackgroundImage(biome: string): HTMLImageElement | null {
+    return this.getManifestCustomImage(`battle_bg:${biome}`, this.manifest?.battleBackgrounds?.[biome]);
+  }
+
+  /** Retrieve custom transparent overworld landmark PNG (`pokecenter`, `pokemart`, `gym`, `house`, `oak_lab`, `tower`). */
+  public getLandmarkImage(kind: string): HTMLImageElement | null {
+    return this.getManifestCustomImage(`landmark:${kind}`, this.manifest?.landmarks?.[kind]);
+  }
+
   /**
    * Lazily load and cache official Normal/Shiny Pokemon PNG sprites
    * (`/assets/pokemon/{normal|shiny|back-normal|back-shiny}/{0001..1025}.png`)
@@ -610,7 +668,7 @@ export class PixelAssetManager {
     side: 'front' | 'back' = 'front',
     formId?: string | null
   ): HTMLImageElement | null {
-    if (formId && side === 'front') {
+    if (formId) {
       const formFolder = isShiny ? 'shiny' : 'normal';
       const formKey = `form_${formId}_${formFolder}`;
       const cachedForm = this.hdPokemonCache.get(formKey);
@@ -681,6 +739,20 @@ export class PixelAssetManager {
     side: 'front' | 'back' = 'front',
     formId?: string | null
   ): (SpriteRect & { isTrueBack?: boolean }) | null {
+    if (side === 'back' && formId) {
+      const formImg = this.getHdPokemonImage(speciesId, isShiny, 'front', formId);
+      if (formImg) {
+        return {
+          image: formImg,
+          sx: 0,
+          sy: 0,
+          sw: formImg.naturalWidth,
+          sh: formImg.naturalHeight,
+          isTrueBack: false,
+        };
+      }
+    }
+
     if (side === 'back') {
       const backImg = this.getHdPokemonImage(speciesId, isShiny, 'back');
       if (backImg) {

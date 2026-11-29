@@ -149,6 +149,11 @@ export function drawTrainerPaperDoll(
   const bodyPal = resolveRoleOrOutfit(opts.npcRole, 'BODY', visual.BODY, opts.fallbackType, isProfOak, isMom);
   const headPal = resolveRoleOrOutfit(opts.npcRole, 'HEAD', visual.HEAD, opts.fallbackType, isProfOak, isMom);
   const cloakPal = resolveRoleOrOutfit(opts.npcRole, 'ACCESSORY_CLOAK', visual.ACCESSORY_CLOAK, opts.fallbackType, isProfOak, isMom);
+
+  const headArch = resolveHeadArchetype(visual.HEAD, opts.npcRole, opts.fallbackType, isProfOak, isMom);
+  const bodyArch = resolveBodyArchetype(visual.BODY, opts.npcRole, opts.fallbackType, isProfOak);
+  const cloakArch = resolveCloakArchetype(visual.ACCESSORY_CLOAK, opts.npcRole, opts.fallbackType);
+
   const hasCloak =
     Boolean(visual.ACCESSORY_CLOAK) ||
     opts.npcRole === 'CHAMPION' ||
@@ -158,20 +163,48 @@ export function drawTrainerPaperDoll(
   const stride = walk === 1 ? 1.3 : walk === 3 ? -1.3 : 0;
   const cloakSway = Math.sin(timeMs * 0.006) * 0.7;
 
-  // --- LAYER 0: BACK CAPE (when facing down/side) ---
+  // --- LAYER 0: BACK CAPE / WINGS / SCARF (when facing down/side) ---
   if (hasCloak && opts.facing !== 'up') {
-    ctx.beginPath();
-    ctx.moveTo(4.2, 12.2);
-    ctx.lineTo(11.8, 12.2);
-    ctx.quadraticCurveTo(13.8 + cloakSway, 16.5, 13.0 + cloakSway, 20.4);
-    ctx.lineTo(3.0 + cloakSway, 20.4);
-    ctx.quadraticCurveTo(2.2 + cloakSway, 16.5, 4.2, 12.2);
-    ctx.closePath();
-    ctx.fillStyle = cloakPal.main;
-    ctx.fill();
-    ctx.strokeStyle = cloakPal.dark;
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
+    if (cloakArch === 'wings') {
+      const flap = Math.sin(timeMs * 0.009) * 0.8;
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(8 + side * 2.5, 12.2);
+        ctx.quadraticCurveTo(8 + side * 9.5, 8.2 + flap, 8 + side * 9.8, 13.8 + flap);
+        ctx.quadraticCurveTo(8 + side * 6.5, 16.4, 8 + side * 2.5, 15.6);
+        ctx.closePath();
+        ctx.fillStyle = cloakPal.light;
+        ctx.fill();
+        ctx.strokeStyle = cloakPal.dark;
+        ctx.lineWidth = 0.65;
+        ctx.stroke();
+      }
+    } else if (cloakArch === 'scarf') {
+      ctx.beginPath();
+      ctx.moveTo(9.2, 11.4);
+      ctx.quadraticCurveTo(13.8 + cloakSway, 13.2, 14.2 + cloakSway, 18.2);
+      ctx.lineTo(11.4 + cloakSway, 18.4);
+      ctx.quadraticCurveTo(10.8, 14.2, 8.2, 12.0);
+      ctx.closePath();
+      ctx.fillStyle = cloakPal.main;
+      ctx.fill();
+      ctx.strokeStyle = cloakPal.dark;
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(4.2, 12.2);
+      ctx.lineTo(11.8, 12.2);
+      ctx.quadraticCurveTo(13.8 + cloakSway, 16.5, 13.0 + cloakSway, 20.4);
+      ctx.lineTo(3.0 + cloakSway, 20.4);
+      ctx.quadraticCurveTo(2.2 + cloakSway, 16.5, 4.2, 12.2);
+      ctx.closePath();
+      ctx.fillStyle = cloakPal.main;
+      ctx.fill();
+      ctx.strokeStyle = cloakPal.dark;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
   }
 
   // --- LAYER 1: LEGS & RUNNING SNEAKERS ---
@@ -238,15 +271,15 @@ export function drawTrainerPaperDoll(
     ctx.fillRect(4.8, 16.7, 6.4, 1.1);
 
     if (opts.facing === 'down') {
-      if (isProfOak) {
-        // White lab coat opening + burgundy polo
-        ctx.fillStyle = '#991B1B';
+      if (isProfOak || bodyArch === 'coat') {
+        // Tailored lab coat / mystic coat opening + inner tunic
+        ctx.fillStyle = isProfOak ? '#991B1B' : bodyPal.dark;
         ctx.fillRect(6.9, 11.9, 2.2, 4.8);
-        ctx.fillStyle = '#E2E8F0';
-        ctx.fillRect(5.2, 12.2, 1.6, 5.2);
-        ctx.fillRect(9.2, 12.2, 1.6, 5.2);
-      } else if (isRocket) {
-        // Bold crimson 'R' emblem on black uniform
+        ctx.fillStyle = isProfOak ? '#E2E8F0' : bodyPal.light;
+        ctx.fillRect(5.2, 12.2, 1.6, 5.4);
+        ctx.fillRect(9.2, 12.2, 1.6, 5.4);
+      } else if (isRocket || bodyArch === 'rocket') {
+        // Bold crimson 'R' emblem on sleek dark uniform
         ctx.fillStyle = '#EF4444';
         ctx.fillRect(6.4, 12.6, 3.2, 3.4);
         ctx.fillStyle = '#18181B';
@@ -257,6 +290,22 @@ export function drawTrainerPaperDoll(
         drawCapsule(ctx, 5.6, 12.4, 4.8, 5.0, 1.0, '#FFFFFF', '#E2E8F0');
         ctx.fillStyle = isNurse ? '#EC4899' : '#F59E0B';
         ctx.fillRect(7.3, 12.0, 1.4, 1.4);
+      } else if (bodyArch === 'armor') {
+        // Layered chestplate & golden trim emblem
+        drawCapsule(ctx, 5.0, 12.0, 6.0, 4.0, 1.1, bodyPal.light, bodyPal.dark);
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(7.3, 13.2, 1.4, 1.8);
+        ctx.fillStyle = bodyPal.dark;
+        ctx.fillRect(5.2, 16.2, 5.6, 1.2);
+      } else if (bodyArch === 'ranger') {
+        // Utility vest with twin pockets & bright neckerchief
+        ctx.fillStyle = bodyPal.dark;
+        ctx.fillRect(5.0, 12.2, 2.2, 4.6);
+        ctx.fillRect(8.8, 12.2, 2.2, 4.6);
+        ctx.fillStyle = bodyPal.light;
+        ctx.fillRect(6.8, 11.7, 2.4, 2.2);
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(7.3, 16.4, 1.4, 1.0);
       } else {
         // Classic Pokémon Trainer zipped jacket + crisp white collar & undershirt
         ctx.fillStyle = '#F8FAFC';
@@ -276,8 +325,8 @@ export function drawTrainerPaperDoll(
       ctx.fillRect(7.4, 14.2, 1.2, 0.9);
     }
 
-    if (tier >= 2) {
-      // Tier II+ glowing shoulder pauldrons
+    if (tier >= 2 || bodyArch === 'armor') {
+      // Tier II+ or Armored outfit glowing shoulder pauldrons
       drawCapsule(ctx, 3.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.dark);
       drawCapsule(ctx, 10.4, 11.2, 2.2, 1.8, 0.7, bodyPal.light, bodyPal.dark);
     }
@@ -388,8 +437,8 @@ export function drawTrainerPaperDoll(
     ctx.stroke();
   }
 
-  // --- LAYER 4: HEADGEAR (Trainer Cap / Nurse Cap / Elemental Helm) ---
-  const hasHat = Boolean(visual.HEAD) || isPlayer || isNurse || isRocket || opts.npcRole === 'MART';
+  // --- LAYER 4: HEADGEAR (Trainer Cap / Nurse Cap / Crown / Witch Hat / Goggles / Headband / Wreath) ---
+  const hasHat = headArch !== 'none' && (Boolean(visual.HEAD) || isPlayer || isNurse || isRocket || opts.npcRole === 'MART');
   if (hasHat && !isProfOak && !isMom && !isRival) {
     if (isNurse) {
       // Crisp white Nurse Cap with pink cross emblem
@@ -397,8 +446,81 @@ export function drawTrainerPaperDoll(
       ctx.fillStyle = '#EC4899';
       ctx.fillRect(7.5, 2.4, 1.0, 2.0);
       ctx.fillRect(7.0, 2.9, 2.0, 1.0);
+    } else if (headArch === 'crown') {
+      // Regal Champion / Mythic / Dragon / Fairy Crown
+      ctx.beginPath();
+      ctx.moveTo(4.0, 5.0);
+      ctx.lineTo(3.8, 1.8);
+      ctx.lineTo(6.0, 3.2);
+      ctx.lineTo(8.0, 0.9);
+      ctx.lineTo(10.0, 3.2);
+      ctx.lineTo(12.2, 1.8);
+      ctx.lineTo(12.0, 5.0);
+      ctx.closePath();
+      ctx.fillStyle = headPal.light;
+      ctx.fill();
+      ctx.strokeStyle = headPal.dark;
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+      ctx.fillStyle = headPal.main;
+      ctx.beginPath();
+      ctx.arc(8.0, 3.5, 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (headArch === 'witch_hat') {
+      // Mystic Pointed Hat (Psychic / Ghost)
+      ctx.beginPath();
+      ctx.ellipse(8.0, 5.2, 6.4, 1.4, 0, 0, Math.PI * 2);
+      ctx.fillStyle = headPal.dark;
+      ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 0.6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(4.6, 5.0);
+      ctx.quadraticCurveTo(6.4, 1.2, 9.8, 0.4);
+      ctx.quadraticCurveTo(9.2, 2.8, 11.4, 5.0);
+      ctx.closePath();
+      ctx.fillStyle = headPal.main;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = headPal.light;
+      ctx.fillRect(5.2, 4.1, 5.6, 0.9);
+    } else if (headArch === 'wreath') {
+      // Botanical / Coral Circlet (Grass / Bug / Water / Ice)
+      ctx.strokeStyle = headPal.main;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.ellipse(8.0, 4.6, 4.8, 1.5, 0, Math.PI * 0.9, Math.PI * 2.1);
+      ctx.stroke();
+      for (const fx of [5.0, 8.0, 11.0]) {
+        ctx.fillStyle = headPal.light;
+        ctx.beginPath();
+        ctx.arc(fx, 3.4, 1.0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (headArch === 'headband') {
+      // Martial / Ninja Headband with fluttering ties
+      drawCapsule(ctx, 3.2, 3.8, 9.6, 1.8, 0.7, headPal.main, outline);
+      ctx.fillStyle = headPal.light;
+      ctx.fillRect(6.5, 4.1, 3.0, 1.1);
+      const tieSway = Math.sin(timeMs * 0.008) * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(12.6, 4.4);
+      ctx.lineTo(14.8, 5.4 + tieSway);
+      ctx.lineTo(13.6, 6.3 + tieSway);
+      ctx.closePath();
+      ctx.fillStyle = headPal.main;
+      ctx.fill();
+    } else if (headArch === 'goggles') {
+      // Explorer Hat / Band with gleaming Goggles on forehead
+      drawCapsule(ctx, 3.1, 3.4, 9.8, 2.4, 0.9, headPal.main, outline);
+      drawCapsule(ctx, 4.2, 3.6, 3.2, 2.0, 0.6, '#38BDF8', '#0F172A');
+      drawCapsule(ctx, 8.6, 3.6, 3.2, 2.0, 0.6, '#38BDF8', '#0F172A');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(4.8, 3.9, 1.2, 0.7);
+      ctx.fillRect(9.2, 3.9, 1.2, 0.7);
     } else {
-      // Iconic Pokémon Trainer Baseball Cap
+      // Iconic Pokémon Trainer Baseball Cap (or Rocket Cap)
       ctx.beginPath();
       ctx.ellipse(8.0, 4.0, 5.0, 3.0, 0, Math.PI, Math.PI * 2);
       ctx.lineTo(13.0, 5.4);
@@ -417,7 +539,7 @@ export function drawTrainerPaperDoll(
         ctx.lineTo(10.5, 4.7);
         ctx.lineTo(5.5, 4.7);
         ctx.closePath();
-        ctx.fillStyle = isRocket ? '#EF4444' : '#F8FAFC';
+        ctx.fillStyle = isRocket || headArch === 'rocket_cap' ? '#EF4444' : '#F8FAFC';
         ctx.fill();
         // Curved cap brim/visor
         ctx.beginPath();
@@ -612,6 +734,87 @@ function getPieceStyleIndex(pieceId: string | null | undefined): number {
     sum = (sum * 31 + pieceId.charCodeAt(i)) % 24;
   }
   return sum;
+}
+
+type HeadArchetype = 'cap' | 'crown' | 'witch_hat' | 'goggles' | 'headband' | 'wreath' | 'rocket_cap' | 'none';
+type BodyArchetype = 'jacket' | 'coat' | 'armor' | 'rocket' | 'ranger';
+type CloakArchetype = 'cape' | 'wings' | 'scarf';
+
+function extractPieceCode(pieceId: string | null | undefined): string {
+  return (pieceId ?? '').toUpperCase();
+}
+
+function resolveHeadArchetype(
+  pieceId: string | null | undefined,
+  role: NpcTrainerDef['role'] | undefined,
+  fallbackType: PokemonType | undefined,
+  isProfOak: boolean,
+  isMom: boolean
+): HeadArchetype {
+  if (isProfOak || isMom) return 'none';
+  const u = extractPieceCode(pieceId);
+  if (u.includes('PROFESSOR') || u.includes('RESEARCH') || u.includes('OAK')) return 'none';
+  if (u.includes('CHAMPION') || u.includes('INDIGO') || u.includes('GOLD') || u.includes('MASTER') || u.includes('MYTHIC') || u.includes('CELESTIAL')) {
+    return 'crown';
+  }
+  if (u.includes('ROCKET') || u.includes('SHADOW') || role === 'ROCKET') return 'rocket_cap';
+  if (u.includes('RANGER') || u.includes('SEVII')) return 'goggles';
+  if (u.includes('-PSY') || u.includes('PSYCHIC') || u.includes('-GHO') || u.includes('GHOST')) return 'witch_hat';
+  if (u.includes('-DRA') || u.includes('DRAGON') || u.includes('-FAI') || u.includes('FAIRY')) return 'crown';
+  if (u.includes('-ELE') || u.includes('ELECTRIC') || u.includes('-ROC') || u.includes('ROCK') || u.includes('-STE') || u.includes('STEEL') || u.includes('-GRO') || u.includes('GROUND') || u.includes('-FLY') || u.includes('FLYING')) {
+    return 'goggles';
+  }
+  if (u.includes('-FIG') || u.includes('FIGHTING') || u.includes('-DAR') || u.includes('DARK') || u.includes('-FIR') || u.includes('FIRE')) {
+    return 'headband';
+  }
+  if (u.includes('-GRA') || u.includes('GRASS') || u.includes('-BUG') || u.includes('BUG') || u.includes('-WAT') || u.includes('WATER') || u.includes('-ICE') || u.includes('ICE')) {
+    return 'wreath';
+  }
+  if (role === 'CHAMPION' || role === 'ELITE_FOUR') return 'crown';
+  if (!pieceId && fallbackType) {
+    if (fallbackType === 'psychic' || fallbackType === 'ghost') return 'witch_hat';
+    if (fallbackType === 'rock' || fallbackType === 'electric' || fallbackType === 'steel') return 'goggles';
+    if (fallbackType === 'fighting' || fallbackType === 'dark') return 'headband';
+    if (fallbackType === 'grass' || fallbackType === 'bug') return 'wreath';
+  }
+  return 'cap';
+}
+
+function resolveBodyArchetype(
+  pieceId: string | null | undefined,
+  role: NpcTrainerDef['role'] | undefined,
+  fallbackType: PokemonType | undefined,
+  isProfOak: boolean
+): BodyArchetype {
+  if (isProfOak) return 'coat';
+  const u = extractPieceCode(pieceId);
+  if (u.includes('ROCKET') || u.includes('SHADOW') || role === 'ROCKET') return 'rocket';
+  if (u.includes('PROFESSOR') || u.includes('RESEARCH') || u.includes('OAK') || u.includes('-PSY') || u.includes('-GHO') || u.includes('-ICE')) {
+    return 'coat';
+  }
+  if (u.includes('RANGER') || u.includes('SEVII')) return 'ranger';
+  if (u.includes('CHAMPION') || u.includes('GOLD') || u.includes('MASTER') || u.includes('-STE') || u.includes('-DRA') || u.includes('-ROC') || u.includes('-FIG')) {
+    return 'armor';
+  }
+  if (role === 'CHAMPION' || role === 'GYM_LEADER') return 'armor';
+  if (!pieceId && (fallbackType === 'steel' || fallbackType === 'dragon' || fallbackType === 'rock')) return 'armor';
+  return 'jacket';
+}
+
+function resolveCloakArchetype(
+  pieceId: string | null | undefined,
+  _role: NpcTrainerDef['role'] | undefined,
+  fallbackType: PokemonType | undefined
+): CloakArchetype {
+  const u = extractPieceCode(pieceId);
+  if (u.includes('MYTHIC') || u.includes('CELESTIAL') || u.includes('-FLY') || u.includes('FLYING') || u.includes('-FAI') || u.includes('FAIRY')) {
+    return 'wings';
+  }
+  if (u.includes('RANGER') || u.includes('-FIR') || u.includes('FIRE') || u.includes('-ELE') || u.includes('ELECTRIC') || u.includes('-DAR') || u.includes('-FIG')) {
+    return 'scarf';
+  }
+  if (!pieceId && (fallbackType === 'flying' || fallbackType === 'fairy')) return 'wings';
+  return 'cape';
 }
 
 function resolveRoleOrOutfit(

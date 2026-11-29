@@ -9,6 +9,7 @@
   ],
   "scripts": {
     "generate:assets": "python scripts/generate-pixel-assets.py",
+    "import:art": "python scripts/import-custom-art.py",
     "scrape:pokedex:vn": "python scripts/scrape-portal-pokemon.py --start 0 --end 1025 --shard-out data/pokedex_vn/shards/shard_0000_1025.json --assets-dir assets/pokedex_vn --workers 8 --download-types",
     "merge:pokedex:vn": "python scripts/merge-portal-pokemon.py",
     "scrape:pokemondb": "python scripts/scrape-pokemondb.py --workers 16",

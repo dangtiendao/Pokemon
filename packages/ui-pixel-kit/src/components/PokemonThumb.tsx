@@ -6,6 +6,7 @@ import { useGameStore } from '../store';
 
 export interface PokemonThumbProps {
   speciesId: number;
+  formId?: string | null;
   size?: number;
   spriteSize?: 64 | 96 | 128;
   isShiny?: boolean;
@@ -21,8 +22,9 @@ export interface PokemonThumbProps {
 
 export const PokemonThumb: React.FC<PokemonThumbProps> = ({
   speciesId,
+  formId = null,
   size = 56,
-  spriteSize = 64,
+  spriteSize = 128,
   isShiny = false,
   isAlpha = false,
   isMega = false,
@@ -44,13 +46,15 @@ export const PokemonThumb: React.FC<PokemonThumbProps> = ({
     return unsub;
   }, []);
 
+  const mgr = assets ?? getSharedAssetManager();
+  const isPixelCrisp = mgr.isPixelCrisp;
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const mgr = assets ?? getSharedAssetManager();
     const species = POKEMON_BY_ID[speciesId] ?? NATIONAL_POKEDEX_BY_ID[speciesId];
     const primaryType = species?.types[0] ?? 'normal';
     const internal = spriteSize;
@@ -59,6 +63,7 @@ export const PokemonThumb: React.FC<PokemonThumbProps> = ({
       ctx.clearRect(0, 0, internal, internal);
       drawPokemonBattle(ctx, mgr, {
         speciesId,
+        formId,
         x: Math.round(internal / 2),
         y: Math.round(internal * 0.92),
         side,
@@ -92,7 +97,7 @@ export const PokemonThumb: React.FC<PokemonThumbProps> = ({
     return () => {
       cancelAnimationFrame(rafId);
     };
-  }, [speciesId, spriteSize, isShiny, isAlpha, isMega, cosmeticId, side, animate, batterySaver, assets, assetTick]);
+  }, [speciesId, formId, spriteSize, isShiny, isAlpha, isMega, cosmeticId, side, animate, batterySaver, mgr, assetTick]);
 
   const cosmetic = cosmeticId ? COSMETICS_BY_ID[cosmeticId] : null;
 
@@ -113,8 +118,13 @@ export const PokemonThumb: React.FC<PokemonThumbProps> = ({
         ref={canvasRef}
         width={spriteSize}
         height={spriteSize}
-        className="pixelated"
-        style={{ width: size, height: size, display: 'block' }}
+        className={isPixelCrisp ? 'pixelated' : undefined}
+        style={{
+          width: size,
+          height: size,
+          display: 'block',
+          imageRendering: isPixelCrisp ? 'pixelated' : 'auto',
+        }}
       />
       {showBadges && (isShiny || isAlpha || cosmetic) && (
         <div

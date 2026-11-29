@@ -117,5 +117,32 @@
     }
   },
   "totalAssetBytes": 383190,
-  "packSha256": "0d97e863ab44197b672257d0e70f145909ec70e9cf8f86e0433c4e880aaff742"
+  "packSha256": "0d97e863ab44197b672257d0e70f145909ec70e9cf8f86e0433c4e880aaff742",
+  "battleBackgrounds": {
+    "area_zero": "battle_bg/area_zero.png",
+    "canyon": "battle_bg/canyon.png",
+    "cave": "battle_bg/cave.png",
+    "city_metro": "battle_bg/city_metro.png",
+    "desert": "battle_bg/desert.png",
+    "forest": "battle_bg/forest.png",
+    "ice": "battle_bg/ice.png",
+    "indoor": "battle_bg/indoor.png",
+    "island": "battle_bg/island.png",
+    "league": "battle_bg/league.png",
+    "route": "battle_bg/route.png",
+    "ruins": "battle_bg/ruins.png",
+    "swamp": "battle_bg/swamp.png",
+    "town": "battle_bg/town.png",
+    "ultra_space": "battle_bg/ultra_space.png",
+    "volcano": "battle_bg/volcano.png",
+    "water": "battle_bg/water.png"
+  },
+  "landmarks": {
+    "gym": "landmarks/gym.png",
+    "house": "landmarks/house.png",
+    "oak_lab": "landmarks/oak_lab.png",
+    "pokecenter": "landmarks/pokecenter.png",
+    "pokemart": "landmarks/pokemart.png",
+    "tower": "landmarks/tower.png"
+  }
 }

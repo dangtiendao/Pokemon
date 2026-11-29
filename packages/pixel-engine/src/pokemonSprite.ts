@@ -204,9 +204,11 @@ export function drawPokemonBattle(
   const lunge = Math.max(0, Math.min(1, opts.attackLunge ?? 0));
   const faint = Math.max(0, Math.min(1, opts.faintProgress ?? 0));
 
-  // Quantized idle breathing bob (crisp 1..2px steps at ~4 Hz)
-  const bobPhase = Math.sin(timeMs * 0.0045 + (isBack ? 0 : Math.PI));
-  const bobY = bobPhase > 0.45 ? -2 : bobPhase < -0.45 ? 1 : 0;
+  // Quantized idle breathing bob (smooth HD-2D squash & stretch anchored at feet!)
+  const breath = Math.sin(timeMs * 0.0042 + (isBack ? 0 : Math.PI));
+  const bobY = Math.round(breath * 1.1);
+  const breathScaleY = 1 + breath * 0.022;
+  const breathScaleX = 1 - breath * 0.015;
 
   // Lunge direction: player lunges up-right, opponent lunges down-left
   const lungeAmt = Math.round(Math.sin(lunge * Math.PI) * 14);
@@ -229,12 +231,12 @@ export function drawPokemonBattle(
     ctx.globalAlpha = Math.max(0, 1 - faint * 0.85);
   }
 
-  // Soft feathered elliptical battle contact shadow (NO blocky grey box!)
+  // Soft feathered elliptical battle contact shadow (scales subtly with breathing)
+  const shRx = size * 0.36 * (1 - breath * 0.04);
+  const shRy = Math.max(4, size * 0.1);
   if (typeof ctx.createRadialGradient === 'function') {
-    const shRx = size * 0.36;
-    const shRy = Math.max(4, size * 0.1);
     ctx.save();
-    ctx.translate(opts.x, opts.y - 1);
+    ctx.translate(opts.x + lungeX, opts.y - 1);
     ctx.scale(1, shRy / shRx);
     const sg = ctx.createRadialGradient(0, 0, 1, 0, 0, shRx);
     sg.addColorStop(0, 'rgba(10, 20, 34, 0.42)');
@@ -248,7 +250,7 @@ export function drawPokemonBattle(
   } else {
     ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
     ctx.beginPath();
-    ctx.ellipse(opts.x, opts.y - 1, size * 0.32, Math.max(4, size * 0.09), 0, 0, Math.PI * 2);
+    ctx.ellipse(opts.x + lungeX, opts.y - 1, shRx * 0.9, shRy, 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -317,14 +319,24 @@ export function drawPokemonBattle(
       ) ?? null;
     const isTrueBack = Boolean(rect?.isTrueBack);
     // Crisp Gen V 96x96 back sprites use nearest-neighbor; 128x128 HOME smooth renders use high-quality scaling
-    const useSmoothHd = Boolean(rect && rect.sw >= 120);
+    const useSmoothHd = !(assets?.isPixelCrisp ?? false) && Boolean(rect && (rect.sw >= 120 || !isTrueBack));
     // Slightly larger scale for authentic back-sprite foreground perspective!
-    const drawSize = isTrueBack ? Math.round(size * 1.18) : size;
-    const drawX = isTrueBack ? Math.round(dx - (drawSize - size) / 2) : dx;
-    const drawY = isTrueBack ? Math.round(dy - (drawSize - size) + 8) : dy;
+    const drawSize = isTrueBack ? Math.round(size * 1.18) : isBack ? Math.round(size * 1.08) : size;
+    const drawX = Math.round(dx - (drawSize - size) / 2);
+    const drawY = isTrueBack || isBack ? Math.round(dy - (drawSize - size) + 6) : dy;
+
+    ctx.save();
+    // Apply smooth foot-anchored breathing squash-and-stretch when idle/alive
+    if (faint <= 0 && hitFlash <= 0) {
+      const footX = opts.x + lungeX;
+      const footY = opts.y + lungeY;
+      ctx.translate(footX, footY);
+      ctx.scale(breathScaleX, breathScaleY);
+      ctx.translate(-footX, -footY);
+    }
 
     if (isBack && !isTrueBack) {
-      // Mirror horizontally only when falling back to front-view sprite
+      // Mirror horizontally when falling back to front-view sprite (Gen 6-9 / Forms) + subtle rear depth shading
       ctx.save();
       if (useSmoothHd) {
         ctx.imageSmoothingEnabled = true;
@@ -371,6 +383,7 @@ export function drawPokemonBattle(
       ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.65, hitFlash * 0.7)})`;
       ctx.fillRect(dx + Math.round(size * 0.18), dy + Math.round(size * 0.18), Math.round(size * 0.64), Math.round(size * 0.64));
     }
+    ctx.restore();
   }
 
   // Front-socket cosmetic (head / neck)
@@ -529,7 +542,7 @@ function drawShinySparkles(
   }
 }
 
-/** Draw one of the 18 COS-* cosmetic accessories anchored at (cx, cy). */
+/** Draw one of the 18 COS-* cosmetic accessories anchored at (cx, cy) with smooth HD-2D ink art. */
 export function drawCosmeticOverlay(
   ctx: CanvasRenderingContext2D,
   spec: CosmeticVisualSpec,
@@ -539,106 +552,243 @@ export function drawCosmeticOverlay(
   timeMs: number
 ): void {
   const s = Math.max(1, scale);
-  const px = (rx: number, ry: number, rw: number, rh: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(cx + rx * s, cy + ry * s, rw * s, rh * s);
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+
+  const drawPill = (x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string) => {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.75;
+      ctx.stroke();
+    }
   };
 
   switch (spec.shape) {
     case 'crown':
-    case 'crest':
-      px(-4, -2, 8, 3, spec.outline);
-      px(-3, -1, 6, 2, spec.primary);
-      px(-3, -3, 1, 2, spec.accent);
-      px(0, -4, 1, 3, spec.accent);
-      px(2, -3, 1, 2, spec.accent);
+    case 'crest': {
+      ctx.beginPath();
+      ctx.moveTo(-4.5, 1);
+      ctx.lineTo(-4.8, -2.8);
+      ctx.lineTo(-2.2, -1.0);
+      ctx.lineTo(0, -4.4);
+      ctx.lineTo(2.2, -1.0);
+      ctx.lineTo(4.8, -2.8);
+      ctx.lineTo(4.5, 1);
+      ctx.closePath();
+      ctx.fillStyle = spec.primary;
+      ctx.fill();
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(0, -1.2, 1.1, 0, Math.PI * 2);
+      ctx.fill();
       break;
-    case 'wreath':
-      px(-4, -2, 8, 2, spec.outline);
-      px(-3, -2, 6, 2, spec.primary);
-      px(-2, -3, 2, 1, spec.accent);
-      px(1, -3, 2, 1, spec.accent);
-      break;
-    case 'visor':
-      px(-5, -1, 10, 3, spec.outline);
-      px(-4, 0, 3, 2, spec.primary);
-      px(1, 0, 3, 2, spec.primary);
-      px(-3, 0, 1, 1, spec.accent);
-      px(2, 0, 1, 1, spec.accent);
-      break;
-    case 'headband':
-      px(-5, -1, 10, 2, spec.outline);
-      px(-4, -1, 8, 2, spec.primary);
-      px(4, 0, 3, 1, spec.primary);
-      px(-1, -1, 2, 1, spec.accent);
-      break;
-    case 'orbit': {
-      const a = timeMs * 0.005;
-      for (let i = 0; i < 3; i++) {
-        const ang = a + (i * Math.PI * 2) / 3;
-        const ox = Math.round(Math.cos(ang) * 6);
-        const oy = Math.round(Math.sin(ang) * 2) - 2;
-        px(ox - 1, oy - 1, 2, 2, i === 0 ? spec.accent : spec.primary);
+    }
+    case 'wreath': {
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(0, -0.5, 5, 2.2, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = spec.primary;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      for (const fx of [-2.8, 0, 2.8]) {
+        ctx.fillStyle = spec.accent;
+        ctx.beginPath();
+        ctx.arc(fx, -2.1, 1.1, 0, Math.PI * 2);
+        ctx.fill();
       }
       break;
     }
-    case 'bowtie':
-      px(-4, -1, 8, 3, spec.outline);
-      px(-3, 0, 2, 2, spec.primary);
-      px(1, 0, 2, 2, spec.primary);
-      px(-1, 0, 2, 2, spec.accent);
+    case 'visor': {
+      drawPill(-5.5, -1.6, 11, 3.4, 1.2, spec.outline);
+      drawPill(-4.6, -1.0, 4.1, 2.2, 0.8, spec.primary);
+      drawPill(0.5, -1.0, 4.1, 2.2, 0.8, spec.primary);
+      ctx.fillStyle = spec.accent;
+      ctx.fillRect(-3.6, -0.6, 1.8, 0.8);
+      ctx.fillRect(1.5, -0.6, 1.8, 0.8);
       break;
+    }
+    case 'headband': {
+      const wave = Math.sin(timeMs * 0.008) * 0.9;
+      drawPill(-5.5, -1.6, 11, 2.6, 1.0, spec.primary, spec.outline);
+      ctx.beginPath();
+      ctx.moveTo(4.6, -0.5);
+      ctx.quadraticCurveTo(7.4, 0.4 + wave, 8.2, 2.6 + wave);
+      ctx.lineTo(5.8, 2.4 + wave);
+      ctx.closePath();
+      ctx.fillStyle = spec.primary;
+      ctx.fill();
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 0.65;
+      ctx.stroke();
+      drawPill(-1.6, -1.3, 3.2, 1.9, 0.6, spec.accent);
+      break;
+    }
+    case 'orbit': {
+      const a = timeMs * 0.0048;
+      for (let i = 0; i < 3; i++) {
+        const ang = a + (i * Math.PI * 2) / 3;
+        const ox = Math.cos(ang) * 6.5;
+        const oy = Math.sin(ang) * 2.2 - 2.2;
+        ctx.fillStyle = spec.outline;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = i === 0 ? spec.accent : spec.primary;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+    case 'bowtie': {
+      ctx.fillStyle = spec.primary;
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 0.75;
+      ctx.beginPath();
+      ctx.moveTo(-4.8, -2.0);
+      ctx.lineTo(-0.5, 0);
+      ctx.lineTo(-4.8, 2.0);
+      ctx.closePath();
+      ctx.moveTo(4.8, -2.0);
+      ctx.lineTo(0.5, 0);
+      ctx.lineTo(4.8, 2.0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      break;
+    }
     case 'scarf':
     case 'bandana': {
-      const flutter = Math.sin(timeMs * 0.008) > 0 ? 1 : 0;
-      px(-5, -1, 10, 3, spec.outline);
-      px(-4, 0, 8, 2, spec.primary);
-      px(2, 1, 3, 3 + flutter, spec.primary);
-      px(3, 2, 1, 2, spec.accent);
+      const flutter = Math.sin(timeMs * 0.008) * 1.1;
+      drawPill(-5.5, -1.6, 11, 3.0, 1.2, spec.primary, spec.outline);
+      ctx.beginPath();
+      ctx.moveTo(1.6, 0.8);
+      ctx.quadraticCurveTo(4.8, 2.4 + flutter, 5.4, 4.8 + flutter);
+      ctx.lineTo(2.4, 4.4 + flutter);
+      ctx.closePath();
+      ctx.fillStyle = spec.primary;
+      ctx.fill();
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(0, 0, 1.0, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
     case 'collar':
-    case 'monocle':
-      px(-4, -1, 8, 2, spec.outline);
-      px(-3, -1, 6, 2, spec.primary);
-      px(-2, -1, 1, 1, spec.accent);
-      px(1, -1, 1, 1, spec.accent);
-      break;
-    case 'wings':
-    case 'fairy_wings': {
-      const flap = Math.sin(timeMs * 0.01) > 0 ? -1 : 0;
-      px(-11, -4 + flap, 6, 6, spec.outline);
-      px(-10, -3 + flap, 5, 4, spec.primary);
-      px(-9, -2 + flap, 3, 2, spec.accent);
-      px(5, -4 + flap, 6, 6, spec.outline);
-      px(5, -3 + flap, 5, 4, spec.primary);
-      px(6, -2 + flap, 3, 2, spec.accent);
+    case 'monocle': {
+      drawPill(-5.0, -1.5, 10, 2.6, 1.0, spec.primary, spec.outline);
+      ctx.fillStyle = spec.accent;
+      ctx.beginPath();
+      ctx.arc(-2.2, -0.2, 0.9, 0, Math.PI * 2);
+      ctx.arc(2.2, -0.2, 0.9, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
-    case 'halo':
-      px(-5, -9, 10, 2, spec.accent);
-      px(-4, -10, 8, 1, spec.primary);
-      px(-4, -8, 8, 1, spec.primary);
+    case 'wings':
+    case 'fairy_wings': {
+      const flap = Math.sin(timeMs * 0.01) * 1.4;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        ctx.beginPath();
+        ctx.moveTo(3.2, -0.5);
+        ctx.quadraticCurveTo(10.5, -6.5 + flap, 12.2, -1.5 + flap);
+        ctx.quadraticCurveTo(10.2, 3.4 + flap * 0.5, 3.5, 2.2);
+        ctx.closePath();
+        ctx.fillStyle = spec.primary;
+        ctx.fill();
+        ctx.strokeStyle = spec.outline;
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+        ctx.fillStyle = spec.accent;
+        ctx.beginPath();
+        ctx.ellipse(7.5, -1.2 + flap * 0.5, 2.2, 1.1, -0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
       break;
+    }
+    case 'halo': {
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.ellipse(0, -9.2, 5.2, 1.8, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = spec.accent;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      break;
+    }
     case 'wisps': {
       const a = timeMs * 0.004;
       for (let i = 0; i < 3; i++) {
         const ang = a + (i * Math.PI * 2) / 3;
-        const wx = Math.round(Math.cos(ang) * 9);
-        const wy = Math.round(Math.sin(ang) * 5);
-        px(wx - 1, wy - 1, 3, 3, spec.primary);
-        px(wx, wy, 1, 1, spec.accent);
+        const wx = Math.cos(ang) * 9.5;
+        const wy = Math.sin(ang) * 5.2;
+        ctx.fillStyle = spec.primary;
+        ctx.beginPath();
+        ctx.arc(wx, wy, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = spec.accent;
+        ctx.beginPath();
+        ctx.arc(wx, wy, 1.0, 0, Math.PI * 2);
+        ctx.fill();
       }
       break;
     }
     case 'cape':
     case 'capelet':
-    case 'pauldrons':
-      px(-7, -3, 14, 7, spec.outline);
-      px(-6, -2, 12, 5, spec.primary);
-      px(-5, -2, 10, 1, spec.accent);
+    case 'pauldrons': {
+      const sway = Math.sin(timeMs * 0.006) * 0.9;
+      ctx.beginPath();
+      ctx.moveTo(-6.5, -2.5);
+      ctx.lineTo(6.5, -2.5);
+      ctx.quadraticCurveTo(8.2 + sway, 2.0, 7.2 + sway, 4.8);
+      ctx.lineTo(-7.2 + sway, 4.8);
+      ctx.quadraticCurveTo(-8.2 + sway, 2.0, -6.5, -2.5);
+      ctx.closePath();
+      ctx.fillStyle = spec.primary;
+      ctx.fill();
+      ctx.strokeStyle = spec.outline;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      ctx.fillStyle = spec.accent;
+      ctx.fillRect(-5.2, -1.8, 10.4, 1.1);
       break;
+    }
   }
+
+  ctx.restore();
 }
 
 function drawEmoteBubble(

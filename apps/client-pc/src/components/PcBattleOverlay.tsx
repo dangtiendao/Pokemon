@@ -581,60 +581,11 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
             <div className="pc-battle-stage-wrap">
               <canvas
                 ref={canvasRef}
-                width={480}
-                height={270}
-                className="pc-battle-canvas pixelated"
+                width={960}
+                height={540}
+                className={`pc-battle-canvas ${resolvedAssets.isPixelCrisp ? 'pixelated' : ''}`}
               />
-
-              {/* Quick Opponent & Player Type Chips */}
-              <div className="pc-battle-chip-float" style={{ top: 8, right: 10 }}>
-                <span style={{ fontSize: 11, color: '#5C4D40', fontWeight: 800 }}>
-                  {battle.opponent_active.name}:
-                </span>
-                {battle.opponent_active.types.map((t) => (
-                  <TypeBadge key={t} type={t} size="xs" />
-                ))}
-                {battle.opponent_active.is_shiny && (
-                  <span className="rpg-pill rpg-pill-gold" style={{ fontSize: 9.5, padding: '1px 6px' }}>
-                    <RpgSparkleIcon size={11} /> SHINY
-                  </span>
-                )}
-                {battle.opponent_active.is_alpha && (
-                  <span className="rpg-pill rpg-pill-crimson" style={{ fontSize: 9.5, padding: '1px 6px' }}>
-                    ALPHA
-                  </span>
-                )}
-                {battle.opponent_active.is_mega && (
-                  <span className="rpg-pill rpg-pill-cobalt" style={{ fontSize: 9.5, padding: '1px 6px' }}>
-                    MEGA
-                  </span>
-                )}
-              </div>
-
-              <div className="pc-battle-chip-float" style={{ bottom: 8, left: 10 }}>
-                <span style={{ fontSize: 11, color: '#1E5A3D', fontWeight: 800 }}>
-                  {battle.player_active.name} Lv.{battle.player_active.level}
-                </span>
-                {battle.player_active.types.map((t) => (
-                  <TypeBadge key={t} type={t} size="xs" />
-                ))}
-                {battle.player_active.status !== 'none' && (
-                  <span
-                    className="rpg-pill"
-                    style={{
-                      backgroundColor: STATUS_COLORS[battle.player_active.status]?.bg ?? '#6A5A4D',
-                      color: STATUS_COLORS[battle.player_active.status]?.text ?? '#FFFDF7',
-                      borderColor: '#2A211C',
-                      fontSize: 9.5,
-                      padding: '1px 6px',
-                    }}
-                  >
-                    {STATUS_COLORS[battle.player_active.status]?.label ??
-                      battle.player_active.status.toUpperCase()}
-                  </span>
-                )}
-              </div>
-
+              <div key={battle.battle_id} className="pc-battle-enter-flash" aria-hidden="true" />
               {renderStatusBanner()}
             </div>
 

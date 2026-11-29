@@ -1032,3 +1032,77 @@ describe('PixelOverworldRenderer Smooth 60 FPS Movement, Partner Trail & Camera'
     expect(renderer.getCameraPosition().initialized).toBe(false);
   });
 });
+
+describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
+  it('generates distinct biome tiles and passes connectivity across all 17 biomes', () => {
+    const allBiomes: MapZoneDef['biome'][] = [
+      'town',
+      'route',
+      'forest',
+      'cave',
+      'water',
+      'indoor',
+      'volcano',
+      'ice',
+      'island',
+      'league',
+      'desert',
+      'swamp',
+      'ruins',
+      'city_metro',
+      'canyon',
+      'ultra_space',
+      'area_zero',
+    ];
+
+    const battle = new PixelBattleRenderer({ targetFps: 60 });
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+
+    for (let i = 0; i < allBiomes.length; i++) {
+      const biome = allBiomes[i];
+      const zone = makeZone({
+        id: `biome-check-${biome}`,
+        biome,
+        layout_seed: 9000 + i * 31,
+        has_pokecenter: biome === 'town' || biome === 'city_metro',
+        has_pokemart: biome === 'town' || biome === 'city_metro',
+        gym_id: biome === 'town' ? 'gym-test' : undefined,
+      });
+      const tilemap = buildZoneTilemap(zone);
+      expect(tilemap.region).toBe('kanto');
+      expect(tilemap.collision[tilemap.spawnY][tilemap.spawnX]).toBe(false);
+      for (const p of tilemap.portals) {
+        const path = findGridPath(tilemap, tilemap.spawnX, tilemap.spawnY, p.x, p.y);
+        expect(path.length).toBeGreaterThan(0);
+      }
+
+      // Render overworld + battle frame for every single biome without throwing or leaking ctx stack
+      const ow = new PixelOverworldRenderer({ mode: 'pc', targetFps: 60 });
+      ow.setTilemap(tilemap);
+      ow.renderFrame(1000, 16.67, ctx);
+      expect(saveDepth()).toBe(0);
+
+      battle.setBiome(biome);
+      battle.render(ctx, 1000);
+      expect(saveDepth()).toBe(0);
+    }
+
+    // Verify Area Zero & Ultra Space no longer reuse snow/ice borders
+    const areaZeroMap = buildZoneTilemap(makeZone({ id: 'az', biome: 'area_zero' }));
+    expect(areaZeroMap.decor[0][0]).toBe(TileId.ZERO_CRYSTAL);
+    const ultraMap = buildZoneTilemap(makeZone({ id: 'us', biome: 'ultra_space' }));
+    expect(ultraMap.decor[0][0]).toBe(TileId.ULTRA_CRYSTAL);
+    const ruinsMap = buildZoneTilemap(makeZone({ id: 'ru', biome: 'ruins' }));
+    expect(ruinsMap.decor[0][0]).toBe(TileId.RUINS_PILLAR);
+  });
+
+  it('safely returns null for unregistered custom Battle BGs and Landmarks and respects pixelCrisp flag', () => {
+    const mgr = new PixelAssetManager('default', '/assets/packs');
+    expect(mgr.isPixelCrisp).toBe(false);
+    expect(mgr.getBattleBackgroundImage('desert')).toBeNull();
+    expect(mgr.getLandmarkImage('pokecenter')).toBeNull();
+
+    mgr.manifest = { pack: 'pixel-test', pixelCrisp: true };
+    expect(mgr.isPixelCrisp).toBe(true);
+  });
+});

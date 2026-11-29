@@ -4,6 +4,7 @@ import { TILE_SIZE, VIRTUAL_HEIGHT, VIRTUAL_WIDTH, setPixelCrisp } from './palet
 import { drawTrainerPaperDoll } from './paperDoll';
 import { drawPokemonOverworld } from './pokemonSprite';
 import {
+  TileId,
   type YSortedRenderItem,
   type ZoneTilemap,
   renderTilemapDecorAndEntities,
@@ -196,6 +197,18 @@ interface WorldPoint {
   y: number;
 }
 
+interface EnvParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  color: string;
+  size: number;
+  bornMs: number;
+  lifeMs: number;
+  kind: 'leaf' | 'dust';
+}
+
 interface InterpolatedActor {
   zoneId: string;
   visualX: number;
@@ -304,6 +317,8 @@ export class PixelOverworldRenderer {
   private hdScale = 1;
   private rafId: number | null = null;
   private lastFrameMs = 0;
+  private zoneTransitionStartMs = -1;
+  private envParticles: EnvParticle[] = [];
   private beforeFrameCb: ((nowMs: number, dtMs: number) => void) | null = null;
 
   constructor(opts?: OverworldRendererOptions) {
@@ -342,6 +357,9 @@ export class PixelOverworldRenderer {
 
   public setAssets(assets: PixelAssetManager | null): void {
     this.assets = assets;
+    if (this.canvas) {
+      this.canvas.style.imageRendering = assets?.isPixelCrisp ? 'pixelated' : 'auto';
+    }
   }
 
   /**
@@ -395,11 +413,16 @@ export class PixelOverworldRenderer {
   }
 
   public setTilemap(tilemap: ZoneTilemap): void {
-    const zoneChanged = this.tilemap?.zoneId !== tilemap.zoneId;
+    const prevZoneId = this.tilemap?.zoneId;
+    const zoneChanged = prevZoneId !== tilemap.zoneId;
     this.tilemap = tilemap;
     if (zoneChanged) {
       this.cameraInitialized = false;
       this.activePath = [];
+      this.envParticles = [];
+      if (prevZoneId !== undefined) {
+        this.zoneTransitionStartMs = performanceNow();
+      }
     }
     if (this.ctx) {
       this.renderFrame(performanceNow(), 0);
@@ -538,6 +561,7 @@ export class PixelOverworldRenderer {
 
           existing.prevTileX = existing.lastTileX;
           existing.prevTileY = existing.lastTileY;
+          this.spawnStepEnvParticles(player.x, player.y, nowMs);
         }
         existing.lastTileX = player.x;
         existing.lastTileY = player.y;
@@ -629,7 +653,7 @@ export class PixelOverworldRenderer {
     }
     this.canvas.style.width = `${this.layout.displayWidth}px`;
     this.canvas.style.height = `${this.layout.displayHeight}px`;
-    this.canvas.style.imageRendering = 'auto';
+    this.canvas.style.imageRendering = this.assets?.isPixelCrisp ? 'pixelated' : 'auto';
     if (this.ctx) {
       if (this.tilemap) {
         this.renderFrame(performanceNow(), 0);
@@ -865,6 +889,9 @@ export class PixelOverworldRenderer {
 
     renderTilemapDecorAndEntities(ctx, tilemap, this.assets, camX, camY, viewW, viewH, nowMs, dynamicItems);
 
+    // 6.5 Environmental Overworld Step Particles (tall grass leaves & sand puffs)
+    this.drawEnvParticles(ctx, camX, camY, nowMs, dtMs);
+
     // 7. Layer 3: HD-2D Day/Night Atmospheric Gradient, Warm Streetlamp/Window Blooms & Weather
     drawLightingAndWeather(
       ctx,
@@ -880,6 +907,19 @@ export class PixelOverworldRenderer {
         tileSize: TILE_SIZE,
       }
     );
+
+    // 7.5 Smooth Zone Transition Fade-In
+    if (this.zoneTransitionStartMs >= 0) {
+      const elapsed = nowMs - this.zoneTransitionStartMs;
+      const duration = 260;
+      if (elapsed >= 0 && elapsed < duration) {
+        const alpha = 1 - elapsed / duration;
+        ctx.fillStyle = `rgba(27, 21, 17, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.fillRect(0, 0, viewW, viewH);
+      } else if (elapsed >= duration) {
+        this.zoneTransitionStartMs = -1;
+      }
+    }
 
     ctx.restore();
 
@@ -1119,6 +1159,88 @@ export class PixelOverworldRenderer {
         }
       }
     }
+  }
+
+  private spawnStepEnvParticles(tileX: number, tileY: number, nowMs: number): void {
+    const tm = this.tilemap;
+    if (!tm || tileY < 0 || tileY >= tm.height || tileX < 0 || tileX >= tm.width) return;
+    const ground = tm.ground[tileY][tileX];
+    const maxPool = this.batterySaver ? 10 : 22;
+    if (this.envParticles.length >= maxPool) {
+      this.envParticles.splice(0, this.envParticles.length - maxPool + 4);
+    }
+
+    const wx = tileX * TILE_SIZE + TILE_SIZE * 0.5;
+    const wy = tileY * TILE_SIZE + TILE_SIZE * 0.72;
+    if (ground === TileId.TALL_GRASS) {
+      const count = this.batterySaver ? 2 : 3;
+      for (let i = 0; i < count; i++) {
+        const dir = i === 0 ? -1 : i === 1 ? 1 : 0;
+        this.envParticles.push({
+          x: wx + dir * 2.5,
+          y: wy - 2,
+          vx: dir * (16 + i * 4),
+          vy: -24 - (i % 2) * 10,
+          color: i % 2 === 0 ? '#6BD151' : '#C7F9A3',
+          size: 2.1,
+          bornMs: nowMs,
+          lifeMs: 360,
+          kind: 'leaf',
+        });
+      }
+    } else if (ground === TileId.SAND) {
+      this.envParticles.push({
+        x: wx,
+        y: wy,
+        vx: (Math.sin(nowMs) > 0 ? 1 : -1) * 7,
+        vy: -8,
+        color: '#E5CA98',
+        size: 1.8,
+        bornMs: nowMs,
+        lifeMs: 280,
+        kind: 'dust',
+      });
+    }
+  }
+
+  private drawEnvParticles(
+    ctx: CanvasRenderingContext2D,
+    camX: number,
+    camY: number,
+    nowMs: number,
+    dtMs: number
+  ): void {
+    if (this.envParticles.length === 0) return;
+    const dtSec = Math.max(0, dtMs) * 0.001;
+    const alive: EnvParticle[] = [];
+
+    ctx.save();
+    for (const p of this.envParticles) {
+      const age = nowMs - p.bornMs;
+      if (age < 0 || age >= p.lifeMs) continue;
+      if (dtSec > 0) {
+        p.x += p.vx * dtSec;
+        p.y += p.vy * dtSec;
+        if (p.kind === 'leaf') p.vy += 68 * dtSec;
+      }
+      const alpha = Math.max(0, 1 - age / p.lifeMs);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      const sx = p.x - camX;
+      const sy = p.y - camY;
+      if (p.kind === 'leaf') {
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, p.size, p.size * 0.55, age * 0.012, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      alive.push(p);
+    }
+    ctx.restore();
+    this.envParticles = alive;
   }
 }
 
