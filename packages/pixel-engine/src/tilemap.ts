@@ -1260,6 +1260,17 @@ const TERRAIN_MASK_KEYS = [
   'snow',
   'water',
   'wood_bridge',
+  'cave_floor',
+  'volcano_floor',
+  'lava',
+  'ice_floor',
+  'indoor_floor',
+  'league_carpet',
+  'swamp_water',
+  'ruins_floor',
+  'metro_road',
+  'ultra_floor',
+  'zero_floor',
 ] as const;
 
 function computeLoadedTerrainMask(assets: PixelAssetManager | null): number {
@@ -1491,7 +1502,7 @@ export function renderTilemapGround(
 
       // Glowing portal directional travel mat
       if (tilemap.decor[row][col] === TileId.PORTAL_MAT) {
-        drawPortalMat(ctx, sx, sy, col, row, tilemap, timeMs);
+        drawPortalMat(ctx, sx, sy, col, row, tilemap, timeMs, assets);
       }
     }
   }
@@ -1981,7 +1992,12 @@ function drawHdGroundTile(
       break;
     }
 
-    case TileId.CAVE_FLOOR:
+    case TileId.CAVE_FLOOR: {
+      const caveTex = assets?.getTerrainTexture('cave_floor') ?? null;
+      if (caveTex) {
+        drawTerrainSubtile(ctx, caveTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#62584E';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = '#4E453D';
@@ -1989,8 +2005,14 @@ function drawHdGroundTile(
       ctx.fillStyle = '#7D7165';
       ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.2, 1.0);
       break;
+    }
 
-    case TileId.VOLCANO_FLOOR:
+    case TileId.VOLCANO_FLOOR: {
+      const volcTex = assets?.getTerrainTexture('volcano_floor') ?? null;
+      if (volcTex) {
+        drawTerrainSubtile(ctx, volcTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#3F3338';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = '#2B2226';
@@ -1998,9 +2020,17 @@ function drawHdGroundTile(
       ctx.fillStyle = '#7C4842';
       ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 2 + ((h >> 10) % 10), 2.4, 1.0);
       break;
+    }
 
     case TileId.LAVA: {
-      const pulse = 0.75 + 0.25 * Math.sin(timeMs * 0.005 + col + row);
+      const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.0045 + col * 0.8 + row * 0.6);
+      const lavaTex = assets?.getTerrainTexture('lava') ?? null;
+      if (lavaTex) {
+        drawTerrainSubtile(ctx, lavaTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+        ctx.fillStyle = `rgba(251, 146, 60, ${((pulse - 0.7) * 0.45).toFixed(3)})`;
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#C92A2A';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       const shift = (animFrame * 2.5) % 12;
@@ -2027,7 +2057,12 @@ function drawHdGroundTile(
       break;
     }
 
-    case TileId.ICE_FLOOR:
+    case TileId.ICE_FLOOR: {
+      const iceTex = assets?.getTerrainTexture('ice_floor') ?? null;
+      if (iceTex) {
+        drawTerrainSubtile(ctx, iceTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#99DCF0';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
@@ -2041,16 +2076,28 @@ function drawHdGroundTile(
       ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
       ctx.fillRect(sx, sy + 15, tileFill, 1.08);
       break;
+    }
 
-    case TileId.INDOOR_FLOOR:
+    case TileId.INDOOR_FLOOR: {
+      const indoorTex = assets?.getTerrainTexture('indoor_floor') ?? null;
+      if (indoorTex) {
+        drawTerrainSubtile(ctx, indoorTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = ((col + row) & 1) === 0 ? '#EAE3D5' : '#DFD6C5';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.strokeStyle = 'rgba(148, 138, 122, 0.22)';
       ctx.lineWidth = 0.5;
       ctx.strokeRect(sx + 0.25, sy + 0.25, 15.5, 15.5);
       break;
+    }
 
-    case TileId.LEAGUE_CARPET:
+    case TileId.LEAGUE_CARPET: {
+      const carpetTex = assets?.getTerrainTexture('league_carpet') ?? null;
+      if (carpetTex) {
+        drawTerrainSubtile(ctx, carpetTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#991B1B';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = '#B91C1C';
@@ -2059,6 +2106,7 @@ function drawHdGroundTile(
       ctx.fillRect(sx, sy + 0.4, tileFill, 1.2);
       ctx.fillRect(sx, sy + 14.4, tileFill, 1.2);
       break;
+    }
 
     case TileId.BRIDGE: {
       const bridgeTex = assets?.getTerrainTexture('wood_bridge') ?? null;
@@ -2083,12 +2131,19 @@ function drawHdGroundTile(
     }
 
     case TileId.SWAMP_WATER: {
+      const swampTex = assets?.getTerrainTexture('swamp_water') ?? null;
+      const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
+      if (swampTex) {
+        drawTerrainSubtile(ctx, swampTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+        ctx.fillStyle = 'rgba(190, 242, 100, 0.16)';
+        drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 6, 5.5, 1.2, 0.6, 'rgba(190, 242, 100, 0.16)');
+        break;
+      }
       // Murky marshland water with lily pads and mossy ripple highlights
       ctx.fillStyle = '#365314';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = '#4D7C0F';
       ctx.fillRect(sx + 1, sy + 2, 14, 12);
-      const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
       ctx.fillStyle = 'rgba(190, 242, 100, 0.35)';
       drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 5, 6, 1.4, 0.7, 'rgba(190, 242, 100, 0.35)');
       if ((h & 3) === 0) {
@@ -2103,7 +2158,12 @@ function drawHdGroundTile(
       break;
     }
 
-    case TileId.RUINS_FLOOR:
+    case TileId.RUINS_FLOOR: {
+      const ruinsTex = assets?.getTerrainTexture('ruins_floor') ?? null;
+      if (ruinsTex) {
+        drawTerrainSubtile(ctx, ruinsTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#57534E';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 1.4, '#78716C', '#44403C', 0.6);
@@ -2118,8 +2178,14 @@ function drawHdGroundTile(
         ctx.fillRect(sx + 1.5, sy + 10.5, 4.2, 3.2);
       }
       break;
+    }
 
-    case TileId.METRO_ROAD:
+    case TileId.METRO_ROAD: {
+      const metroTex = assets?.getTerrainTexture('metro_road') ?? null;
+      if (metroTex) {
+        drawTerrainSubtile(ctx, metroTex, sx, sy, col, row, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#334155';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       ctx.fillStyle = '#3E4C63';
@@ -2129,9 +2195,17 @@ function drawHdGroundTile(
         ctx.fillRect(sx + 5, sy + 7.2, 6, 1.6);
       }
       break;
+    }
 
     case TileId.ULTRA_FLOOR: {
       const glow = 0.35 + 0.2 * Math.sin(timeMs * 0.003 + col * 0.7 + row * 0.5);
+      const ultraTex = assets?.getTerrainTexture('ultra_floor') ?? null;
+      if (ultraTex) {
+        drawTerrainSubtile(ctx, ultraTex, sx, sy, col, row, tileFill, tileFill);
+        ctx.fillStyle = `rgba(217, 70, 239, ${(glow * 0.25).toFixed(3)})`;
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#1E1B4B';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2, '#312E81', '#6D28D9', 0.65);
@@ -2148,6 +2222,13 @@ function drawHdGroundTile(
 
     case TileId.ZERO_FLOOR: {
       const shimmer = 0.32 + 0.22 * Math.sin(timeMs * 0.0035 + col * 0.5 + row * 0.7);
+      const zeroTex = assets?.getTerrainTexture('zero_floor') ?? null;
+      if (zeroTex) {
+        drawTerrainSubtile(ctx, zeroTex, sx, sy, col, row, tileFill, tileFill);
+        ctx.fillStyle = `rgba(34, 211, 238, ${(shimmer * 0.22).toFixed(3)})`;
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+        break;
+      }
       ctx.fillStyle = '#0F293A';
       ctx.fillRect(sx, sy, tileFill, tileFill);
       drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.2, '#164E63', '#22D3EE', 0.55);
@@ -2169,27 +2250,59 @@ function drawPortalMat(
   col: number,
   row: number,
   tilemap: ZoneTilemap,
-  timeMs: number
+  timeMs: number,
+  assets: PixelAssetManager | null = null
 ): void {
   const pulse = 0.5 + 0.35 * Math.sin(timeMs * 0.005);
   const cx = sx + 8;
   const cy = sy + 8;
-  // Soft glowing golden-cyan travel pad + high-contrast rim so portals stand out near edges
-  if (typeof ctx.createRadialGradient === 'function') {
-    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 8.5);
-    g.addColorStop(0, `rgba(125, 211, 252, ${Math.min(0.95, pulse + 0.15)})`);
-    g.addColorStop(0.68, `rgba(56, 189, 248, ${pulse * 0.55})`);
-    g.addColorStop(1, 'rgba(56, 189, 248, 0)');
-    ctx.fillStyle = g;
+
+  const portalProp = assets?.getPropImage('portal_mat') ?? null;
+  if (portalProp) {
+    const natW = portalProp.naturalWidth || portalProp.width || 16;
+    const natH = portalProp.naturalHeight || portalProp.height || 16;
+    const fit = Math.min(18 / Math.max(1, natW), 18 / Math.max(1, natH));
+    const dw = Math.max(12, Math.round(natW * fit));
+    const dh = Math.max(12, Math.round(natH * fit));
+    ctx.save();
+    if (typeof ctx.createRadialGradient === 'function') {
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 9.5);
+      g.addColorStop(0, `rgba(125, 211, 252, ${Math.min(0.85, pulse)})`);
+      g.addColorStop(0.7, `rgba(56, 189, 248, ${pulse * 0.4})`);
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(portalProp, cx - dw / 2, cy - dh / 2, dw, dh);
+    ctx.restore();
+  } else {
+    // Multi-ring arcane stone runic travel pad fallback
+    if (typeof ctx.createRadialGradient === 'function') {
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 8.8);
+      g.addColorStop(0, `rgba(125, 211, 252, ${Math.min(0.95, pulse + 0.15)})`);
+      g.addColorStop(0.68, `rgba(56, 189, 248, ${pulse * 0.55})`);
+      g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 8.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
     ctx.beginPath();
-    ctx.arc(cx, cy, 8.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 6.4, 0, Math.PI * 2);
     ctx.fill();
+    ctx.strokeStyle = `rgba(250, 204, 21, ${0.6 + pulse * 0.35})`;
+    ctx.lineWidth = 1.0;
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(125, 211, 252, ${0.5 + pulse * 0.4})`;
+    ctx.lineWidth = 0.75;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 4.4, timeMs * 0.002, timeMs * 0.002 + Math.PI * 1.5);
+    ctx.stroke();
   }
-  ctx.strokeStyle = `rgba(250, 204, 21, ${0.55 + pulse * 0.35})`;
-  ctx.lineWidth = 1.0;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 6.2, 0, Math.PI * 2);
-  ctx.stroke();
 
   // Directional chevron pointing toward map exit
   let angle = 0;
@@ -2673,12 +2786,16 @@ function drawHdDecorTile(
     case TileId.ROCK:
     case TileId.VOLCANO_ROCK:
     case TileId.CAVE_WALL: {
-      if (tile === TileId.ROCK) {
-        const rockProp = assets?.getPropImage('rock') ?? null;
-        if (rockProp) {
-          drawCenteredProp(ctx, rockProp, sx, sy, 18, 17, 0, 7.2, 2.4, 14.5);
-          break;
-        }
+      const rockKey =
+        tile === TileId.VOLCANO_ROCK
+          ? 'volcano_rock'
+          : tile === TileId.CAVE_WALL
+            ? 'cave_wall'
+            : 'rock';
+      const rockProp = assets?.getPropImage(rockKey) ?? (tile !== TileId.ROCK ? assets?.getPropImage('rock') : null) ?? null;
+      if (rockProp) {
+        drawCenteredProp(ctx, rockProp, sx, sy, 19, 18, 0, 7.2, 2.4, 14.5);
+        break;
       }
       const dark = tile === TileId.VOLCANO_ROCK ? '#241B1E' : '#3E3834';
       const main = tile === TileId.VOLCANO_ROCK ? '#533D42' : '#73685F';
@@ -2692,11 +2809,17 @@ function drawHdDecorTile(
       break;
     }
 
-    case TileId.ICE_PILLAR:
+    case TileId.ICE_PILLAR: {
+      const iceProp = assets?.getPropImage('ice_pillar') ?? null;
+      if (iceProp) {
+        drawCenteredProp(ctx, iceProp, sx, sy, 18, 28, 0, 6.2, 2.2, 14.8);
+        break;
+      }
       drawRoundRect(ctx, sx + 2.5, sy - 3, 11, 18, 2.5, '#7DD3FC', '#0284C7', 1.0);
       ctx.fillStyle = '#E0F2FE';
       ctx.fillRect(sx + 4.2, sy - 1, 2.6, 13);
       break;
+    }
 
     case TileId.INDOOR_WALL:
       ctx.fillStyle = '#334155';
@@ -2708,6 +2831,11 @@ function drawHdDecorTile(
       break;
 
     case TileId.LAMP_POST: {
+      const lampProp = assets?.getPropImage('lamp_post') ?? null;
+      if (lampProp) {
+        drawCenteredProp(ctx, lampProp, sx, sy, 17, 28, 0, 5.2, 1.9, 14.8);
+        break;
+      }
       const cx = sx + 8;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
       ctx.beginPath();
@@ -2818,7 +2946,13 @@ function drawHdDecorTile(
       break;
 
     // 8 Buddy Field Skills (BFS-01..BFS-08) Obstacles
-    case TileId.BFS_CUT:
+    case TileId.BFS_CUT: {
+      const bfsProp = assets?.getPropImage('bfs_cut') ?? null;
+      if (bfsProp) {
+        const sway = Math.sin(timeMs * 0.003 + col + row) * 0.35;
+        drawCenteredProp(ctx, bfsProp, sx, sy, 19, 19, sway, 6.5, 2.2, 14.2);
+        break;
+      }
       ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
       ctx.beginPath();
       ctx.ellipse(sx + 8, sy + 13.5, 6, 2.2, 0, 0, Math.PI * 2);
@@ -2832,8 +2966,14 @@ function drawHdDecorTile(
       ctx.arc(sx + 7.2, sy + 6.8, 3.8, 0, Math.PI * 2);
       ctx.fill();
       break;
+    }
 
-    case TileId.BFS_ROCK_SMASH:
+    case TileId.BFS_ROCK_SMASH: {
+      const bfsProp = assets?.getPropImage('bfs_rock_smash') ?? null;
+      if (bfsProp) {
+        drawCenteredProp(ctx, bfsProp, sx, sy, 18, 18, 0, 6.8, 2.4, 14.5);
+        break;
+      }
       drawRoundRect(ctx, sx + 2, sy + 3, 12, 11, 3.5, '#A8A29E', '#44403C', 1.0);
       ctx.strokeStyle = '#1C1917';
       ctx.lineWidth = 1.0;
@@ -2845,8 +2985,14 @@ function drawHdDecorTile(
       ctx.lineTo(sx + 5.5, sy + 10.5);
       ctx.stroke();
       break;
+    }
 
-    case TileId.BFS_STRENGTH:
+    case TileId.BFS_STRENGTH: {
+      const bfsProp = assets?.getPropImage('bfs_strength') ?? null;
+      if (bfsProp) {
+        drawCenteredProp(ctx, bfsProp, sx, sy, 19, 19, 0, 7.2, 2.5, 14.6);
+        break;
+      }
       ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
       ctx.beginPath();
       ctx.ellipse(sx + 8, sy + 14, 7, 2.5, 0, 0, Math.PI * 2);
@@ -2863,10 +3009,23 @@ function drawHdDecorTile(
       ctx.arc(sx + 6.2, sy + 6.2, 2.5, 0, Math.PI * 2);
       ctx.fill();
       break;
+    }
 
     case TileId.BFS_WATERFALL:
     case TileId.BFS_DIVE_WHIRLPOOL:
     case TileId.BFS_SURF_EDGE: {
+      const key =
+        tile === TileId.BFS_WATERFALL
+          ? 'bfs_waterfall'
+          : tile === TileId.BFS_DIVE_WHIRLPOOL
+            ? 'bfs_whirlpool'
+            : 'bfs_surf_edge';
+      const bfsProp = assets?.getPropImage(key) ?? null;
+      if (bfsProp) {
+        const bob = Math.sin(timeMs * 0.005 + col + row) * 0.45;
+        drawCenteredProp(ctx, bfsProp, sx, sy + bob * 0.6, 19, 19, 0, 6.5, 2.0, 14.6);
+        break;
+      }
       const f = Math.floor(timeMs / 140) % 4;
       drawRoundRect(ctx, sx + 1, sy + 1, 14, 14, 3, '#1D4ED8', '#0F172A', 0.8);
       ctx.fillStyle = '#93C5FD';
@@ -2878,7 +3037,24 @@ function drawHdDecorTile(
 
     case TileId.BFS_FLASH:
     case TileId.BFS_FLY_PAD: {
+      const key = tile === TileId.BFS_FLASH ? 'bfs_flash' : 'bfs_fly_pad';
+      const bfsProp = assets?.getPropImage(key) ?? null;
       const pulse = 0.55 + 0.35 * Math.sin(timeMs * 0.007);
+      if (bfsProp) {
+        ctx.save();
+        if (typeof ctx.createRadialGradient === 'function') {
+          const g = ctx.createRadialGradient(sx + 8, sy + 8, 1, sx + 8, sy + 8, 9.5);
+          g.addColorStop(0, `rgba(250, 204, 21, ${(pulse * 0.55).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(sx + 8, sy + 8, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        drawCenteredProp(ctx, bfsProp, sx, sy, 18, 19, 0, 6.2, 2.0, 14.6);
+        break;
+      }
       ctx.fillStyle = `rgba(250, 204, 21, ${pulse})`;
       ctx.beginPath();
       ctx.arc(sx + 8, sy + 8, 5.5, 0, Math.PI * 2);
@@ -2891,6 +3067,11 @@ function drawHdDecorTile(
     }
 
     case TileId.DESERT_CACTUS: {
+      const cactusProp = assets?.getPropImage('desert_cactus') ?? null;
+      if (cactusProp) {
+        drawCenteredProp(ctx, cactusProp, sx, sy, 18, 26, 0, 5.8, 2.0, 14.8);
+        break;
+      }
       const cx = sx + 8;
       ctx.fillStyle = 'rgba(120, 53, 15, 0.24)';
       ctx.beginPath();
@@ -2905,8 +3086,13 @@ function drawHdDecorTile(
     }
 
     case TileId.SWAMP_TREE: {
-      const cx = sx + 8;
       const sway = Math.sin(timeMs * 0.002 + col + row) * 0.5;
+      const swampProp = assets?.getPropImage('swamp_tree') ?? null;
+      if (swampProp) {
+        drawCenteredProp(ctx, swampProp, sx, sy, 30, 34, sway * 0.6, 8.0, 2.8, 14.8);
+        break;
+      }
+      const cx = sx + 8;
       ctx.fillStyle = 'rgba(20, 30, 12, 0.30)';
       ctx.beginPath();
       ctx.ellipse(cx, sy + 14.2, 7.5, 2.8, 0, 0, Math.PI * 2);
@@ -2926,7 +3112,12 @@ function drawHdDecorTile(
       break;
     }
 
-    case TileId.RUINS_PILLAR:
+    case TileId.RUINS_PILLAR: {
+      const pillarProp = assets?.getPropImage('ruins_pillar') ?? null;
+      if (pillarProp) {
+        drawCenteredProp(ctx, pillarProp, sx, sy, 18, 28, 0, 6.2, 2.2, 14.8);
+        break;
+      }
       ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
       ctx.beginPath();
       ctx.ellipse(sx + 8, sy + 14.5, 6.5, 2.4, 0, 0, Math.PI * 2);
@@ -2939,8 +3130,14 @@ function drawHdDecorTile(
       ctx.fillRect(sx + 3.4, sy + 4, 9.2, 2.2);
       ctx.fillRect(sx + 6, sy + 9, 6.4, 2.0);
       break;
+    }
 
-    case TileId.CANYON_ROCK:
+    case TileId.CANYON_ROCK: {
+      const canyonProp = assets?.getPropImage('canyon_rock') ?? null;
+      if (canyonProp) {
+        drawCenteredProp(ctx, canyonProp, sx, sy, 19, 18, 0, 7.2, 2.4, 14.5);
+        break;
+      }
       ctx.fillStyle = 'rgba(67, 20, 7, 0.28)';
       ctx.beginPath();
       ctx.ellipse(sx + 8, sy + 14, 7.5, 2.6, 0, 0, Math.PI * 2);
@@ -2950,8 +3147,14 @@ function drawHdDecorTile(
       ctx.fillStyle = '#9A3412';
       ctx.fillRect(sx + 2, sy + 8.5, 12, 1.8);
       break;
+    }
 
     case TileId.METRO_LAMP: {
+      const metroLampProp = assets?.getPropImage('metro_lamp') ?? null;
+      if (metroLampProp) {
+        drawCenteredProp(ctx, metroLampProp, sx, sy, 17, 28, 0, 5.0, 1.8, 14.8);
+        break;
+      }
       const cx = sx + 8;
       ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
       ctx.beginPath();
@@ -2964,7 +3167,12 @@ function drawHdDecorTile(
       break;
     }
 
-    case TileId.METRO_PLANTER:
+    case TileId.METRO_PLANTER: {
+      const planterProp = assets?.getPropImage('metro_planter') ?? null;
+      if (planterProp) {
+        drawCenteredProp(ctx, planterProp, sx, sy, 19, 19, 0, 6.8, 2.2, 14.6);
+        break;
+      }
       drawRoundRect(ctx, sx + 1.5, sy + 7.5, 13, 7, 1.6, '#94A3B8', '#1E293B', 0.8);
       ctx.fillStyle = '#15803D';
       ctx.beginPath();
@@ -2977,11 +3185,20 @@ function drawHdDecorTile(
       ctx.fillStyle = '#FACC15';
       ctx.fillRect(sx + 9.5, sy + 4.5, 1.8, 1.8);
       break;
+    }
 
     case TileId.ULTRA_CRYSTAL:
     case TileId.ZERO_CRYSTAL: {
       const isZero = tile === TileId.ZERO_CRYSTAL;
-      const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.005 + col + row);
+      const pulse = 0.75 + 0.25 * Math.sin(timeMs * 0.005 + col + row);
+      const crysProp = assets?.getPropImage(isZero ? 'zero_crystal' : 'ultra_crystal') ?? null;
+      if (crysProp) {
+        ctx.save();
+        ctx.globalAlpha = 0.85 + 0.15 * pulse;
+        drawCenteredProp(ctx, crysProp, sx, sy, 19, 22, 0, 6.2, 2.2, 14.6);
+        ctx.restore();
+        break;
+      }
       const body = isZero ? '#06B6D4' : '#9333EA';
       const hi = isZero ? '#A5F3FC' : '#F0ABFC';
       const dark = isZero ? '#0E7490' : '#4C1D95';

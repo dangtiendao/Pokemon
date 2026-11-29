@@ -1384,19 +1384,34 @@ function drawTapPathOverlay(
     const cx = pt.x * TILE_SIZE + TILE_SIZE / 2 - camX;
     const cy = pt.y * TILE_SIZE + TILE_SIZE / 2 - camY;
     if (i === path.length - 1) {
-      ctx.strokeStyle = `rgba(245, 183, 49, ${pulse + 0.18})`;
-      ctx.lineWidth = 1.25;
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(cx, cy, 4.5 + pulse * 1.5, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 4.5 + pulse * 1.4, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = `rgba(250, 244, 228, ${pulse})`;
+
+      ctx.strokeStyle = `rgba(250, 204, 21, ${pulse + 0.18})`;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.arc(cx, cy, 2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 4.5 + pulse * 1.4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.5)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = `rgba(254, 249, 195, ${Math.min(1, pulse + 0.25)})`;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.8, 0, Math.PI * 2);
       ctx.fill();
     } else {
-      ctx.fillStyle = 'rgba(250, 244, 228, 0.68)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
       ctx.beginPath();
-      ctx.arc(cx, cy, 1.3, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(250, 244, 228, 0.85)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.25, 0, Math.PI * 2);
       ctx.fill();
     }
   }

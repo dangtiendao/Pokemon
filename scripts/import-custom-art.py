@@ -78,6 +78,17 @@ VALID_TERRAINS = {
     "snow",
     "water",
     "wood_bridge",
+    "cave_floor",
+    "volcano_floor",
+    "lava",
+    "ice_floor",
+    "indoor_floor",
+    "league_carpet",
+    "swamp_water",
+    "ruins_floor",
+    "metro_road",
+    "ultra_floor",
+    "zero_floor",
 }
 
 VALID_PROPS = {
@@ -91,13 +102,79 @@ VALID_PROPS = {
     "statue",
     "flowers",
     "tall_grass",
+    "bfs_cut",
+    "bfs_flash",
+    "bfs_rock_smash",
+    "bfs_fly_pad",
+    "bfs_surf_edge",
+    "bfs_strength",
+    "bfs_waterfall",
+    "bfs_whirlpool",
+    "desert_cactus",
+    "swamp_tree",
+    "ruins_pillar",
+    "ice_pillar",
+    "canyon_rock",
+    "volcano_rock",
+    "cave_wall",
+    "portal_mat",
+    "lamp_post",
+    "metro_lamp",
+    "metro_planter",
+    "ultra_crystal",
+    "zero_crystal",
 }
 
-TALL_PROPS = {"tree", "pine_tree", "palm_tree"}
+VALID_BATTLE_FX = {
+    "hazard_stealth_rock",
+    "hazard_spikes",
+    "hazard_toxic_spikes",
+    "hazard_sticky_web",
+    "terrain_electric",
+    "terrain_grassy",
+    "terrain_psychic",
+    "terrain_misty",
+}
+
+GLOW_TERRAIN_FX = {
+    "terrain_electric",
+    "terrain_psychic",
+    "terrain_misty",
+}
+
+TALL_PROPS = {
+    "tree",
+    "pine_tree",
+    "palm_tree",
+    "swamp_tree",
+    "ruins_pillar",
+    "ice_pillar",
+    "desert_cactus",
+    "lamp_post",
+    "metro_lamp",
+}
+
+GRID_2X2_SHEETS: Dict[str, Tuple[str, str, str, str]] = {
+    "bfs_a": ("bfs_cut", "bfs_flash", "bfs_rock_smash", "bfs_fly_pad"),
+    "bfs_b": ("bfs_surf_edge", "bfs_strength", "bfs_waterfall", "bfs_whirlpool"),
+    "biome_nature": ("desert_cactus", "swamp_tree", "ruins_pillar", "ice_pillar"),
+    "biome_stone": ("canyon_rock", "volcano_rock", "cave_wall", "portal_mat"),
+    "biome_urban": ("lamp_post", "metro_lamp", "metro_planter", "ultra_crystal"),
+    "battle_hazards": (
+        "hazard_stealth_rock",
+        "hazard_spikes",
+        "hazard_toxic_spikes",
+        "hazard_sticky_web",
+    ),
+}
 
 PNG_SIG = b"\x89PNG\r\n\x1a\n"
 BATTLE_OUT_W = 960
 BATTLE_OUT_H = 540
+TERRAIN_FX_W = 960
+TERRAIN_FX_H = 320
+HAZARD_FX_MAX_W = 96
+HAZARD_FX_MAX_H = 72
 LANDMARK_MAX_W = 160
 LANDMARK_MAX_H = 144
 TERRAIN_OUT_SIZE = 256  # 4x4 grid of 64x64 HD sub-tiles (4x overworld painted clarity)
@@ -581,8 +658,7 @@ def process_terrain(src_path: Path) -> bytes:
     return encode_png(TERRAIN_OUT_SIZE, TERRAIN_OUT_SIZE, seamless)
 
 
-def process_prop(src_path: Path, prop_kind: str) -> Tuple[int, int, bytes]:
-    w, h, rgba = decode_png(src_path)
+def process_prop_rgba(rgba: bytearray, w: int, h: int, prop_kind: str) -> Tuple[int, int, bytes]:
     bg_rgb = detect_border_bg_color(rgba, w, h)
     if bg_rgb is not None:
         rgba = remove_solid_background_floodfill(rgba, w, h, bg_rgb)
@@ -596,12 +672,149 @@ def process_prop(src_path: Path, prop_kind: str) -> Tuple[int, int, bytes]:
     return dw, dh, encode_png(dw, dh, resized)
 
 
+def process_prop(src_path: Path, prop_kind: str) -> Tuple[int, int, bytes]:
+    w, h, rgba = decode_png(src_path)
+    return process_prop_rgba(rgba, w, h, prop_kind)
+
+
+def remove_black_bg_luminance_alpha(rgba: bytearray, w: int, h: int, black_floor: int = 18) -> bytearray:
+    """Convert a glowing effect on #000000 into clean un-premultiplied RGBA glow."""
+    out = bytearray(rgba)
+    for i in range(0, len(out), 4):
+        r, g, b, a = out[i], out[i + 1], out[i + 2], out[i + 3]
+        if a == 0:
+            continue
+        lum = max(r, g, b)
+        if lum <= black_floor:
+            out[i + 3] = 0
+            continue
+        t = min(1.0, (lum - black_floor) / max(1.0, 210.0 - black_floor))
+        alpha_f = t * t * (3.0 - 2.0 * t)
+        # Boost RGB slightly to un-premultiply black backing
+        boost = min(2.2, 1.0 / max(0.28, alpha_f))
+        out[i] = min(255, int(round(r * boost)))
+        out[i + 1] = min(255, int(round(g * boost)))
+        out[i + 2] = min(255, int(round(b * boost)))
+        out[i + 3] = max(0, min(255, int(round(a * alpha_f))))
+    return out
+
+
+def process_battle_fx_rgba(rgba: bytearray, w: int, h: int, fx_name: str) -> Tuple[int, int, bytes]:
+    if fx_name.startswith("terrain_"):
+        cw, ch, cropped = crop_to_aspect(rgba, w, h, BATTLE_OUT_W, BATTLE_OUT_H)
+        resized = resize_bilinear_rgba(cropped, cw, ch, BATTLE_OUT_W, BATTLE_OUT_H)
+        # Keep bottom 320px ground band (y=220..540)
+        band = crop_rgba(resized, BATTLE_OUT_W, BATTLE_OUT_H, 0, BATTLE_OUT_H - TERRAIN_FX_H, TERRAIN_FX_W, TERRAIN_FX_H)
+        # Suppress subtle bottom-right Gemini corner watermark (~64x48px)
+        wm_bg = (0, 0, 0) if fx_name in GLOW_TERRAIN_FX else (detect_border_bg_color(band, TERRAIN_FX_W, TERRAIN_FX_H) or (255, 255, 255))
+        for wy in range(TERRAIN_FX_H - 48, TERRAIN_FX_H):
+            for wx in range(TERRAIN_FX_W - 64, TERRAIN_FX_W):
+                wi = (wy * TERRAIN_FX_W + wx) * 4
+                r, g, b = band[wi], band[wi + 1], band[wi + 2]
+                if max(r, g, b) - min(r, g, b) <= 24:
+                    band[wi], band[wi + 1], band[wi + 2] = wm_bg[0], wm_bg[1], wm_bg[2]
+        if fx_name in GLOW_TERRAIN_FX:
+            cleaned = remove_black_bg_luminance_alpha(band, TERRAIN_FX_W, TERRAIN_FX_H)
+        else:
+            bg_rgb = detect_border_bg_color(band, TERRAIN_FX_W, TERRAIN_FX_H)
+            cleaned = (
+                remove_solid_background_floodfill(band, TERRAIN_FX_W, TERRAIN_FX_H, bg_rgb)
+                if bg_rgb is not None
+                else band
+            )
+        return TERRAIN_FX_W, TERRAIN_FX_H, encode_png(TERRAIN_FX_W, TERRAIN_FX_H, cleaned)
+
+    bg_rgb = detect_border_bg_color(rgba, w, h)
+    if bg_rgb is not None:
+        rgba = remove_solid_background_floodfill(rgba, w, h, bg_rgb)
+    tw, th, trimmed = trim_transparent_bbox(rgba, w, h)
+    scale = min(HAZARD_FX_MAX_W / max(1, tw), HAZARD_FX_MAX_H / max(1, th), 1.0)
+    dw = max(12, int(round(tw * scale)))
+    dh = max(12, int(round(th * scale)))
+    resized = resize_bilinear_rgba(trimmed, tw, th, dw, dh)
+    return dw, dh, encode_png(dw, dh, resized)
+
+
+def find_clean_split_axis(rgba: bytearray, w: int, h: int) -> Tuple[int, int]:
+    """Locate the cleanest background-only split X and Y near the center of a 2x2 grid sheet."""
+    bg_rgb = detect_border_bg_color(rgba, w, h) or (255, 255, 255)
+    br, bg, bb = bg_rgb
+
+    def is_bg_px(x: int, y: int) -> bool:
+        i = (y * w + x) * 4
+        if rgba[i + 3] < 24:
+            return True
+        return abs(rgba[i] - br) + abs(rgba[i + 1] - bg) + abs(rgba[i + 2] - bb) <= 55
+
+    x_min, x_max = int(w * 0.36), int(w * 0.64)
+    best_x = w // 2
+    best_x_score = -1.0
+    for x in range(x_min, x_max):
+        bg_cnt = sum(1 for y in range(0, h, 2) if is_bg_px(x, y))
+        score = bg_cnt - abs(x - w // 2) * 0.02
+        if score > best_x_score:
+            best_x_score = score
+            best_x = x
+
+    y_min, y_max = int(h * 0.36), int(h * 0.64)
+    best_y = h // 2
+    best_y_score = -1.0
+    for y in range(y_min, y_max):
+        bg_cnt = sum(1 for x in range(0, w, 2) if is_bg_px(x, y))
+        score = bg_cnt - abs(y - h // 2) * 0.02
+        if score > best_y_score:
+            best_y_score = score
+            best_y = y
+
+    return best_x, best_y
+
+
+def suppress_sheet_watermark(rgba: bytearray, w: int, h: int) -> bytearray:
+    """Blank out subtle corner watermark in bottom-right ~8% of sheet before splitting."""
+    out = bytearray(rgba)
+    bg_rgb = detect_border_bg_color(out, w, h) or (255, 255, 255)
+    br, bg, bb = bg_rgb
+    for y in range(int(h * 0.90), h):
+        for x in range(int(w * 0.90), w):
+            i = (y * w + x) * 4
+            r, g, b = out[i], out[i + 1], out[i + 2]
+            if min(r, g, b) >= 145 and (max(r, g, b) - min(r, g, b)) <= 22:
+                out[i], out[i + 1], out[i + 2], out[i + 3] = br, bg, bb, 255
+    return out
+
+
+def process_grid_sheet_2x2(
+    src_path: Path, targets: Tuple[str, str, str, str]
+) -> List[Tuple[str, str, int, int, bytes]]:
+    """Slice a 2x2 sheet into 4 cleanly separated props or battle_fx sprites."""
+    w, h, rgba = decode_png(src_path)
+    rgba = suppress_sheet_watermark(rgba, w, h)
+    sx, sy = find_clean_split_axis(rgba, w, h)
+    quads = [
+        (0, 0, sx, sy),
+        (sx, 0, w - sx, sy),
+        (0, sy, sx, h - sy),
+        (sx, sy, w - sx, h - sy),
+    ]
+    results: List[Tuple[str, str, int, int, bytes]] = []
+    for name, (qx, qy, qw, qh) in zip(targets, quads):
+        cell = crop_rgba(rgba, w, h, qx, qy, qw, qh)
+        if name in VALID_BATTLE_FX:
+            dw, dh, png_bytes = process_battle_fx_rgba(cell, qw, qh, name)
+            results.append(("battle_fx", name, dw, dh, png_bytes))
+        else:
+            dw, dh, png_bytes = process_prop_rgba(cell, qw, qh, name)
+            results.append(("props", name, dw, dh, png_bytes))
+    return results
+
+
 def sync_manifest(
     pack_dir: Path,
     battle_bgs: Sequence[str],
     landmarks: Sequence[str],
     terrains: Sequence[str] = (),
     props: Sequence[str] = (),
+    battle_fx: Sequence[str] = (),
 ) -> None:
     manifest_path = pack_dir / "manifest.json"
     if manifest_path.is_file():
@@ -631,6 +844,12 @@ def sync_manifest(
             existing_props[p] = f"props/{p}.png"
         manifest["props"] = dict(sorted(existing_props.items()))
 
+    if battle_fx or manifest.get("battleFx"):
+        existing_fx = manifest.get("battleFx") or {}
+        for fx in battle_fx:
+            existing_fx[fx] = f"battle_fx/{fx}.png"
+        manifest["battleFx"] = dict(sorted(existing_fx.items()))
+
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -644,24 +863,31 @@ def main() -> int:
     lm_inbox = INBOX_DIR / "landmarks"
     tr_inbox = INBOX_DIR / "terrains"
     pr_inbox = INBOX_DIR / "props"
+    sh_inbox = INBOX_DIR / "sheets"
+    fx_inbox = INBOX_DIR / "battle_fx"
     bg_files = sorted(bg_inbox.glob("*.png")) if bg_inbox.is_dir() else []
     lm_files = sorted(lm_inbox.glob("*.png")) if lm_inbox.is_dir() else []
     tr_files = sorted(tr_inbox.glob("*.png")) if tr_inbox.is_dir() else []
     pr_files = sorted(pr_inbox.glob("*.png")) if pr_inbox.is_dir() else []
+    sh_files = sorted(sh_inbox.glob("*.png")) if sh_inbox.is_dir() else []
+    fx_files = sorted(fx_inbox.glob("*.png")) if fx_inbox.is_dir() else []
 
-    if not bg_files and not lm_files and not tr_files and not pr_files:
+    if not bg_files and not lm_files and not tr_files and not pr_files and not sh_files and not fx_files:
         print(f"[import-custom-art] No PNG files found in {INBOX_DIR}.")
         print("  Drop Gemini Chrome PNGs into:")
-        print(f"    - {bg_inbox}\\<biome>.png  (biomes: {', '.join(sorted(VALID_BIOMES))})")
-        print(f"    - {lm_inbox}\\<kind>.png   (kinds: {', '.join(sorted(VALID_LANDMARKS))})")
-        print(f"    - {tr_inbox}\\<tile>.png   (terrains: {', '.join(sorted(VALID_TERRAINS))})")
-        print(f"    - {pr_inbox}\\<prop>.png   (props: {', '.join(sorted(VALID_PROPS))})")
+        print(f"    - {bg_inbox}\\<biome>.png     (biomes: {', '.join(sorted(VALID_BIOMES))})")
+        print(f"    - {lm_inbox}\\<kind>.png      (kinds: {', '.join(sorted(VALID_LANDMARKS))})")
+        print(f"    - {tr_inbox}\\<tile>.png      (terrains: {', '.join(sorted(VALID_TERRAINS))})")
+        print(f"    - {pr_inbox}\\<prop>.png      (props: {', '.join(sorted(VALID_PROPS))})")
+        print(f"    - {sh_inbox}\\<sheet>.png     (2x2 sheets: {', '.join(sorted(GRID_2X2_SHEETS))})")
+        print(f"    - {fx_inbox}\\<battle_fx>.png (battle_fx: {', '.join(sorted(VALID_BATTLE_FX))})")
         return 0
 
     imported_bgs: List[str] = []
     imported_lms: List[str] = []
     imported_trs: List[str] = []
     imported_prs: List[str] = []
+    imported_fxs: List[str] = []
 
     for f in bg_files:
         biome = f.stem.lower()
@@ -737,14 +963,56 @@ def main() -> int:
         imported_prs.append(prop)
         print(f"[OK] props/{prop}.png -> {dw}x{dh} transparent ({len(png_bytes) // 1024} KB)")
 
-    if not args.dry_run and (imported_bgs or imported_lms or imported_trs or imported_prs):
+    for f in fx_files:
+        fx_name = f.stem.lower()
+        if fx_name not in VALID_BATTLE_FX:
+            print(f"[WARN] Skipping unknown battle_fx '{f.name}'. Valid: {sorted(VALID_BATTLE_FX)}")
+            continue
+        if args.dry_run:
+            w, h, _ = decode_png(f)
+            print(f"[DRY-RUN] battle_fx/{f.name}: {w}x{h}")
+            imported_fxs.append(fx_name)
+            continue
+        w, h, rgba = decode_png(f)
+        dw, dh, png_bytes = process_battle_fx_rgba(rgba, w, h, fx_name)
+        for base in TARGETS:
+            out_path = base / args.pack / "battle_fx" / f"{fx_name}.png"
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(png_bytes)
+        imported_fxs.append(fx_name)
+        print(f"[OK] battle_fx/{fx_name}.png -> {dw}x{dh} transparent ({len(png_bytes) // 1024} KB)")
+
+    for f in sh_files:
+        sheet_key = f.stem.lower()
+        targets = GRID_2X2_SHEETS.get(sheet_key)
+        if not targets:
+            print(f"[WARN] Skipping unknown 2x2 sheet '{f.name}'. Valid: {sorted(GRID_2X2_SHEETS)}")
+            continue
+        if args.dry_run:
+            w, h, rgba = decode_png(f)
+            sx, sy = find_clean_split_axis(rgba, w, h)
+            print(f"[DRY-RUN] sheets/{f.name}: {w}x{h} split=({sx},{sy}) -> {targets}")
+            continue
+        sliced = process_grid_sheet_2x2(f, targets)
+        for folder, name, dw, dh, png_bytes in sliced:
+            for base in TARGETS:
+                out_path = base / args.pack / folder / f"{name}.png"
+                out_path.parent.mkdir(parents=True, exist_ok=True)
+                out_path.write_bytes(png_bytes)
+            if folder == "battle_fx":
+                imported_fxs.append(name)
+            else:
+                imported_prs.append(name)
+            print(f"[OK] sheet:{sheet_key} -> {folder}/{name}.png ({dw}x{dh}, {len(png_bytes) // 1024} KB)")
+
+    if not args.dry_run and (imported_bgs or imported_lms or imported_trs or imported_prs or imported_fxs):
         for base in TARGETS:
             pack_dir = base / args.pack
             if pack_dir.is_dir():
-                sync_manifest(pack_dir, imported_bgs, imported_lms, imported_trs, imported_prs)
+                sync_manifest(pack_dir, imported_bgs, imported_lms, imported_trs, imported_prs, imported_fxs)
         print(
             f"[DONE] Synced {len(imported_bgs)} battle BGs, {len(imported_lms)} landmarks, "
-            f"{len(imported_trs)} terrains, and {len(imported_prs)} props to PC & Mobile."
+            f"{len(imported_trs)} terrains, {len(imported_prs)} props, and {len(imported_fxs)} battle FX to PC & Mobile."
         )
 
     return 0

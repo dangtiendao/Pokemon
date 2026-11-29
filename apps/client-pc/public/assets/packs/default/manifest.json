@@ -146,26 +146,58 @@
     "tower": "landmarks/tower.png"
   },
   "terrains": {
+    "cave_floor": "terrains/cave_floor.png",
     "dirt_path": "terrains/dirt_path.png",
     "grass": "terrains/grass.png",
+    "ice_floor": "terrains/ice_floor.png",
+    "indoor_floor": "terrains/indoor_floor.png",
+    "lava": "terrains/lava.png",
+    "league_carpet": "terrains/league_carpet.png",
+    "metro_road": "terrains/metro_road.png",
+    "ruins_floor": "terrains/ruins_floor.png",
     "sand": "terrains/sand.png",
     "snow": "terrains/snow.png",
     "stone_plaza": "terrains/stone_plaza.png",
+    "swamp_water": "terrains/swamp_water.png",
     "tall_grass": "terrains/tall_grass.png",
+    "ultra_floor": "terrains/ultra_floor.png",
+    "volcano_floor": "terrains/volcano_floor.png",
     "water": "terrains/water.png",
-    "wood_bridge": "terrains/wood_bridge.png"
+    "wood_bridge": "terrains/wood_bridge.png",
+    "zero_floor": "terrains/zero_floor.png"
   },
   "props": {
+    "bfs_cut": "props/bfs_cut.png",
+    "bfs_flash": "props/bfs_flash.png",
+    "bfs_fly_pad": "props/bfs_fly_pad.png",
+    "bfs_rock_smash": "props/bfs_rock_smash.png",
+    "bfs_strength": "props/bfs_strength.png",
+    "bfs_surf_edge": "props/bfs_surf_edge.png",
+    "bfs_waterfall": "props/bfs_waterfall.png",
+    "bfs_whirlpool": "props/bfs_whirlpool.png",
     "bush": "props/bush.png",
+    "canyon_rock": "props/canyon_rock.png",
+    "cave_wall": "props/cave_wall.png",
+    "desert_cactus": "props/desert_cactus.png",
     "fence": "props/fence.png",
     "flowers": "props/flowers.png",
+    "ice_pillar": "props/ice_pillar.png",
+    "lamp_post": "props/lamp_post.png",
+    "metro_lamp": "props/metro_lamp.png",
+    "metro_planter": "props/metro_planter.png",
     "palm_tree": "props/palm_tree.png",
     "pine_tree": "props/pine_tree.png",
+    "portal_mat": "props/portal_mat.png",
     "rock": "props/rock.png",
+    "ruins_pillar": "props/ruins_pillar.png",
     "sign": "props/sign.png",
     "statue": "props/statue.png",
+    "swamp_tree": "props/swamp_tree.png",
+    "tall_grass": "props/tall_grass.png",
     "tree": "props/tree.png",
-    "tall_grass": "props/tall_grass.png"
+    "ultra_crystal": "props/ultra_crystal.png",
+    "volcano_rock": "props/volcano_rock.png",
+    "zero_crystal": "props/zero_crystal.png"
   },
   "characters": {
     "gym_down": "characters/gym_down.png",
@@ -205,5 +237,15 @@
     "villager_down": "characters/villager_down.png",
     "villager_left": "characters/villager_left.png",
     "villager_up": "characters/villager_up.png"
+  },
+  "battleFx": {
+    "hazard_spikes": "battle_fx/hazard_spikes.png",
+    "hazard_stealth_rock": "battle_fx/hazard_stealth_rock.png",
+    "hazard_sticky_web": "battle_fx/hazard_sticky_web.png",
+    "hazard_toxic_spikes": "battle_fx/hazard_toxic_spikes.png",
+    "terrain_electric": "battle_fx/terrain_electric.png",
+    "terrain_grassy": "battle_fx/terrain_grassy.png",
+    "terrain_misty": "battle_fx/terrain_misty.png",
+    "terrain_psychic": "battle_fx/terrain_psychic.png"
   }
 }

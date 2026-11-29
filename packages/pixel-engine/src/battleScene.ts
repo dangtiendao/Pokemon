@@ -617,9 +617,9 @@ export class PixelBattleRenderer {
     }
     ctx.translate(shakeX, shakeY);
 
-    // 1. Layered 2.5D Biome Background & Smooth 3D Battle Platforms
+    // 1. Layered 2.5D Biome Background & Smooth 3D Battle Platforms + Terrain Overlay
     drawBiomeBattleBackground(ctx, this.biome, this.timePeriod, timeMs, this.assets);
-    drawBattlePlatforms(ctx, this.biome, snap?.terrain ?? 'none', timeMs);
+    drawBattlePlatforms(ctx, this.biome, snap?.terrain ?? 'none', timeMs, this.assets);
 
     // 1.5 Atmospheric Canonical Move Screen Tint behind combatants (Thunder storm, Psychic, Solar Beam, etc.)
     for (const vfx of playingVfx) {
@@ -640,8 +640,8 @@ export class PixelBattleRenderer {
     }
 
     // 2. Side Hazards & Screens
-    drawSideHazards(ctx, snap.opponent_hazards, 'opponent', timeMs);
-    drawSideHazards(ctx, snap.player_hazards, 'player', timeMs);
+    drawSideHazards(ctx, snap.opponent_hazards, 'opponent', timeMs, this.assets);
+    drawSideHazards(ctx, snap.player_hazards, 'player', timeMs, this.assets);
 
     // 3. Opponent Pokemon + Persistent Status Aura
     const ballActive =
@@ -1496,8 +1496,65 @@ function drawBattlePlatforms(
   ctx: CanvasRenderingContext2D,
   biome: MapZoneDef['biome'],
   terrain: TerrainType,
-  timeMs: number
+  timeMs: number,
+  assets: PixelAssetManager | null = null
 ): void {
+  if (terrain !== 'none') {
+    const terrainImg = assets?.getBattleFxImage(`terrain_${terrain}`) ?? null;
+    const pulse = 0.72 + 0.16 * Math.sin(timeMs * 0.004);
+    const groundTop = 110;
+    const groundH = VIRTUAL_HEIGHT - groundTop;
+
+    if (terrainImg) {
+      ctx.save();
+      if (terrain !== 'grassy') {
+        ctx.globalCompositeOperation = 'lighter';
+      }
+      ctx.globalAlpha = terrain === 'grassy' ? 0.92 : pulse;
+      ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(terrainImg, 0, groundTop, VIRTUAL_WIDTH, groundH);
+      ctx.restore();
+    } else {
+      // Upgraded perspective terrain aura & particles fallback
+      ctx.save();
+      const grad = ctx.createLinearGradient(0, 122, 0, VIRTUAL_HEIGHT);
+      if (terrain === 'electric') {
+        grad.addColorStop(0, 'rgba(250, 204, 21, 0.04)');
+        grad.addColorStop(1, 'rgba(234, 179, 8, 0.26)');
+      } else if (terrain === 'grassy') {
+        grad.addColorStop(0, 'rgba(74, 222, 128, 0.05)');
+        grad.addColorStop(1, 'rgba(34, 197, 94, 0.26)');
+      } else if (terrain === 'psychic') {
+        grad.addColorStop(0, 'rgba(244, 114, 182, 0.05)');
+        grad.addColorStop(1, 'rgba(192, 38, 211, 0.26)');
+      } else {
+        grad.addColorStop(0, 'rgba(249, 168, 212, 0.05)');
+        grad.addColorStop(1, 'rgba(244, 114, 182, 0.24)');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 122, VIRTUAL_WIDTH, VIRTUAL_HEIGHT - 122);
+
+      const tSec = timeMs * 0.001;
+      for (let i = 0; i < 12; i++) {
+        const px = ((i * 53 + tSec * (terrain === 'misty' ? 14 : 6)) % (VIRTUAL_WIDTH - 24)) + 12;
+        const py = 136 + ((i * 29 + Math.sin(tSec * 2 + i) * 6) % 120);
+        ctx.fillStyle =
+          terrain === 'electric'
+            ? 'rgba(254, 240, 138, 0.75)'
+            : terrain === 'grassy'
+              ? 'rgba(134, 239, 172, 0.72)'
+              : terrain === 'psychic'
+                ? 'rgba(240, 171, 252, 0.72)'
+                : 'rgba(251, 207, 232, 0.68)';
+        ctx.beginPath();
+        ctx.arc(px, py, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   const platColors: Record<MapZoneDef['biome'], { inner: string; outer: string; rim: string; border: string }> = {
     town: { inner: '#BBF7D0', outer: '#65C466', rim: '#166534', border: '#DCFCE7' },
     route: { inner: '#BEF264', outer: '#65A30D', rim: '#365314', border: '#ECFCCB' },
@@ -1521,20 +1578,6 @@ function drawBattlePlatforms(
 
   drawSmooth3DBattlePad(ctx, OPPONENT_POS.x, OPPONENT_POS.y + 2, 76, 19, c);
   drawSmooth3DBattlePad(ctx, PLAYER_POS.x, PLAYER_POS.y + 4, 92, 23, c);
-
-  if (terrain !== 'none') {
-    const pulse = 0.22 + 0.12 * Math.sin(timeMs * 0.005);
-    const tColor =
-      terrain === 'electric'
-        ? `rgba(250, 204, 21, ${pulse})`
-        : terrain === 'grassy'
-          ? `rgba(74, 222, 128, ${pulse})`
-          : terrain === 'psychic'
-            ? `rgba(244, 114, 182, ${pulse})`
-            : `rgba(249, 168, 212, ${pulse})`;
-    ctx.fillStyle = tColor;
-    ctx.fillRect(0, 122, VIRTUAL_WIDTH, VIRTUAL_HEIGHT - 122);
-  }
 }
 
 function drawSmooth3DBattlePad(
@@ -1577,69 +1620,193 @@ function drawSmooth3DBattlePad(
   ctx.restore();
 }
 
+function drawHazardSpriteFitted(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  cx: number,
+  cy: number,
+  maxW: number,
+  maxH: number,
+  alpha = 1
+): void {
+  const natW = img.naturalWidth || img.width || maxW;
+  const natH = img.naturalHeight || img.height || maxH;
+  const fit = Math.min(maxW / Math.max(1, natW), maxH / Math.max(1, natH));
+  const dw = Math.max(8, Math.round(natW * fit));
+  const dh = Math.max(8, Math.round(natH * fit));
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, Math.round(cx - dw / 2), Math.round(cy - dh / 2), dw, dh);
+  ctx.restore();
+}
+
 function drawSideHazards(
   ctx: CanvasRenderingContext2D,
   hazards: BattleSideHazards,
   side: 'player' | 'opponent',
-  timeMs: number
+  timeMs: number,
+  assets: PixelAssetManager | null = null
 ): void {
   const base = side === 'opponent' ? OPPONENT_POS : PLAYER_POS;
-  const bob = Math.sin(timeMs * 0.006) * 2.5;
+  const bob = Math.sin(timeMs * 0.0055) * 2.5;
+  const scale = side === 'opponent' ? 0.88 : 1.05;
+
+  if (hazards.sticky_web) {
+    const webImg = assets?.getBattleFxImage('hazard_sticky_web') ?? null;
+    if (webImg) {
+      drawHazardSpriteFitted(ctx, webImg, base.x, base.y + 6, 98 * scale, 34 * scale, 0.88);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.58)';
+      ctx.lineWidth = 0.9;
+      for (let r = 1; r <= 3; r++) {
+        ctx.beginPath();
+        ctx.ellipse(base.x, base.y + 4, 15 * r, 3.2 * r, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      for (let a = 0; a < 8; a++) {
+        const ang = (a / 8) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(base.x, base.y + 4);
+        ctx.lineTo(base.x + Math.cos(ang) * 45, base.y + 4 + Math.sin(ang) * 10);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
 
   if (hazards.stealth_rock) {
-    for (let i = 0; i < 4; i++) {
-      const rx = base.x - 42 + i * 26;
-      const ry = base.y - 16 + (i % 2) * 5 + bob;
-      ctx.fillStyle = '#B6A136';
+    const rockImg = assets?.getBattleFxImage('hazard_stealth_rock') ?? null;
+    if (rockImg) {
+      drawHazardSpriteFitted(ctx, rockImg, base.x - 30 * scale, base.y - 16 + bob, 32 * scale, 26 * scale);
+      drawHazardSpriteFitted(ctx, rockImg, base.x + 32 * scale, base.y - 14 - bob * 0.8, 30 * scale, 24 * scale);
+    } else {
+      for (let i = 0; i < 4; i++) {
+        const rx = base.x - 42 + i * 26;
+        const ry = base.y - 16 + (i % 2) * 5 + bob;
+        ctx.fillStyle = '#B6A136';
+        ctx.beginPath();
+        ctx.moveTo(rx, ry - 4.5);
+        ctx.lineTo(rx + 4.5, ry);
+        ctx.lineTo(rx, ry + 4.5);
+        ctx.lineTo(rx - 4.5, ry);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#422006';
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+      }
+    }
+  }
+
+  if (hazards.spikes > 0) {
+    const spikesImg = assets?.getBattleFxImage('hazard_spikes') ?? null;
+    if (spikesImg) {
+      const count = Math.min(3, hazards.spikes);
+      for (let i = 0; i < count; i++) {
+        const offset = (i - (count - 1) / 2) * 28 * scale;
+        drawHazardSpriteFitted(ctx, spikesImg, base.x + offset, base.y + 8, 28 * scale, 22 * scale);
+      }
+    } else {
+      ctx.fillStyle = '#CBD5E1';
+      for (let i = 0; i < hazards.spikes * 2; i++) {
+        const sx = base.x - 36 + i * 14;
+        ctx.beginPath();
+        ctx.moveTo(sx, base.y + 2);
+        ctx.lineTo(sx + 3.5, base.y + 9);
+        ctx.lineTo(sx - 3.5, base.y + 9);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  if (hazards.toxic_spikes > 0) {
+    const toxImg = assets?.getBattleFxImage('hazard_toxic_spikes') ?? null;
+    if (toxImg) {
+      const count = Math.min(2, hazards.toxic_spikes);
+      for (let i = 0; i < count; i++) {
+        const offset = (i === 0 ? -1 : 1) * 22 * scale;
+        drawHazardSpriteFitted(ctx, toxImg, base.x + offset, base.y + 10, 28 * scale, 22 * scale);
+      }
+    } else {
+      ctx.fillStyle = '#A855F7';
+      for (let i = 0; i < hazards.toxic_spikes * 2; i++) {
+        const sx = base.x - 28 + i * 16;
+        ctx.beginPath();
+        ctx.arc(sx, base.y + 7, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  if (hazards.reflect_turns > 0 || hazards.light_screen_turns > 0 || hazards.aurora_veil_turns > 0) {
+    const isAurora = hazards.aurora_veil_turns > 0;
+    const isReflect = hazards.reflect_turns > 0;
+    const fillCol = isAurora
+      ? 'rgba(125, 211, 252, 0.24)'
+      : isReflect
+        ? 'rgba(251, 146, 60, 0.22)'
+        : 'rgba(250, 204, 21, 0.22)';
+    const borderCol = isAurora
+      ? 'rgba(165, 243, 252, 0.85)'
+      : isReflect
+        ? 'rgba(253, 186, 116, 0.85)'
+        : 'rgba(254, 240, 138, 0.85)';
+
+    const bx = side === 'opponent' ? base.x - 58 : base.x + 42;
+    const by = base.y - 58;
+    const bw = 22;
+    const bh = 56;
+    ctx.save();
+    // Angled hexagonal energy shield
+    ctx.beginPath();
+    ctx.moveTo(bx + bw * 0.5, by);
+    ctx.lineTo(bx + bw, by + 10);
+    ctx.lineTo(bx + bw, by + bh - 10);
+    ctx.lineTo(bx + bw * 0.5, by + bh);
+    ctx.lineTo(bx, by + bh - 10);
+    ctx.lineTo(bx, by + 10);
+    ctx.closePath();
+    ctx.fillStyle = fillCol;
+    ctx.fill();
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.3;
+    ctx.stroke();
+
+    // Inner hexagonal grid & scrolling shimmer band
+    ctx.clip();
+    const scanY = by + (((timeMs * 0.03) % (bh + 18)) - 9);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.fillRect(bx - 2, scanY, bw + 4, 6);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 0.7;
+    ctx.beginPath();
+    ctx.moveTo(bx, by + bh * 0.35);
+    ctx.lineTo(bx + bw, by + bh * 0.35);
+    ctx.moveTo(bx, by + bh * 0.65);
+    ctx.lineTo(bx + bw, by + bh * 0.65);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (hazards.tailwind_turns > 0) {
+    ctx.save();
+    const tSec = timeMs * 0.001;
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const shift = ((tSec * 42 + i * 18) % 52) - 26;
+      const wy = base.y - 36 + i * 14;
       ctx.beginPath();
-      ctx.moveTo(rx, ry - 4);
-      ctx.lineTo(rx + 4, ry);
-      ctx.lineTo(rx, ry + 4);
-      ctx.lineTo(rx - 4, ry);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = '#422006';
-      ctx.lineWidth = 0.8;
+      ctx.moveTo(base.x - 24 + shift, wy);
+      ctx.quadraticCurveTo(base.x + shift, wy - 4, base.x + 20 + shift, wy);
       ctx.stroke();
     }
-  }
-  if (hazards.spikes > 0) {
-    ctx.fillStyle = '#CBD5E1';
-    for (let i = 0; i < hazards.spikes * 2; i++) {
-      const sx = base.x - 36 + i * 14;
-      ctx.beginPath();
-      ctx.moveTo(sx, base.y + 2);
-      ctx.lineTo(sx + 3, base.y + 8);
-      ctx.lineTo(sx - 3, base.y + 8);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-  if (hazards.toxic_spikes > 0) {
-    ctx.fillStyle = '#A855F7';
-    for (let i = 0; i < hazards.toxic_spikes * 2; i++) {
-      const sx = base.x - 28 + i * 16;
-      ctx.beginPath();
-      ctx.arc(sx, base.y + 7, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  if (hazards.sticky_web) {
-    ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.ellipse(base.x, base.y + 4, 42, 8, 0, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  if (hazards.reflect_turns > 0 || hazards.light_screen_turns > 0 || hazards.aurora_veil_turns > 0) {
-    const barrierColor =
-      hazards.aurora_veil_turns > 0
-        ? 'rgba(150, 217, 214, 0.30)'
-        : hazards.reflect_turns > 0
-          ? 'rgba(251, 146, 60, 0.28)'
-          : 'rgba(250, 204, 21, 0.28)';
-    const bx = side === 'opponent' ? base.x - 56 : base.x + 36;
-    drawRoundedRect(ctx, bx, base.y - 54, 18, 52, 4, barrierColor, 'rgba(255,255,255,0.4)', 1);
+    ctx.restore();
   }
 }
 

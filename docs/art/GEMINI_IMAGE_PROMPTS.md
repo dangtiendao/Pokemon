@@ -163,3 +163,73 @@
 
 9. `assets/art_inbox/props/flowers.png`
    > Single standalone 2D top-down 3/4 view RPG wildflower garden cluster sprite, delicate blossoms in warm cream, soft coral pink, and buttercup yellow nestled among natural green leaves, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+---
+
+## Phần 5: 6 Bảng Sheet `2×2` (8 Vật Cản `BFS`, 12 Prop Sinh Cảnh, `portal_mat` & 4 Bẫy Battle) + `zero_crystal`
+
+> **Quy chuẩn Grid `2×2` (`assets/art_inbox/sheets/*.png`):** Tỷ lệ `1:1` trên **nền trắng tinh `#FFFFFF`**, chia đều 4 góc phần tư tách biệt hoàn toàn (khoảng trắng rộng ở giữa chữ thập, không chạm mép, không vẽ đường kẻ khung, không chữ/nhãn). Script `import-custom-art.py` sẽ tự động cắt 4 ô, xóa nền trắng và chuẩn hóa kích thước.
+
+1. **`assets/art_inbox/sheets/bfs_a.png`** (`bfs_cut`, `bfs_flash`, `bfs_rock_smash`, `bfs_fly_pad`)
+   > 2x2 grid sprite sheet of 4 separate 2D top-down 3/4 view RPG map obstacles cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: dense thorny bramble bush with sharp dark thorns blocking a trail (Cut obstacle); Top-Right: weathered ancient stone pedestal holding an unlit glowing golden light orb crystal (Flash beacon); Bottom-Left: cracked warm grey-brown granite boulder revealing glowing amber mineral fissures inside (Rock Smash rock); Bottom-Right: circular carved stone wind-compass medallion pad with subtle cyan-gold wing emblem (Fly fast-travel pad).
+
+2. **`assets/art_inbox/sheets/bfs_b.png`** (`bfs_surf_edge`, `bfs_strength`, `bfs_waterfall`, `bfs_whirlpool`)
+   > 2x2 grid sprite sheet of 4 separate 2D top-down 3/4 view RPG map obstacles cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: rustic wooden water-launch dock step with small cerulean splashing wave crest at water edge (Surf launch edge); Top-Right: massive heavy round mossy granite boulder with ancient carved grooves (Strength push boulder); Bottom-Left: vertical rushing blue-white waterfall cascade pouring over rocky cliff ledge with foamy mist at base (Waterfall obstacle); Bottom-Right: swirling deep cerulean ocean whirlpool vortex with white seafoam spirals (Whirlpool/Dive obstacle).
+
+3. **`assets/art_inbox/sheets/biome_nature.png`** (`desert_cactus`, `swamp_tree`, `ruins_pillar`, `ice_pillar`)
+   > 2x2 grid sprite sheet of 4 separate 2D top-down 3/4 view RPG environment props cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: tall green ribbed desert saguaro cactus with small yellow cactus flower on top; Top-Right: gnarled dark-bark marshland willow tree draped with hanging olive-green moss strands; Bottom-Left: weathered ancient carved stone temple pillar wrapped in creeping emerald vines and moss; Bottom-Right: tall translucent faceted arctic glacier ice crystal spire with crisp sky-blue highlights.
+
+4. **`assets/art_inbox/sheets/biome_stone.png`** (`canyon_rock`, `volcano_rock`, `cave_wall`, `portal_mat`)
+   > 2x2 grid sprite sheet of 4 separate 2D top-down 3/4 view RPG environment props cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: layered red-ochre sandstone canyon rock formation; Top-Right: jagged dark basalt volcanic rock with subtle warm glowing ember cracks at base; Bottom-Left: rugged subterranean slate cave boulder wall cluster with small blue mineral flecks; Bottom-Right: flat top-down glowing cyan-and-gold carved stone runic travel portal pad with soft arcane ring.
+
+5. **`assets/art_inbox/sheets/biome_urban.png`** (`lamp_post`, `metro_lamp`, `metro_planter`, `ultra_crystal`)
+   > 2x2 grid sprite sheet of 4 separate 2D top-down 3/4 view RPG environment props cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: classic wrought-iron Victorian town streetlamp with warm glowing amber glass lantern; Top-Right: sleek modern steel metropolis streetlight with glowing cyan LED lamp head; Bottom-Left: modern stone city planter box filled with trimmed green shrubs and pink-yellow blossoms; Bottom-Right: floating faceted violet-magenta cosmic crystal shard cluster (Ultra Space crystal).
+
+6. **`assets/art_inbox/sheets/battle_hazards.png`** (`hazard_stealth_rock`, `hazard_spikes`, `hazard_toxic_spikes`, `hazard_sticky_web`)
+   > 2x2 grid sprite sheet of 4 separate 2D RPG battle field hazard effects cleanly spaced in 4 quadrants on a solid pure white #FFFFFF background with generous empty white margin between each object and no grid lines, no labels, no text, crisp dark ink outline, clean HD-2D hand-painted RPG game art: Top-Left: cluster of sharp jagged floating brown-gold levitating stone shards (Stealth Rock); Top-Right: metallic silver-steel sharp caltrop ground spikes pointing upward (Spikes); Bottom-Left: purple-tipped venomous caltrop thorns oozing glowing violet poison droplets (Toxic Spikes); Bottom-Right: flat perspective sticky white-silver spider web net spread across ground (Sticky Web).
+
+7. **`assets/art_inbox/props/zero_crystal.png`** (Ảnh đơn `1:1` trên nền trắng `#FFFFFF`)
+   > Single standalone 2D top-down 3/4 view RPG crystal formation sprite, radiant translucent cyan-turquoise Terastal quartz crystal cluster with crisp geometric facets and bright inner glow, crisp dark ink outline, clean HD-2D RPG game art, isolated on solid flat pure white #FFFFFF background, no ground grass, no cast shadow, no text.
+
+---
+
+## Phần 6: 11 Texture Mặt Đất Sinh Cảnh Mới (`assets/art_inbox/terrains/`) — Ảnh Đơn `1:1` Seamless
+
+1. `assets/art_inbox/terrains/cave_floor.png`
+   > Seamless top-down 2D RPG subterranean cave ground texture, packed slate-brown cavern stone with small scattered pebbles and natural mineral speckles, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+2. `assets/art_inbox/terrains/volcano_floor.png`
+   > Seamless top-down 2D RPG volcanic ash and dark basalt stone ground texture, charcoal-brown cooled igneous rock cracks with faint warm ember dust, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+3. `assets/art_inbox/terrains/lava.png`
+   > Seamless top-down 2D RPG molten volcanic lava surface texture, glowing bright orange-gold magma rivers swirling around dark crusted basalt magma plates, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+4. `assets/art_inbox/terrains/ice_floor.png`
+   > Seamless top-down 2D RPG smooth frozen glacier ice sheet texture, translucent sky-blue frozen lake ice with delicate pale white frost fractures and soft specular sheen, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+5. `assets/art_inbox/terrains/indoor_floor.png`
+   > Seamless top-down 2D RPG warm polished stone and cream marble tile flooring texture, clean grid of smooth ivory-beige tiles with subtle warm grout lines, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+6. `assets/art_inbox/terrains/league_carpet.png`
+   > Seamless top-down 2D RPG royal Indigo League grand hall crimson velvet carpet texture with subtle woven ornate gold-thread border pattern, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+7. `assets/art_inbox/terrains/swamp_water.png`
+   > Seamless top-down 2D RPG murky olive-emerald marshland bog water surface texture with gentle ripples, floating duckweed patches and tiny lily pads, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+8. `assets/art_inbox/terrains/ruins_floor.png`
+   > Seamless top-down 2D RPG ancient weathered temple flagstone pavement texture, carved stone slabs with mossy cracks and subtle faint ancient rune lines, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+9. `assets/art_inbox/terrains/metro_road.png`
+   > Seamless top-down 2D RPG clean modern city slate-asphalt street pavement texture with subtle stone aggregate grain and faint urban tile seams, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+10. `assets/art_inbox/terrains/ultra_floor.png`
+    > Seamless top-down 2D RPG cosmic Ultra Space crystalline void floor texture, deep indigo-violet faceted mineral tiles with soft glowing magenta energy veins, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+11. `assets/art_inbox/terrains/zero_floor.png`
+    > Seamless top-down 2D RPG Area Zero ancient crater floor texture, dark teal-slate stone plates inlaid with glowing cyan-turquoise crystal veins and moss specks, painterly HD-2D game ground texture, flat straight overhead view, uniform tiling surface, no border, no text.
+
+---
+
+## Phần 7: 4 Lớp Phủ Địa Hình Sân Đấu Battle (`assets/art_inbox/battle_fx/`) — Ảnh Đơn `16:9`
+
+> - **`terrain_grassy.png`:** Sinh trên **nền trắng `#FFFFFF`** để tách nền giữ nét mực cho cụm hoa cỏ mọc quanh sân.
+> - **`terrain_electric.png`, `terrain_psychic.png`, `terrain_misty.png`:** Sinh trên **nền đen tuyền `#000000`** để script chuyển độ sáng thành kênh Alpha phát sáng (*luminance-alpha glow*), hòa trộn mượt lên nền `battle_bg` hiện tại.
+
+1. `assets/art_inbox/battle_fx/terrain_grassy.png` (`#FFFFFF`)
+   > Wide 16:9 perspective lower-ground RPG battle arena overlay of lush sunlit emerald grass tufts, clover patches and small wildflowers arranged near the bottom half foreground, clean HD-2D hand-painted RPG game art with crisp ink outlines, isolated on solid flat pure white #FFFFFF background, upper half completely pure white, no characters, no monsters, no text.
+2. `assets/art_inbox/battle_fx/terrain_electric.png` (`#000000`)
+   > Wide 16:9 perspective glowing golden-yellow electric energy circuit lines and crackling lightning arcs spreading across a flat invisible ground plane in the lower half, radiant neon yellow-gold sparks, isolated on pure solid pitch-black #000000 background, upper half completely pure black, no characters, no monsters, no text.
+3. `assets/art_inbox/battle_fx/terrain_psychic.png` (`#000000`)
+   > Wide 16:9 perspective glowing magenta-violet psychic arcane magic circle rings, floating luminous runes and stardust aura spreading across a flat ground plane in the lower half, isolated on pure solid pitch-black #000000 background, upper half completely pure black, no characters, no monsters, no text.
+4. `assets/art_inbox/battle_fx/terrain_misty.png` (`#000000`)
+   > Wide 16:9 perspective ethereal pastel pink-and-lavender glowing fairy mist ribbons and sparkling magic dust swirls drifting low across the ground in the lower half, isolated on pure solid pitch-black #000000 background, upper half completely pure black, no characters, no monsters, no text.

@@ -199,130 +199,198 @@ function drawWeatherParticles(
 
   switch (weather) {
     case 'rain': {
-      ctx.fillStyle = 'rgba(22, 48, 92, 0.14)';
+      // Cool atmospheric overcast tint + occasional subtle distant storm shimmer
+      ctx.fillStyle = 'rgba(18, 40, 82, 0.15)';
       ctx.fillRect(0, 0, w, h);
+      const flashPulse = Math.sin(tSec * 1.15) * Math.sin(tSec * 7.3);
+      if (flashPulse > 0.94) {
+        ctx.fillStyle = `rgba(224, 242, 254, ${((flashPulse - 0.94) * 1.35).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
 
       ctx.lineCap = 'round';
       for (let i = 0; i < count; i++) {
+        const isForeground = i % 3 === 0;
         const seedX = (i * 73 + 19) % 997;
         const seedY = (i * 151 + 41) % 991;
-        const speed = 185 + (i % 4) * 32;
-        const px = (((seedX * 1.7 - tSec * speed * 0.28) % (w + 32) + w + 32) % (w + 32)) - 16;
+        const speed = (isForeground ? 225 : 155) + (i % 4) * 24;
+        const px = (((seedX * 1.7 - tSec * speed * 0.26) % (w + 32) + w + 32) % (w + 32)) - 16;
         const py = (((seedY * 1.3 + tSec * speed) % (h + 24) + h + 24) % (h + 24)) - 12;
+        const len = isForeground ? 9.5 : 6.0;
 
-        ctx.strokeStyle = i % 3 === 0 ? 'rgba(224, 242, 254, 0.65)' : 'rgba(147, 197, 253, 0.48)';
-        ctx.lineWidth = i % 4 === 0 ? 1.1 : 0.75;
+        ctx.strokeStyle = isForeground ? 'rgba(224, 242, 254, 0.62)' : 'rgba(147, 197, 253, 0.36)';
+        ctx.lineWidth = isForeground ? 1.05 : 0.7;
         ctx.beginPath();
         ctx.moveTo(px, py);
-        ctx.lineTo(px - 2.2, py + 7.5);
+        ctx.lineTo(px - len * 0.28, py + len);
         ctx.stroke();
 
-        // Expanding elliptical ground splash ripple
+        // Double-ring elliptical ground splash ripple
         if (i % 6 === 0) {
           const splashPhase = (tSec * 2.2 + i * 0.37) % 1;
-          const rx = 1.5 + splashPhase * 4.5;
-          const ry = rx * 0.45;
-          const sx = (i * 89) % w;
-          const sy = (i * 61) % h;
-          ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - splashPhase) * 0.42})`;
+          const rx = 1.4 + splashPhase * 4.8;
+          const ry = rx * 0.42;
+          const sx = (i * 89 + 13) % w;
+          const sy = (i * 61 + 19) % h;
+          ctx.strokeStyle = `rgba(224, 242, 254, ${((1 - splashPhase) * 0.44).toFixed(3)})`;
           ctx.lineWidth = 0.7;
           ctx.beginPath();
           ctx.ellipse(sx, sy, rx, ry, 0, 0, Math.PI * 2);
           ctx.stroke();
+          if (splashPhase > 0.25) {
+            ctx.strokeStyle = `rgba(186, 230, 253, ${((1 - splashPhase) * 0.24).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(sx, sy, rx * 0.55, ry * 0.55, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
         }
       }
       break;
     }
 
     case 'sun': {
-      // Warm sunlit glow + smooth diagonal volumetric god-rays
-      ctx.fillStyle = 'rgba(255, 224, 130, 0.09)';
+      // Warm sunlit glow + 4 smooth diagonal volumetric god-rays + golden bokeh motes
+      ctx.fillStyle = 'rgba(255, 222, 128, 0.08)';
       ctx.fillRect(0, 0, w, h);
 
       if (typeof ctx.createLinearGradient === 'function') {
-        const beamShift = Math.sin(tSec * 0.55) * 10;
-        for (let b = 0; b < 3; b++) {
-          const bx = w * (0.2 + b * 0.32) + beamShift;
-          const grad = ctx.createLinearGradient(bx, 0, bx - h * 0.35, h);
-          grad.addColorStop(0, 'rgba(255, 250, 205, 0.14)');
-          grad.addColorStop(0.65, 'rgba(254, 240, 138, 0.05)');
+        const beamShift = Math.sin(tSec * 0.5) * 12;
+        for (let b = 0; b < 4; b++) {
+          const bx = w * (0.14 + b * 0.25) + beamShift;
+          const bw = 26 + (b % 2) * 14;
+          const grad = ctx.createLinearGradient(bx, 0, bx - h * 0.38, h);
+          grad.addColorStop(0, 'rgba(255, 251, 214, 0.15)');
+          grad.addColorStop(0.55, 'rgba(254, 240, 138, 0.055)');
           grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.moveTo(bx, 0);
-          ctx.lineTo(bx + 34, 0);
-          ctx.lineTo(bx + 34 - h * 0.38, h);
+          ctx.lineTo(bx + bw, 0);
+          ctx.lineTo(bx + bw - h * 0.38, h);
           ctx.lineTo(bx - h * 0.38, h);
           ctx.closePath();
           ctx.fill();
         }
       }
 
-      // Shimmering warm dust motes
       for (let i = 0; i < count; i++) {
         const mx = ((i * 97 + tSec * (8 + (i % 3) * 4)) % w + w) % w;
-        const my = ((i * 61 + Math.sin(tSec * 1.6 + i) * 12) % h + h) % h;
-        const alpha = 0.35 + 0.35 * Math.sin(tSec * 2.5 + i);
-        ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(mx, my, i % 3 === 0 ? 1.6 : 1.0, 0, Math.PI * 2);
-        ctx.fill();
+        const my = ((i * 61 + Math.sin(tSec * 1.5 + i) * 12) % h + h) % h;
+        const alpha = 0.3 + 0.38 * Math.sin(tSec * 2.4 + i);
+        const r = i % 4 === 0 ? 2.4 : i % 2 === 0 ? 1.5 : 1.0;
+        if (i % 4 === 0 && typeof ctx.createRadialGradient === 'function') {
+          const g = ctx.createRadialGradient(mx, my, 0.2, mx, my, r * 1.8);
+          g.addColorStop(0, `rgba(255, 251, 235, ${alpha})`);
+          g.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(mx, my, r * 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = `rgba(254, 249, 195, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(mx, my, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       break;
     }
 
     case 'sandstorm': {
-      ctx.fillStyle = 'rgba(194, 140, 68, 0.18)';
+      // Warm desert haze + sweeping directional wind streaks + swirling sand grains
+      ctx.fillStyle = 'rgba(186, 132, 62, 0.16)';
       ctx.fillRect(0, 0, w, h);
 
-      for (let i = 0; i < count; i++) {
-        const speed = 155 + (i % 5) * 28;
-        const sx = ((i * 89 + tSec * speed) % (w + 16) + w + 16) % (w + 16) - 8;
-        const sy = ((i * 53 + Math.sin(tSec * 3.2 + i) * 9 + tSec * 22) % h + h) % h;
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 230, 138, 0.72)' : 'rgba(217, 119, 6, 0.55)';
-        ctx.fillRect(sx, sy, (i % 3) + 1.5, 1);
+      if (typeof ctx.createLinearGradient === 'function') {
+        const streakCount = Math.max(4, Math.floor(count / 12));
+        for (let s = 0; s < streakCount; s++) {
+          const speed = 130 + (s % 3) * 35;
+          const sy = (s * 43 + 17 + Math.sin(tSec * 1.8 + s) * 8) % h;
+          const sx = (((s * 149 + tSec * speed) % (w + 90)) + w + 90) % (w + 90) - 90;
+          const len = 48 + (s % 3) * 20;
+          const grad = ctx.createLinearGradient(sx, sy, sx + len, sy + 5);
+          grad.addColorStop(0, 'rgba(253, 230, 138, 0)');
+          grad.addColorStop(0.5, 'rgba(253, 230, 138, 0.16)');
+          grad.addColorStop(1, 'rgba(253, 230, 138, 0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + len, sy + 5);
+          ctx.stroke();
+        }
       }
-      break;
-    }
-
-    case 'snow': {
-      ctx.fillStyle = 'rgba(219, 234, 254, 0.10)';
-      ctx.fillRect(0, 0, w, h);
 
       for (let i = 0; i < count; i++) {
-        const speedY = 22 + (i % 4) * 10;
-        const swayX = Math.sin(tSec * 1.5 + i * 0.7) * 12;
-        const sx = (((i * 67) % w) + swayX + w) % w;
-        const sy = ((i * 43 + tSec * speedY) % h + h) % h;
-        const r = i % 4 === 0 ? 1.5 : 0.9;
-        ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 255, 255, 0.9)' : 'rgba(224, 242, 254, 0.72)';
+        const speed = 160 + (i % 5) * 28;
+        const sx = ((i * 89 + tSec * speed) % (w + 16) + w + 16) % (w + 16) - 8;
+        const sy = ((i * 53 + Math.sin(tSec * 3.1 + i) * 9 + tSec * 20) % h + h) % h;
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(254, 243, 199, 0.68)' : 'rgba(217, 119, 6, 0.52)';
         ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy, i % 4 === 0 ? 2.0 : 1.2, 0.75, 0.12, 0, Math.PI * 2);
         ctx.fill();
       }
       break;
     }
 
-    case 'heavy_fog': {
-      ctx.fillStyle = 'rgba(203, 213, 225, 0.11)';
+    case 'snow': {
+      ctx.fillStyle = 'rgba(219, 234, 254, 0.09)';
       ctx.fillRect(0, 0, w, h);
 
+      for (let i = 0; i < count; i++) {
+        const tier = i % 3;
+        const speedY = tier === 0 ? 34 : tier === 1 ? 24 : 16;
+        const swayX = Math.sin(tSec * (1.2 + tier * 0.3) + i * 0.7) * (10 + tier * 3);
+        const sx = (((i * 67) % w) + swayX + w) % w;
+        const sy = ((i * 43 + tSec * speedY) % h + h) % h;
+        const r = tier === 0 ? 1.8 : tier === 1 ? 1.2 : 0.8;
+
+        if (tier === 0 && typeof ctx.createRadialGradient === 'function') {
+          const fg = ctx.createRadialGradient(sx, sy, 0.2, sx, sy, r * 2.1);
+          fg.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+          fg.addColorStop(0.55, 'rgba(224, 242, 254, 0.45)');
+          fg.addColorStop(1, 'rgba(224, 242, 254, 0)');
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(sx, sy, r * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillStyle = tier === 1 ? 'rgba(255, 255, 255, 0.82)' : 'rgba(224, 242, 254, 0.60)';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      break;
+    }
+
+    case 'heavy_fog': {
+      ctx.fillStyle = 'rgba(203, 213, 225, 0.10)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Smooth layered parallax drifting mist bands (soft overlapping gradients)
       const mistBands = Math.min(count, 10);
       for (let i = 0; i < mistBands; i++) {
-        const speed = 8 + (i % 4) * 4;
-        const r = 48 + (i % 4) * 18;
-        const cx = ((i * 113 + tSec * speed) % (w + r * 2)) - r;
-        const cy = (i * 53 + 24) % h;
+        const dir = i % 2 === 0 ? 1 : -1;
+        const speed = (6 + (i % 4) * 3.5) * dir;
+        const rx = 68 + (i % 4) * 22;
+        const ry = 28 + (i % 3) * 10;
+        const cx = (((i * 113 + tSec * speed) % (w + rx * 2)) + w + rx * 2) % (w + rx * 2) - rx;
+        const cy = (i * 53 + 22 + Math.sin(tSec * 0.4 + i) * 6) % h;
         if (typeof ctx.createRadialGradient === 'function') {
-          const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, r);
-          const rgb = i % 2 === 0 ? '226, 232, 240' : '196, 181, 253';
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.scale(1, ry / rx);
+          const grad = ctx.createRadialGradient(0, 0, 4, 0, 0, rx);
+          const rgb = i % 2 === 0 ? '226, 232, 240' : '203, 213, 225';
           grad.addColorStop(0, `rgba(${rgb}, 0.11)`);
-          grad.addColorStop(0.6, `rgba(${rgb}, 0.04)`);
+          grad.addColorStop(0.55, `rgba(${rgb}, 0.045)`);
           grad.addColorStop(1, `rgba(${rgb}, 0)`);
           ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.arc(0, 0, rx, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
         }
       }
       break;

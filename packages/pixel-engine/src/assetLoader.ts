@@ -50,8 +50,10 @@ export interface AssetPackManifest {
   landmarks?: Record<string, string>;
   /** Custom 256x256 seamless painted terrain textures keyed by surface (`grass`, `tall_grass`, `dirt_path`, `stone_plaza`, `sand`, `snow`, `water`, `wood_bridge`). */
   terrains?: Record<string, string>;
-  /** Custom transparent HD-2D nature & map prop PNGs keyed by kind (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`). */
+  /** Custom transparent HD-2D nature & map prop PNGs keyed by kind (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`, `bfs_*`, etc.). */
   props?: Record<string, string>;
+  /** Custom transparent HD-2D battle field overlays & hazards (`terrain_*`, `hazard_*`). */
+  battleFx?: Record<string, string>;
   /** Custom transparent directional HD-2D character sprites keyed by `<role>_<down|left|up>`. */
   characters?: Record<string, string>;
 }
@@ -717,9 +719,14 @@ export class PixelAssetManager {
     return this.getManifestCustomImage(`terrain:${kind}`, this.manifest?.terrains?.[kind]);
   }
 
-  /** Retrieve custom transparent HD-2D overworld nature/wood prop (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`). */
+  /** Retrieve custom transparent HD-2D overworld nature/wood prop (`tree`, `pine_tree`, `palm_tree`, `bush`, `fence`, `sign`, `rock`, `statue`, `flowers`, `tall_grass`, `bfs_*`, etc.). */
   public getPropImage(kind: string): HTMLImageElement | null {
     return this.getManifestCustomImage(`prop:${kind}`, this.manifest?.props?.[kind]);
+  }
+
+  /** Retrieve custom transparent HD-2D battle arena terrain overlay or hazard sprite (`terrain_*`, `hazard_*`). */
+  public getBattleFxImage(kind: string): HTMLImageElement | null {
+    return this.getManifestCustomImage(`battle_fx:${kind}`, this.manifest?.battleFx?.[kind]);
   }
 
   /** Retrieve directional HD-2D overworld character sprite (`player_classic`, `nurse`, `mart`, `oak`, etc.) with optional 4-beat walk frame (`0/2=idle`, `1=walk1`, `3=walk2`). */
