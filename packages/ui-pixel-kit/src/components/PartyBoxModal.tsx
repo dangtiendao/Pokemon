@@ -20,6 +20,7 @@ import {
 } from '@pokemon/game-data';
 import { checkEvolution, getDirectEvolutionEdges, type PokemonInstance } from '@pokemon/shared';
 import { useGameStore } from '../store';
+import { useLandscapeCompact } from '../useLandscapeCompact';
 import { PokemonThumb } from './PokemonThumb';
 import {
   RpgBagIcon,
@@ -155,6 +156,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
   const evolvePokemon = useGameStore((s) => s.evolvePokemon);
   const healParty = useGameStore((s) => s.healParty);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const isLandscapeCompact = useLandscapeCompact();
 
   const [topTab, setTopTab] = useState<TopTab>('party');
 
@@ -663,7 +665,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
       <div className="rpg-inspect-card rpg-scroll" style={{ flex: 1 }}>
         {/* Header Profile Band */}
         <div style={{ display: 'flex', gap: 11, alignItems: 'flex-start' }}>
-          <div className="rpg-icon-podium" style={{ width: 76, height: 76 }}>
+          <div className="rpg-icon-podium rpg-party-podium" style={{ width: 76, height: 76 }}>
             <PokemonThumb
               speciesId={mon.species_id}
               size={68}
@@ -2047,9 +2049,8 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
       {/* ====================================================================
        * TAB 2: TÚI ĐỒ (Authentic Pokémon Bag Master-Detail)
        * ==================================================================== */}
-      {topTab === 'bag' && (
-        <div className="rpg-body">
-          {/* Physical Pocket Filter Pills + Quick Search */}
+      {topTab === 'bag' && (() => {
+        const bagSubbar = (
           <div className="rpg-subbar">
             <button
               type="button"
@@ -2106,10 +2107,17 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
               />
             </div>
           </div>
+        );
+
+        return (
+        <div className="rpg-body">
+          {/* Physical Pocket Filter Pills + Quick Search (folds into left pane in compact landscape) */}
+          {!isLandscapeCompact && bagSubbar}
 
           <div className="rpg-split">
             {/* LEFT: Selectable Bag Ledger */}
-            <div className="rpg-pane">
+            <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
+              {isLandscapeCompact && bagSubbar}
               <div className="rpg-list rpg-scroll">
                 {filteredBagEntries.map((entry) => {
                   const isSelected = selectedBagEntry?.key === entry.key;
@@ -2217,13 +2225,14 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* ====================================================================
        * TAB 3: HỘP PC (Parchment PC Storage Grid + Inspector)
        * ==================================================================== */}
-      {topTab === 'box' && (
-        <div className="rpg-body">
+      {topTab === 'box' && (() => {
+        const boxSubbar = (
           <div className="rpg-subbar">
             <div className="rpg-search-wrap" style={{ maxWidth: 280 }}>
               <RpgSearchIcon size={15} />
@@ -2246,10 +2255,16 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
               </span>
             </div>
           </div>
+        );
+
+        return (
+        <div className="rpg-body">
+          {!isLandscapeCompact && boxSubbar}
 
           <div className="rpg-split">
             {/* LEFT: Compact Parchment PC Box Grid */}
-            <div className="rpg-pane">
+            <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
+              {isLandscapeCompact && boxSubbar}
               <div className="rpg-well rpg-scroll" style={{ flex: 1, minHeight: 0, padding: 10 }}>
                 {filteredBox.length > 0 ? (
                   <div className="rpg-box-grid">
@@ -2355,7 +2370,8 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 };

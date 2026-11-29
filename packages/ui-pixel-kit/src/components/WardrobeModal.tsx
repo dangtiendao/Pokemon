@@ -18,6 +18,7 @@ import {
 } from '@pokemon/pixel-engine';
 import { getSharedAssetManager, subscribeAssetReady } from '../assetBridge';
 import { useGameStore } from '../store';
+import { useLandscapeCompact } from '../useLandscapeCompact';
 import {
   RpgCheckSealIcon,
   RpgCloseIcon,
@@ -323,6 +324,8 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
   const equipWardrobe = useGameStore((s) => s.equipWardrobe);
   const craftOutfitSet = useGameStore((s) => s.craftOutfitSet);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const isLandscapeCompact = useLandscapeCompact();
+  const [firewallExpanded, setFirewallExpanded] = useState(false);
 
   const handleClose = onClose ?? (() => setActiveModal(null));
 
@@ -730,17 +733,60 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
       {/* MODAL BODY */}
       <div className="rpg-body">
         {/* OFFICIAL ZERO-P2W PVP FIREWALL PARCHMENT SEAL BANNER */}
-        <div style={{ padding: '8px 14px 0', flexShrink: 0 }}>
+        <div className="rpg-firewall-banner-wrap" style={{ padding: '8px 14px 0', flexShrink: 0 }}>
           <div className="rpg-firewall-banner">
-            <RpgShieldIcon size={22} title="Tường Lửa Zero-P2W PvP" />
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <strong style={{ color: '#4A1A2E' }}>TƯỜNG LỬA ZERO-P2W PVP (SSOT-2):</strong>{' '}
-              100% chỉ số Bộ Trang Phục Hệ (bắt <strong>1.15×–1.20×</strong>, miễn nhiễm địa hình,{' '}
-              <strong>+25% HA</strong>, <strong>+1 roll Alpha/Shiny</strong>) chỉ hiệu lực trong{' '}
-              <strong>PvE / Thám Hiểm / Raid</strong>. Khi vào{' '}
-              <strong>PvP Xếp Hạng (WE-09) &amp; Bang Chiến (WE-10)</strong>, chỉ số khóa cứng{' '}
-              <strong>0%</strong> — giữ trọn ngoại hình <strong>Ảo hóa</strong>!
-            </div>
+            <RpgShieldIcon size={isLandscapeCompact ? 16 : 22} title="Tường Lửa Zero-P2W PvP" />
+            {isLandscapeCompact && !firewallExpanded ? (
+              <div
+                style={{
+                  minWidth: 0,
+                  flex: 1,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                }}
+              >
+                <span
+                  style={{
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    minWidth: 0,
+                  }}
+                >
+                  <strong style={{ color: '#4A1A2E' }}>TƯỜNG LỬA ZERO-P2W PVP:</strong> Chỉ số Bộ chỉ hiệu lực{' '}
+                  <strong>PvE/Raid</strong>, khóa cứng <strong>0%</strong> khi vào <strong>PvP</strong>!
+                </span>
+                <button
+                  type="button"
+                  className="rpg-btn rpg-btn-xs rpg-btn-ghost"
+                  onClick={() => setFirewallExpanded(true)}
+                  style={{ flexShrink: 0 }}
+                >
+                  Chi tiết
+                </button>
+              </div>
+            ) : (
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <strong style={{ color: '#4A1A2E' }}>TƯỜNG LỬA ZERO-P2W PVP (SSOT-2):</strong>{' '}
+                100% chỉ số Bộ Trang Phục Hệ (bắt <strong>1.15×–1.20×</strong>, miễn nhiễm địa hình,{' '}
+                <strong>+25% HA</strong>, <strong>+1 roll Alpha/Shiny</strong>) chỉ hiệu lực trong{' '}
+                <strong>PvE / Thám Hiểm / Raid</strong>. Khi vào{' '}
+                <strong>PvP Xếp Hạng (WE-09) &amp; Bang Chiến (WE-10)</strong>, chỉ số khóa cứng{' '}
+                <strong>0%</strong> — giữ trọn ngoại hình <strong>Ảo hóa</strong>!
+                {isLandscapeCompact && (
+                  <button
+                    type="button"
+                    className="rpg-btn rpg-btn-xs rpg-btn-ghost"
+                    onClick={() => setFirewallExpanded(false)}
+                    style={{ marginLeft: 8 }}
+                  >
+                    Thu gọn
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
@@ -819,6 +865,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                 <div className="rpg-mirror-pedestal" style={{ width: '100%' }}>
                   <canvas
                     ref={canvasRef}
+                    className="rpg-wardrobe-canvas"
                     width={256}
                     height={288}
                     aria-label="Mô hình nhân vật 5 lớp trực tiếp"
@@ -1230,7 +1277,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
           {/* ==============================================================
               RIGHT COLUMN: ELEMENTAL SETS, TRANSMOG & SPECIAL OUTFITS CATALOG
              ============================================================== */}
-          <div className="rpg-pane">
+          <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
             {/* TAB 1 & TAB 2: ELEMENTAL SETS CATALOG (PVE OR TRANSMOG) */}
             {(tab === 'pve' || tab === 'transmog') && (
               <>

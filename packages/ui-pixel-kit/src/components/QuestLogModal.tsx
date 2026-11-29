@@ -23,6 +23,7 @@ import {
 } from '@pokemon/game-data';
 import type { QuestProgressState } from '@pokemon/shared';
 import { useGameStore } from '../store';
+import { useLandscapeCompact } from '../useLandscapeCompact';
 import {
   RpgBpIcon,
   RpgCheckSealIcon,
@@ -310,6 +311,7 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
   const claimQuest = useGameStore((s) => s.claimQuest);
   const flyToZone = useGameStore((s) => s.flyToZone);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const isLandscapeCompact = useLandscapeCompact();
 
   const [activeTab, setActiveTab] = useState<JournalTab>('main');
   const [mainFilter, setMainFilter] = useState<MainStatusFilter>('ALL');
@@ -724,9 +726,8 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
       {/* Modal Body */}
       <div className="rpg-body">
         {/* TAB 1 & TAB 2: 2-COLUMN FIELD JOURNAL (INDEX + DETAIL LEDGER) */}
-        {(activeTab === 'main' || activeTab === 'side') && (
-          <>
-            {/* Sub-filter & Search Strip */}
+        {(activeTab === 'main' || activeTab === 'side') && (() => {
+          const questSubbar = (
             <div className="rpg-subbar">
               {activeTab === 'main' ? (
                 <>
@@ -804,11 +805,18 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                 />
               </div>
             </div>
+          );
+
+          return (
+          <>
+            {/* Sub-filter & Search Strip (folds into scrollable left pane in compact landscape) */}
+            {!isLandscapeCompact && questSubbar}
 
             {/* Authentic 2-Column Field Journal Split */}
             <div className="rpg-split rpg-split-wide-right">
               {/* LEFT COLUMN: Clean Field Journal Index */}
-              <div className="rpg-pane">
+              <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
+                {isLandscapeCompact && questSubbar}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
                   <span className="rpg-section-label">
                     Mục lục nhiệm vụ ({visibleQuests.length})
@@ -1168,7 +1176,8 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
 
         {/* TAB 3: KANTO & SEVII FAST-TRAVEL FLIGHT BOARD (BFS-04 FLY) */}
         {activeTab === 'fly' && (

@@ -48,9 +48,10 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
 
   return (
     <div
+      className={compact ? 'rpg-zone-banner-compact' : undefined}
       style={{
         position: 'fixed',
-        top: compact ? 66 : 64,
+        top: compact ? 'calc(env(safe-area-inset-top, 0px) + 70px)' : 64,
         left: 0,
         right: 0,
         zIndex: 35,

@@ -177,10 +177,9 @@ export const MobileHud: React.FC = () => {
         <div className="mob-hud-group">
           <button
             type="button"
-            className="mob-hud-btn"
+            className="mob-hud-btn mob-hud-zone-btn"
             onClick={handleCycleChannel}
             title="Chạm để đổi kênh MMO (#1–#5)"
-            style={{ maxWidth: 174 }}
           >
             <span
               style={{
@@ -237,57 +236,59 @@ export const MobileHud: React.FC = () => {
             <span style={{ color: '#1B4F8A' }}>{formatCompact(profile.bp)} BP</span>
           </div>
 
-          <button
-            type="button"
-            className={`mob-hud-btn ${batterySaver ? 'mob-hud-btn-active' : ''}`}
-            onClick={() => {
-              hapticTap();
-              toggleBatterySaver();
-            }}
-            aria-label={batterySaver ? 'Tiết kiệm pin 30 FPS' : 'Hiệu suất 60 FPS'}
-            title="Chuyển chế độ 60 FPS / Tiết kiệm pin 30 FPS"
-          >
-            <RpgBatteryIcon size={14} />
-            <span>{batterySaver ? '30' : '60'}</span>
-          </button>
+          <div className="mob-hud-actions">
+            <button
+              type="button"
+              className={`mob-hud-btn ${batterySaver ? 'mob-hud-btn-active' : ''}`}
+              onClick={() => {
+                hapticTap();
+                toggleBatterySaver();
+              }}
+              aria-label={batterySaver ? 'Tiết kiệm pin 30 FPS' : 'Hiệu suất 60 FPS'}
+              title="Chuyển chế độ 60 FPS / Tiết kiệm pin 30 FPS"
+            >
+              <RpgBatteryIcon size={14} />
+              <span>{batterySaver ? '30' : '60'}</span>
+            </button>
 
-          <button
-            type="button"
-            className="mob-hud-btn"
-            onClick={() => {
-              hapticTap();
-              toggleMute();
-            }}
-            aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-            title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-          >
-            {muted ? <RpgSoundOffIcon size={14} /> : <RpgSoundOnIcon size={14} />}
-          </button>
+            <button
+              type="button"
+              className="mob-hud-btn"
+              onClick={() => {
+                hapticTap();
+                toggleMute();
+              }}
+              aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+              title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+            >
+              {muted ? <RpgSoundOffIcon size={14} /> : <RpgSoundOnIcon size={14} />}
+            </button>
 
-          <button
-            type="button"
-            className={`mob-hud-btn ${hapticsOn ? 'mob-hud-btn-warn' : ''}`}
-            onClick={() => toggleHaptics()}
-            aria-label={hapticsOn ? 'Tắt rung phản hồi' : 'Bật rung phản hồi'}
-            title={hapticsOn ? 'Rung phản hồi: Bật' : 'Rung phản hồi: Tắt'}
-            style={{ opacity: hapticsOn ? 1 : 0.65 }}
-          >
-            <RpgVibrateIcon size={14} />
-          </button>
+            <button
+              type="button"
+              className={`mob-hud-btn ${hapticsOn ? 'mob-hud-btn-warn' : ''}`}
+              onClick={() => toggleHaptics()}
+              aria-label={hapticsOn ? 'Tắt rung phản hồi' : 'Bật rung phản hồi'}
+              title={hapticsOn ? 'Rung phản hồi: Bật' : 'Rung phản hồi: Tắt'}
+              style={{ opacity: hapticsOn ? 1 : 0.65 }}
+            >
+              <RpgVibrateIcon size={14} />
+            </button>
 
-          <button
-            type="button"
-            className={`mob-hud-btn ${chatOpen ? 'mob-hud-btn-active' : ''}`}
-            onClick={() => {
-              hapticTap();
-              setChatOpen((v) => !v);
-            }}
-            aria-label="Mở ngăn Chat nhanh"
-            title="Chat MMO"
-          >
-            <RpgChatIcon size={14} />
-            {unreadCount > 0 && !chatOpen && <span className="mob-dot-unread" />}
-          </button>
+            <button
+              type="button"
+              className={`mob-hud-btn ${chatOpen ? 'mob-hud-btn-active' : ''}`}
+              onClick={() => {
+                hapticTap();
+                setChatOpen((v) => !v);
+              }}
+              aria-label="Mở ngăn Chat nhanh"
+              title="Chat MMO"
+            >
+              <RpgChatIcon size={14} />
+              {unreadCount > 0 && !chatOpen && <span className="mob-dot-unread" />}
+            </button>
+          </div>
         </div>
       </header>
 
@@ -360,8 +361,8 @@ export const MobileHud: React.FC = () => {
           aria-label="Ngăn Chat nhanh MMO"
         >
           <div className="mob-chat-drawer" onClick={(e) => e.stopPropagation()}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-              <div style={{ display: 'flex', gap: 5, overflowX: 'auto' }}>
+            <div className="mob-chat-tabs-row">
+              <div style={{ display: 'flex', gap: 5, overflowX: 'auto', paddingBottom: 3, minWidth: 0, flex: 1 }}>
                 {(['zone', 'global', 'raid', 'guild'] as const).map((ch) => (
                   <button
                     key={ch}
@@ -394,13 +395,13 @@ export const MobileHud: React.FC = () => {
             </div>
 
             {/* Quick 1-Tap Emote / Callout Chips */}
-            <div style={{ display: 'flex', gap: 5, overflowX: 'auto', paddingBottom: 2 }}>
+            <div className="mob-chat-chips-row">
               {QUICK_CHAT_CHIPS.map((chip) => (
                 <button
                   key={chip}
                   type="button"
                   className="rpg-btn rpg-btn-xs"
-                  style={{ whiteSpace: 'nowrap' }}
+                  style={{ whiteSpace: 'nowrap', flexShrink: 0 }}
                   onClick={() => {
                     hapticTap();
                     sendChat(chatChannel, chip);
@@ -413,11 +414,9 @@ export const MobileHud: React.FC = () => {
 
             {/* Messages Feed */}
             <div
-              className="rpg-well rpg-scroll"
+              className="rpg-well rpg-scroll mob-chat-feed"
               style={{
                 flex: 1,
-                minHeight: 120,
-                maxHeight: 220,
                 padding: 8,
                 background: '#FFFDF7',
                 borderColor: '#2A211C',

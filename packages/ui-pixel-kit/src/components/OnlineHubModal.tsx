@@ -170,17 +170,21 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
   const [tab, setTab] = useState<HubTab>('pvp');
   const [isNarrowViewport, setIsNarrowViewport] = useState<boolean>(() => {
     if (typeof window === 'undefined') return platform === 'mobile';
-    return platform === 'mobile' || window.innerWidth <= 640;
+    return window.innerWidth <= 640;
   });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(max-width: 640px)');
-    const syncViewport = () => setIsNarrowViewport(platform === 'mobile' || mq.matches);
+    const syncViewport = () => setIsNarrowViewport(mq.matches);
     syncViewport();
-    mq.addEventListener('change', syncViewport);
-    return () => mq.removeEventListener('change', syncViewport);
-  }, [platform]);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', syncViewport);
+      return () => mq.removeEventListener('change', syncViewport);
+    }
+    mq.addListener(syncViewport);
+    return () => mq.removeListener(syncViewport);
+  }, []);
 
   // PvP State (Free Competitive Rental Box: pokemon_uid -> RLC-*)
   const [rentalRelics, setRentalRelics] = useState<Record<string, string>>({});
@@ -559,6 +563,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
       <div className="rpg-body">
         {offlineMode && (
           <div
+            className="rpg-online-offline-bar"
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -572,6 +577,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               borderLeft: '5px solid #D99B26',
               borderRadius: 8,
               fontSize: 12,
+              flexShrink: 0,
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

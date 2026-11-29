@@ -141,11 +141,24 @@ body,
   gap: 4px;
   pointer-events: auto;
   max-width: 52%;
+  min-width: 0;
 }
 
 .mob-hud-group-right {
   justify-content: flex-end;
   max-width: 48%;
+}
+
+.mob-hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.mob-hud-zone-btn {
+  max-width: 190px;
+  min-width: 0;
 }
 
 .mob-hud-pill {
@@ -275,6 +288,7 @@ body,
   align-items: center;
   gap: 4px;
   padding: 4px;
+  max-width: 100%;
   background: #F2E7CF;
   border: 2px solid #2A211C;
   box-shadow:
@@ -289,7 +303,10 @@ body,
   align-items: center;
   justify-content: center;
   gap: 2px;
+  flex: 1 1 0;
   width: 54px;
+  min-width: 42px;
+  max-width: 56px;
   min-height: 44px;
   padding: 4px 3px;
   background: #FFFDF7;
@@ -324,7 +341,7 @@ body,
 
 .mob-chat-drawer {
   width: min(560px, 100%);
-  max-height: 68dvh;
+  max-height: 76dvh;
   background: #FAF4E4;
   color: #2A211C;
   border-top: 3px solid #2A211C;
@@ -339,6 +356,38 @@ body,
     inset 0 2px 0 #FFFDF7,
     0 -10px 28px rgba(12, 8, 5, 0.58);
   animation: pxSlideUp 150ms ease-out;
+}
+
+.mob-chat-tabs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.mob-chat-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 2px 1px 4px;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+
+.mob-chat-chips-row::-webkit-scrollbar {
+  display: none;
+}
+
+.mob-chat-feed {
+  min-height: 120px;
+  max-height: 220px;
+}
+
+.mob-fly-sheet {
+  height: 74dvh;
 }
 
 .mob-chat-tab {
@@ -563,6 +612,7 @@ body,
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 170px;
   min-height: 40px;
   padding: 5px 11px;
   border-radius: 999px;
@@ -577,6 +627,12 @@ body,
     inset 1.5px 1.5px 0 rgba(255, 253, 247, 0.25),
     0 3px 0 rgba(26, 18, 12, 0.65);
   transition: transform 60ms ease, box-shadow 120ms ease;
+}
+
+.mob-btn-bfs > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mob-btn-bfs:active {
@@ -875,7 +931,7 @@ body,
  * Landscape Mobile Optimization (844x390 / 20:9 / 19.5:9)
  * ============================================================================ */
 
-@media (max-height: 520px) and (orientation: landscape) {
+@media (max-height: 540px) and (orientation: landscape) {
   .mob-hud-top {
     padding: calc(var(--sat) + 4px) calc(var(--sar) + 8px) 4px calc(var(--sal) + 8px);
   }
@@ -884,6 +940,37 @@ body,
   .mob-hud-btn {
     min-height: 26px;
     font-size: 10px;
+  }
+
+  .rpg-minimap-mobile {
+    top: calc(var(--sat) + 46px) !important;
+  }
+
+  .rpg-zone-banner-compact {
+    top: calc(var(--sat) + 44px) !important;
+  }
+
+  .mob-chat-drawer {
+    width: min(680px, calc(100vw - var(--sal) - var(--sar) - 16px));
+    max-height: 92dvh;
+    padding: 8px 10px calc(var(--sab) + 8px);
+    gap: 6px;
+  }
+
+  .mob-chat-feed {
+    min-height: 64px;
+    max-height: none;
+  }
+
+  .mob-fly-sheet {
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding-left: var(--sal);
+    padding-right: var(--sar);
+    padding-bottom: var(--sab);
   }
 
   .mob-thumb-left {
@@ -938,6 +1025,7 @@ body,
 
   .mob-dock-item {
     width: 44px;
+    min-width: 40px;
     min-height: 38px;
     font-size: 8.5px;
     padding: 3px 2px;
@@ -978,10 +1066,47 @@ body,
   }
 }
 
-/* Portrait compact adjustments for narrow phones (360-420px) */
+/* Portrait 2-row top HUD & compact adjustments for phones (<= 680px portrait) */
+@media (max-width: 680px) and (orientation: portrait) {
+  .mob-hud-top {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .mob-hud-group,
+  .mob-hud-group-right {
+    width: 100%;
+    max-width: 100%;
+    justify-content: space-between;
+  }
+
+  .mob-hud-zone-btn {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: calc(100% - 118px);
+  }
+
+  .mob-hud-pill-gold {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+  }
+
+  .mob-overworld-stage {
+    top: calc(var(--sat) + 64px);
+  }
+
+  .mob-path-badge {
+    top: calc(var(--sat) + 74px);
+  }
+}
+
+/* Portrait compact adjustments for narrow phones (<= 420px) */
 @media (max-width: 420px) and (orientation: portrait) {
   .mob-dock-item {
     width: 50px;
+    min-width: 40px;
     min-height: 42px;
     font-size: 8.5px;
     padding: 3px 2px;

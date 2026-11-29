@@ -202,7 +202,7 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
 
   return (
     <div
-      className="rpg-minimap"
+      className={`rpg-minimap ${variant === 'mobile' ? 'rpg-minimap-mobile' : ''}`}
       style={{
         ...posStyle,
         width: collapsed ? 'auto' : frameWidth,

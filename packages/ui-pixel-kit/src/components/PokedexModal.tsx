@@ -572,9 +572,9 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
         {tab === 'dex' && (
           <div className="rpg-split rpg-split-wide-right">
             {/* LEFT COLUMN: Search, Filters & Species Grid */}
-            <div className="rpg-pane">
+            <div className="rpg-pane rpg-pane-scroll-all">
               <div
-                className="rpg-well"
+                className="rpg-well rpg-dex-filters"
                 style={{
                   padding: 8,
                   display: 'flex',
@@ -815,6 +815,7 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
 
                         {kantoArtOk && kantoArtSrc ? (
                           <img
+                            className="rpg-dex-specimen-img"
                             src={kantoArtSrc}
                             alt={selectedSpecies.display_name}
                             width={96}
@@ -1273,9 +1274,9 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
         {tab === 'national' && (
           <div className="rpg-split rpg-split-wide-right">
             {/* LEFT COLUMN: Gen 1–9 & Type Filters + Scrollable Grid */}
-            <div className="rpg-pane">
+            <div className="rpg-pane rpg-pane-scroll-all">
               <div
-                className="rpg-well"
+                className="rpg-well rpg-dex-filters"
                 style={{
                   padding: 8,
                   display: 'flex',
@@ -1527,6 +1528,7 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
 
                         {natArtOk && natArtSrc ? (
                           <img
+                            className="rpg-dex-specimen-img"
                             src={natArtSrc}
                             alt={selectedNational.display_name}
                             width={96}

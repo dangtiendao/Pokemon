@@ -223,8 +223,7 @@ export const App: React.FC = () => {
           aria-label="Bay Nhanh BFS-04"
         >
           <div
-            className="px-sheet"
-            style={{ height: '74dvh' }}
+            className="px-sheet mob-fly-sheet"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="px-sheet-handle" />

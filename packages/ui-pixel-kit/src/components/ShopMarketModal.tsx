@@ -12,6 +12,7 @@ import {
 } from '@pokemon/game-data';
 import type { MarketListing } from '@pokemon/shared';
 import { netClient, useGameStore } from '../store';
+import { useLandscapeCompact } from '../useLandscapeCompact';
 import { PokemonThumb } from './PokemonThumb';
 import {
   RpgBpIcon,
@@ -175,6 +176,7 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
   const listMarket = useGameStore((s) => s.listMarket);
   const buyMarket = useGameStore((s) => s.buyMarket);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
+  const isLandscapeCompact = useLandscapeCompact();
 
   const handleClose = onClose ?? (() => setActiveModal(null));
 
@@ -495,18 +497,8 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
         {/* ================================================================
             TAB 1: POKÉ MART COUNTER (MASTER-DETAIL LEDGER + CHECKOUT)
            ================================================================ */}
-        {tab === 'mart' && (
-          <>
-            {/* Poké Mart Clerk Dialogue Ribbon */}
-            <div className="rpg-clerk-strip" style={{ flexWrap: 'wrap' }}>
-              <span className="rpg-clerk-badge">
-                <RpgMartIcon size={14} />
-                <span>Quầy Poké Mart</span>
-              </span>
-              <span style={{ flex: 1, minWidth: 180, fontWeight: 600 }}>{clerkDialogue}</span>
-            </div>
-
-            {/* Category Filter Pills & Search */}
+        {tab === 'mart' && (() => {
+          const martSubbar = (
             <div className="rpg-subbar">
               {MART_CATEGORIES.map((cat) => (
                 <button
@@ -538,11 +530,27 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                 />
               </div>
             </div>
+          );
+
+          return (
+          <>
+            {/* Poké Mart Clerk Dialogue Ribbon */}
+            <div className="rpg-clerk-strip" style={{ flexWrap: 'wrap' }}>
+              <span className="rpg-clerk-badge">
+                <RpgMartIcon size={14} />
+                <span>Quầy Poké Mart</span>
+              </span>
+              <span style={{ flex: 1, minWidth: 180, fontWeight: 600 }}>{clerkDialogue}</span>
+            </div>
+
+            {/* Category Filter Pills & Search (folds into left scrollable pane in compact landscape) */}
+            {!isLandscapeCompact && martSubbar}
 
             {/* 2-Column Stock Ledger & Checkout Counter */}
             <div className="rpg-split">
               {/* Left Column: Stock Ledger */}
-              <div className="rpg-pane">
+              <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
+                {isLandscapeCompact && martSubbar}
                 <div className="rpg-list rpg-scroll" role="listbox" aria-label="Danh mục hàng Poké Mart">
                   {martItems.map((item) => {
                     const owned = profile.inventory[item.item_id] ?? 0;
@@ -781,13 +789,14 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
 
         {/* ================================================================
             TAB 2: CỬA HÀNG BP (36 RLC-*, 19 HELD, 18 COS-*, 7 MATERIALS)
            ================================================================ */}
-        {tab === 'bp' && (
-          <>
+        {tab === 'bp' && (() => {
+          const bpSubbar = (
             <div className="rpg-subbar">
               {BP_CATEGORIES.map((cat) => (
                 <button
@@ -821,10 +830,16 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                 <span>{profile.raid_emblems} Raid</span>
               </span>
             </div>
+          );
+
+          return (
+          <>
+            {!isLandscapeCompact && bpSubbar}
 
             <div className="rpg-split">
               {/* Left Column: BP Stock Ledger */}
-              <div className="rpg-pane">
+              <div className={`rpg-pane ${isLandscapeCompact ? 'rpg-pane-scroll-all' : ''}`}>
+                {isLandscapeCompact && bpSubbar}
                 <div className="rpg-list rpg-scroll" role="listbox" aria-label="Danh mục Cửa hàng BP">
                   {bpEntries.map((entry) => {
                     const isSelected = selectedBpEntry?.id === entry.id;
@@ -1037,7 +1052,8 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
               </div>
             </div>
           </>
-        )}
+          );
+        })()}
 
         {/* ================================================================
             TAB 3: CHỢ ONLINE (PLAYER MARKET / GTS TRADING BOARD)
