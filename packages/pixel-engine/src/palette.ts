@@ -146,6 +146,24 @@ export const STATUS_COLORS: Record<PrimaryStatus, { label: string; bg: string; t
   freeze: { label: 'FRZ', bg: '#38BDF8', text: '#082F49' },
 };
 
+/** Extract elemental `PokemonType` from any `OUTFIT-*` piece ID (e.g. `OUTFIT-FIR-BODY` -> `'fire'`), or `null`. */
+export function resolveOutfitPieceType(pieceId: string | null | undefined): PokemonType | null {
+  if (!pieceId) return null;
+  const upper = pieceId.toUpperCase();
+  for (const [code, type] of Object.entries(TYPE_CODE_TO_TYPE)) {
+    if (upper.includes(`-${code}`) || upper.includes(`_${code}`) || upper.startsWith(code)) {
+      return type;
+    }
+  }
+  const lower = pieceId.toLowerCase();
+  for (const type of Object.keys(TYPE_PALETTE) as PokemonType[]) {
+    if (lower.includes(type)) {
+      return type;
+    }
+  }
+  return null;
+}
+
 /** Resolve any outfit piece ID (e.g. `OUTFIT-FIR-HEAD`, `outfit_fire_body`, `special-champion-cloak`) to colors. */
 export function resolveOutfitPieceColors(
   pieceId: string | null | undefined,
@@ -154,6 +172,24 @@ export function resolveOutfitPieceColors(
   if (pieceId) {
     const upper = pieceId.toUpperCase();
     // Special outfits (6 transmog sets)
+    if (upper.includes('RED-LEAF') || upper.includes('RED_LEAF')) {
+      return { main: '#DC2626', dark: '#7F1D1D', light: '#FEF2F2' };
+    }
+    if (upper.includes('PRISMATIC')) {
+      return { main: '#4F46E5', dark: '#1E1B4B', light: '#FDE047' };
+    }
+    if (upper.includes('KANTO-PROFESSOR') || upper.includes('KANTO_PROFESSOR')) {
+      return { main: '#F8FAFC', dark: '#64748B', light: '#FFFFFF' };
+    }
+    if (upper.includes('MYTHIC-PROFESSOR') || upper.includes('MYTHIC_PROFESSOR')) {
+      return { main: '#EDE9FE', dark: '#4C1D95', light: '#FACC15' };
+    }
+    if (upper.includes('GENESIS') || upper.includes('MEW')) {
+      return { main: '#F472B6', dark: '#9D174D', light: '#BAE6FD' };
+    }
+    if (upper.includes('TOWER') || upper.includes('SOVEREIGN')) {
+      return { main: '#312E81', dark: '#0F172A', light: '#EAB308' };
+    }
     if (upper.includes('CHAMPION') || upper.includes('INDIGO')) {
       return { main: '#DC2626', dark: '#7F1D1D', light: '#FACC15' };
     }
@@ -173,18 +209,9 @@ export function resolveOutfitPieceColors(
       return { main: '#EAB308', dark: '#854D0E', light: '#FEF08A' };
     }
 
-    // Check 3-letter SSOT type codes (NOR, FIR, WAT, ...)
-    for (const [code, type] of Object.entries(TYPE_CODE_TO_TYPE)) {
-      if (upper.includes(`-${code}`) || upper.includes(`_${code}`) || upper.startsWith(code)) {
-        return TYPE_PALETTE[type];
-      }
-    }
-    // Check full type name
-    const lower = pieceId.toLowerCase();
-    for (const type of Object.keys(TYPE_PALETTE) as PokemonType[]) {
-      if (lower.includes(type)) {
-        return TYPE_PALETTE[type];
-      }
+    const pieceType = resolveOutfitPieceType(pieceId);
+    if (pieceType) {
+      return TYPE_PALETTE[pieceType];
     }
   }
   if (fallbackType && TYPE_PALETTE[fallbackType]) {

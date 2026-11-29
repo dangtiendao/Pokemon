@@ -352,6 +352,7 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
       body.piece_id,
       body.is_transmog,
     );
+    worldServer.notifyPlayerAppearanceChanged(updated);
     return { profile: updated };
   });
 
@@ -359,7 +360,9 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/api/wardrobe/craft', async (req) => {
     const profile = requireAuth(req);
     const body = wardrobeCraftSchema.parse(req.body);
-    return economyService.craftWardrobe(profile, body.set_id);
+    const res = economyService.craftWardrobe(profile, body.set_id);
+    worldServer.notifyPlayerAppearanceChanged(res.profile);
+    return res;
   });
 
   // 16. POST /api/shop/buy

@@ -22,13 +22,18 @@ import {
   drawCanonicalStatusVfx,
   drawCombatantStatusAura,
   drawElementalMoveVfx,
+  drawTrainerPaperDoll,
   findGridPath,
   getTimeLightingConfig,
   getWeatherParticleCount,
   isStatusVfxStyle,
   isTileWalkable,
   resolveBattleSpriteSize,
+  resolveElementalSheetCharacterKey,
+  resolveHdCharacterKey,
   resolveMoveVfxSpec,
+  resolveOutfitPieceColors,
+  resolveSpecialOutfitCharacterKey,
   type BattleSnapshot,
   type InputActionEvent,
   type MapZoneDef,
@@ -1164,5 +1169,316 @@ describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
     const { ctx, saveDepth } = createMockCanvas2dContext();
     ow.renderFrame(1200, 16.67, ctx);
     expect(saveDepth()).toBe(0);
+  });
+
+  it('switches cleanly between default HD-2D sprite, 5-layer elemental paper-doll, and 6 Special Outfits', () => {
+    // 1. Default unequipped uses static HD-2D sprite key
+    expect(resolveHdCharacterKey({ x: 0, y: 0, facing: 'down', baseStyle: 'classic' })).toBe('player_classic');
+    expect(resolveHdCharacterKey({ x: 0, y: 0, facing: 'down', baseStyle: 'alt' })).toBe('player_alt');
+    expect(resolveSpecialOutfitCharacterKey({})).toBeNull();
+
+    // 2. Standalone non-BODY pieces & mixed multi-type sets use 5-layer Chibi Paper-Doll (null),
+    // while uniform sets / BODY-anchored matching sets resolve to `outfit_<type>` 4x3 sprite sheets.
+    expect(
+      resolveHdCharacterKey({
+        x: 0,
+        y: 0,
+        facing: 'down',
+        outfitVisual: { HEAD: 'OUTFIT-FIR-HEAD' },
+      }),
+    ).toBeNull();
+    expect(
+      resolveHdCharacterKey({
+        x: 0,
+        y: 0,
+        facing: 'down',
+        outfitVisual: { BODY: 'OUTFIT-WAT-BODY' },
+      }),
+    ).toBe('outfit_water');
+    expect(
+      resolveElementalSheetCharacterKey({
+        HEAD: 'OUTFIT-FIR-HEAD',
+        BODY: 'OUTFIT-FIR-BODY',
+        LEGS_BOOTS: 'OUTFIT-FIR-LEGS',
+        ACCESSORY_CLOAK: 'OUTFIT-FIR-CLOAK',
+      }),
+    ).toBe('outfit_fire');
+    expect(
+      resolveElementalSheetCharacterKey({
+        HEAD: 'OUTFIT-FIR-HEAD',
+        LEGS_BOOTS: 'OUTFIT-FIR-LEGS',
+      }),
+    ).toBe('outfit_fire');
+    expect(
+      resolveElementalSheetCharacterKey({
+        HEAD: 'OUTFIT-GRA-HEAD',
+        BODY: 'OUTFIT-WAT-BODY',
+      }),
+    ).toBeNull();
+    expect(
+      resolveHdCharacterKey({
+        x: 0,
+        y: 0,
+        facing: 'down',
+        outfitVisual: { LEGS_BOOTS: 'OUTFIT-ELE-LEGS' },
+      }),
+    ).toBeNull();
+    expect(
+      resolveHdCharacterKey({
+        x: 0,
+        y: 0,
+        facing: 'down',
+        outfitVisual: { ACCESSORY_CLOAK: 'OUTFIT-DRA-CLOAK' },
+      }),
+    ).toBeNull();
+
+    // 3. All 6 Special Outfits resolve to dedicated HD-2D sprite keys & distinct palettes
+    const expectedSpecials: Array<readonly [string, string, string]> = [
+      ['special-red-leaf', 'special_red_leaf', '#DC2626'],
+      ['special-prismatic-master', 'special_prismatic_master', '#4F46E5'],
+      ['special-kanto-professor', 'special_kanto_professor', '#F8FAFC'],
+      ['special-mythic-professor', 'special_mythic_professor', '#EDE9FE'],
+      ['special-genesis-mew', 'special_genesis_mew', '#F472B6'],
+      ['special-tower-sovereign', 'special_tower_sovereign', '#312E81'],
+    ];
+    for (const [specialId, spriteKey, expectedMain] of expectedSpecials) {
+      const visual = {
+        HEAD: specialId,
+        BODY: specialId,
+        LEGS_BOOTS: specialId,
+        ACCESSORY_CLOAK: specialId,
+      };
+      expect(resolveSpecialOutfitCharacterKey(visual)).toBe(spriteKey);
+      expect(resolveHdCharacterKey({ x: 0, y: 0, facing: 'down', outfitVisual: visual })).toBe(spriteKey);
+      expect(resolveOutfitPieceColors(specialId).main).toBe(expectedMain);
+    }
+
+    // 4. Verify mocked PixelAssetManager drawImage behavior across all 3 modes
+    const drawnImgs: unknown[] = [];
+    const fills: string[] = [];
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    const rawDrawImage = ctx.drawImage.bind(ctx);
+    ctx.drawImage = ((img: unknown, ...rest: unknown[]) => {
+      drawnImgs.push(img);
+      return rawDrawImage(img as CanvasImageSource, ...(rest as [number, number]));
+    }) as typeof ctx.drawImage;
+    const rawCreateGradient = ctx.createLinearGradient.bind(ctx);
+    ctx.createLinearGradient = ((x0: number, y0: number, x1: number, y1: number) => {
+      const grad = rawCreateGradient(x0, y0, x1, y1);
+      const rawAddStop = grad.addColorStop.bind(grad);
+      grad.addColorStop = (offset: number, color: string) => {
+        if (typeof color === 'string' && color.startsWith('#')) fills.push(color.toUpperCase());
+        return rawAddStop(offset, color);
+      };
+      return grad;
+    }) as typeof ctx.createLinearGradient;
+    let currentFill = '';
+    Object.defineProperty(ctx, 'fillStyle', {
+      get: () => currentFill,
+      set: (val: string) => {
+        currentFill = val;
+        if (typeof val === 'string' && val.startsWith('#')) fills.push(val.toUpperCase());
+      },
+      configurable: true,
+    });
+
+    const spriteToken = (name: string) => ({ __sprite: name } as unknown as HTMLImageElement);
+    const fakeAssets = {
+      getCharacterImage: (key: string) => spriteToken(key),
+      hasCharacterWalkFrames: () => true,
+    } as unknown as PixelAssetManager;
+
+    // Mode A: Default -> draws player_classic sprite
+    drawTrainerPaperDoll(ctx, fakeAssets, { x: 10, y: 10, facing: 'down', outfitVisual: {} });
+    expect(drawnImgs).toContainEqual(spriteToken('player_classic'));
+
+    // Mode B: Elemental gear -> skips player_classic PNG & draws custom cap/body/boots colors
+    drawnImgs.length = 0;
+    fills.length = 0;
+    const grassHeadPal = resolveOutfitPieceColors('OUTFIT-GRA-HEAD');
+    const waterBodyPal = resolveOutfitPieceColors('OUTFIT-WAT-BODY');
+    const electricLegsPal = resolveOutfitPieceColors('OUTFIT-ELE-LEGS');
+    drawTrainerPaperDoll(
+      ctx,
+      fakeAssets,
+      {
+        x: 10,
+        y: 10,
+        facing: 'down',
+        outfitVisual: {
+          HEAD: 'OUTFIT-GRA-HEAD',
+          BODY: 'OUTFIT-WAT-BODY',
+          LEGS_BOOTS: 'OUTFIT-ELE-LEGS',
+        },
+        outfitTier: 4,
+      },
+    );
+    expect(drawnImgs).toHaveLength(0);
+    expect(fills).toContain(grassHeadPal.light.toUpperCase()); // Grass wreath flowers
+    expect(fills).toContain(waterBodyPal.main.toUpperCase()); // Water body main
+    expect(fills).toContain(electricLegsPal.main.toUpperCase()); // Electric legs main
+    expect(fills).toContain(electricLegsPal.dark.toUpperCase()); // Electric boots dark
+
+    // Mode C: Special Outfit -> draws special_prismatic_master HD-2D sprite without generic cloak overlay
+    drawnImgs.length = 0;
+    drawTrainerPaperDoll(
+      ctx,
+      fakeAssets,
+      {
+        x: 10,
+        y: 10,
+        facing: 'down',
+        outfitVisual: {
+          HEAD: 'special-prismatic-master',
+          BODY: 'special-prismatic-master',
+          LEGS_BOOTS: 'special-prismatic-master',
+          ACCESSORY_CLOAK: 'special-prismatic-master',
+        },
+        outfitTier: 4,
+      },
+    );
+    expect(drawnImgs).toEqual([spriteToken('special_prismatic_master')]);
+    expect(saveDepth()).toBe(0);
+  });
+
+  it('renders expressive 4-direction walk cycles for HD-2D sprites, 5-layer Chibi outfits, and overworld steps', () => {
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    let cropDrawCalls = 0;
+    let rotateCalls = 0;
+    let transformCalls = 0;
+    const rawDrawImage = ctx.drawImage.bind(ctx);
+    const rawRotate = ctx.rotate.bind(ctx);
+    const rawTransform = typeof ctx.transform === 'function' ? ctx.transform.bind(ctx) : undefined;
+
+    ctx.drawImage = ((...args: unknown[]) => {
+      if (args.length >= 9) cropDrawCalls++;
+      return rawDrawImage(...(args as [CanvasImageSource, number, number]));
+    }) as typeof ctx.drawImage;
+    ctx.rotate = ((angle: number) => {
+      rotateCalls++;
+      return rawRotate(angle);
+    }) as typeof ctx.rotate;
+    ctx.transform = ((...args: [number, number, number, number, number, number]) => {
+      transformCalls++;
+      return rawTransform?.(...args);
+    }) as typeof ctx.transform;
+
+    const sizedSprite = { naturalWidth: 84, naturalHeight: 108 } as unknown as HTMLImageElement;
+    const fakeStaticAssets = {
+      getCharacterImage: () => sizedSprite,
+      hasCharacterWalkFrames: () => false,
+    } as unknown as PixelAssetManager;
+
+    const dirs: Array<'up' | 'down' | 'left' | 'right'> = ['up', 'down', 'left', 'right'];
+
+    // 1. Articulated HD-2D walk for Special Outfits (!hasWalkSprites) in all 4 directions
+    for (const facing of dirs) {
+      cropDrawCalls = 0;
+      transformCalls = 0;
+      for (const walkFrame of [0, 1, 2, 3]) {
+        drawTrainerPaperDoll(ctx, fakeStaticAssets, {
+          x: 24,
+          y: 24,
+          facing,
+          walkFrame,
+          isMoving: true,
+          outfitVisual: { BODY: 'special-mythic-professor' },
+          timeMs: walkFrame * 165,
+        });
+      }
+      // Alternating boot lift (up/down: 3 slices per step frame) or lower-leg pendulum shear (left/right: 2 slices)
+      expect(cropDrawCalls).toBeGreaterThanOrEqual(4);
+      if (facing === 'left' || facing === 'right') {
+        expect(transformCalls).toBeGreaterThanOrEqual(2);
+      }
+      expect(saveDepth()).toBe(0);
+    }
+
+    // 2. Pivoted 5-Layer Chibi walk cycle (mixed elements) in all 4 directions
+    for (const facing of dirs) {
+      rotateCalls = 0;
+      for (const walkFrame of [0, 1, 2, 3]) {
+        drawTrainerPaperDoll(ctx, fakeStaticAssets, {
+          x: 24,
+          y: 24,
+          facing,
+          walkFrame,
+          isMoving: true,
+          outfitVisual: {
+            HEAD: 'OUTFIT-FIR-HEAD',
+            BODY: 'OUTFIT-WAT-BODY',
+            LEGS_BOOTS: 'OUTFIT-ELE-LEGS',
+            ACCESSORY_CLOAK: 'OUTFIT-DRA-CLOAK',
+          },
+          outfitTier: 4,
+          timeMs: walkFrame * 165,
+        });
+      }
+      expect(rotateCalls).toBeGreaterThanOrEqual(4);
+      expect(saveDepth()).toBe(0);
+    }
+
+    // 3. Unified 4x3 (504x864 -> 168x216 cell) sheet rect mapping without horizontal mirror on right
+    const unifiedMgr = new PixelAssetManager('default', '/assets/packs');
+    unifiedMgr.setManifest({
+      characterSheets: {
+        outfit_fire: 'characters/outfit_fire.png',
+      },
+    });
+    const fakeUnifiedImg = {
+      complete: true,
+      naturalWidth: 504,
+      naturalHeight: 864,
+      width: 504,
+      height: 864,
+    } as unknown as HTMLImageElement;
+    unifiedMgr.injectCustomImage('char_sheet:outfit_fire', fakeUnifiedImg);
+    expect(unifiedMgr.hasCharacterWalkFrames('outfit_fire', 'right')).toBe(true);
+    const rDownIdle = unifiedMgr.getCharacterSpriteRect('outfit_fire', 'down', 0, true);
+    const rLeftWalk1 = unifiedMgr.getCharacterSpriteRect('outfit_fire', 'left', 1, true);
+    const rRightWalk2 = unifiedMgr.getCharacterSpriteRect('outfit_fire', 'right', 3, true);
+    const rUpWalk1 = unifiedMgr.getCharacterSpriteRect('outfit_fire', 'up', 1, true);
+    expect(rDownIdle).toEqual({
+      rect: { image: fakeUnifiedImg, sx: 0, sy: 0, sw: 168, sh: 216 },
+      flipped: false,
+    });
+    expect(rLeftWalk1).toEqual({
+      rect: { image: fakeUnifiedImg, sx: 168, sy: 216, sw: 168, sh: 216 },
+      flipped: false,
+    });
+    expect(rRightWalk2).toEqual({
+      rect: { image: fakeUnifiedImg, sx: 336, sy: 432, sw: 168, sh: 216 },
+      flipped: false,
+    });
+    expect(rUpWalk1).toEqual({
+      rect: { image: fakeUnifiedImg, sx: 168, sy: 648, sw: 168, sh: 216 },
+      flipped: false,
+    });
+
+    // 4. Overworld directional step particles & actor walkFrame across up/down/left/right
+    const ow = new PixelOverworldRenderer({ assets: null, mode: 'pc', targetFps: 60 });
+    const map = buildZoneTilemap(makeZone({ id: 'walk-fx-zone', biome: 'town', has_pokecenter: true }));
+    ow.setTilemap(map);
+    ow.setLocalPlayerId('walker-1');
+
+    let px = 14;
+    let py = 10;
+    const basePlayer = makeOverworldPlayer({ player_id: 'walker-1', zone_id: 'walk-fx-zone', x: px, y: py });
+    ow.setPlayers([basePlayer]);
+
+    for (const [facing, dx, dy] of [
+      ['right', 1, 0],
+      ['down', 0, 1],
+      ['left', -1, 0],
+      ['up', 0, -1],
+    ] as const) {
+      px += dx;
+      py += dy;
+      ow.upsertPlayer({ ...basePlayer, x: px, y: py, facing });
+      ow.renderFrame(1500, 90, ctx);
+      const snap = ow.getActorVisualState('walker-1');
+      expect(snap?.isMoving).toBe(true);
+      expect(saveDepth()).toBe(0);
+    }
   });
 });

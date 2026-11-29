@@ -203,6 +203,22 @@ export class WorldServer {
     }
   }
 
+  /**
+   * Synchronizes WS presence & zone broadcast when player outfit/appearance changes via REST
+   * (`POST /api/wardrobe/equip` or `POST /api/wardrobe/craft`).
+   */
+  notifyPlayerAppearanceChanged(profile: PlayerProfile): void {
+    const client = this.clientByPlayerId.get(profile.id);
+    if (!client) return;
+    this.send(client.ws, { type: 'PROFILE_SYNC', profile });
+    this.broadcastToZone(
+      profile.zone_id,
+      profile.channel,
+      { type: 'PLAYER_MOVED', player: this.buildOverworldState(profile, client.platform) },
+      profile.id,
+    );
+  }
+
   private handleConnection(ws: WebSocket): void {
     const client: ConnectedClient = {
       ws,

@@ -56,6 +56,8 @@ export interface AssetPackManifest {
   battleFx?: Record<string, string>;
   /** Custom transparent directional HD-2D character sprites keyed by `<role>_<down|left|up>`. */
   characters?: Record<string, string>;
+  /** Unified 4x3 or 3x3 HD-2D character sheets (`characters/<role>.png`, single file per character/outfit). */
+  characterSheets?: Record<string, string>;
 }
 
 export type ShinyPaletteEntry =
@@ -316,6 +318,10 @@ export class PixelAssetManager {
   public pokemonSpritesBasePath = '/assets/pokemon';
   /** Optional callback fired whenever an on-demand official Pokemon sprite finishes loading. */
   public onSpriteLoaded: (() => void) | null = null;
+  /** Monotonic revision incremented whenever cached custom art or packs reload, used to invalidate baked layer caches. */
+  public assetRevision = 0;
+  /** Optional cache-bust query token appended to asset URLs during live reload. */
+  public cacheBustToken: string | number | null = null;
 
   private shinyCache: Map<string, HTMLCanvasElement | OffscreenCanvas> = new Map();
   private hdPokemonCache: Map<string, HTMLImageElement> = new Map();
@@ -323,6 +329,7 @@ export class PixelAssetManager {
   private hdPokemonFailed: Set<string> = new Set();
   private trimmedBoundsCache: Map<string, TrimmedBounds> = new Map();
   private customArtCache: Map<string, HTMLImageElement> = new Map();
+  private characterMipCache: Map<string, HTMLCanvasElement | OffscreenCanvas> = new Map();
   private customArtPending: Set<string> = new Set();
   private customArtFailed: Set<string> = new Set();
   private loadingPromise: Promise<void> | null = null;
@@ -377,6 +384,7 @@ export class PixelAssetManager {
     this.hdPokemonFailed.clear();
     this.trimmedBoundsCache.clear();
     this.customArtCache.clear();
+    this.characterMipCache.clear();
     this.customArtPending.clear();
     this.customArtFailed.clear();
     this.loadingPromise = null;
@@ -384,6 +392,26 @@ export class PixelAssetManager {
     this.loadedCount = 0;
     this.totalCount = 1;
     this.errors.length = 0;
+    this.assetRevision++;
+  }
+
+  /** Build a URL with optional cache-bust query token (ignores blob: and data: URLs). */
+  private resolveAssetUrl(rawUrl: string, bustOverride?: string | number | null): string {
+    const token = bustOverride !== undefined ? bustOverride : this.cacheBustToken;
+    if (token === null || token === '' || rawUrl.startsWith('blob:') || rawUrl.startsWith('data:')) {
+      return rawUrl;
+    }
+    const clean = rawUrl.replace(/([?&])v=[^&]*&?/g, '$1').replace(/[?&]$/, '');
+    const sep = clean.includes('?') ? '&' : '?';
+    return `${clean}${sep}v=${encodeURIComponent(String(token))}`;
+  }
+
+  private applyCorsAttribute(img: HTMLImageElement, url: string): void {
+    const isFilePage = typeof location !== 'undefined' && location.protocol === 'file:';
+    const isHttpUrl = url.startsWith('http://') || url.startsWith('https://');
+    if (!isFilePage || isHttpUrl) {
+      img.crossOrigin = 'anonymous';
+    }
   }
 
   /** Load manifest, JSON tables, and all spritesheets from `/assets/packs/${pack}/`. */
@@ -573,10 +601,11 @@ export class PixelAssetManager {
     }
   }
 
-  private async fetchJson<T>(url: string): Promise<T | null> {
+  private async fetchJson<T>(url: string, noStore = false): Promise<T | null> {
     if (typeof fetch !== 'function') return null;
     try {
-      const res = await fetch(url);
+      const targetUrl = this.resolveAssetUrl(url, noStore ? Date.now() : undefined);
+      const res = await fetch(targetUrl, noStore ? { cache: 'no-store' } : undefined);
       if (!res.ok) {
         this.errors.push(`HTTP ${res.status}: ${url}`);
         return null;
@@ -591,14 +620,15 @@ export class PixelAssetManager {
   private loadImage(url: string): Promise<HTMLImageElement | null> {
     if (typeof Image === 'undefined') return Promise.resolve(null);
     return new Promise((resolve) => {
+      const resolvedUrl = this.resolveAssetUrl(url);
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      this.applyCorsAttribute(img, resolvedUrl);
       img.onload = () => resolve(img);
       img.onerror = () => {
         this.errors.push(`Image load failed: ${url}`);
         resolve(null);
       };
-      img.src = url;
+      img.src = resolvedUrl;
     });
   }
 
@@ -689,19 +719,140 @@ export class PixelAssetManager {
       return null;
     }
     this.customArtPending.add(cacheKey);
+    const baseUrl = relPath.startsWith('/') || relPath.startsWith('http') ? relPath : `${this.packUrl}/${relPath}`;
+    const resolvedUrl = this.resolveAssetUrl(baseUrl);
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    this.applyCorsAttribute(img, resolvedUrl);
     img.onload = () => {
       this.customArtPending.delete(cacheKey);
       this.customArtCache.set(cacheKey, img);
+      this.assetRevision++;
       this.onSpriteLoaded?.();
     };
     img.onerror = () => {
       this.customArtPending.delete(cacheKey);
       this.customArtFailed.add(cacheKey);
     };
-    img.src = relPath.startsWith('/') || relPath.startsWith('http') ? relPath : `${this.packUrl}/${relPath}`;
+    img.src = resolvedUrl;
     return null;
+  }
+
+  /** Inject or override the active manifest map in memory (used by live preview tools). */
+  public setManifest(manifest: AssetPackManifest): void {
+    this.manifest = manifest;
+    this._isLoaded = true;
+    this.assetRevision++;
+  }
+
+  /** Inject a decoded HTMLImageElement directly into custom art cache and invalidate baked layers. */
+  public injectCustomImage(cacheKey: string, img: HTMLImageElement): void {
+    this.customArtPending.delete(cacheKey);
+    this.customArtFailed.delete(cacheKey);
+    this.customArtCache.set(cacheKey, img);
+    this.characterMipCache.delete(cacheKey);
+    this.assetRevision++;
+    this.onSpriteLoaded?.();
+  }
+
+  /**
+   * Reload a single custom art entry with cache-busting without flicker:
+   * the previous image stays active until the new one finishes decoding.
+   */
+  public reloadCustomImage(
+    cacheKey: string,
+    relPath: string | undefined,
+    bustToken: string | number = Date.now(),
+  ): Promise<boolean> {
+    if (!relPath || typeof Image === 'undefined') return Promise.resolve(false);
+    const baseUrl =
+      relPath.startsWith('/') ||
+      relPath.startsWith('http') ||
+      relPath.startsWith('blob:') ||
+      relPath.startsWith('data:')
+        ? relPath
+        : `${this.packUrl}/${relPath}`;
+    const resolvedUrl = this.resolveAssetUrl(baseUrl, bustToken);
+    return new Promise((resolve) => {
+      const img = new Image();
+      this.applyCorsAttribute(img, resolvedUrl);
+      img.onload = () => {
+        this.customArtPending.delete(cacheKey);
+        this.customArtFailed.delete(cacheKey);
+        this.customArtCache.set(cacheKey, img);
+        this.characterMipCache.delete(cacheKey);
+        this.assetRevision++;
+        this.onSpriteLoaded?.();
+        resolve(true);
+      };
+      img.onerror = () => {
+        resolve(false);
+      };
+      img.src = resolvedUrl;
+    });
+  }
+
+  /**
+   * Re-fetch manifest.json (no-store) and hot-reload custom art PNGs matching `onlyRelPaths`
+   * (or all registered terrains, props, landmarks, battle BGs, battle FX, and characters when omitted).
+   */
+  public async reloadManifestAndArt(opts?: {
+    onlyRelPaths?: string[];
+    bustToken?: number;
+    skipManifestFetch?: boolean;
+  }): Promise<{ reloaded: number; failed: number; manifestUpdated: boolean }> {
+    const bust = opts?.bustToken ?? Date.now();
+    this.cacheBustToken = bust;
+
+    let manifestUpdated = false;
+    if (!opts?.skipManifestFetch) {
+      const nextManifest = await this.fetchJson<AssetPackManifest>(`${this.packUrl}/manifest.json`, true);
+      if (nextManifest) {
+        this.manifest = nextManifest;
+        this._isLoaded = true;
+        manifestUpdated = true;
+      }
+    }
+
+    const m = this.manifest;
+    if (!m) {
+      return { reloaded: 0, failed: 0, manifestUpdated };
+    }
+
+    const filterSet =
+      opts?.onlyRelPaths && opts.onlyRelPaths.length > 0
+        ? new Set(opts.onlyRelPaths.map((p) => p.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase()))
+        : null;
+
+    const entries: Array<[string, string]> = [];
+    const addSection = (prefix: string, map?: Record<string, string>) => {
+      if (!map) return;
+      for (const [k, rel] of Object.entries(map)) {
+        if (!rel) continue;
+        const normRel = rel.replace(/\\/g, '/').replace(/^\/+/, '').toLowerCase();
+        if (!filterSet || filterSet.has(normRel) || filterSet.has(k.toLowerCase())) {
+          entries.push([`${prefix}:${k}`, rel]);
+        }
+      }
+    };
+
+    addSection('terrain', m.terrains);
+    addSection('prop', m.props);
+    addSection('landmark', m.landmarks);
+    addSection('battle_bg', m.battleBackgrounds);
+    addSection('battle_fx', m.battleFx);
+    addSection('char', m.characters);
+    addSection('char_sheet', m.characterSheets);
+
+    const results = await Promise.all(
+      entries.map(([cacheKey, rel]) => this.reloadCustomImage(cacheKey, rel, bust)),
+    );
+    const reloaded = results.filter(Boolean).length;
+    const failed = results.length - reloaded;
+    if (manifestUpdated && reloaded === 0) {
+      this.assetRevision++;
+      this.onSpriteLoaded?.();
+    }
+    return { reloaded, failed, manifestUpdated };
   }
 
   /** Retrieve custom 960x540 battle background PNG for a biome if registered in manifest.json. */
@@ -755,8 +906,87 @@ export class PixelAssetManager {
     return null;
   }
 
+  private getOrBuildCharacterMip(
+    cacheKey: string,
+    img: HTMLImageElement,
+  ): HTMLImageElement | HTMLCanvasElement | OffscreenCanvas {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (w < 400 || h < 600) return img;
+    const existing = this.characterMipCache.get(cacheKey);
+    if (existing) return existing;
+
+    const mw = Math.max(1, Math.round(w * 0.5));
+    const mh = Math.max(1, Math.round(h * 0.5));
+    const mip = createScratchCanvas(mw, mh);
+    if (!mip) return img;
+    const ctx = mip.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
+    if (!ctx) return img;
+    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, mw, mh);
+    this.characterMipCache.set(cacheKey, mip);
+    return mip;
+  }
+
+  /**
+   * Look up directional HD-2D sprite cell from a unified `4x3` / `3x3` sheet (`manifest.characterSheets`)
+   * or legacy loose per-pose PNG (`manifest.characters`). Supports half-res mip caching for Overworld (`preferHighRes=false`)
+   * vs full-res cell rendering for the Wardrobe Mirror (`preferHighRes=true`).
+   */
+  public getCharacterSpriteRect(
+    roleKey: string,
+    facing: 'up' | 'down' | 'left' | 'right',
+    walkFrame = 0,
+    preferHighRes = false,
+  ): { rect: SpriteRect; flipped: boolean } | null {
+    const sheets = this.manifest?.characterSheets;
+    const sheetRel = sheets?.[roleKey];
+    const step = ((walkFrame % 4) + 4) % 4;
+
+    if (sheetRel) {
+      const cacheKey = `char_sheet:${roleKey}`;
+      const img = this.getManifestCustomImage(cacheKey, sheetRel);
+      if (!img) return null;
+      const srcImg = preferHighRes ? img : this.getOrBuildCharacterMip(cacheKey, img);
+      const totalW =
+        srcImg === img ? img.naturalWidth || img.width || 504 : srcImg.width;
+      const totalH =
+        srcImg === img ? img.naturalHeight || img.height || 864 : srcImg.height;
+      const cols = 3;
+      const rows = totalH / Math.max(1, totalW) >= 1.3 ? 4 : 3;
+      const cellW = totalW / cols;
+      const cellH = totalH / rows;
+      const col = step === 1 ? 1 : step === 3 ? 2 : 0;
+
+      if (rows === 4) {
+        const row = facing === 'down' ? 0 : facing === 'left' ? 1 : facing === 'right' ? 2 : 3;
+        return {
+          rect: { image: srcImg, sx: col * cellW, sy: row * cellH, sw: cellW, sh: cellH },
+          flipped: false,
+        };
+      }
+      const row = facing === 'down' ? 0 : facing === 'up' ? 2 : 1;
+      return {
+        rect: { image: srcImg, sx: col * cellW, sy: row * cellH, sw: cellW, sh: cellH },
+        flipped: facing === 'right',
+      };
+    }
+
+    const legacyImg = this.getCharacterImage(roleKey, facing, step);
+    if (!legacyImg) return null;
+    const chars = this.manifest?.characters;
+    const w = legacyImg.naturalWidth || legacyImg.width || 0;
+    const h = legacyImg.naturalHeight || legacyImg.height || 0;
+    return {
+      rect: { image: legacyImg, sx: 0, sy: 0, sw: w, sh: h },
+      flipped: facing === 'right' && !chars?.[`${roleKey}_right`],
+    };
+  }
+
   /** Whether this character + direction has dedicated multi-frame walk sprites loaded in the manifest. */
   public hasCharacterWalkFrames(roleKey: string, facing: 'up' | 'down' | 'left' | 'right'): boolean {
+    if (this.manifest?.characterSheets?.[roleKey]) return true;
     const chars = this.manifest?.characters;
     if (!chars) return false;
     const dirKey = facing === 'right' ? (chars[`${roleKey}_right`] ? 'right' : 'left') : facing;
@@ -783,8 +1013,9 @@ export class PixelAssetManager {
       }
       if (typeof Image !== 'undefined' && !this.hdPokemonPending.has(formKey) && !this.hdPokemonFailed.has(formKey)) {
         this.hdPokemonPending.add(formKey);
+        const formUrl = this.resolveAssetUrl(`${this.pokemonSpritesBasePath}/forms/${formFolder}/${formId}.png`);
         const img = new Image();
-        img.crossOrigin = 'anonymous';
+        this.applyCorsAttribute(img, formUrl);
         img.onload = () => {
           this.hdPokemonPending.delete(formKey);
           this.hdPokemonCache.set(formKey, img);
@@ -794,7 +1025,7 @@ export class PixelAssetManager {
           this.hdPokemonPending.delete(formKey);
           this.hdPokemonFailed.add(formKey);
         };
-        img.src = `${this.pokemonSpritesBasePath}/forms/${formFolder}/${formId}.png`;
+        img.src = formUrl;
         // Fall through to base species sprite while alternate form loads asynchronously
       }
     }
@@ -818,9 +1049,9 @@ export class PixelAssetManager {
     }
     this.hdPokemonPending.add(key);
     const padded = String(speciesId).padStart(4, '0');
-    const url = `${this.pokemonSpritesBasePath}/${folder}/${padded}.png`;
+    const url = this.resolveAssetUrl(`${this.pokemonSpritesBasePath}/${folder}/${padded}.png`);
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    this.applyCorsAttribute(img, url);
     img.onload = () => {
       this.hdPokemonPending.delete(key);
       this.hdPokemonCache.set(key, img);

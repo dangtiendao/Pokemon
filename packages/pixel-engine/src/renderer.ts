@@ -206,7 +206,7 @@ interface EnvParticle {
   size: number;
   bornMs: number;
   lifeMs: number;
-  kind: 'leaf' | 'dust';
+  kind: 'leaf' | 'dust' | 'ripple' | 'frost';
 }
 
 interface InterpolatedActor {
@@ -561,7 +561,7 @@ export class PixelOverworldRenderer {
 
           existing.prevTileX = existing.lastTileX;
           existing.prevTileY = existing.lastTileY;
-          this.spawnStepEnvParticles(player.x, player.y, nowMs);
+          this.spawnStepEnvParticles(player.x, player.y, nowMs, player.facing);
         }
         existing.lastTileX = player.x;
         existing.lastTileY = player.y;
@@ -887,6 +887,7 @@ export class PixelOverworldRenderer {
             y: sy,
             facing: player.facing,
             walkFrame,
+            isMoving: actor ? actor.isMoving : false,
             scale: trainerScale,
             outfitVisual: player.outfit_visual,
             outfitTier: player.outfit_tier,
@@ -1170,17 +1171,27 @@ export class PixelOverworldRenderer {
     }
   }
 
-  private spawnStepEnvParticles(tileX: number, tileY: number, nowMs: number): void {
+  private spawnStepEnvParticles(
+    tileX: number,
+    tileY: number,
+    nowMs: number,
+    facing: Direction = 'down'
+  ): void {
     const tm = this.tilemap;
     if (!tm || tileY < 0 || tileY >= tm.height || tileX < 0 || tileX >= tm.width) return;
     const ground = tm.ground[tileY][tileX];
-    const maxPool = this.batterySaver ? 10 : 22;
+    const maxPool = this.batterySaver ? 10 : 28;
     if (this.envParticles.length >= maxPool) {
       this.envParticles.splice(0, this.envParticles.length - maxPool + 4);
     }
 
-    const wx = tileX * TILE_SIZE + TILE_SIZE * 0.5;
-    const wy = tileY * TILE_SIZE + TILE_SIZE * 0.72;
+    // Offset particles behind heels along the reverse movement vector
+    const revDx = facing === 'left' ? 1 : facing === 'right' ? -1 : 0;
+    const revDy = facing === 'up' ? 1 : facing === 'down' ? -1 : 0;
+    const wx = tileX * TILE_SIZE + TILE_SIZE * 0.5 + revDx * 3.2;
+    const wy = tileY * TILE_SIZE + TILE_SIZE * 0.78 + revDy * 2.0;
+    const sideSpread = ((tileX + tileY) % 2 === 0 ? 1 : -1) * 4.5;
+
     if (ground === TileId.TALL_GRASS) {
       const count = this.batterySaver ? 2 : 3;
       for (let i = 0; i < count; i++) {
@@ -1188,8 +1199,8 @@ export class PixelOverworldRenderer {
         this.envParticles.push({
           x: wx + dir * 2.5,
           y: wy - 2,
-          vx: dir * (16 + i * 4),
-          vy: -24 - (i % 2) * 10,
+          vx: dir * (16 + i * 4) + revDx * 8,
+          vy: -24 - (i % 2) * 10 + revDy * 6,
           color: i % 2 === 0 ? '#6BD151' : '#C7F9A3',
           size: 2.1,
           bornMs: nowMs,
@@ -1197,16 +1208,62 @@ export class PixelOverworldRenderer {
           kind: 'leaf',
         });
       }
-    } else if (ground === TileId.SAND) {
+      return;
+    }
+
+    if (ground === TileId.WATER || ground === TileId.DEEP_WATER || ground === TileId.SWAMP_WATER) {
+      const isSwamp = ground === TileId.SWAMP_WATER;
       this.envParticles.push({
         x: wx,
         y: wy,
-        vx: (Math.sin(nowMs) > 0 ? 1 : -1) * 7,
-        vy: -8,
-        color: '#E5CA98',
-        size: 1.8,
+        vx: revDx * 4,
+        vy: revDy * 2.5,
+        color: isSwamp ? '#86EFAC' : '#93C5FD',
+        size: 3.4,
         bornMs: nowMs,
-        lifeMs: 280,
+        lifeMs: 360,
+        kind: 'ripple',
+      });
+      return;
+    }
+
+    if (ground === TileId.SNOW || ground === TileId.ICE_FLOOR) {
+      this.envParticles.push({
+        x: wx + sideSpread * 0.25,
+        y: wy,
+        vx: revDx * 11 + sideSpread * 0.6,
+        vy: revDy * 7 - 7,
+        color: ground === TileId.ICE_FLOOR ? '#BAE6FD' : '#F8FAFC',
+        size: 1.85,
+        bornMs: nowMs,
+        lifeMs: 290,
+        kind: 'frost',
+      });
+      return;
+    }
+
+    const dustColor =
+      ground === TileId.SAND
+        ? '#E5CA98'
+        : ground === TileId.VOLCANO_FLOOR || ground === TileId.CAVE_FLOOR
+          ? '#A8A29E'
+          : ground === TileId.GRASS || ground === TileId.GRASS_ALT || ground === TileId.FLOWERS
+            ? '#CBE3A8'
+            : ground === TileId.DIRT_PATH
+              ? '#D9B684'
+              : '#E2E8F0';
+    const count = ground === TileId.SAND || ground === TileId.DIRT_PATH ? 2 : 1;
+    for (let i = 0; i < count; i++) {
+      const jitter = i === 0 ? 1 : -1;
+      this.envParticles.push({
+        x: wx + jitter * 1.4,
+        y: wy + (i === 1 ? -0.6 : 0),
+        vx: revDx * (10 + i * 3) + sideSpread * 0.45 * jitter,
+        vy: revDy * 6 - (6 + i * 2),
+        color: dustColor,
+        size: ground === TileId.SAND ? 1.8 : 1.45,
+        bornMs: nowMs,
+        lifeMs: 260,
         kind: 'dust',
       });
     }
@@ -1232,18 +1289,30 @@ export class PixelOverworldRenderer {
         p.y += p.vy * dtSec;
         if (p.kind === 'leaf') p.vy += 68 * dtSec;
       }
-      const alpha = Math.max(0, 1 - age / p.lifeMs);
-      ctx.globalAlpha = alpha;
+      const progress = Math.max(0, Math.min(1, age / p.lifeMs));
+      const alpha = Math.max(0, 1 - progress);
+      ctx.globalAlpha = p.kind === 'dust' ? alpha * 0.55 : alpha * 0.85;
       ctx.fillStyle = p.color;
+      ctx.strokeStyle = p.color;
       const sx = p.x - camX;
       const sy = p.y - camY;
       if (p.kind === 'leaf') {
         ctx.beginPath();
         ctx.ellipse(sx, sy, p.size, p.size * 0.55, age * 0.012, 0, Math.PI * 2);
         ctx.fill();
-      } else {
+      } else if (p.kind === 'ripple') {
+        const rad = p.size + progress * 4.5;
+        ctx.lineWidth = 0.85;
         ctx.beginPath();
-        ctx.arc(sx, sy, p.size, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy, rad, rad * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.kind === 'frost') {
+        const r = p.size * (1 - progress * 0.45);
+        ctx.fillRect(sx - r * 0.5, sy - r * 0.5, r, r);
+      } else {
+        const r = p.size * (0.85 + progress * 0.4);
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
         ctx.fill();
       }
       alive.push(p);

@@ -1,5 +1,5 @@
 import type { PixelAssetManager } from './assetLoader';
-import { resolveOutfitPieceColors } from './palette';
+import { resolveOutfitPieceColors, resolveOutfitPieceType } from './palette';
 import type { Direction, NpcTrainerDef, OutfitSlot, OutfitTier, PokemonType } from './types';
 
 export interface TrainerPaperDollOptions {
@@ -10,6 +10,8 @@ export interface TrainerPaperDollOptions {
   facing: Direction;
   /** 0..3 walk cycle frame (0 & 2 = neutral, 1 = left stride, 3 = right stride). */
   walkFrame?: number;
+  /** True while actively stepping/running so passing frames keep continuous lean, shadow pulse & wind sway. */
+  isMoving?: boolean;
   /** Outfit visual piece IDs (already resolved through Transmog -> Equipped). */
   outfitVisual?: Partial<Record<OutfitSlot, string | null>>;
   /** Highest unlocked outfit tier (1..4); Tier IV emits luminous aura + sparkles. */
@@ -43,23 +45,29 @@ export function drawTrainerPaperDoll(
   const timeMs = opts.timeMs ?? 0;
   const visual = opts.outfitVisual ?? {};
   const tier = opts.outfitTier ?? 1;
+  const isStep = walk === 1 || walk === 3;
+  const isMoving = Boolean(opts.isMoving) || isStep;
 
-  // Dynamic bounce on walking frames + subtle breathing idle (gentler hop on straight vertical walks)
-  const isVerticalWalk = opts.facing === 'up' || opts.facing === 'down';
-  const walkBob = walk === 1 || walk === 3 ? (isVerticalWalk ? -0.45 : -0.9) : 0;
-  const idleBreath = walk === 0 ? Math.sin(timeMs * 0.0045) * 0.25 : 0;
+  // Dynamic bounce on walking frames + subtle breathing idle
+  const stridePhase = isMoving ? Math.sin(timeMs * 0.022) : 0;
+  const walkBob = isStep ? -1.25 : opts.isMoving ? 0.22 + stridePhase * 0.25 : 0;
+  const idleBreath = !isMoving ? Math.sin(timeMs * 0.0045) * 0.25 : 0;
   const ox = opts.x;
   const oy = opts.y + (walkBob + idleBreath) * scale;
 
-  // Soft elliptical contact shadow grounded beneath feet
+  // Dynamic elliptical contact shadow grounded beneath feet (pulses during steps)
+  const shadowPulseX = isStep ? 0.88 : opts.isMoving ? 1.04 : 1.0;
+  const shadowPulseY = isStep ? 0.86 : opts.isMoving ? 1.04 : 1.0;
+  const shadowShiftX =
+    walk === 1 ? -0.35 * scale : walk === 3 ? 0.35 * scale : 0;
   ctx.save();
-  ctx.fillStyle = 'rgba(10, 18, 36, 0.34)';
+  ctx.fillStyle = isStep ? 'rgba(10, 18, 36, 0.28)' : 'rgba(10, 18, 36, 0.36)';
   ctx.beginPath();
   ctx.ellipse(
-    ox + 8 * scale,
+    ox + 8 * scale + shadowShiftX,
     opts.y + 22.8 * scale,
-    5.6 * scale,
-    2.2 * scale,
+    5.6 * scale * shadowPulseX,
+    2.2 * scale * shadowPulseY,
     0,
     0,
     Math.PI * 2
@@ -73,14 +81,33 @@ export function drawTrainerPaperDoll(
     drawMasterworkAuraBack(ctx, ox, oy, scale, cloakColors.light, cloakColors.main, timeMs);
   }
 
-  // Primary HD-2D illustrated character sprite (Gemini turnaround + walk cycle assets)
+  // Primary HD-2D illustrated character sprite (unified 4x3 / 3x3 sheets or legacy walk PNGs)
   const charKey = resolveHdCharacterKey(opts);
-  const charImg = assets?.getCharacterImage(charKey, opts.facing, walk) ?? null;
-  const hasWalkSprites = assets?.hasCharacterWalkFrames(charKey, opts.facing) ?? false;
-  if (charImg) {
+  const preferHighRes = scale >= 4;
+  let charLookup =
+    charKey && typeof assets?.getCharacterSpriteRect === 'function'
+      ? assets.getCharacterSpriteRect(charKey, opts.facing, walk, preferHighRes)
+      : null;
+  if (!charLookup && charKey && typeof assets?.getCharacterImage === 'function') {
+    const legacyImg = assets.getCharacterImage(charKey, opts.facing, walk);
+    if (legacyImg) {
+      const w = legacyImg.naturalWidth || legacyImg.width || 0;
+      const h = legacyImg.naturalHeight || legacyImg.height || 0;
+      charLookup = {
+        rect: { image: legacyImg, sx: 0, sy: 0, sw: w, sh: h },
+        flipped: opts.facing === 'right',
+      };
+    }
+  }
+  const hasWalkSprites = charKey ? (assets?.hasCharacterWalkFrames?.(charKey, opts.facing) ?? false) : false;
+  if (charLookup) {
+    const rect = charLookup.rect;
     const primaryPiece = visual.BODY ?? visual.HEAD ?? visual.LEGS_BOOTS ?? visual.ACCESSORY_CLOAK;
     const gearColors = resolveOutfitPieceColors(primaryPiece, opts.fallbackType);
     const hasCustomGear = Boolean(visual.BODY || visual.HEAD || visual.LEGS_BOOTS || visual.ACCESSORY_CLOAK);
+    const isCustomOutfitSprite = Boolean(
+      charKey?.startsWith('special_') || charKey?.startsWith('outfit_'),
+    );
 
     // Equipped 24-outfit elemental ground emblem ring + optional flowing cloak/wings overlay
     if (hasCustomGear || tier >= 2) {
@@ -93,7 +120,7 @@ export function drawTrainerPaperDoll(
       ctx.stroke();
       ctx.restore();
     }
-    if (visual.ACCESSORY_CLOAK) {
+    if (visual.ACCESSORY_CLOAK && !isCustomOutfitSprite) {
       const cloakArch = resolveCloakArchetype(visual.ACCESSORY_CLOAK, opts.npcRole, opts.fallbackType);
       const wave = Math.sin(timeMs * 0.005) * 1.1 * scale;
       ctx.save();
@@ -142,32 +169,161 @@ export function drawTrainerPaperDoll(
 
     const drawW = 20 * scale;
     const drawH = 25.7 * scale;
-    const isStep = walk === 1 || walk === 3;
-    const tilt = hasWalkSprites
+    const isSide = opts.facing === 'left' || opts.facing === 'right';
+    const moveDirSign = opts.facing === 'left' ? -1 : opts.facing === 'right' ? 1 : 0;
+    const flipX = charLookup.flipped ? -1 : 1;
+    const screenTilt = hasWalkSprites
+      ? (isMoving ? moveDirSign * 0.042 : 0) + (isStep ? moveDirSign * 0.024 : 0)
+      : (walk === 1 ? -0.072 : walk === 3 ? 0.072 : 0) + (isMoving ? moveDirSign * 0.068 : 0);
+    const extraHopY = hasWalkSprites
       ? isStep
-        ? opts.facing === 'left'
-          ? -0.026
-          : opts.facing === 'right'
-            ? 0.026
-            : 0
+        ? -0.45 * scale
         : 0
-      : walk === 1
-        ? -0.058
-        : walk === 3
-          ? 0.058
+      : isStep
+        ? -1.45 * scale
+        : opts.isMoving
+          ? 0.25 * scale
           : 0;
-    const extraHopY = !hasWalkSprites && isStep ? -0.55 * scale : 0;
-    const strideSx = !hasWalkSprites && isStep ? 1.035 : 1;
-    const strideSy = !hasWalkSprites && isStep ? 0.965 : 1;
-    const flipX = opts.facing === 'right' ? -1 : 1;
+    const swayX = !hasWalkSprites && !isSide && isStep ? (walk === 1 ? -0.45 * scale : 0.45 * scale) : 0;
+    const strideSx = !hasWalkSprites && isStep ? 1.03 : 1;
+    const strideSy = !hasWalkSprites && isStep ? 0.97 : 1;
+    const hasCropRect = rect.sw > 0 && rect.sh > 0;
 
     ctx.save();
     if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = true;
     if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-    ctx.translate(ox + 8 * scale, oy + 23.2 * scale + extraHopY);
-    if (tilt !== 0) ctx.rotate(tilt);
+    ctx.translate(ox + 8 * scale + swayX, oy + 23.2 * scale + extraHopY);
+    if (screenTilt !== 0) ctx.rotate(screenTilt);
     ctx.scale(flipX * strideSx, strideSy);
-    ctx.drawImage(charImg, -drawW / 2, -drawH, drawW, drawH);
+
+    // Subtle directional speed echo when gliding horizontally (left/right)
+    if (isSide && isMoving) {
+      const localTrailX = -moveDirSign * flipX * 1.3 * scale;
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      if (hasCropRect) {
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx,
+          rect.sy,
+          rect.sw,
+          rect.sh,
+          -drawW / 2 + localTrailX,
+          -drawH,
+          drawW,
+          drawH
+        );
+      } else {
+        ctx.drawImage(rect.image as CanvasImageSource, -drawW / 2 + localTrailX, -drawH, drawW, drawH);
+      }
+      ctx.restore();
+    }
+
+    if (!hasWalkSprites && isMoving && hasCropRect) {
+      if (!isSide) {
+        // Vertical walk fallback (for legacy 3-pose sprites without walk1/walk2): split only below hem (79%)
+        const splitNorm = 0.79;
+        const srcSplitH = Math.round(rect.sh * splitNorm);
+        const dstSplitY = -drawH * (1 - splitNorm);
+        const topH = drawH * splitNorm;
+        const botH = drawH - topH;
+        const halfW = rect.sw / 2;
+        const halfDrawW = drawW / 2;
+
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx,
+          rect.sy,
+          rect.sw,
+          srcSplitH,
+          -halfDrawW,
+          -drawH,
+          drawW,
+          topH
+        );
+
+        const leftLiftY = walk === 1 ? -2.0 * scale : walk === 3 ? 0.3 * scale : 0;
+        const rightLiftY = walk === 3 ? -2.0 * scale : walk === 1 ? 0.3 * scale : 0;
+        const leftScaleY = walk === 1 ? 0.86 : 1;
+        const rightScaleY = walk === 3 ? 0.86 : 1;
+
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx,
+          rect.sy + srcSplitH,
+          halfW,
+          rect.sh - srcSplitH,
+          -halfDrawW,
+          dstSplitY + leftLiftY,
+          halfDrawW,
+          botH * leftScaleY
+        );
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx + halfW,
+          rect.sy + srcSplitH,
+          rect.sw - halfW,
+          rect.sh - srcSplitH,
+          0,
+          dstSplitY + rightLiftY,
+          halfDrawW,
+          botH * rightScaleY
+        );
+      } else {
+        const splitNorm = 0.71;
+        const srcSplitH = Math.round(rect.sh * splitNorm);
+        const dstSplitY = -drawH * (1 - splitNorm);
+        const topH = drawH * splitNorm;
+        const botH = drawH - topH;
+
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx,
+          rect.sy,
+          rect.sw,
+          srcSplitH,
+          -drawW / 2,
+          -drawH,
+          drawW,
+          topH
+        );
+
+        const shear = walk === 1 ? -0.26 : walk === 3 ? 0.26 : Math.sin(timeMs * 0.025) * 0.1;
+        ctx.save();
+        ctx.translate(0, dstSplitY);
+        if (typeof ctx.transform === 'function') {
+          ctx.transform(1, 0, shear, walk === 1 || walk === 3 ? 0.94 : 1, 0, 0);
+        } else {
+          ctx.translate(shear * 2.5 * scale, 0);
+        }
+        ctx.drawImage(
+          rect.image as CanvasImageSource,
+          rect.sx,
+          rect.sy + srcSplitH,
+          rect.sw,
+          rect.sh - srcSplitH,
+          -drawW / 2,
+          0,
+          drawW,
+          botH
+        );
+        ctx.restore();
+      }
+    } else if (hasCropRect) {
+      ctx.drawImage(
+        rect.image as CanvasImageSource,
+        rect.sx,
+        rect.sy,
+        rect.sw,
+        rect.sh,
+        -drawW / 2,
+        -drawH,
+        drawW,
+        drawH
+      );
+    } else {
+      ctx.drawImage(rect.image as CanvasImageSource, -drawW / 2, -drawH, drawW, drawH);
+    }
     ctx.restore();
 
     if (tier >= 4) {
@@ -264,13 +420,16 @@ export function drawTrainerPaperDoll(
     opts.npcRole === 'GYM_LEADER' ||
     opts.npcRole === 'ELITE_FOUR';
 
-  const stride = walk === 1 ? 1.3 : walk === 3 ? -1.3 : 0;
-  const cloakSway = Math.sin(timeMs * 0.006) * 0.7;
+  const isChibiMoving = Boolean(opts.isMoving) || walk === 1 || walk === 3;
+  const stride = walk === 1 ? 2.1 : walk === 3 ? -2.1 : 0;
+  const trailWind = isChibiMoving ? (opts.facing === 'left' ? 1.8 : opts.facing === 'right' ? -1.8 : 0) : 0;
+  const cloakSway =
+    Math.sin(timeMs * (isChibiMoving ? 0.015 : 0.006)) * (isChibiMoving ? 1.25 : 0.7) + trailWind;
 
   // --- LAYER 0: BACK CAPE / WINGS / SCARF (when facing down/side) ---
   if (hasCloak && opts.facing !== 'up') {
     if (cloakArch === 'wings') {
-      const flap = Math.sin(timeMs * 0.009) * 0.8;
+      const flap = Math.sin(timeMs * (isChibiMoving ? 0.02 : 0.009)) * (isChibiMoving ? 1.5 : 0.8);
       for (const side of [-1, 1]) {
         ctx.beginPath();
         ctx.moveTo(8 + side * 2.5, 12.2);
@@ -312,27 +471,102 @@ export function drawTrainerPaperDoll(
   }
 
   // --- LAYER 1: LEGS & RUNNING SNEAKERS ---
+  const hasEquippedBoots = Boolean(visual.LEGS_BOOTS);
+  const frontShoeFill = hasEquippedBoots ? legsPal.dark : isPlayer ? '#DC2626' : legsPal.dark;
+  const backShoeFill = hasEquippedBoots ? legsPal.dark : '#1E293B';
+  const shoeTrimFill = hasEquippedBoots ? legsPal.light : '#FFFFFF';
+  const sideFrontTrimFill = hasEquippedBoots ? legsPal.light : '#F8FAFC';
+
   if (opts.facing === 'left' || opts.facing === 'right') {
-    // Side stride legs
-    drawLeg(ctx, 7.6 - stride * 0.9, 17.4, 2.7, 3.6, legsPal.dark, legsPal.dark, outline);
-    drawShoe(ctx, 7.3 - stride * 0.9, 20.5, 3.4, 2.0, '#1E293B', legsPal.light, outline);
-    drawLeg(ctx, 6.2 + stride * 0.9, 17.2, 2.8, 3.8, legsPal.main, legsPal.dark, outline);
-    drawShoe(ctx, 5.8 + stride * 0.9, 20.4, 3.6, 2.1, isPlayer ? '#DC2626' : legsPal.dark, '#F8FAFC', outline);
+    // Hip-pivoted scissor stride legs for unmistakable left/right walking
+    const faceSign = opts.facing === 'right' ? 1 : -1;
+    const strideAngle = walk === 1 ? 0.27 : walk === 3 ? -0.27 : 0;
+    const backLiftY = walk === 3 ? -0.7 : walk === 1 ? -0.35 : 0;
+    const frontLiftY = walk === 1 ? -0.7 : walk === 3 ? -0.35 : 0;
+    drawPivotedPart(ctx, 8.0, 17.4, -strideAngle * faceSign, () => {
+      drawLeg(ctx, 7.2 - stride * 0.75 * faceSign, 17.4 + backLiftY, 2.7, 3.6, legsPal.dark, legsPal.dark, outline);
+      drawShoe(
+        ctx,
+        (faceSign > 0 ? 7.2 : 6.7) - stride * 0.75 * faceSign,
+        20.4 + backLiftY,
+        3.5,
+        2.0,
+        backShoeFill,
+        legsPal.light,
+        outline
+      );
+    });
+    drawPivotedPart(ctx, 8.0, 17.2, strideAngle * faceSign, () => {
+      drawLeg(ctx, 6.4 + stride * 0.75 * faceSign, 17.2 + frontLiftY, 2.9, 3.8, legsPal.main, legsPal.dark, outline);
+      drawShoe(
+        ctx,
+        (faceSign > 0 ? 6.4 : 5.8) + stride * 0.75 * faceSign,
+        20.3 + frontLiftY,
+        3.6,
+        2.1,
+        frontShoeFill,
+        sideFrontTrimFill,
+        outline
+      );
+    });
   } else {
-    const leftLift = walk === 1 ? -1.0 : 0;
-    const rightLift = walk === 3 ? -1.0 : 0;
+    const leftLift = walk === 1 ? -2.3 : walk === 3 ? 0.35 : 0;
+    const rightLift = walk === 3 ? -2.3 : walk === 1 ? 0.35 : 0;
     drawLeg(ctx, 4.6, 17.3 + leftLift, 3.0, 3.6, legsPal.main, legsPal.dark, outline);
-    drawShoe(ctx, 4.3, 20.3 + leftLift, 3.4, 2.1, isPlayer ? '#DC2626' : legsPal.dark, '#FFFFFF', outline);
+    drawShoe(ctx, 4.3, 20.3 + leftLift, 3.4, 2.1, frontShoeFill, shoeTrimFill, outline);
+    if (opts.facing === 'up' && leftLift < -1) {
+      drawCapsule(ctx, 4.5, 20.6 + leftLift, 3.0, 1.8, 0.7, '#3F2E21', outline);
+      ctx.fillStyle = shoeTrimFill;
+      ctx.fillRect(5.1, 21.1 + leftLift, 1.8, 0.55);
+    }
+
     drawLeg(ctx, 8.4, 17.3 + rightLift, 3.0, 3.6, legsPal.main, legsPal.dark, outline);
-    drawShoe(ctx, 8.3, 20.3 + rightLift, 3.4, 2.1, isPlayer ? '#DC2626' : legsPal.dark, '#FFFFFF', outline);
+    drawShoe(ctx, 8.3, 20.3 + rightLift, 3.4, 2.1, frontShoeFill, shoeTrimFill, outline);
+    if (opts.facing === 'up' && rightLift < -1) {
+      drawCapsule(ctx, 8.5, 20.6 + rightLift, 3.0, 1.8, 0.7, '#3F2E21', outline);
+      ctx.fillStyle = shoeTrimFill;
+      ctx.fillRect(9.1, 21.1 + rightLift, 1.8, 0.55);
+    }
   }
 
-  // --- LAYER 2: ARMS & TORSO / JACKET / LAB COAT ---
-  const armSwingL = walk === 1 ? 0.9 : walk === 3 ? -0.6 : 0;
+  // --- LAYER 2..5: UPPER BODY (Leans cleanly forward or rocks slightly with steps) ---
+  const upperLean = isChibiMoving
+    ? opts.facing === 'left'
+      ? -0.06
+      : opts.facing === 'right'
+        ? 0.06
+        : walk === 1
+          ? -0.042
+          : walk === 3
+            ? 0.042
+            : 0
+    : 0;
+  ctx.save();
+  if (upperLean !== 0) {
+    ctx.translate(8.0, 17.0);
+    ctx.rotate(upperLean);
+    ctx.translate(-8.0, -17.0);
+  }
+
+  const armSwingL = walk === 1 ? 1.85 : walk === 3 ? -1.55 : 0;
   const armSwingR = -armSwingL;
 
   if (opts.facing === 'left' || opts.facing === 'right') {
     const faceDir = opts.facing === 'right' ? 1 : -1;
+    const armAngle = (walk === 1 ? -0.32 : walk === 3 ? 0.32 : 0) * faceDir;
+    // Far-side swinging arm peeking out when stepping opposite
+    if (walk === 1 || walk === 3) {
+      drawPivotedPart(ctx, 8.0, 12.6, -armAngle, () => {
+        drawShadedCapsule(ctx, 6.8, 12.1, 2.2, 4.2, 1.0, bodyPal.dark, bodyPal.dark, outline, outline);
+        ctx.beginPath();
+        ctx.arc(7.9, 16.3, 0.9, 0, Math.PI * 2);
+        ctx.fillStyle = skinShade;
+        ctx.fill();
+        ctx.strokeStyle = outline;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      });
+    }
     // Backpack on the back side for Player Trainer (weathered canvas texture look)
     if (isPlayer) {
       const bpX = faceDir > 0 ? 3.1 : 10.1;
@@ -346,32 +580,42 @@ export function drawTrainerPaperDoll(
     // Crisp collar lapel
     ctx.fillStyle = '#F8F4EA';
     ctx.fillRect(faceDir > 0 ? 8.3 : 6.4, 11.4, 1.4, 1.2);
-    // Front swinging arm with cuff shading
-    drawShadedCapsule(ctx, 6.8 + stride * 0.7, 12.1, 2.4, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
-    ctx.beginPath();
-    ctx.arc(8.0 + stride * 0.7, 16.5, 1.0, 0, Math.PI * 2);
-    ctx.fillStyle = skin;
-    ctx.fill();
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 0.55;
-    ctx.stroke();
+    // Front shoulder-pivoted swinging arm with cuff shading
+    drawPivotedPart(ctx, 8.0, 12.6, armAngle, () => {
+      drawShadedCapsule(ctx, 6.8, 12.1, 2.4, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
+      ctx.beginPath();
+      ctx.arc(8.0, 16.5, 1.0, 0, Math.PI * 2);
+      ctx.fillStyle = skin;
+      ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    });
   } else {
-    // Left & Right sleeves + cuffs + hands
-    drawShadedCapsule(ctx, 2.5, 11.9 + armSwingL, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
-    ctx.beginPath();
-    ctx.arc(3.7, 16.4 + armSwingL, 1.0, 0, Math.PI * 2);
-    ctx.fillStyle = skin;
-    ctx.fill();
-    ctx.strokeStyle = outline;
-    ctx.lineWidth = 0.55;
-    ctx.stroke();
+    const rotL = walk === 1 ? 0.16 : walk === 3 ? -0.14 : 0;
+    const rotR = walk === 3 ? -0.16 : walk === 1 ? 0.14 : 0;
+    // Left & Right shoulder-pivoted sleeves + cuffs + hands
+    drawPivotedPart(ctx, 3.7, 12.2, rotL, () => {
+      drawShadedCapsule(ctx, 2.5, 11.9 + armSwingL * 0.6, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
+      ctx.beginPath();
+      ctx.arc(3.7, 16.4 + armSwingL * 0.6, 1.0, 0, Math.PI * 2);
+      ctx.fillStyle = skin;
+      ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    });
 
-    drawShadedCapsule(ctx, 11.0, 11.9 + armSwingR, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
-    ctx.beginPath();
-    ctx.arc(12.3, 16.4 + armSwingR, 1.0, 0, Math.PI * 2);
-    ctx.fillStyle = skin;
-    ctx.fill();
-    ctx.stroke();
+    drawPivotedPart(ctx, 12.3, 12.2, rotR, () => {
+      drawShadedCapsule(ctx, 11.0, 11.9 + armSwingR * 0.6, 2.5, 4.4, 1.1, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
+      ctx.beginPath();
+      ctx.arc(12.3, 16.4 + armSwingR * 0.6, 1.0, 0, Math.PI * 2);
+      ctx.fillStyle = skin;
+      ctx.fill();
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 0.55;
+      ctx.stroke();
+    });
 
     // Tapered jacket / coat torso with cel-shaded gradient & hem folds
     drawShadedCapsule(ctx, 4.1, 11.2, 7.8, 7.0, 1.9, bodyPal.light, bodyPal.main, bodyPal.dark, outline);
@@ -704,12 +948,34 @@ export function drawTrainerPaperDoll(
     }
   }
 
+  // Close upper-body lean save()
+  ctx.restore();
+  // Close outer 16x24 Paper-Doll transform save()
   ctx.restore();
 
   // --- LAYER 6: TIER IV MASTERWORK SPARKLES ---
   if (tier >= 4) {
     drawMasterworkSparklesFront(ctx, ox, oy, scale, cloakColors.light, timeMs);
   }
+}
+
+function drawPivotedPart(
+  ctx: CanvasRenderingContext2D,
+  px: number,
+  py: number,
+  angle: number,
+  drawFn: () => void
+): void {
+  if (angle === 0) {
+    drawFn();
+    return;
+  }
+  ctx.save();
+  ctx.translate(px, py);
+  ctx.rotate(angle);
+  ctx.translate(-px, -py);
+  drawFn();
+  ctx.restore();
 }
 
 function makeShadedFill(
@@ -926,7 +1192,13 @@ function resolveHeadArchetype(
   }
   if (u.includes('ROCKET') || u.includes('SHADOW') || role === 'ROCKET') return 'rocket_cap';
   if (u.includes('RANGER') || u.includes('SEVII')) return 'goggles';
-  if (u.includes('-PSY') || u.includes('PSYCHIC') || u.includes('-GHO') || u.includes('GHOST')) return 'witch_hat';
+  if (u.includes('PRISMATIC') || u.includes('GENESIS') || u.includes('MEW') || u.includes('TOWER') || u.includes('SOVEREIGN')) {
+    return 'crown';
+  }
+  if (u.includes('MYTHIC-PROFESSOR')) return 'wreath';
+  if (u.includes('-PSY') || u.includes('PSYCHIC') || u.includes('-GHO') || u.includes('GHOST') || u.includes('-POI') || u.includes('POISON')) {
+    return 'witch_hat';
+  }
   if (u.includes('-DRA') || u.includes('DRAGON') || u.includes('-FAI') || u.includes('FAIRY')) return 'crown';
   if (u.includes('-ELE') || u.includes('ELECTRIC') || u.includes('-ROC') || u.includes('ROCK') || u.includes('-STE') || u.includes('STEEL') || u.includes('-GRO') || u.includes('GROUND') || u.includes('-FLY') || u.includes('FLYING')) {
     return 'goggles';
@@ -939,7 +1211,7 @@ function resolveHeadArchetype(
   }
   if (role === 'CHAMPION' || role === 'ELITE_FOUR') return 'crown';
   if (!pieceId && fallbackType) {
-    if (fallbackType === 'psychic' || fallbackType === 'ghost') return 'witch_hat';
+    if (fallbackType === 'psychic' || fallbackType === 'ghost' || fallbackType === 'poison') return 'witch_hat';
     if (fallbackType === 'rock' || fallbackType === 'electric' || fallbackType === 'steel') return 'goggles';
     if (fallbackType === 'fighting' || fallbackType === 'dark') return 'headband';
     if (fallbackType === 'grass' || fallbackType === 'bug') return 'wreath';
@@ -956,11 +1228,11 @@ function resolveBodyArchetype(
   if (isProfOak) return 'coat';
   const u = extractPieceCode(pieceId);
   if (u.includes('ROCKET') || u.includes('SHADOW') || role === 'ROCKET') return 'rocket';
-  if (u.includes('PROFESSOR') || u.includes('RESEARCH') || u.includes('OAK') || u.includes('-PSY') || u.includes('-GHO') || u.includes('-ICE')) {
+  if (u.includes('PROFESSOR') || u.includes('RESEARCH') || u.includes('OAK') || u.includes('GENESIS') || u.includes('MEW') || u.includes('-PSY') || u.includes('-GHO') || u.includes('-ICE') || u.includes('-POI')) {
     return 'coat';
   }
   if (u.includes('RANGER') || u.includes('SEVII')) return 'ranger';
-  if (u.includes('CHAMPION') || u.includes('GOLD') || u.includes('MASTER') || u.includes('-STE') || u.includes('-DRA') || u.includes('-ROC') || u.includes('-FIG')) {
+  if (u.includes('CHAMPION') || u.includes('GOLD') || u.includes('MASTER') || u.includes('TOWER') || u.includes('SOVEREIGN') || u.includes('PRISMATIC') || u.includes('-STE') || u.includes('-DRA') || u.includes('-ROC') || u.includes('-FIG')) {
     return 'armor';
   }
   if (role === 'CHAMPION' || role === 'GYM_LEADER') return 'armor';
@@ -974,10 +1246,11 @@ function resolveCloakArchetype(
   fallbackType: PokemonType | undefined
 ): CloakArchetype {
   const u = extractPieceCode(pieceId);
-  if (u.includes('MYTHIC') || u.includes('CELESTIAL') || u.includes('-FLY') || u.includes('FLYING') || u.includes('-FAI') || u.includes('FAIRY')) {
+  if (u.includes('MYTHIC-PROFESSOR')) return 'cape';
+  if (u.includes('MYTHIC') || u.includes('CELESTIAL') || u.includes('GENESIS') || u.includes('MEW') || u.includes('-FLY') || u.includes('FLYING') || u.includes('-FAI') || u.includes('FAIRY')) {
     return 'wings';
   }
-  if (u.includes('RANGER') || u.includes('-FIR') || u.includes('FIRE') || u.includes('-ELE') || u.includes('ELECTRIC') || u.includes('-DAR') || u.includes('-FIG')) {
+  if (u.includes('RANGER') || u.includes('RED-LEAF') || u.includes('-FIR') || u.includes('FIRE') || u.includes('-ELE') || u.includes('ELECTRIC') || u.includes('-DAR') || u.includes('-FIG')) {
     return 'scarf';
   }
   if (!pieceId && (fallbackType === 'flying' || fallbackType === 'fairy')) return 'wings';
@@ -1027,12 +1300,110 @@ function resolveRoleOrOutfit(
   if (slot === 'LEGS_BOOTS') {
     return { main: '#3B5998', dark: '#1E293B', light: '#93C5FD' };
   }
+  if (!role) {
+    if (slot === 'HEAD') {
+      return { main: '#DC2626', dark: '#7F1D1D', light: '#FCA5A5' };
+    }
+    if (slot === 'BODY') {
+      return { main: '#475569', dark: '#1E293B', light: '#E2E8F0' };
+    }
+    if (slot === 'ACCESSORY_CLOAK') {
+      return { main: '#94A3B8', dark: '#334155', light: '#E2E8F0' };
+    }
+  }
   return resolveOutfitPieceColors(null, fallbackType ?? 'fire');
 }
 
-function resolveHdCharacterKey(opts: TrainerPaperDollOptions): string {
+const SPECIAL_OUTFIT_SPRITES: ReadonlyArray<readonly [string, string]> = [
+  ['red-leaf', 'special_red_leaf'],
+  ['red_leaf', 'special_red_leaf'],
+  ['prismatic', 'special_prismatic_master'],
+  ['kanto-professor', 'special_kanto_professor'],
+  ['kanto_professor', 'special_kanto_professor'],
+  ['mythic-professor', 'special_mythic_professor'],
+  ['mythic_professor', 'special_mythic_professor'],
+  ['genesis', 'special_genesis_mew'],
+  ['mew', 'special_genesis_mew'],
+  ['tower', 'special_tower_sovereign'],
+  ['sovereign', 'special_tower_sovereign'],
+];
+
+/** Map any active `special-*` wardrobe piece ID to its HD-2D sprite sheet key, or `null` if none. */
+export function resolveSpecialOutfitCharacterKey(
+  visual: TrainerPaperDollOptions['outfitVisual'],
+): string | null {
+  if (!visual) return null;
+  const candidates = [visual.BODY, visual.ACCESSORY_CLOAK, visual.HEAD, visual.LEGS_BOOTS];
+  for (const pieceId of candidates) {
+    if (!pieceId) continue;
+    const lower = pieceId.toLowerCase();
+    for (const [needle, spriteKey] of SPECIAL_OUTFIT_SPRITES) {
+      if (lower.includes(needle)) return spriteKey;
+    }
+  }
+  return null;
+}
+
+/**
+ * Resolve unified elemental HD-2D sprite sheet key (`outfit_<type>`) when wearing a matching set
+ * or `BODY`-anchored uniform gear without cross-element mixing; returns `null` to render the
+ * 5-layer Chibi Paper-Doll when mixing different types or equipping a standalone non-BODY piece.
+ */
+export function resolveElementalSheetCharacterKey(
+  visual: TrainerPaperDollOptions['outfitVisual'],
+): string | null {
+  if (!visual) return null;
+  const slots: OutfitSlot[] = ['HEAD', 'BODY', 'LEGS_BOOTS', 'ACCESSORY_CLOAK'];
+  let bodyType: PokemonType | null = null;
+  let totalEquipped = 0;
+  const distinctTypes = new Set<PokemonType>();
+
+  for (const slot of slots) {
+    const pieceId = visual[slot];
+    if (!pieceId) continue;
+    const pieceType = resolveOutfitPieceType(pieceId);
+    if (!pieceType) return null;
+    totalEquipped++;
+    distinctTypes.add(pieceType);
+    if (slot === 'BODY') {
+      bodyType = pieceType;
+    }
+  }
+
+  if (distinctTypes.size !== 1) {
+    // Mixed elements across slots: use dynamic 5-layer Chibi Paper-Doll
+    return null;
+  }
+  const singleType = [...distinctTypes][0]!;
+  if (bodyType === singleType || totalEquipped >= 2) {
+    return `outfit_${singleType}`;
+  }
+  // Single standalone Hat / Boots / Cloak on default clothes stays 5-layer Chibi
+  return null;
+}
+
+/**
+ * Resolve which HD-2D sprite key should render, or `null` when mixed/single-accessory
+ * elemental pieces require the dynamic 5-layer Chibi Paper-Doll.
+ */
+export function resolveHdCharacterKey(opts: TrainerPaperDollOptions): string | null {
   const lower = (opts.npcName ?? '').toLowerCase();
   if (!opts.npcRole) {
+    const visual = opts.outfitVisual;
+    const specialKey = resolveSpecialOutfitCharacterKey(visual);
+    if (specialKey) {
+      return specialKey;
+    }
+    const elementalSheetKey = resolveElementalSheetCharacterKey(visual);
+    if (elementalSheetKey) {
+      return elementalSheetKey;
+    }
+    const hasCustomGear = Boolean(
+      visual?.HEAD || visual?.BODY || visual?.LEGS_BOOTS || visual?.ACCESSORY_CLOAK
+    );
+    if (hasCustomGear) {
+      return null;
+    }
     return opts.baseStyle === 'alt' ? 'player_alt' : 'player_classic';
   }
   if (lower.includes('oak') || lower.includes('giáo sư') || lower.includes('prof')) {

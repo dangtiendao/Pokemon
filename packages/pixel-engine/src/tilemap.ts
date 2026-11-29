@@ -1343,12 +1343,17 @@ function drawCenteredProp(
   ctx.restore();
 }
 
+export function clearTilemapGroundCache(): void {
+  staticGroundCache.clear();
+}
+
 function getOrBakeStaticGround(tilemap: ZoneTilemap, assets: PixelAssetManager | null = null): HTMLCanvasElement | null {
   if (typeof document === 'undefined') return null;
   const terrainMask = computeLoadedTerrainMask(assets);
   const hasFlowersProp = assets?.getPropImage('flowers') ? 1 : 0;
   const hasTallGrassProp = assets?.getPropImage('tall_grass') ? 1 : 0;
-  const key = `${tilemap.zoneId}:${tilemap.seed}:${tilemap.width}x${tilemap.height}:t${terrainMask}:p${hasFlowersProp}:g${hasTallGrassProp}`;
+  const assetRev = assets?.assetRevision ?? 0;
+  const key = `${tilemap.zoneId}:${tilemap.seed}:${tilemap.width}x${tilemap.height}:r${assetRev}:t${terrainMask}:p${hasFlowersProp}:g${hasTallGrassProp}`;
   const existing = staticGroundCache.get(key);
   if (existing) {
     // Refresh LRU order
@@ -1593,22 +1598,815 @@ function isBuildingTile(tile: TileIdValue): boolean {
 }
 
 function isPathTile(t: TileIdValue | undefined): boolean {
-  return (
-    t === TileId.DIRT_PATH ||
-    t === TileId.STONE_PATH ||
-    t === TileId.PLAZA_TILE ||
-    t === TileId.METRO_ROAD ||
-    t === TileId.BRIDGE
-  );
+  return t === TileId.DIRT_PATH || t === TileId.STONE_PATH || t === TileId.PLAZA_TILE;
+}
+
+function isMetroRoadTile(t: TileIdValue | undefined): boolean {
+  return t === TileId.METRO_ROAD;
 }
 
 function isWaterTile(t: TileIdValue | undefined): boolean {
-  return t === TileId.WATER || t === TileId.DEEP_WATER || t === TileId.SWAMP_WATER;
+  return t === TileId.WATER || t === TileId.DEEP_WATER;
 }
 
 function getGroundNeighbor(tilemap: ZoneTilemap, col: number, row: number): TileIdValue | undefined {
   if (row < 0 || row >= tilemap.height || col < 0 || col >= tilemap.width) return undefined;
   return tilemap.ground[row][col];
+}
+
+function safeClip(ctx: CanvasRenderingContext2D): void {
+  if (typeof ctx.clip === 'function') ctx.clip();
+}
+
+interface NeighborMask8 {
+  n: boolean;
+  s: boolean;
+  w: boolean;
+  e: boolean;
+  nw: boolean;
+  ne: boolean;
+  sw: boolean;
+  se: boolean;
+}
+
+function getNeighborMask8(
+  tilemap: ZoneTilemap,
+  col: number,
+  row: number,
+  matchFn: (t: TileIdValue | undefined) => boolean,
+  oobMatches = false
+): NeighborMask8 {
+  const check = (c: number, r: number): boolean => {
+    const t = getGroundNeighbor(tilemap, c, r);
+    return t === undefined ? oobMatches : matchFn(t);
+  };
+  return {
+    n: check(col, row - 1),
+    s: check(col, row + 1),
+    w: check(col - 1, row),
+    e: check(col + 1, row),
+    nw: check(col - 1, row - 1),
+    ne: check(col + 1, row - 1),
+    sw: check(col - 1, row + 1),
+    se: check(col + 1, row + 1),
+  };
+}
+
+/**
+ * Trace a C1-smooth 8-neighbor rounded tile silhouette supporting:
+ * - Outer convex rounded corners (`outerRadius`)
+ * - Inner concave L-bend sweeps across adjacent tiles (`flare`) with exact 45deg C1 tangent match
+ * - Organic edge wobble (`wobbleAmp`) on straight exposed edges
+ * - Clean interior seam elimination (`joinOutset`) when used as stroke path
+ */
+function traceOrganicBlobPath(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  inset: number,
+  mask: NeighborMask8,
+  outerRadius: number,
+  col: number,
+  row: number,
+  wobbleAmp = 0,
+  joinOutset = 0
+): void {
+  const ex0 = sx;
+  const ey0 = sy;
+  const ex1 = sx + TILE_SIZE;
+  const ey1 = sy + TILE_SIZE;
+
+  const x0 = ex0 + (mask.w ? -joinOutset : inset);
+  const y0 = ey0 + (mask.n ? -joinOutset : inset);
+  const x1 = ex1 + (mask.e ? joinOutset + 0.08 : -inset);
+  const y1 = ey1 + (mask.s ? joinOutset + 0.08 : -inset);
+
+  const rw = Math.max(2, x1 - x0);
+  const rh = Math.max(2, y1 - y0);
+  const maxR = Math.max(0, Math.min(outerRadius, rw * 0.48, rh * 0.48));
+  const flare = inset > 0 ? Math.min(4.2, Math.max(inset + 0.8, outerRadius * 0.68)) : 0;
+
+  const rTL = !mask.n && !mask.w ? maxR : 0;
+  const rTR = !mask.n && !mask.e ? maxR : 0;
+  const rBR = !mask.s && !mask.e ? maxR : 0;
+  const rBL = !mask.s && !mask.w ? maxR : 0;
+
+  const fTL_H = !mask.n && mask.w && mask.nw ? flare : 0;
+  const fTR_H = !mask.n && mask.e && mask.ne ? flare : 0;
+  const fTR_V = mask.n && !mask.e && mask.ne ? flare : 0;
+  const fBR_V = mask.s && !mask.e && mask.se ? flare : 0;
+  const fBR_H = !mask.s && mask.e && mask.se ? flare : 0;
+  const fBL_H = !mask.s && mask.w && mask.sw ? flare : 0;
+  const fBL_V = mask.s && !mask.w && mask.sw ? flare : 0;
+  const fTL_V = mask.n && !mask.w && mask.nw ? flare : 0;
+
+  const wTop = !mask.n && wobbleAmp > 0 ? Math.sin(col * 2.7 + row * 1.9) * wobbleAmp : 0;
+  const wBot = !mask.s && wobbleAmp > 0 ? Math.sin(col * 2.7 + (row + 1) * 1.9) * wobbleAmp : 0;
+  const wLeft = !mask.w && wobbleAmp > 0 ? Math.cos(col * 2.1 + row * 3.1) * wobbleAmp : 0;
+  const wRight = !mask.e && wobbleAmp > 0 ? Math.cos((col + 1) * 2.1 + row * 3.1) * wobbleAmp : 0;
+
+  const topStartX = fTL_H > 0 ? ex0 + fTL_H : x0 + rTL;
+  const topEndX = fTR_H > 0 ? ex1 - fTR_H : x1 - rTR;
+  const rightStartY = fTR_V > 0 ? ey0 + fTR_V : y0 + rTR;
+  const rightEndY = fBR_V > 0 ? ey1 - fBR_V : y1 - rBR;
+  const botStartX = fBR_H > 0 ? ex1 - fBR_H : x1 - rBR;
+  const botEndX = fBL_H > 0 ? ex0 + fBL_H : x0 + rBL;
+  const leftStartY = fBL_V > 0 ? ey1 - fBL_V : y1 - rBL;
+  const leftEndY = fTL_V > 0 ? ey0 + fTL_V : y0 + rTL;
+
+  ctx.beginPath();
+  // Start at top-left after corner transition
+  if (fTL_H > 0) {
+    ctx.moveTo(x0, ey0);
+    if (joinOutset > 0) ctx.lineTo(ex0, ey0);
+    ctx.quadraticCurveTo(ex0 + inset, ey0 + inset, topStartX, y0);
+  } else {
+    ctx.moveTo(topStartX, y0);
+  }
+
+  // Top edge
+  if (wTop !== 0 && topEndX - topStartX > 3.5) {
+    ctx.quadraticCurveTo((topStartX + topEndX) * 0.5, y0 + wTop, topEndX, y0);
+  } else {
+    ctx.lineTo(topEndX, y0);
+  }
+
+  // Top-right corner
+  if (rTR > 0) {
+    ctx.quadraticCurveTo(x1, y0, x1, rightStartY);
+  } else if (fTR_H > 0) {
+    ctx.quadraticCurveTo(ex1 - inset, ey0 + inset, ex1, ey0);
+    if (joinOutset > 0) ctx.lineTo(x1, ey0);
+    ctx.lineTo(x1, rightStartY);
+  } else if (fTR_V > 0) {
+    ctx.lineTo(x1, ey0);
+    if (joinOutset > 0) ctx.lineTo(ex1, ey0);
+    ctx.quadraticCurveTo(ex1 - inset, ey0 + inset, x1, rightStartY);
+  } else {
+    ctx.lineTo(x1, rightStartY);
+  }
+
+  // Right edge
+  if (wRight !== 0 && rightEndY - rightStartY > 3.5) {
+    ctx.quadraticCurveTo(x1 + wRight, (rightStartY + rightEndY) * 0.5, x1, rightEndY);
+  } else {
+    ctx.lineTo(x1, rightEndY);
+  }
+
+  // Bottom-right corner
+  if (rBR > 0) {
+    ctx.quadraticCurveTo(x1, y1, botStartX, y1);
+  } else if (fBR_V > 0) {
+    ctx.quadraticCurveTo(ex1 - inset, ey1 - inset, ex1, ey1);
+    if (joinOutset > 0) ctx.lineTo(ex1, y1);
+    ctx.lineTo(botStartX, y1);
+  } else if (fBR_H > 0) {
+    ctx.lineTo(ex1, y1);
+    if (joinOutset > 0) ctx.lineTo(ex1, ey1);
+    ctx.quadraticCurveTo(ex1 - inset, ey1 - inset, botStartX, y1);
+  } else {
+    ctx.lineTo(botStartX, y1);
+  }
+
+  // Bottom edge
+  if (wBot !== 0 && botStartX - botEndX > 3.5) {
+    ctx.quadraticCurveTo((botStartX + botEndX) * 0.5, y1 + wBot, botEndX, y1);
+  } else {
+    ctx.lineTo(botEndX, y1);
+  }
+
+  // Bottom-left corner
+  if (rBL > 0) {
+    ctx.quadraticCurveTo(x0, y1, x0, leftStartY);
+  } else if (fBL_H > 0) {
+    ctx.quadraticCurveTo(ex0 + inset, ey1 - inset, ex0, ey1);
+    if (joinOutset > 0) ctx.lineTo(x0, ey1);
+    ctx.lineTo(x0, leftStartY);
+  } else if (fBL_V > 0) {
+    ctx.lineTo(x0, y1);
+    if (joinOutset > 0) ctx.lineTo(ex0, ey1);
+    ctx.quadraticCurveTo(ex0 + inset, ey1 - inset, x0, leftStartY);
+  } else {
+    ctx.lineTo(x0, leftStartY);
+  }
+
+  // Left edge
+  if (wLeft !== 0 && leftStartY - leftEndY > 3.5) {
+    ctx.quadraticCurveTo(x0 + wLeft, (leftStartY + leftEndY) * 0.5, x0, leftEndY);
+  } else {
+    ctx.lineTo(x0, leftEndY);
+  }
+
+  // Close back to top-left corner
+  if (rTL > 0) {
+    ctx.quadraticCurveTo(x0, y0, topStartX, y0);
+  } else if (fTL_V > 0) {
+    ctx.quadraticCurveTo(ex0 + inset, ey0 + inset, ex0, ey0);
+    if (joinOutset > 0) ctx.lineTo(ex0, y0);
+  } else if (fTL_H > 0) {
+    if (joinOutset > 0) ctx.lineTo(x0, ey0);
+  }
+
+  ctx.closePath();
+}
+
+function getTerrainLayerPriority(t: TileIdValue): number {
+  switch (t) {
+    case TileId.CAVE_FLOOR:
+    case TileId.VOLCANO_FLOOR:
+    case TileId.ICE_FLOOR:
+    case TileId.INDOOR_FLOOR:
+      return 1;
+    case TileId.GRASS:
+    case TileId.GRASS_ALT:
+    case TileId.FLOWERS:
+    case TileId.TALL_GRASS:
+    case TileId.RUINS_FLOOR:
+      return 2;
+    case TileId.SAND:
+    case TileId.SNOW:
+    case TileId.ZERO_FLOOR:
+    case TileId.ULTRA_FLOOR:
+    case TileId.LEAGUE_CARPET:
+      return 3;
+    default:
+      return 2;
+  }
+}
+
+/** Find the natural surrounding ground tile beneath a rounded path, fluid pool, or layered patch. */
+function resolveSurroundingBaseTile(
+  tilemap: ZoneTilemap,
+  col: number,
+  row: number,
+  excludeFn: (t: TileIdValue | undefined) => boolean
+): TileIdValue {
+  const offsets: Array<[number, number]> = [
+    [0, -1], [0, 1], [-1, 0], [1, 0],
+    [-1, -1], [1, -1], [-1, 1], [1, 1],
+  ];
+  for (const [dc, dr] of offsets) {
+    const n = getGroundNeighbor(tilemap, col + dc, row + dr);
+    if (
+      n !== undefined &&
+      !excludeFn(n) &&
+      !isWaterTile(n) &&
+      n !== TileId.SWAMP_WATER &&
+      n !== TileId.LAVA &&
+      !isPathTile(n) &&
+      !isMetroRoadTile(n) &&
+      n !== TileId.BRIDGE
+    ) {
+      return n === TileId.TALL_GRASS || n === TileId.FLOWERS ? TileId.GRASS : n;
+    }
+  }
+  const fallback = getBiomeBaseGround(tilemap.biome);
+  if (fallback === TileId.WATER) return TileId.SAND;
+  if (fallback === TileId.METRO_ROAD) return TileId.STONE_PATH;
+  if (fallback === TileId.PLAZA_TILE) return TileId.INDOOR_FLOOR;
+  if (fallback === TileId.DIRT_PATH) return TileId.GRASS_ALT;
+  return fallback;
+}
+
+/** Draw a non-recursive full 16x16 terrain base (used inside rounded clips and underlays). */
+function drawFlatBaseTerrain(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  tile: TileIdValue,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  timeMs: number,
+  assets: PixelAssetManager | null = null
+): void {
+  const h = hashCoords(tilemap.seed, col, row);
+  const tileFill = TILE_SIZE + 0.08;
+  const grassTex = assets?.getTerrainTexture('grass') ?? null;
+
+  switch (tile) {
+    case TileId.GRASS:
+    case TileId.GRASS_ALT:
+    case TileId.FLOWERS:
+    case TileId.TALL_GRASS: {
+      if (grassTex) {
+        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
+        if (tile === TileId.GRASS_ALT) {
+          ctx.fillStyle = 'rgba(42, 68, 30, 0.06)';
+          ctx.fillRect(sx, sy, tileFill, tileFill);
+        }
+        return;
+      }
+      const subtleWave = Math.sin(col * 0.35 + row * 0.25);
+      ctx.fillStyle = tile === TileId.GRASS_ALT ? '#699B4E' : subtleWave > 0.3 ? '#72A555' : '#6DA051';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      const gx = 2 + (h % 10);
+      const gy = 3 + ((h >> 4) % 9);
+      if ((h & 3) !== 0) {
+        ctx.fillStyle = '#53823D';
+        ctx.fillRect(sx + gx, sy + gy + 1.5, 3, 1.2);
+        ctx.fillStyle = '#89BA65';
+        ctx.fillRect(sx + gx + 0.4, sy + gy, 1.0, 2.0);
+        ctx.fillRect(sx + gx + 2.0, sy + gy + 0.4, 1.0, 1.8);
+      }
+      if ((h & 7) === 1) {
+        ctx.fillStyle = '#A4CF7B';
+        ctx.fillRect(sx + ((h >> 8) % 12) + 1.5, sy + ((h >> 11) % 11) + 2, 1.2, 1.2);
+      }
+      return;
+    }
+
+    case TileId.SAND: {
+      const sandTex = assets?.getTerrainTexture('sand') ?? null;
+      if (sandTex) {
+        drawTerrainSubtile(ctx, sandTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#F3DA9E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = '#DFBC74';
+      ctx.beginPath();
+      ctx.arc(sx + 3 + (h % 10), sy + 4 + ((h >> 3) % 9), 1.0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FEF3D4';
+      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 3 + ((h >> 10) % 10), 2.5, 0.9);
+      return;
+    }
+
+    case TileId.CAVE_FLOOR: {
+      const caveTex = assets?.getTerrainTexture('cave_floor') ?? null;
+      if (caveTex) {
+        drawTerrainSubtile(ctx, caveTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#62584E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 2 + ((h >> 4) % 9), 3.6, 2.2, 0.8, '#4E453D');
+      ctx.fillStyle = '#7D7165';
+      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.2, 1.0);
+      return;
+    }
+
+    case TileId.VOLCANO_FLOOR: {
+      const volcTex = assets?.getTerrainTexture('volcano_floor') ?? null;
+      if (volcTex) {
+        drawTerrainSubtile(ctx, volcTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#3F3338';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 1.5 + (h % 9), sy + 2 + ((h >> 4) % 9), 4.5, 2.4, 0.9, '#2B2226');
+      ctx.fillStyle = '#7C4842';
+      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 2 + ((h >> 10) % 10), 2.4, 1.0);
+      return;
+    }
+
+    case TileId.SNOW: {
+      const snowTex = assets?.getTerrainTexture('snow') ?? null;
+      if (snowTex) {
+        drawTerrainSubtile(ctx, snowTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#EDF6FC';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 3 + ((h >> 4) % 9), 4.0, 1.6, 0.8, '#CBE4F4');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.4, 1.1);
+      return;
+    }
+
+    case TileId.ICE_FLOOR: {
+      const iceTex = assets?.getTerrainTexture('ice_floor') ?? null;
+      if (iceTex) {
+        drawTerrainSubtile(ctx, iceTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#99DCF0';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(sx + 2, sy + 11);
+      ctx.lineTo(sx + 10, sy + 2);
+      ctx.lineTo(sx + 13, sy + 2);
+      ctx.lineTo(sx + 5, sy + 11);
+      ctx.closePath();
+      ctx.fill();
+      return;
+    }
+
+    case TileId.INDOOR_FLOOR: {
+      const indoorTex = assets?.getTerrainTexture('indoor_floor') ?? null;
+      if (indoorTex) {
+        drawTerrainSubtile(ctx, indoorTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = ((col + row) & 1) === 0 ? '#EAE3D5' : '#DFD6C5';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      ctx.strokeStyle = 'rgba(148, 138, 122, 0.18)';
+      ctx.lineWidth = 0.5;
+      drawRoundRectStroke(ctx, sx + 0.5, sy + 0.5, 15, 15, 2.2);
+      return;
+    }
+
+    case TileId.LEAGUE_CARPET: {
+      const carpetTex = assets?.getTerrainTexture('league_carpet') ?? null;
+      if (carpetTex) {
+        drawTerrainSubtile(ctx, carpetTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#991B1B';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 1.5, sy + 1.5, 13, 13, 2.2, '#B91C1C');
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(sx, sy + 0.4, tileFill, 1.1);
+      ctx.fillRect(sx, sy + 14.5, tileFill, 1.1);
+      return;
+    }
+
+    case TileId.RUINS_FLOOR: {
+      const ruinsTex = assets?.getTerrainTexture('ruins_floor') ?? null;
+      if (ruinsTex) {
+        drawTerrainSubtile(ctx, ruinsTex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#57534E';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.4, '#78716C', '#44403C', 0.6);
+      if ((h % 5) === 0) {
+        ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
+        ctx.lineWidth = 0.8;
+        drawRoundRectStroke(ctx, sx + 4, sy + 4, 8, 8, 2);
+      } else if ((h % 4) === 1) {
+        drawRoundRect(ctx, sx + 1.6, sy + 10.2, 4.4, 3.2, 1.4, '#4D7C0F');
+      }
+      return;
+    }
+
+    case TileId.ULTRA_FLOOR: {
+      const glow = 0.35 + 0.2 * Math.sin(timeMs * 0.003 + col * 0.7 + row * 0.5);
+      const ultraTex = assets?.getTerrainTexture('ultra_floor') ?? null;
+      if (ultraTex) {
+        drawTerrainSubtile(ctx, ultraTex, sx, sy, col, row, tileFill, tileFill);
+        ctx.fillStyle = `rgba(217, 70, 239, ${(glow * 0.25).toFixed(3)})`;
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#1E1B4B';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.6, '#312E81', '#6D28D9', 0.65);
+      ctx.fillStyle = `rgba(217, 70, 239, ${glow})`;
+      ctx.beginPath();
+      ctx.moveTo(sx + 8, sy + 3);
+      ctx.lineTo(sx + 13, sy + 8);
+      ctx.lineTo(sx + 8, sy + 13);
+      ctx.lineTo(sx + 3, sy + 8);
+      ctx.closePath();
+      ctx.fill();
+      return;
+    }
+
+    case TileId.ZERO_FLOOR: {
+      const shimmer = 0.32 + 0.22 * Math.sin(timeMs * 0.0035 + col * 0.5 + row * 0.7);
+      const zeroTex = assets?.getTerrainTexture('zero_floor') ?? null;
+      if (zeroTex) {
+        drawTerrainSubtile(ctx, zeroTex, sx, sy, col, row, tileFill, tileFill);
+        ctx.fillStyle = `rgba(34, 211, 238, ${(shimmer * 0.22).toFixed(3)})`;
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = '#0F293A';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.8, '#164E63', '#22D3EE', 0.55);
+      drawRoundRect(ctx, sx + 5, sy + 5, 6, 6, 2.2, `rgba(103, 232, 249, ${shimmer})`);
+      return;
+    }
+
+    case TileId.DIRT_PATH:
+    case TileId.STONE_PATH:
+    case TileId.PLAZA_TILE: {
+      const texKey = tile === TileId.DIRT_PATH ? 'dirt_path' : 'stone_plaza';
+      const tex = assets?.getTerrainTexture(texKey) ?? null;
+      if (tex) {
+        drawTerrainSubtile(ctx, tex, sx, sy, col, row, tileFill, tileFill);
+        return;
+      }
+      ctx.fillStyle = tile === TileId.DIRT_PATH ? '#D9BE8F' : '#DCD6C8';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      return;
+    }
+
+    default:
+      if (grassTex) {
+        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
+      } else {
+        ctx.fillStyle = '#6AC054';
+        ctx.fillRect(sx, sy, tileFill, tileFill);
+      }
+  }
+}
+
+/** Draw an 8-neighbor rounded road/plaza/metro-road with inner concave corner fillets and continuous rim. */
+function drawAutoTiledRoad(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  tile: TileIdValue,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  timeMs: number,
+  assets: PixelAssetManager | null
+): void {
+  const h = hashCoords(tilemap.seed, col, row);
+  const tileFill = TILE_SIZE + 0.08;
+  const isMetro = tile === TileId.METRO_ROAD;
+  const isStone = tile === TileId.STONE_PATH || tile === TileId.PLAZA_TILE;
+  const isDirt = tile === TileId.DIRT_PATH;
+  const matchFn = isMetro ? isMetroRoadTile : isPathTile;
+  const mask = getNeighborMask8(tilemap, col, row, matchFn, false);
+
+  // Architecture uses clean crisp bevels; dirt trails use generous organic wobble & curves
+  const inset = isDirt ? 1.7 : 1.1;
+  const outerRadius = isDirt ? 6.0 : 3.3;
+  const wobbleAmp = isDirt ? 0.72 : 0;
+
+  const baseTile = resolveSurroundingBaseTile(tilemap, col, row, matchFn);
+  drawFlatBaseTerrain(ctx, tilemap, baseTile, sx, sy, col, row, timeMs, assets);
+
+  const rx = sx + (mask.w ? 0 : inset);
+  const ry = sy + (mask.n ? 0 : inset);
+  const rx2 = sx + TILE_SIZE - (mask.e ? -0.08 : inset);
+  const ry2 = sy + TILE_SIZE - (mask.s ? -0.08 : inset);
+  const rw = Math.max(2, rx2 - rx);
+  const rh = Math.max(2, ry2 - ry);
+
+  const texKey = isMetro ? 'metro_road' : isStone ? 'stone_plaza' : 'dirt_path';
+  const roadTex = assets?.getTerrainTexture(texKey) ?? null;
+  const rimStroke = isMetro
+    ? 'rgba(148, 163, 184, 0.45)'
+    : isStone
+      ? 'rgba(90, 74, 54, 0.42)'
+      : 'rgba(98, 72, 42, 0.44)';
+
+  ctx.save();
+  traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 0);
+  safeClip(ctx);
+
+  if (roadTex) {
+    drawTerrainSubtile(ctx, roadTex, sx, sy, col, row, tileFill, tileFill);
+    if (tile === TileId.PLAZA_TILE) {
+      ctx.fillStyle = 'rgba(255, 250, 238, 0.10)';
+      ctx.fillRect(rx, ry, rw, rh);
+    }
+  } else if (isMetro) {
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(sx, sy, tileFill, tileFill);
+    drawRoundRect(ctx, sx + 0.6, sy + 0.6, 14.8, 14.8, 2.2, '#3E4C63');
+    if ((col + row) % 2 === 0 && (h % 5) === 0) {
+      drawRoundRect(ctx, sx + 5, sy + 7.2, 6, 1.6, 0.8, 'rgba(248, 250, 252, 0.42)');
+    }
+  } else {
+    const baseFill = tile === TileId.PLAZA_TILE ? '#E4DFD3' : isStone ? '#DCD6C8' : '#D9BE8F';
+    const rimFill = isStone ? '#B5ADA0' : '#B59460';
+    const hiFill = isStone ? '#F3EFE6' : '#EBD6AE';
+    ctx.fillStyle = baseFill;
+    ctx.fillRect(sx, sy, tileFill, tileFill);
+    if (isStone) {
+      ctx.strokeStyle = 'rgba(120, 113, 108, 0.28)';
+      ctx.lineWidth = 0.65;
+      drawRoundRectStroke(ctx, sx + 1.5, sy + 1.5, 6.2, 5.8, 1.6);
+      drawRoundRectStroke(ctx, sx + 8.6, sy + 1.5, 5.9, 5.8, 1.6);
+      drawRoundRectStroke(ctx, sx + 1.5, sy + 8.4, 8.2, 6.1, 1.6);
+      drawRoundRectStroke(ctx, sx + 10.6, sy + 8.4, 3.9, 6.1, 1.6);
+      ctx.fillStyle = hiFill;
+      ctx.fillRect(sx + 2.4, sy + 2.2, 3.8, 0.9);
+      ctx.fillRect(sx + 9.4, sy + 2.2, 3.4, 0.9);
+    } else {
+      ctx.fillStyle = rimFill;
+      ctx.beginPath();
+      ctx.arc(sx + 3.5 + (h % 8), sy + 3.5 + ((h >> 4) % 8), 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = hiFill;
+      ctx.beginPath();
+      ctx.arc(sx + 4.5 + ((h >> 7) % 7), sy + 4.5 + ((h >> 10) % 7), 0.95, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Continuous curved border along exposed edges ONLY (avoid seam lines between matching neighbors)
+  ctx.strokeStyle = rimStroke;
+  ctx.lineWidth = isDirt ? 1.5 : 1.2;
+  traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
+  ctx.stroke();
+  ctx.restore();
+
+  // Subtle rounded grass tufts overhanging natural trails on grass biomes
+  if (isDirt && (baseTile === TileId.GRASS || baseTile === TileId.GRASS_ALT)) {
+    ctx.fillStyle = '#4E823D';
+    if (!mask.n) drawRoundRect(ctx, sx + 2.4 + (h % 7), sy + 1.0, 2.8, 1.3, 0.6, '#4E823D');
+    if (!mask.s) drawRoundRect(ctx, sx + 4 + ((h >> 3) % 7), sy + 13.8, 2.8, 1.3, 0.6, '#4E823D');
+    if (!mask.w) drawRoundRect(ctx, sx + 1.0, sy + 3.2 + ((h >> 5) % 7), 1.3, 2.8, 0.6, '#4E823D');
+    if (!mask.e) drawRoundRect(ctx, sx + 13.8, sy + 3.2 + ((h >> 6) % 7), 1.3, 2.8, 0.6, '#4E823D');
+  }
+}
+
+/** Draw curved 8-neighbor rounded shorelines for WATER, DEEP_WATER, SWAMP_WATER, and LAVA pools. */
+function drawRoundedFluidTile(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  kind: 'water' | 'deep_water' | 'swamp' | 'lava',
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  animFrame: number,
+  timeMs: number,
+  assets: PixelAssetManager | null
+): void {
+  const h = hashCoords(tilemap.seed, col, row);
+  const tileFill = TILE_SIZE + 0.08;
+  const isFluidWater = kind === 'water' || kind === 'deep_water';
+  const matchFn = isFluidWater
+    ? isWaterTile
+    : kind === 'swamp'
+      ? (t: TileIdValue | undefined) => t === TileId.SWAMP_WATER
+      : (t: TileIdValue | undefined) => t === TileId.LAVA;
+
+  const mask = getNeighborMask8(tilemap, col, row, matchFn, true);
+  const hasExposedEdge = !mask.n || !mask.s || !mask.w || !mask.e;
+  const inset = 1.7;
+  const outerRadius = 6.2;
+  const wobbleAmp = 0.85;
+
+  const baseTile = resolveSurroundingBaseTile(tilemap, col, row, matchFn);
+  if (hasExposedEdge || !mask.nw || !mask.ne || !mask.sw || !mask.se) {
+    drawFlatBaseTerrain(ctx, tilemap, baseTile, sx, sy, col, row, timeMs, assets);
+  }
+
+  const rx = sx + (mask.w ? 0 : inset);
+  const ry = sy + (mask.n ? 0 : inset);
+  const rx2 = sx + TILE_SIZE - (mask.e ? -0.08 : inset);
+  const ry2 = sy + TILE_SIZE - (mask.s ? -0.08 : inset);
+  const rw = Math.max(2, rx2 - rx);
+  const rh = Math.max(2, ry2 - ry);
+
+  const rimColor = isFluidWater
+    ? '#BFA36F'
+    : kind === 'swamp'
+      ? '#4E5D2B'
+      : '#5C2418';
+  const innerGlowColor = isFluidWater
+    ? `rgba(224, 242, 254, ${(0.42 + 0.16 * Math.sin(timeMs * 0.0035 + col * 0.8 + row * 0.5)).toFixed(3)})`
+    : kind === 'swamp'
+      ? 'rgba(190, 242, 100, 0.28)'
+      : `rgba(251, 146, 60, ${(0.48 + 0.24 * Math.sin(timeMs * 0.005 + col + row)).toFixed(3)})`;
+
+  // 1. Clipped animated liquid body (C1 concave bends + organic exposed shores)
+  ctx.save();
+  if (hasExposedEdge) {
+    traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 0);
+    safeClip(ctx);
+  }
+
+  if (isFluidWater) {
+    const waterTex = assets?.getTerrainTexture('water') ?? null;
+    if (waterTex) {
+      drawTerrainSubtile(ctx, waterTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+    } else {
+      ctx.fillStyle = '#2E8AE0';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      const shimmerX = ((col * 5 + animFrame * 3) % 10) + 1.5;
+      drawRoundRect(ctx, sx + shimmerX, sy + 6.5, 4.8, 1.3, 0.65, 'rgba(186, 230, 253, 0.52)');
+      drawRoundRect(ctx, sx + ((shimmerX + 6) % 11) + 1, sy + 11.2, 3.2, 1.1, 0.55, 'rgba(255, 255, 255, 0.45)');
+    }
+
+    // Smooth rounded deep-water contour inside shallow water
+    if (kind === 'deep_water') {
+      const deepMask = getNeighborMask8(tilemap, col, row, (t) => t === TileId.DEEP_WATER, true);
+      ctx.save();
+      traceOrganicBlobPath(ctx, sx, sy, 1.2, deepMask, 5.2, col, row, 0.6, 0);
+      ctx.fillStyle = waterTex ? 'rgba(14, 48, 96, 0.34)' : 'rgba(20, 62, 128, 0.52)';
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (kind === 'swamp') {
+    const swampTex = assets?.getTerrainTexture('swamp_water') ?? null;
+    const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
+    if (swampTex) {
+      drawTerrainSubtile(ctx, swampTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+      drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 6, 5.5, 1.2, 0.6, 'rgba(190, 242, 100, 0.18)');
+    } else {
+      ctx.fillStyle = '#365314';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawRoundRect(ctx, sx + 1, sy + 2, 14, 12, 4, '#4D7C0F');
+      drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 5, 6, 1.4, 0.7, 'rgba(190, 242, 100, 0.35)');
+      if ((h & 3) === 0) {
+        ctx.fillStyle = '#22C55E';
+        ctx.beginPath();
+        ctx.arc(sx + 9, sy + 10 + wave * 0.25, 3.0, 0.2, Math.PI * 1.85);
+        ctx.lineTo(sx + 9, sy + 10 + wave * 0.25);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  } else {
+    const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.0045 + col * 0.8 + row * 0.6);
+    const lavaTex = assets?.getTerrainTexture('lava') ?? null;
+    if (lavaTex) {
+      drawTerrainSubtile(ctx, lavaTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+      ctx.fillStyle = `rgba(251, 146, 60, ${((pulse - 0.7) * 0.45).toFixed(3)})`;
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+    } else {
+      ctx.fillStyle = '#C92A2A';
+      ctx.fillRect(sx, sy, tileFill, tileFill);
+      const shift = (animFrame * 2.5) % 12;
+      drawRoundRect(ctx, sx + ((1 + shift) % 10), sy + 3, 6.2, 3.2, 1.6, `rgba(249, 115, 22, ${pulse})`);
+      drawRoundRect(ctx, sx + ((6 + shift) % 10), sy + 10, 6.0, 3.0, 1.5, `rgba(249, 115, 22, ${pulse})`);
+      drawRoundRect(ctx, sx + ((2 + shift) % 10), sy + 3.8, 2.6, 1.3, 0.65, '#FEF08A');
+    }
+  }
+
+  // 2. Unified shoreline foam + embankment strictly along exposed edges & C1 concave bends
+  if (hasExposedEdge) {
+    traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
+    ctx.strokeStyle = innerGlowColor;
+    ctx.lineWidth = isFluidWater ? 4.4 : 4.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = rimColor;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/**
+ * Render solid mixed-biome ground tiles (snow drifts on ice, ruins on stone, sand over grass,
+ * crystal pads, etc.) with priority-layered 8-neighbor rounded corners so scattered tiles never look square.
+ */
+function drawLayeredTerrainTile(
+  ctx: CanvasRenderingContext2D,
+  tilemap: ZoneTilemap,
+  tile: TileIdValue,
+  sx: number,
+  sy: number,
+  col: number,
+  row: number,
+  timeMs: number,
+  assets: PixelAssetManager | null,
+  outerRadius: number,
+  wobbleAmp: number
+): void {
+  const selfPrio = getTerrainLayerPriority(tile);
+  const sameGroupFn = (other: TileIdValue | undefined): boolean => {
+    if (other === undefined) return true;
+    if (tile === TileId.GRASS || tile === TileId.GRASS_ALT || tile === TileId.FLOWERS || tile === TileId.TALL_GRASS) {
+      return other === TileId.GRASS || other === TileId.GRASS_ALT || other === TileId.FLOWERS || other === TileId.TALL_GRASS;
+    }
+    if (other === tile) return true;
+    // Lower-priority tiles stay continuous under higher-priority overlays (zero holes)
+    return getTerrainLayerPriority(other) > selfPrio;
+  };
+
+  const mask = getNeighborMask8(tilemap, col, row, sameGroupFn, true);
+  if (mask.n && mask.s && mask.w && mask.e && mask.nw && mask.ne && mask.sw && mask.se) {
+    drawFlatBaseTerrain(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets);
+    return;
+  }
+
+  // Find lowest-priority adjacent tile to display smoothly beneath exposed rounded edges
+  let underTile = resolveSurroundingBaseTile(tilemap, col, row, sameGroupFn);
+  const offsets: Array<[number, number]> = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+  for (const [dc, dr] of offsets) {
+    const nb = getGroundNeighbor(tilemap, col + dc, row + dr);
+    if (nb !== undefined && getTerrainLayerPriority(nb) < selfPrio) {
+      underTile = nb === TileId.TALL_GRASS || nb === TileId.FLOWERS ? TileId.GRASS : nb;
+      break;
+    }
+  }
+  drawFlatBaseTerrain(ctx, tilemap, underTile, sx, sy, col, row, timeMs, assets);
+
+  const inset = tile === TileId.LEAGUE_CARPET ? 1.0 : 1.3;
+  ctx.save();
+  traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 0);
+  safeClip(ctx);
+  drawFlatBaseTerrain(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets);
+
+  // Soft edge contour for architectural carpet or crystal/snow drifts
+  if (tile === TileId.LEAGUE_CARPET || tile === TileId.SNOW || tile === TileId.ZERO_FLOOR || tile === TileId.ULTRA_FLOOR) {
+    ctx.strokeStyle =
+      tile === TileId.LEAGUE_CARPET
+        ? 'rgba(250, 204, 21, 0.72)'
+        : tile === TileId.SNOW
+          ? 'rgba(186, 230, 253, 0.65)'
+          : tile === TileId.ZERO_FLOOR
+            ? 'rgba(103, 232, 249, 0.55)'
+            : 'rgba(217, 70, 239, 0.55)';
+    ctx.lineWidth = 1.1;
+    traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function drawHdGroundTile(
@@ -1624,53 +2422,24 @@ function drawHdGroundTile(
   assets: PixelAssetManager | null = null
 ): void {
   const h = hashCoords(tilemap.seed, col, row);
-  // Tiny sub-pixel overlap prevents hairline seams at fractional camera offsets across all DPRs
   const tileFill = TILE_SIZE + 0.08;
   const grassTex = assets?.getTerrainTexture('grass') ?? null;
 
   switch (tile) {
     case TileId.GRASS:
     case TileId.GRASS_ALT: {
-      if (grassTex) {
-        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
-        if (tile === TileId.GRASS_ALT) {
-          ctx.fillStyle = 'rgba(42, 68, 30, 0.06)';
-          ctx.fillRect(sx, sy, tileFill, tileFill);
-        }
-        break;
-      }
-      // Harmonious sunlit meadow palette fallback (warm olive-sage, ZERO harsh plastic green!)
-      const subtleWave = Math.sin(col * 0.35 + row * 0.25);
-      ctx.fillStyle = tile === TileId.GRASS_ALT ? '#699B4E' : subtleWave > 0.3 ? '#72A555' : '#6DA051';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-
-      // Organic sunlit grass tufts & tiny clover dots
-      const gx = 2 + (h % 10);
-      const gy = 3 + ((h >> 4) % 9);
-      if ((h & 3) !== 0) {
-        ctx.fillStyle = '#53823D';
-        ctx.fillRect(sx + gx, sy + gy + 1.5, 3, 1.2);
-        ctx.fillStyle = '#89BA65';
-        ctx.fillRect(sx + gx + 0.4, sy + gy, 1.0, 2.0);
-        ctx.fillRect(sx + gx + 2.0, sy + gy + 0.4, 1.0, 1.8);
-      }
-      if ((h & 7) === 1) {
-        ctx.fillStyle = '#A4CF7B';
-        ctx.fillRect(sx + ((h >> 8) % 12) + 1.5, sy + ((h >> 11) % 11) + 2, 1.2, 1.2);
-      }
+      drawLayeredTerrainTile(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets, 5.6, 0.65);
       break;
     }
 
     case TileId.TALL_GRASS: {
       const tallProp = assets?.getPropImage('tall_grass') ?? null;
       if (tallProp) {
-        // Soft anchored contact shadow under clump
         ctx.fillStyle = 'rgba(34, 54, 20, 0.16)';
         ctx.beginPath();
         ctx.ellipse(sx + 8, sy + 13.4, 6.6, 2.3, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Gentle root-anchored wind shear (zero gap lines & organic interlocking silhouette)
         const swayShear = Math.sin(timeMs * 0.0032 + col * 0.75 + row * 0.45) * 0.085;
         const flipX = ((col * 17 + row * 31) & 1) === 1 ? -1 : 1;
         const jitterX = (((col * 13 + row * 7) % 3) - 1) * 0.5;
@@ -1685,23 +2454,23 @@ function drawHdGroundTile(
       const tallTex = assets?.getTerrainTexture('tall_grass') ?? null;
       if (tallTex) {
         const swayShear = Math.sin(timeMs * 0.0032 + col * 0.7 + row * 0.4) * 0.075;
-        drawTerrainSubtile(ctx, grassTex ?? tallTex, sx, sy, col, row, tileFill, tileFill);
+        drawFlatBaseTerrain(ctx, tilemap, TileId.GRASS, sx, sy, col, row, timeMs, assets);
         ctx.save();
         ctx.translate(sx + 8, sy + 15);
         ctx.transform(1, 0, swayShear, 1, 0, 0);
+        drawRoundRect(ctx, -7.2, -14.2, 14.4, 14.4, 4.5, 'rgba(0,0,0,0)');
+        safeClip(ctx);
         drawTerrainSubtile(ctx, tallTex, -8, -15, col, row, tileFill, tileFill);
         ctx.restore();
         break;
       }
-      // Lush olive-emerald wild encounter meadow fallback with wind-swaying layered blades
-      ctx.fillStyle = '#4A823C';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#36682D';
-      ctx.fillRect(sx, sy + 11, tileFill, 5.08);
+      // Lush olive-emerald wild encounter meadow fallback with softly rounded clump base
+      drawFlatBaseTerrain(ctx, tilemap, TileId.GRASS, sx, sy, col, row, timeMs, assets);
+      drawRoundRect(ctx, sx + 0.8, sy + 2.2, 14.4, 13.0, 5.2, '#4A823C');
+      drawRoundRect(ctx, sx + 1.2, sy + 10.6, 13.6, 4.4, 2.2, '#36682D');
       const sway = Math.sin(timeMs * 0.004 + col * 0.6 + row * 0.3) * 1.1;
       for (let i = 0; i < 4; i++) {
         const bx = sx + 1.8 + i * 3.7;
-        // Back blade
         ctx.beginPath();
         ctx.moveTo(bx, sy + 14);
         ctx.lineTo(bx + 1.4 + sway * 0.7, sy + 4);
@@ -1709,7 +2478,6 @@ function drawHdGroundTile(
         ctx.closePath();
         ctx.fillStyle = '#255220';
         ctx.fill();
-        // Front sunlit blade
         ctx.beginPath();
         ctx.moveTo(bx + 0.6, sy + 13.5);
         ctx.lineTo(bx + 1.8 + sway, sy + 2.5);
@@ -1717,7 +2485,6 @@ function drawHdGroundTile(
         ctx.closePath();
         ctx.fillStyle = '#6FA84F';
         ctx.fill();
-        // Dew tip highlight
         ctx.fillStyle = '#C6E799';
         ctx.fillRect(bx + 1.4 + sway, sy + 2.6, 1.0, 1.8);
       }
@@ -1728,8 +2495,7 @@ function drawHdGroundTile(
       if (grassTex) {
         drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
       } else {
-        ctx.fillStyle = '#6DA051';
-        ctx.fillRect(sx, sy, tileFill, tileFill);
+        drawFlatBaseTerrain(ctx, tilemap, TileId.GRASS, sx, sy, col, row, timeMs, assets);
       }
       const flowersProp = assets?.getPropImage('flowers') ?? null;
       const sway = Math.sin(timeMs * 0.0038 + col + row) * 0.55;
@@ -1769,477 +2535,101 @@ function drawHdGroundTile(
 
     case TileId.DIRT_PATH:
     case TileId.STONE_PATH:
-    case TileId.PLAZA_TILE: {
-      // 4-bit Auto-Tiled Warm Kanto Roads & Cobblestone Plazas
-      const isStone = tile === TileId.STONE_PATH || tile === TileId.PLAZA_TILE;
-      const nPath = isPathTile(getGroundNeighbor(tilemap, col, row - 1));
-      const sPath = isPathTile(getGroundNeighbor(tilemap, col, row + 1));
-      const wPath = isPathTile(getGroundNeighbor(tilemap, col - 1, row));
-      const ePath = isPathTile(getGroundNeighbor(tilemap, col + 1, row));
-
-      // Underlay seamless meadow grass where road edges pull back
-      if (grassTex) {
-        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
-      } else {
-        ctx.fillStyle = '#6DA051';
-        ctx.fillRect(sx, sy, tileFill, tileFill);
-      }
-
-      const insetL = wPath ? 0 : 1.8;
-      const insetR = ePath ? -0.08 : 1.8;
-      const insetT = nPath ? 0 : 1.8;
-      const insetB = sPath ? -0.08 : 1.8;
-
-      const paintedRoadTex = assets?.getTerrainTexture(isStone ? 'stone_plaza' : 'dirt_path') ?? null;
-      if (paintedRoadTex) {
-        const rx = sx + insetL;
-        const ry = sy + insetT;
-        const rw = 16 - insetL - insetR;
-        const rh = 16 - insetT - insetB;
-        const rr = Math.min(wPath || ePath || nPath || sPath ? 2.2 : 4, rw / 2, rh / 2);
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(rx + rr, ry);
-        ctx.lineTo(rx + rw - rr, ry);
-        ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rr);
-        ctx.lineTo(rx + rw, ry + rh - rr);
-        ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rr, ry + rh);
-        ctx.lineTo(rx + rr, ry + rh);
-        ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rr);
-        ctx.lineTo(rx, ry + rr);
-        ctx.quadraticCurveTo(rx, ry, rx + rr, ry);
-        ctx.closePath();
-        ctx.clip();
-        drawTerrainSubtile(ctx, paintedRoadTex, sx, sy, col, row, tileFill, tileFill);
-        if (tile === TileId.PLAZA_TILE) {
-          ctx.fillStyle = 'rgba(255, 250, 238, 0.10)';
-          ctx.fillRect(rx, ry, rw, rh);
-        }
-        ctx.restore();
-
-        // Warm mossy/earth edge rim where road touches grass
-        ctx.strokeStyle = isStone ? 'rgba(90, 74, 54, 0.42)' : 'rgba(98, 72, 42, 0.38)';
-        ctx.lineWidth = 0.85;
-        if (!nPath) {
-          ctx.beginPath();
-          ctx.moveTo(sx + insetL, sy + insetT);
-          ctx.lineTo(sx + 16 - insetR, sy + insetT);
-          ctx.stroke();
-        }
-        if (!sPath) {
-          ctx.beginPath();
-          ctx.moveTo(sx + insetL, sy + 16 - insetB);
-          ctx.lineTo(sx + 16 - insetR, sy + 16 - insetB);
-          ctx.stroke();
-        }
-        if (!wPath) {
-          ctx.beginPath();
-          ctx.moveTo(sx + insetL, sy + insetT);
-          ctx.lineTo(sx + insetL, sy + 16 - insetB);
-          ctx.stroke();
-        }
-        if (!ePath) {
-          ctx.beginPath();
-          ctx.moveTo(sx + 16 - insetR, sy + insetT);
-          ctx.lineTo(sx + 16 - insetR, sy + 16 - insetB);
-          ctx.stroke();
-        }
-        break;
-      }
-
-      const baseFill =
-        tile === TileId.PLAZA_TILE
-          ? '#E4DFD3'
-          : isStone
-            ? '#DCD6C8'
-            : '#D9BE8F';
-      const rimFill = isStone ? '#B5ADA0' : '#B59460';
-      const hiFill = isStone ? '#F3EFE6' : '#EBD6AE';
-
-      const rimL = wPath ? 0 : Math.max(0, insetL - 0.9);
-      const rimR = ePath ? -0.08 : Math.max(0, insetR - 0.9);
-      const rimT = nPath ? 0 : Math.max(0, insetT - 0.9);
-      const rimB = sPath ? -0.08 : Math.max(0, insetB - 0.9);
-
-      // Soft earth/stone border rim
-      drawRoundRect(
-        ctx,
-        sx + rimL,
-        sy + rimT,
-        16 - rimL - rimR,
-        16 - rimT - rimB,
-        wPath || ePath || nPath || sPath ? 2.2 : 4,
-        rimFill
-      );
-
-      // Main warm road surface
-      drawRoundRect(
-        ctx,
-        sx + insetL,
-        sy + insetT,
-        16 - insetL - insetR,
-        16 - insetT - insetB,
-        2.0,
-        baseFill
-      );
-
-      if (isStone) {
-        // Warm cozy cobblestone flagstone pattern (soft rounded tiles, NOT raw grey bricks!)
-        ctx.strokeStyle = 'rgba(120, 113, 108, 0.28)';
-        ctx.lineWidth = 0.65;
-        drawRoundRectStroke(ctx, sx + 1.5, sy + 1.5, 6.2, 5.8, 1.2);
-        drawRoundRectStroke(ctx, sx + 8.6, sy + 1.5, 5.9, 5.8, 1.2);
-        drawRoundRectStroke(ctx, sx + 1.5, sy + 8.4, 8.2, 6.1, 1.2);
-        drawRoundRectStroke(ctx, sx + 10.6, sy + 8.4, 3.9, 6.1, 1.2);
-        ctx.fillStyle = hiFill;
-        ctx.fillRect(sx + 2.4, sy + 2.2, 3.8, 0.9);
-        ctx.fillRect(sx + 9.4, sy + 2.2, 3.4, 0.9);
-        ctx.fillRect(sx + 2.4, sy + 9.2, 4.8, 0.9);
-      } else {
-        // Warm sandy Kanto trail with soft pebbles
-        ctx.fillStyle = rimFill;
-        ctx.beginPath();
-        ctx.arc(sx + 3 + (h % 9), sy + 3 + ((h >> 4) % 9), 1.1, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = hiFill;
-        ctx.beginPath();
-        ctx.arc(sx + 4 + ((h >> 7) % 8), sy + 4 + ((h >> 10) % 8), 0.9, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Grassy edge tufts overhanging road margins for lush organic blending
-      ctx.fillStyle = '#4E823D';
-      if (!nPath) ctx.fillRect(sx + 2 + (h % 7), sy + 0.8, 3, 1.2);
-      if (!sPath) ctx.fillRect(sx + 4 + ((h >> 3) % 7), sy + 14.2, 3, 1.2);
-      if (!wPath) ctx.fillRect(sx + 0.8, sy + 3 + ((h >> 5) % 7), 1.2, 3);
-      if (!ePath) ctx.fillRect(sx + 14.2, sy + 3 + ((h >> 6) % 7), 1.2, 3);
+    case TileId.PLAZA_TILE:
+    case TileId.METRO_ROAD: {
+      drawAutoTiledRoad(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets);
       break;
     }
 
-    case TileId.WATER:
+    case TileId.WATER: {
+      drawRoundedFluidTile(ctx, tilemap, 'water', sx, sy, col, row, animFrame, timeMs, assets);
+      break;
+    }
+
     case TileId.DEEP_WATER: {
-      // Shimmering animated water with auto-tiled shoreline embankments & foam!
-      const isDeep = tile === TileId.DEEP_WATER;
-      const nWater = isWaterTile(getGroundNeighbor(tilemap, col, row - 1));
-      const sWater = isWaterTile(getGroundNeighbor(tilemap, col, row + 1));
-      const wWater = isWaterTile(getGroundNeighbor(tilemap, col - 1, row));
-      const eWater = isWaterTile(getGroundNeighbor(tilemap, col + 1, row));
-
-      const waterTex = assets?.getTerrainTexture('water') ?? null;
-      if (waterTex) {
-        drawTerrainSubtile(ctx, waterTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
-        if (isDeep) {
-          ctx.fillStyle = 'rgba(14, 48, 96, 0.28)';
-          ctx.fillRect(sx, sy, tileFill, tileFill);
-        }
-      } else {
-        ctx.fillStyle = isDeep ? '#1A5296' : '#2E8AE0';
-        ctx.fillRect(sx, sy, tileFill, tileFill);
-      }
-
-      // Subtle depth tint & natural earthen/mossy shoreline rims
-      if (!nWater) {
-        ctx.fillStyle = 'rgba(20, 56, 108, 0.32)';
-        ctx.fillRect(sx, sy, tileFill, 4.2);
-        ctx.fillStyle = '#BFA36F';
-        ctx.fillRect(sx, sy, tileFill, 2.0);
-        ctx.fillStyle = '#5B8E42';
-        ctx.fillRect(sx, sy, tileFill, 1.0);
-      }
-      if (!sWater) {
-        ctx.fillStyle = '#BFA36F';
-        ctx.fillRect(sx, sy + 14.2, tileFill, 1.88);
-      }
-      if (!wWater) {
-        ctx.fillStyle = '#BFA36F';
-        ctx.fillRect(sx, sy, 1.8, tileFill);
-      }
-      if (!eWater) {
-        ctx.fillStyle = '#BFA36F';
-        ctx.fillRect(sx + 14.2, sy, 1.88, tileFill);
-      }
-
-      // Gently oscillating translucent shoreline foam
-      const waveOffset = Math.sin(timeMs * 0.003 + col * 0.9 + row * 0.6) * 1.4;
-      if (!nWater) {
-        ctx.fillStyle = 'rgba(224, 242, 254, 0.56)';
-        ctx.fillRect(sx + 1, sy + 2.6 + waveOffset * 0.35, 14, 1.0);
-      }
-      if (!waterTex) {
-        const shimmerX = ((col * 5 + animFrame * 3) % 10) + 1.5;
-        ctx.fillStyle = isDeep ? 'rgba(96, 165, 250, 0.35)' : 'rgba(186, 230, 253, 0.52)';
-        drawRoundRect(ctx, sx + shimmerX, sy + 6.5, 4.8, 1.3, 0.6, ctx.fillStyle as string);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-        drawRoundRect(ctx, sx + ((shimmerX + 6) % 11) + 1, sy + 11.2, 3.2, 1.1, 0.5, ctx.fillStyle as string);
-      }
+      drawRoundedFluidTile(ctx, tilemap, 'deep_water', sx, sy, col, row, animFrame, timeMs, assets);
       break;
     }
 
-    case TileId.SAND: {
-      const sandTex = assets?.getTerrainTexture('sand') ?? null;
-      if (sandTex) {
-        drawTerrainSubtile(ctx, sandTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#F3DA9E';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#DFBC74';
-      ctx.beginPath();
-      ctx.arc(sx + 3 + (h % 10), sy + 4 + ((h >> 3) % 9), 1.0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FEF3D4';
-      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 3 + ((h >> 10) % 10), 2.5, 0.9);
-      break;
-    }
-
-    case TileId.CAVE_FLOOR: {
-      const caveTex = assets?.getTerrainTexture('cave_floor') ?? null;
-      if (caveTex) {
-        drawTerrainSubtile(ctx, caveTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#62584E';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#4E453D';
-      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 2 + ((h >> 4) % 9), 3.6, 2.2, 0.8, '#4E453D');
-      ctx.fillStyle = '#7D7165';
-      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.2, 1.0);
-      break;
-    }
-
-    case TileId.VOLCANO_FLOOR: {
-      const volcTex = assets?.getTerrainTexture('volcano_floor') ?? null;
-      if (volcTex) {
-        drawTerrainSubtile(ctx, volcTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#3F3338';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#2B2226';
-      drawRoundRect(ctx, sx + 1.5 + (h % 9), sy + 2 + ((h >> 4) % 9), 4.5, 2.4, 0.9, '#2B2226');
-      ctx.fillStyle = '#7C4842';
-      ctx.fillRect(sx + 2 + ((h >> 7) % 10), sy + 2 + ((h >> 10) % 10), 2.4, 1.0);
+    case TileId.SWAMP_WATER: {
+      drawRoundedFluidTile(ctx, tilemap, 'swamp', sx, sy, col, row, animFrame, timeMs, assets);
       break;
     }
 
     case TileId.LAVA: {
-      const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.0045 + col * 0.8 + row * 0.6);
-      const lavaTex = assets?.getTerrainTexture('lava') ?? null;
-      if (lavaTex) {
-        drawTerrainSubtile(ctx, lavaTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
-        ctx.fillStyle = `rgba(251, 146, 60, ${((pulse - 0.7) * 0.45).toFixed(3)})`;
-        ctx.fillRect(sx, sy, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#C92A2A';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      const shift = (animFrame * 2.5) % 12;
-      ctx.fillStyle = `rgba(249, 115, 22, ${pulse})`;
-      drawRoundRect(ctx, sx + ((1 + shift) % 10), sy + 3, 6.2, 3.2, 1.4, ctx.fillStyle as string);
-      drawRoundRect(ctx, sx + ((6 + shift) % 10), sy + 10, 6.0, 3.0, 1.4, ctx.fillStyle as string);
-      ctx.fillStyle = '#FEF08A';
-      drawRoundRect(ctx, sx + ((2 + shift) % 10), sy + 3.8, 2.6, 1.3, 0.6, '#FEF08A');
+      drawRoundedFluidTile(ctx, tilemap, 'lava', sx, sy, col, row, animFrame, timeMs, assets);
       break;
     }
 
-    case TileId.SNOW: {
-      const snowTex = assets?.getTerrainTexture('snow') ?? null;
-      if (snowTex) {
-        drawTerrainSubtile(ctx, snowTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#EDF6FC';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#CBE4F4';
-      drawRoundRect(ctx, sx + 2 + (h % 9), sy + 3 + ((h >> 4) % 9), 4.0, 1.6, 0.8, '#CBE4F4');
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillRect(sx + 2 + ((h >> 8) % 10), sy + 2 + ((h >> 11) % 10), 2.4, 1.1);
-      break;
-    }
-
-    case TileId.ICE_FLOOR: {
-      const iceTex = assets?.getTerrainTexture('ice_floor') ?? null;
-      if (iceTex) {
-        drawTerrainSubtile(ctx, iceTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#99DCF0';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      ctx.beginPath();
-      ctx.moveTo(sx + 2, sy + 11);
-      ctx.lineTo(sx + 10, sy + 2);
-      ctx.lineTo(sx + 13, sy + 2);
-      ctx.lineTo(sx + 5, sy + 11);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
-      ctx.fillRect(sx, sy + 15, tileFill, 1.08);
-      break;
-    }
-
-    case TileId.INDOOR_FLOOR: {
-      const indoorTex = assets?.getTerrainTexture('indoor_floor') ?? null;
-      if (indoorTex) {
-        drawTerrainSubtile(ctx, indoorTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = ((col + row) & 1) === 0 ? '#EAE3D5' : '#DFD6C5';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.strokeStyle = 'rgba(148, 138, 122, 0.22)';
-      ctx.lineWidth = 0.5;
-      ctx.strokeRect(sx + 0.25, sy + 0.25, 15.5, 15.5);
+    case TileId.SAND:
+    case TileId.SNOW:
+    case TileId.RUINS_FLOOR:
+    case TileId.ULTRA_FLOOR:
+    case TileId.ZERO_FLOOR: {
+      drawLayeredTerrainTile(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets, 5.8, 0.72);
       break;
     }
 
     case TileId.LEAGUE_CARPET: {
-      const carpetTex = assets?.getTerrainTexture('league_carpet') ?? null;
-      if (carpetTex) {
-        drawTerrainSubtile(ctx, carpetTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#991B1B';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#B91C1C';
-      ctx.fillRect(sx + 1.5, sy + 1.5, 13, 13);
-      ctx.fillStyle = '#FACC15';
-      ctx.fillRect(sx, sy + 0.4, tileFill, 1.2);
-      ctx.fillRect(sx, sy + 14.4, tileFill, 1.2);
+      drawLayeredTerrainTile(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets, 3.2, 0);
+      break;
+    }
+
+    case TileId.CAVE_FLOOR:
+    case TileId.VOLCANO_FLOOR:
+    case TileId.ICE_FLOOR:
+    case TileId.INDOOR_FLOOR: {
+      drawFlatBaseTerrain(ctx, tilemap, tile, sx, sy, col, row, timeMs, assets);
       break;
     }
 
     case TileId.BRIDGE: {
       const bridgeTex = assets?.getTerrainTexture('wood_bridge') ?? null;
+      const bMask = getNeighborMask8(tilemap, col, row, (t) => t === TileId.BRIDGE, false);
+      const bInset = 0.8;
+      const rx = sx + (bMask.w ? 0 : bInset);
+      const ry = sy + (bMask.n ? 0 : bInset);
+      const rw = TILE_SIZE - (bMask.w ? 0 : bInset) - (bMask.e ? -0.08 : bInset);
+      const rh = TILE_SIZE - (bMask.n ? 0 : bInset) - (bMask.s ? -0.08 : bInset);
+
+      // Show water/riverbed underneath rounded bridge end-caps
+      const hasWaterNeighbor =
+        isWaterTile(getGroundNeighbor(tilemap, col - 1, row)) ||
+        isWaterTile(getGroundNeighbor(tilemap, col + 1, row)) ||
+        isWaterTile(getGroundNeighbor(tilemap, col, row - 1)) ||
+        isWaterTile(getGroundNeighbor(tilemap, col, row + 1));
+      if (!bMask.n || !bMask.s || !bMask.w || !bMask.e) {
+        if (hasWaterNeighbor) {
+          drawRoundedFluidTile(ctx, tilemap, 'water', sx, sy, col, row, animFrame, timeMs, assets);
+        } else {
+          const under = resolveSurroundingBaseTile(tilemap, col, row, (t) => t === TileId.BRIDGE);
+          drawFlatBaseTerrain(ctx, tilemap, under, sx, sy, col, row, timeMs, assets);
+        }
+      }
+
+      ctx.save();
+      traceOrganicBlobPath(ctx, sx, sy, bInset, bMask, 3.2, col, row, 0, 0);
+      safeClip(ctx);
       if (bridgeTex) {
         drawTerrainSubtile(ctx, bridgeTex, sx, sy, col, row, tileFill, tileFill);
-        ctx.fillStyle = 'rgba(54, 34, 16, 0.72)';
-        ctx.fillRect(sx, sy, 1.5, tileFill);
-        ctx.fillRect(sx + 14.5, sy, 1.58, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#7C4F28';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      for (let py = 1; py < 16; py += 4) {
-        drawRoundRect(ctx, sx + 1.2, sy + py, 13.6, 3.0, 0.6, '#A67244');
-        ctx.fillStyle = '#C49160';
-        ctx.fillRect(sx + 2, sy + py + 0.4, 12, 0.7);
-      }
-      ctx.fillStyle = '#4B2E16';
-      ctx.fillRect(sx, sy, 1.4, tileFill);
-      ctx.fillRect(sx + 14.6, sy, 1.48, tileFill);
-      break;
-    }
-
-    case TileId.SWAMP_WATER: {
-      const swampTex = assets?.getTerrainTexture('swamp_water') ?? null;
-      const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
-      if (swampTex) {
-        drawTerrainSubtile(ctx, swampTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
-        ctx.fillStyle = 'rgba(190, 242, 100, 0.16)';
-        drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 6, 5.5, 1.2, 0.6, 'rgba(190, 242, 100, 0.16)');
-        break;
-      }
-      // Murky marshland water with lily pads and mossy ripple highlights
-      ctx.fillStyle = '#365314';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#4D7C0F';
-      ctx.fillRect(sx + 1, sy + 2, 14, 12);
-      ctx.fillStyle = 'rgba(190, 242, 100, 0.35)';
-      drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 5, 6, 1.4, 0.7, 'rgba(190, 242, 100, 0.35)');
-      if ((h & 3) === 0) {
-        // Floating lily pad
-        ctx.fillStyle = '#22C55E';
-        ctx.beginPath();
-        ctx.arc(sx + 9, sy + 10 + wave * 0.25, 3.1, 0.2, Math.PI * 1.85);
-        ctx.lineTo(sx + 9, sy + 10 + wave * 0.25);
-        ctx.closePath();
-        ctx.fill();
-      }
-      break;
-    }
-
-    case TileId.RUINS_FLOOR: {
-      const ruinsTex = assets?.getTerrainTexture('ruins_floor') ?? null;
-      if (ruinsTex) {
-        drawTerrainSubtile(ctx, ruinsTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#57534E';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 1.4, '#78716C', '#44403C', 0.6);
-      if ((h % 5) === 0) {
-        // Carved ancient glyph line
-        ctx.strokeStyle = 'rgba(167, 243, 208, 0.45)';
-        ctx.lineWidth = 0.8;
-        ctx.strokeRect(sx + 4, sy + 4, 8, 8);
-      } else if ((h % 4) === 1) {
-        // Moss patch creeping into cracked stone
-        ctx.fillStyle = '#4D7C0F';
-        ctx.fillRect(sx + 1.5, sy + 10.5, 4.2, 3.2);
-      }
-      break;
-    }
-
-    case TileId.METRO_ROAD: {
-      const metroTex = assets?.getTerrainTexture('metro_road') ?? null;
-      if (metroTex) {
-        drawTerrainSubtile(ctx, metroTex, sx, sy, col, row, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      ctx.fillStyle = '#3E4C63';
-      ctx.fillRect(sx + 0.5, sy + 0.5, 15, 15);
-      if ((col + row) % 2 === 0 && (h % 6) === 0) {
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.38)';
-        ctx.fillRect(sx + 5, sy + 7.2, 6, 1.6);
-      }
-      break;
-    }
-
-    case TileId.ULTRA_FLOOR: {
-      const glow = 0.35 + 0.2 * Math.sin(timeMs * 0.003 + col * 0.7 + row * 0.5);
-      const ultraTex = assets?.getTerrainTexture('ultra_floor') ?? null;
-      if (ultraTex) {
-        drawTerrainSubtile(ctx, ultraTex, sx, sy, col, row, tileFill, tileFill);
-        ctx.fillStyle = `rgba(217, 70, 239, ${(glow * 0.25).toFixed(3)})`;
+      } else {
+        ctx.fillStyle = '#7C4F28';
         ctx.fillRect(sx, sy, tileFill, tileFill);
-        break;
+        for (let py = 1; py < 16; py += 4) {
+          drawRoundRect(ctx, sx + 1.2, sy + py, 13.6, 3.0, 1.0, '#A67244');
+          ctx.fillStyle = '#C49160';
+          ctx.fillRect(sx + 2, sy + py + 0.4, 12, 0.7);
+        }
       }
-      ctx.fillStyle = '#1E1B4B';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2, '#312E81', '#6D28D9', 0.65);
-      ctx.fillStyle = `rgba(217, 70, 239, ${glow})`;
-      ctx.beginPath();
-      ctx.moveTo(sx + 8, sy + 3);
-      ctx.lineTo(sx + 13, sy + 8);
-      ctx.lineTo(sx + 8, sy + 13);
-      ctx.lineTo(sx + 3, sy + 8);
-      ctx.closePath();
-      ctx.fill();
-      break;
-    }
-
-    case TileId.ZERO_FLOOR: {
-      const shimmer = 0.32 + 0.22 * Math.sin(timeMs * 0.0035 + col * 0.5 + row * 0.7);
-      const zeroTex = assets?.getTerrainTexture('zero_floor') ?? null;
-      if (zeroTex) {
-        drawTerrainSubtile(ctx, zeroTex, sx, sy, col, row, tileFill, tileFill);
-        ctx.fillStyle = `rgba(34, 211, 238, ${(shimmer * 0.22).toFixed(3)})`;
-        ctx.fillRect(sx, sy, tileFill, tileFill);
-        break;
-      }
-      ctx.fillStyle = '#0F293A';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
-      drawRoundRect(ctx, sx + 0.8, sy + 0.8, 14.4, 14.4, 2.2, '#164E63', '#22D3EE', 0.55);
-      ctx.fillStyle = `rgba(103, 232, 249, ${shimmer})`;
-      ctx.fillRect(sx + 5, sy + 5, 6, 6);
+      ctx.fillStyle = 'rgba(54, 34, 16, 0.72)';
+      if (!bMask.w) ctx.fillRect(rx, ry, 1.4, rh);
+      if (!bMask.e) ctx.fillRect(rx + rw - 1.4, ry, 1.4, rh);
+      ctx.restore();
       break;
     }
 
     default:
-      ctx.fillStyle = '#6AC054';
-      ctx.fillRect(sx, sy, tileFill, tileFill);
+      drawFlatBaseTerrain(ctx, tilemap, TileId.GRASS, sx, sy, col, row, timeMs, assets);
   }
 }
 
@@ -2375,9 +2765,8 @@ function drawCompositeBuilding(
     const stoneTex = assets?.getTerrainTexture('stone_plaza') ?? null;
     if (stoneTex) {
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(x - 3, porchY - 4, w + 6, 12);
-      ctx.clip();
+      drawRoundRect(ctx, x - 3, porchY - 4, w + 6, 12, 4.5, 'rgba(0,0,0,0)');
+      safeClip(ctx);
       drawTerrainSubtile(ctx, stoneTex, x - 3, porchY - 4, b.x, b.y + b.h, w + 6, 12);
       ctx.restore();
     }

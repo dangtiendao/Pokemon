@@ -67,6 +67,7 @@ export {
 export {
   TileId,
   buildZoneTilemap,
+  clearTilemapGroundCache,
   findGridPath,
   isTileWalkable,
   renderTilemapDecorAndEntities,
@@ -80,6 +81,9 @@ export {
 
 export {
   drawTrainerPaperDoll,
+  resolveElementalSheetCharacterKey,
+  resolveHdCharacterKey,
+  resolveSpecialOutfitCharacterKey,
   type TrainerPaperDollOptions,
 } from './paperDoll';
 

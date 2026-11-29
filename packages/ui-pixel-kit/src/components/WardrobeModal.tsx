@@ -447,12 +447,13 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
       ctx.fill();
       ctx.restore();
 
-      const walkFrame = walking ? Math.floor(timeMs / 220) % 4 : 0;
+      const walkFrame = walking ? Math.floor(timeMs / 165) % 4 : 0;
       drawTrainerPaperDoll(ctx, mgr, {
         x: 48,
         y: 22,
         facing,
         walkFrame,
+        isMoving: walking,
         outfitVisual: visualSlots,
         outfitTier: effectivePreviewTier,
         timeMs,
@@ -557,14 +558,22 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
   const handleEquipPiece = (slot: OutfitSlot, pieceId: string | null, isTransmog: boolean) =>
     void runAction(async () => {
       setTryOn(null);
-      if (isTransmog) setPreviewLayer('combined');
+      if (isTransmog) {
+        setPreviewLayer('combined');
+      } else if (wardrobe.transmog[slot]) {
+        setPreviewLayer('pve');
+      }
       await equipWardrobe(slot, pieceId, isTransmog);
     });
 
   const handleEquipFullSet = (set: OutfitSetDef, isTransmog: boolean) =>
     void runAction(async () => {
       setTryOn(null);
-      if (isTransmog) setPreviewLayer('combined');
+      if (isTransmog) {
+        setPreviewLayer('combined');
+      } else if (set.pieces.some((piece) => Boolean(wardrobe.transmog[piece.slot]))) {
+        setPreviewLayer('pve');
+      }
       const currentMap = isTransmog ? wardrobe.transmog : wardrobe.equipped;
       for (const piece of set.pieces) {
         if (currentMap[piece.slot] !== piece.id) {
@@ -577,6 +586,12 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
     void runAction(async () => {
       setTryOn(null);
       const currentMap = isTransmog ? wardrobe.transmog : wardrobe.equipped;
+      if (
+        !isTransmog &&
+        set.pieces.some((piece) => currentMap[piece.slot] === piece.id && Boolean(wardrobe.transmog[piece.slot]))
+      ) {
+        setPreviewLayer('pve');
+      }
       for (const piece of set.pieces) {
         if (currentMap[piece.slot] === piece.id) {
           await equipWardrobe(piece.slot, null, isTransmog);
@@ -587,6 +602,9 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
   const handleClearLayer = (isTransmog: boolean) =>
     void runAction(async () => {
       setTryOn(null);
+      if (!isTransmog && activeTransmogCount > 0) {
+        setPreviewLayer('pve');
+      }
       const currentMap = isTransmog ? wardrobe.transmog : wardrobe.equipped;
       for (const s of SLOTS) {
         if (currentMap[s.id]) {
@@ -944,6 +962,47 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                     <span>Hào quang IV</span>
                   </button>
                 </div>
+
+                {previewLayer === 'pve' && activeTransmogCount > 0 && (
+                  <div
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 5,
+                      padding: '6px 8px',
+                      background: '#FFF7DF',
+                      border: '1.5px solid #D4982A',
+                      borderRadius: 6,
+                      fontSize: 11,
+                      lineHeight: 1.35,
+                      color: '#5C3D06',
+                    }}
+                  >
+                    <span>
+                      Đang xem lớp <b>Gốc PvE</b>. Có {activeTransmogCount} ô Ảo hóa đang bật sẽ đè ngoài thế giới.
+                    </span>
+                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="rpg-btn rpg-btn-xs rpg-btn-plum"
+                        disabled={busyAction}
+                        onClick={() => handleClearLayer(true)}
+                        style={{ minHeight: 22, padding: '2px 7px' }}
+                      >
+                        Gỡ Ảo hóa
+                      </button>
+                      <button
+                        type="button"
+                        className="rpg-btn rpg-btn-xs rpg-btn-ghost"
+                        onClick={() => setPreviewLayer('combined')}
+                        style={{ minHeight: 22, padding: '2px 7px' }}
+                      >
+                        Xem lại Ảo hóa
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* 4 Physical Equipment Slot Cards */}
