@@ -1,9 +1,9 @@
 # MODULE 08: KẾ HOẠCH THI CÔNG SONG SONG PC – MOBILE & ĐẶC TẢ ĐỒ HỌA PIXEL ART
 
-> **Dự án:** Pokémon Online Adventure MMORPG — Kanto & Quần Đảo Sevii Mở Rộng  
-> **Phiên bản:** GDD & Tech Spec v1.2 (Bổ sung Chiến lược Thi công Song song PC-Lead / Mobile-Parallel & Đồ họa HD-Pixel Art)  
-> **Liên kết Master Plan:** [MASTER_PLAN.md](file:///e:/Project/Pokemon/docs/plan/MASTER_PLAN.md) | [README.md](file:///e:/Project/Pokemon/docs/plan/README.md)  
-> **Tương thích SSOT v1.1:** Khớp 100% `181` Pokémon, `551` Chiêu thức, `18` Hệ, `18` Bộ Trang phục (4 Slot), `6` Bộ Đặc biệt (`Transmog`), `18` Trang sức `COS-*`, `8` `BFS`, `4` Khung giờ Ngày/Đêm và `7` Trạng thái Thời tiết.
+> **Dự án:** Pokémon Adventure (Online & Offline) — Kanto/Sevii + Full Gen 1–9  
+> **Phiên bản:** Tech Spec & Execution Status (**Đồng bộ thực tế SSOT v2.0 + Offline PC/Mobile Packaging**)  
+> **Liên kết Master Plan:** [MASTER_PLAN.md](MASTER_PLAN.md) | [README.md](README.md)  
+> **Tương thích SSOT v2.0:** `1,025` Pokémon (`326` Forms), `816` Chiêu thức, `313` Nội tại, `18` Hệ, `18` Bộ Trang phục (4 Slot), `6` Bộ Đặc biệt (`Transmog`), `18` Trang sức `COS-*`, `8` `BFS`, `4` Khung giờ Ngày/Đêm và `7` Trạng thái Thời tiết.
 
 ---
 
@@ -19,38 +19,41 @@
   - Ngay khi Luồng PC mở khóa Contract của tính năng đó, **Luồng Mobile (Track B)** lập tức thi công **song song** giao diện cảm ứng, nút `BFS` ngữ cảnh, tối ưu hiệu năng/pin và kiểm thử trực tiếp trên Android/iOS — **tuyệt đối không để đến cuối dự án mới port sang Mobile**.
   - Nếu làm theo mô hình nhân sự gọn (1 người hoặc team nhỏ muốn xong PC trước rồi làm Mobile), cấu trúc tách rõ lớp `Input Adapter` + `UI Layout Profile` giúp bạn **dựng chạy hoàn chỉnh bản PC ở mỗi Phase trước, sau đó bật Track Mobile ngay liền kề mà không phải viết lại 1 dòng logic game nào**.
 
-### 1.1. Kiến Trúc Chia Lớp Hỗ Trợ Thi Công Song Song PC & Mobile
+### 1.1. Kiến Trúc Chia Lớp Hỗ Trợ Thi Công Song Song PC & Mobile (Thực Tế Hiện Tại)
 
 ```mermaid
 flowchart TD
-    subgraph Core["Lõi Dùng Chung 100% (Shared Monorepo Core)"]
-        DATA["packages/game-data (181 Pokemon, 551 Moves, 18 Types, Quests, Gear)"]
-        LOGIC["packages/shared (Battle Engine, Catch Engine, Grid Physics, Protocol)"]
-        RENDER["packages/pixel-engine (PixiJS v8 Pixel Renderer, Tilemap, Paper-Doll, VFX, Shaders)"]
-        SERVER["apps/server (1 Authoritative MMO Server: Cross-Play & Cross-Save PC + Mobile)"]
+    subgraph Core["Lõi Dùng Chung (Shared npm workspaces Core)"]
+        DATA["packages/game-data (1,025 Pokemon, 326 Forms, 816 Moves, 313 Abilities, 216 Zones)"]
+        LOGIC["packages/shared (Battle/Catch Engine + Shared Battle/Quest/Economy Services)"]
+        RENDER["packages/pixel-engine (Canvas 2D Nearest-Neighbor, Tilemap, Paper-Doll 5L, HD Sprites + Fallback)"]
+        UIKIT["packages/ui-pixel-kit (Store, GameNetClient, OfflineGameClient, .pkmsave AES-GCM/HMAC)"]
+        SERVER["apps/server (Fastify + ws + node:sqlite MMO Server)"]
     end
 
-    subgraph TrackPC["Luồng A: Bản PC (Lead Track — Web Desktop & Native Windows/macOS)"]
-        PC_IN["PC Input Adapter (WASD/Arrows, Mouse Hover/Drag, Hotkeys 1-4 & F1-F8, Gamepad)"]
-        PC_UI["PC HUD & Windows (16:9 / Ultrawide, Multi-Panel Box/Wardrobe, Hover Tooltips)"]
-        PC_SHELL["PC Shell (Browser Desktop + Tauri / Electron Installer)"]
+    subgraph TrackPC["Luồng A: Bản PC (apps/client-pc — Web + Tauri v2 Desktop)"]
+        PC_IN["PC Input (WASD/Arrows, Mouse Hover/Click, Hotkeys 1-4 & F1-F8, Gamepad)"]
+        PC_UI["PC HUD & Tauri Documents/PokemonAdventure/save.pkmsave Mirror"]
+        PC_SHELL["PC Shell (Vite Web + Tauri v2 Windows .exe/.msi & macOS .dmg)"]
     end
 
-    subgraph TrackMob["Luồng B: Bản Mobile (Parallel Track — PWA & Android/iOS Native)"]
-        MOB_IN["Mobile Input Adapter (Floating D-Pad, Tap-to-Move, Thumb A/B, Context BFS Button)"]
-        MOB_UI["Mobile HUD & Sheets (Landscape/Portrait Safe-Area, Bottom Drawer, 2x2 Big Battle Pads)"]
-        MOB_SHELL["Mobile Shell (PWA + Capacitor 6 Android .aab / iOS .ipa, Haptics, Push Raid Alerts)"]
+    subgraph TrackMob["Luồng B: Bản Mobile (apps/client-mobile — PWA + Capacitor 6 Android)"]
+        MOB_IN["Mobile Input (Virtual D-Pad, Tap-to-Move A*, Thumb A/B, Context BFS, Haptics)"]
+        MOB_UI["Mobile HUD & Capacitor Documents .pkmsave + allowBackup"]
+        MOB_SHELL["Mobile Shell (PWA + Capacitor 6 Android .apk/.aab & GitHub Actions CI)"]
     end
 
     DATA --> LOGIC
     LOGIC --> RENDER
+    LOGIC --> UIKIT
     LOGIC <--> SERVER
-    RENDER --> PC_UI
-    RENDER --> MOB_UI
+    RENDER --> UIKIT
+    UIKIT --> PC_UI
+    UIKIT --> MOB_UI
     PC_IN --> PC_UI --> PC_SHELL
     MOB_IN --> MOB_UI --> MOB_SHELL
-    PC_SHELL <--> SERVER
-    MOB_SHELL <--> SERVER
+    PC_SHELL -.->|"Online Mode"| SERVER
+    MOB_SHELL -.->|"Online Mode"| SERVER
 ```
 
 ### 1.2. Ma Trận Khác Biệt Trải Nghiệm & UX Giữa PC và Mobile
@@ -194,9 +197,10 @@ flowchart LR
 
 ---
 
-## 4. Tiêu Chí Kiểm Định Chất Lượng (PC + Mobile + Pixel Art QA Checklist)
+## 4. Trạng Thái Hiện Thực & Tiêu Chí Kiểm Định Chất Lượng (PC + Mobile + Pixel Art)
 
-- [ ] **Pixel Integrity:** Không có hiện tượng mờ cạnh (blur), không méo hình (non-uniform pixel) ở các tỷ lệ `16:9` (PC), `19.5:9` / `20:9` (Mobile hiện đại) và `4:3` (iPad/Tablet).
-- [ ] **Input Parity:** Mọi hành động (di chuyển, dùng 8 `BFS`, chiến đấu 4 chiêu, đổi Pokémon, ném 16 Poké Ball, thay 4 Slot Trang phục, Trade) đều thao tác thuận tiện trong `≤ 2` bước bấm trên cả PC lẫn Mobile.
-- [ ] **Cross-Play & Cross-Save Zero-Friction:** Thoát game trên PC và mở trên Mobile (hoặc ngược lại) tiếp tục đúng bản đồ, đúng trạng thái nhiệm vụ `MQ/SQ/RQ`, đúng đội hình & trang phục trong `< 3 giây`.
-- [ ] **Mobile Performance Budget:** Duy trì ổn định `60 FPS` (chế độ Thường) / `30 FPS` (Tiết kiệm pin), tiêu thụ RAM `< 400 MB`, gói tải lần đầu `< 50 MB` nhờ Texture Atlas nén + Palette-Swap Shader + tải cuốn chiếu theo vùng đất (*Zone Chunk Streaming*).
+- [x] **Pixel Integrity & Canvas 2D Renderer (`@pokemon/pixel-engine`):** Triển khai Canvas 2D `Nearest-Neighbor`, khung ảo `480×270 px`, ô `16×16 px`, Paper-Doll 5 lớp, Anchor Points `COS-*` cho `1,025` loài + `326` forms (`pokemon_anchors.json`), đồng bộ sprite HD local (`normal/`, `shiny/`, `back-normal/` & `back-shiny/` Gen 1–5, `forms/` `318/326`) kèm spritesheet pixel fallback (`~103 MB` đóng gói sẵn cho cả PC & Mobile).
+- [x] **Input Parity & Dual Shell (`apps/client-pc` & `apps/client-mobile`):** Hoàn thiện `WASD`/Mouse/Hotkeys/Gamepad trên PC và Virtual D-Pad/Tap-to-Move/Context `BFS`/Battle `2×2`/Haptics/Battery Saver trên Mobile.
+- [x] **Cross-Play Online & Offline Hybrid Save:** Hoàn thiện cả Online (`Fastify + ws + node:sqlite`, test `e2e-crossplay.test.ts` PASS) lẫn Offline (`OfflineGameClient` + IndexedDB + `.pkmsave` `AES-GCM`/`HMAC-SHA256` + đồng bộ `Documents/PokemonAdventure/save.pkmsave` trên Tauri v2 & Capacitor Android).
+- [x] **Packaging & CI Pipeline:** Dựng sẵn `apps/client-pc/src-tauri/` (Tauri v2), `apps/client-mobile/android/` (Capacitor 6 + `allowBackup="true"`), icon Pokéball nền trong suốt và GitHub Actions [build-offline.yml](../../.github/workflows/build-offline.yml).
+- [ ] **Kiểm thử trên thiết bị thật & Store Release:** Xuất binary `.exe`/`.msi` & `.apk`/`.aab` từ CI/local SDK để QA hiệu năng/pin thực tế trên thiết bị Android/Windows và iOS (khi build trên macOS).

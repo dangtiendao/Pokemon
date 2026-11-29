@@ -1,14 +1,14 @@
-# Pokémon Online Adventure MMORPG — PC & Mobile (HD-Pixel Art)
+# Pokémon Online & Offline Adventure — PC & Mobile (HD-Pixel Art)
 
-Dự án **Game Phiêu lưu Thu phục Pokémon Online (MMORPG)** đa nền tảng (**PC + Mobile Cross-Play & Cross-Save**), đồ họa **Modern HD-Pixel Art**, bám sát cốt truyện nguyên tác vùng **Kanto & Quần Đảo Sevii** kết hợp hệ thống chiến đấu chuẩn **Gen IX** và kiến trúc **Data-Driven SSOT v1.2**.
+Dự án **Game Phiêu lưu Thu phục Pokémon (Online MMORPG + Offline Solo/AI)** đa nền tảng (**PC + Mobile**), đồ họa **Modern HD-Pixel Art**, bám sát cốt truyện vùng **Kanto & Quần Đảo Sevii** kết hợp dữ liệu đầy đủ **Gen I–IX** (`1,025` loài), hệ thống chiến đấu chuẩn **Gen IX** và kiến trúc **Data-Driven SSOT v2.0**.
 
 ---
 
 ## Tính Năng Đã Hoàn Thiện
 
-- **Dữ Liệu Chuẩn SSOT v1.2 (`@pokemon/game-data`):** `181` Pokémon (`151` Kanto + `21` Tiến hóa Liên thế hệ + `9` Biểu tượng Đa thế hệ), `551` Chiêu thức, `127` Nội tại, Ma trận Khắc hệ `18×18` (`324` cặp), `60` TM tái sử dụng vô hạn (`TM01`–`TM60`), `35` Sách Truyền Chiêu, `8` Kỹ năng Địa hình Đồng hành (`BFS-01`–`BFS-08`), `18` Bộ Trang phục Hệ (`4` Slot, `Tier I–IV`) + `6` Bộ Đặc biệt (`Transmog`), `36` Bảo vật Chiến đấu (`RLC-*`) + `19` Held Items + `18` Trang sức Pokémon (`COS-*`), `16` loại Poké Ball, `15` Tiến hóa Mega, `82` tuyến Nhiệm vụ/Sự kiện (`32` MQ, `28` SQ, `10` RQ, `12` WE), `29` Khu vực Kanto–Sevii và `113` NPC/Trainers (8 Gym, Team Rocket, Elite Four, Champion Blue 3 biến thể, 5 Huyền thoại).
-- **Engine Chiến Đấu & Thu Phục Thuần TypeScript (`@pokemon/shared`):** Công thức Gen IX đầy đủ (Song hệ `4×/2×/1×/0.5×/0.25×/0×`, STAB `1.5×`, Physical/Special Split, 5 Trạng thái chính + Trạng thái phụ, 5 Thời tiết [Heavy Fog không phạt `0.6×` Acc], 4 Địa hình, 4 Bẫy sân, Ability hooks, Mega Evolution, Raid Boss Shield Break, **Tường lửa PvP Zero-P2W Lv.50 + Competitive Rental Box**).
-- **Đồ Họa Modern HD-Pixel Art (`@pokemon/pixel-engine` & `scripts/generate-pixel-assets.py`):** Khung gốc `480×270 px`, ô bản đồ `16×16 px`, `Nearest-Neighbor` sắc nét 100%, **Paper-Doll 5 Lớp** ghép động 18 Bộ Trang phục + Transmog, **Anchor Points** cho 18 `COS-*`, **Shiny Palette-Swap LUT**, Ánh sáng 4 khung giờ Ngày/Đêm `12×`, Hạt Thời tiết Pixel và Chiptune WebAudio SFX 16-bit.
+- **Dữ Liệu Chuẩn SSOT v2.0 (`@pokemon/game-data`):** `1,025` Pokémon (`151` Kanto + `874` Gen 2–9) + `326` Alternate Forms, `816` Chiêu thức (`331` Vật lý / `221` Đặc biệt / `264` Trạng thái), `313` Nội tại, Ma trận Khắc hệ `18×18` (`324` cặp), `100` TM tái sử dụng vô hạn (`TM01`–`TM100`), `50` Sách Truyền Chiêu, `8` Kỹ năng Địa hình Đồng hành (`BFS-01`–`BFS-08`), `18` Bộ Trang phục Hệ (`4` Slot, `Tier I–IV`) + `6` Bộ Đặc biệt (`Transmog`), `36` Bảo vật Chiến đấu (`RLC-*`) + `19` Held Items + `18` Trang sức Pokémon (`COS-*`), `16` loại Poké Ball, `91` Tiến hóa Mega, `18` Z-Crystals, Dynamax/G-Max & Terastallize, `172` tuyến Nhiệm vụ/Sự kiện (`83` MAIN, `41` SIDE, `20` RESEARCH, `28` WORLD_EVENT) + `20` Raid Bosses, `216` Zones và `214` NPC/Trainers.
+- **Engine Chiến Đấu & Thu Phục Thuần TypeScript (`@pokemon/shared`):** Công thức Gen IX đầy đủ (Song hệ `4×/2×/1×/0.5×/0.25×/0×`, STAB `1.5×`, Physical/Special Split, 5 Trạng thái chính + Trạng thái phụ, 5 Thời tiết [Heavy Fog không phạt `0.6×` Acc], 4 Địa hình, 4 Bẫy sân, Ability hooks, Mega / Z-Move / Dynamax / Terastallize, Raid Boss Shield Break, **Tường lửa PvP Zero-P2W Lv.50 + Competitive Rental Box**), đồng thời chứa các service dùng chung (`BattleService`, `QuestService`, `EconomyService`) cho cả Server Online và Client Offline.
+- **Đồ Họa Modern HD-Pixel Art (`@pokemon/pixel-engine` & `scripts/`):** Canvas 2D `Nearest-Neighbor` (`480×270 px`, ô `16×16 px`), **Paper-Doll 5 Lớp** ghép động 18 Bộ Trang phục + Transmog, **Anchor Points** cho `18 COS-*` trên `1,025` loài & `326` forms, sprite HD local (`normal/`, `shiny/`, `back-normal/` & `back-shiny/` Gen 1–5, `forms/`), spritesheet pixel dự phòng + **Shiny Palette-Swap LUT**, Ánh sáng 4 khung giờ Ngày/Đêm, Hạt Thời tiết Pixel và Chiptune WebAudio SFX 16-bit.
 - **Authoritative MMO Server (`apps/server`, Port `3001`):** Chạy ngay không cần Docker nhờ **Node 24 built-in `node:sqlite`** (kèm Production PostgreSQL DDL tại `apps/server/migrations/001_postgres_schema.sql` & `docker-compose.yml`), WebSocket Multi-Channel (`Ch.1`–`Ch.20`), Cross-Play PC ↔ Mobile thời gian thực, Cross-Save, Anti-Dupe Quest Claims, Chợ Đấu Giá GTS, Bang Hội & Daycare Lai tạo.
 - **Bản PC (`apps/client-pc`, Port `5173`):** Integer Scaling 16:9, điều khiển `WASD`/Arrows/Gamepad/Click-to-Walk A*, phím tắt `1`–`4` & `F1`–`F8`, Hover Tooltip khắc hệ trực tiếp, Party Hotbar, Multi-Channel Chat, đóng gói Desktop **Tauri v2** (`apps/client-pc/src-tauri/`) kèm icon Pokéball nền trong suốt.
 - **Bản Mobile (`apps/client-mobile`, Port `5174`):** Responsive Landscape & Portrait Safe-Area, Virtual D-Pad + Tap-to-Move A*, nút `BFS` Ngữ cảnh thông minh, lưới Battle cảm ứng `2×2` gắn huy hiệu khắc hệ góc nút, Raid Quick-Callouts, chế độ Tiết kiệm Pin `30/60 FPS`, Haptics, PWA Manifest & project **Capacitor 6 Android** (`apps/client-mobile/android/`).
@@ -84,7 +84,7 @@ Bộ tài sản hiện tại trong `apps/client-pc/public/assets/packs/default/`
 
 ---
 
-## Tài Liệu Kế Hoạch Chi Tiết (Master Plan v1.2)
+## Tài Liệu Kế Hoạch & Kiến Trúc Chi Tiết
 
-- **[Master Plan v1.2](file:///e:/Project/Pokemon/docs/plan/MASTER_PLAN.md)** & **[Chỉ mục 8 Module](file:///e:/Project/Pokemon/docs/plan/README.md)**
-- **[Module 08: Đặc tả HD-Pixel Art & Thi công Song song PC – Mobile](file:///e:/Project/Pokemon/docs/plan/08_pixel_art_and_pc_mobile_parallel_plan.md)**
+- **[Master Plan (SSOT + Tiến Độ Thực Tế)](docs/plan/MASTER_PLAN.md)** & **[Chỉ Mục 8 Module](docs/plan/README.md)**
+- **[Module 08: Đặc Tả HD-Pixel Art & Thi Công Song Song PC – Mobile](docs/plan/08_pixel_art_and_pc_mobile_parallel_plan.md)**
