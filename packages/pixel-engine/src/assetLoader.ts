@@ -58,6 +58,13 @@ export interface AssetPackManifest {
   characters?: Record<string, string>;
   /** Unified 4x3 or 3x3 HD-2D character sheets (`characters/<role>.png`, single file per character/outfit). */
   characterSheets?: Record<string, string>;
+  /** Optional NPC Hologram Portrait PNGs keyed by npc_id or role (`portraits/<npc_id>.png`). */
+  portraits?: Record<string, string>;
+  /** Optional Hybrid BGM (.ogg/.mp3) & Pokémon Cry audio asset paths. */
+  audio?: {
+    bgm?: Record<string, string>;
+    criesDir?: string;
+  };
 }
 
 export type ShinyPaletteEntry =
@@ -67,6 +74,20 @@ export type ShinyPaletteEntry =
   | { hueShift?: number; swaps?: Record<string, string> | Array<[string, string]> };
 
 export type ShinyPaletteTable = Record<string, ShinyPaletteEntry>;
+
+export interface AnimatedSpriteManifestEntry {
+  file: string;
+  frameCount: number;
+  frameW: number;
+  frameH: number;
+  fps?: number;
+}
+
+export interface AnimatedFramesManifest {
+  version?: number;
+  fps?: number;
+  entries?: Record<string, AnimatedSpriteManifestEntry>;
+}
 
 type RawAnchorEntry = {
   head?: { x: number; y: number } | [number, number];
@@ -327,6 +348,7 @@ export class PixelAssetManager {
   private hdPokemonCache: Map<string, HTMLImageElement> = new Map();
   private hdPokemonPending: Set<string> = new Set();
   private hdPokemonFailed: Set<string> = new Set();
+  private animFrames: Map<string, AnimatedSpriteManifestEntry> = new Map();
   private trimmedBoundsCache: Map<string, TrimmedBounds> = new Map();
   private customArtCache: Map<string, HTMLImageElement> = new Map();
   private characterMipCache: Map<string, HTMLCanvasElement | OffscreenCanvas> = new Map();
@@ -382,6 +404,7 @@ export class PixelAssetManager {
     this.hdPokemonCache.clear();
     this.hdPokemonPending.clear();
     this.hdPokemonFailed.clear();
+    this.animFrames.clear();
     this.trimmedBoundsCache.clear();
     this.customArtCache.clear();
     this.characterMipCache.clear();
@@ -426,11 +449,22 @@ export class PixelAssetManager {
     this.loadedCount = 0;
     this.errors.length = 0;
 
-    // 1. Load manifest.json AND pokemon_manifest.json in parallel
+    // 1. Load manifest.json, pokemon_manifest.json, and optional anim_frames.json in parallel
     const [manifestData, pokeManifest] = await Promise.all([
       this.fetchJson<AssetPackManifest>(`${this.packUrl}/manifest.json`),
       this.fetchJson<PokemonManifestFile>(`${this.packUrl}/pokemon_manifest.json`),
     ]);
+    // Optional animated battle spritesheet manifest (fail-silent when offline or not scraped)
+    if (typeof fetch === 'function') {
+      fetch(this.resolveAssetUrl(`${this.pokemonSpritesBasePath}/anim_frames.json`))
+        .then((res) => (res.ok ? (res.json() as Promise<AnimatedFramesManifest>) : null))
+        .then((data) => {
+          if (data) this.ingestAnimFramesManifest(data);
+        })
+        .catch(() => {
+          // Optional asset: ignore cleanly
+        });
+    }
 
     this.manifest = manifestData ?? {
       pack: this.pack,
@@ -842,6 +876,7 @@ export class PixelAssetManager {
     addSection('battle_fx', m.battleFx);
     addSection('char', m.characters);
     addSection('char_sheet', m.characterSheets);
+    addSection('portrait', m.portraits);
 
     const results = await Promise.all(
       entries.map(([cacheKey, rel]) => this.reloadCustomImage(cacheKey, rel, bust)),
@@ -878,6 +913,31 @@ export class PixelAssetManager {
   /** Retrieve custom transparent HD-2D battle arena terrain overlay or hazard sprite (`terrain_*`, `hazard_*`). */
   public getBattleFxImage(kind: string): HTMLImageElement | null {
     return this.getManifestCustomImage(`battle_fx:${kind}`, this.manifest?.battleFx?.[kind]);
+  }
+
+  /** Retrieve custom NPC Hologram Portrait image (`portraits/<npc_id>.png`) if declared in manifest. */
+  public getPortraitImage(npcKey: string): HTMLImageElement | null {
+    const clean = npcKey.toLowerCase().replace(/[^a-z0-9_]+/g, '_');
+    const rel =
+      this.manifest?.portraits?.[npcKey] ??
+      this.manifest?.portraits?.[clean];
+    if (!rel) return null;
+    return this.getManifestCustomImage(`portrait:${clean}`, rel);
+  }
+
+  /** Resolve optional external BGM track URL from manifest (`audio.bgm`). */
+  public getAudioBgmUrl(track: string): string | null {
+    const rel = this.manifest?.audio?.bgm?.[track];
+    if (!rel) return null;
+    return this.resolveAssetUrl(`${this.packUrl}/${rel.replace(/^\/+/, '')}`);
+  }
+
+  /** Resolve optional external Pokémon cry audio URL from manifest (`audio.criesDir`). */
+  public getPokemonCryUrl(speciesId: number): string | null {
+    const dir = this.manifest?.audio?.criesDir;
+    if (!dir) return null;
+    const padded = String(speciesId).padStart(4, '0');
+    return this.resolveAssetUrl(`${this.packUrl}/${dir.replace(/\/+$/, '')}/${padded}.ogg`);
   }
 
   /** Retrieve directional HD-2D overworld character sprite (`player_classic`, `nurse`, `mart`, `oak`, etc.) with optional 4-beat walk frame (`0/2=idle`, `1=walk1`, `3=walk2`). */
@@ -1102,6 +1162,128 @@ export class PixelAssetManager {
       this.trimmedBoundsCache.set(cacheKey, full);
       return full;
     }
+  }
+
+  /** Register animated horizontal strip metadata from `anim_frames.json` or test fixtures. */
+  public ingestAnimFramesManifest(manifest: AnimatedFramesManifest): void {
+    this.animFrames.clear();
+    const defaultFps = Number(manifest.fps) || 12;
+    const entries = manifest.entries ?? {};
+    for (const [key, entry] of Object.entries(entries)) {
+      if (!entry || !entry.file || entry.frameCount <= 0 || entry.frameW <= 0 || entry.frameH <= 0) continue;
+      this.animFrames.set(key, {
+        file: entry.file,
+        frameCount: Math.max(1, Math.floor(entry.frameCount)),
+        frameW: Math.max(1, Math.floor(entry.frameW)),
+        frameH: Math.max(1, Math.floor(entry.frameH)),
+        fps: entry.fps ?? defaultFps,
+      });
+    }
+  }
+
+  /** Inject an in-memory animated strip image for tests or hot reload. */
+  public injectAnimatedStripImage(animKey: string, img: HTMLImageElement): void {
+    const cacheKey = `anim_${animKey}`;
+    this.hdPokemonPending.delete(cacheKey);
+    this.hdPokemonFailed.delete(cacheKey);
+    this.hdPokemonCache.set(cacheKey, img);
+    this.assetRevision++;
+  }
+
+  /**
+   * Look up a time-sliced horizontal animated spritesheet rect for battle rendering
+   * (`anim_frames.json`), returning `null` while loading or when unavailable.
+   */
+  public getPokemonAnimatedBattleRect(
+    speciesId: number,
+    isShiny = false,
+    timeMs = 0,
+    side: 'front' | 'back' = 'front',
+    formId?: string | null
+  ): (SpriteRect & { isTrueBack?: boolean; isAnimated?: boolean }) | null {
+    const variant = isShiny ? 'shiny' : 'normal';
+    const candidateKeys: Array<{ key: string; isBackStrip: boolean }> = [];
+    if (formId) {
+      if (side === 'back') {
+        candidateKeys.push({ key: `form_${formId}_back-${variant}`, isBackStrip: true });
+      }
+      candidateKeys.push({ key: `form_${formId}_${variant}`, isBackStrip: false });
+    }
+    if (side === 'back') {
+      candidateKeys.push({ key: `${speciesId}_back-${variant}`, isBackStrip: true });
+    }
+    candidateKeys.push({ key: `${speciesId}_${variant}`, isBackStrip: false });
+
+    let chosenKey: string | null = null;
+    let chosenEntry: AnimatedSpriteManifestEntry | null = null;
+    let isBackStrip = false;
+    for (const cand of candidateKeys) {
+      const found = this.animFrames.get(cand.key);
+      if (found) {
+        chosenKey = cand.key;
+        chosenEntry = found;
+        isBackStrip = cand.isBackStrip;
+        break;
+      }
+    }
+    if (!chosenKey || !chosenEntry) return null;
+
+    const cacheKey = `anim_${chosenKey}`;
+    const cached = this.hdPokemonCache.get(cacheKey);
+    if (cached && cached.complete && cached.naturalWidth > 0) {
+      const fps = chosenEntry.fps ?? 12;
+      const frameIndex =
+        Math.floor(Math.max(0, timeMs / 1000) * fps) % Math.max(1, chosenEntry.frameCount);
+      const sx = frameIndex * chosenEntry.frameW;
+      if (sx + chosenEntry.frameW <= cached.naturalWidth && chosenEntry.frameH <= cached.naturalHeight) {
+        return {
+          image: cached,
+          sx,
+          sy: 0,
+          sw: chosenEntry.frameW,
+          sh: chosenEntry.frameH,
+          isTrueBack: isBackStrip,
+          isAnimated: true,
+        };
+      }
+      return null;
+    }
+
+    if (
+      typeof Image !== 'undefined' &&
+      !this.hdPokemonPending.has(cacheKey) &&
+      !this.hdPokemonFailed.has(cacheKey)
+    ) {
+      this.hdPokemonPending.add(cacheKey);
+      const url = this.resolveAssetUrl(`${this.pokemonSpritesBasePath}/animated/${chosenEntry.file}`);
+      const img = new Image();
+      this.applyCorsAttribute(img, url);
+      img.onload = () => {
+        this.hdPokemonPending.delete(cacheKey);
+        this.hdPokemonCache.set(cacheKey, img);
+        this.onSpriteLoaded?.();
+      };
+      img.onerror = () => {
+        this.hdPokemonPending.delete(cacheKey);
+        this.hdPokemonFailed.add(cacheKey);
+      };
+      img.src = url;
+    }
+    return null;
+  }
+
+  /** Prefer animated battle spritesheet frame when available, seamlessly falling back to static PNGs. */
+  public getPokemonBattleRect(
+    speciesId: number,
+    isShiny = false,
+    timeMs = 0,
+    side: 'front' | 'back' = 'front',
+    formId?: string | null
+  ): (SpriteRect & { isTrueBack?: boolean; isAnimated?: boolean }) | null {
+    const animRect = this.getPokemonAnimatedBattleRect(speciesId, isShiny, timeMs, side, formId);
+    if (animRect) return animRect;
+    const staticFrame = Math.floor(timeMs / 520) % 2;
+    return this.getPokemonSpriteRect(speciesId, isShiny, staticFrame, side, formId);
   }
 
   /**

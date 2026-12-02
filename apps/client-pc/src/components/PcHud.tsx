@@ -9,7 +9,7 @@ import {
   type WeatherType,
 } from '@pokemon/game-data';
 import { STATUS_COLORS } from '@pokemon/pixel-engine';
-import { getWorldClock, resolveActiveLeadPokemon } from '@pokemon/shared';
+import { getWorldClock, resolveActiveLeadPokemon, resolveZoneOrInteriorDef } from '@pokemon/shared';
 import {
   PokemonThumb,
   RpgBagIcon,
@@ -41,6 +41,7 @@ import {
   RpgWardrobeIcon,
   RpgWindIcon,
   useGameStore,
+  useUiTheme,
   type ActiveModal,
   type RpgIconProps,
 } from '@pokemon/ui-pixel-kit';
@@ -131,6 +132,7 @@ export const PcHud: React.FC = () => {
   const activeModal = useGameStore((s) => s.activeModal);
   const activeBattle = useGameStore((s) => s.activeBattle);
   const muted = useGameStore((s) => s.muted);
+  const [uiTheme, toggleUiTheme] = useUiTheme();
   const chatMessages = useGameStore((s) => s.chatMessages);
   const rightRailCollapsed = useGameStore((s) => s.rightRailCollapsed);
 
@@ -174,7 +176,7 @@ export const PcHud: React.FC = () => {
 
   if (!profile || activeBattle) return null;
 
-  const zone = ZONES_BY_ID[profile.zone_id] ?? ZONES_BY_ID['pallet_town'];
+  const zone = resolveZoneOrInteriorDef(profile.zone_id) ?? ZONES_BY_ID['pallet_town'];
   const clock = worldClock ?? getWorldClock();
   const periodMeta = PERIOD_META[clock.period] ?? PERIOD_META.DAY_10_18;
   const PeriodIcon = periodMeta.Icon;
@@ -218,7 +220,7 @@ export const PcHud: React.FC = () => {
             <RpgPinIcon size={13} />
             <strong
               style={{
-                color: '#2A211C',
+                color: 'var(--rpg-ink, #F1F5F9)',
                 fontSize: 11.5,
                 fontWeight: 800,
                 maxWidth: 124,
@@ -228,7 +230,7 @@ export const PcHud: React.FC = () => {
             >
               {zone?.name_vi ?? profile.zone_id}
             </strong>
-            <span style={{ color: '#6A5A4D', fontSize: 10, fontWeight: 700 }}>
+            <span style={{ color: 'var(--rpg-ink-muted, #94A3B8)', fontSize: 10, fontWeight: 700 }}>
               Lv.{zone?.tier_min_level ?? 1}–{zone?.tier_max_level ?? 5}
             </span>
           </div>
@@ -247,7 +249,7 @@ export const PcHud: React.FC = () => {
                 </option>
               ))}
             </select>
-            <span style={{ fontSize: 9.5, color: '#6A5A4D', fontWeight: 700 }}>
+            <span style={{ fontSize: 9.5, color: 'var(--rpg-ink-muted, #94A3B8)', fontWeight: 700 }}>
               {onlineInZone} HLV
             </span>
           </label>
@@ -258,13 +260,13 @@ export const PcHud: React.FC = () => {
             title={`Đồng hồ Thế giới 12× (${periodMeta.fullLabel}) — Thời tiết: ${weatherMeta.fullLabel}`}
           >
             <PeriodIcon size={13} />
-            <span style={{ fontSize: 11, fontWeight: 800, color: '#2A211C' }}>
+            <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--rpg-ink, #F1F5F9)' }}>
               {clockText}
             </span>
             <span style={{ fontSize: 10, fontWeight: 800, color: periodMeta.color }}>
               {periodMeta.label}
             </span>
-            <span style={{ color: '#CBB999' }}>|</span>
+            <span style={{ color: 'rgba(148, 163, 184, 0.35)' }}>|</span>
             <WeatherIcon size={13} />
             <span style={{ fontSize: 10, fontWeight: 700, color: weatherMeta.color }}>
               {weatherMeta.label}
@@ -276,21 +278,36 @@ export const PcHud: React.FC = () => {
               <RpgSparkleIcon size={12} /> {clock.active_world_event}
             </span>
           )}
+
+          {profile.catch_combo && profile.catch_combo.count > 0 && (
+            <span
+              className="pc-chip"
+              style={{
+                borderColor: 'var(--rpg-ink-cobalt)',
+                background: 'var(--rpg-well-soft)',
+                color: 'var(--rpg-ink-cobalt)',
+                fontWeight: 800,
+              }}
+              title="Chuỗi PokéRadar: Bắt liên tiếp cùng loài giúp tăng tỷ lệ Shiny/Alpha & IV 31! Gặp loài khác, RUN hoặc đánh gục sẽ đứt chuỗi."
+            >
+              <RpgSparkleIcon size={12} /> Radar ×{profile.catch_combo.count}
+            </span>
+          )}
         </div>
 
         {/* Right: Currencies + Gym Badges + Tactile Menu Buttons + Audio/Logout */}
         <div className="pc-topbar-group pc-topbar-right">
           <div className="pc-chip pc-chip-currency" title="Pokédollar • Battle Points • Huy hiệu Kanto">
             <RpgCoinIcon size={13} />
-            <span style={{ fontWeight: 800, color: '#7D5008' }}>
+            <span style={{ fontWeight: 800, color: 'var(--rpg-ink-gold)' }}>
               {profile.pokedollars.toLocaleString('vi-VN')}₽
             </span>
-            <span style={{ color: '#D4B475' }}>•</span>
+            <span style={{ color: 'var(--rpg-border-soft)' }}>•</span>
             <RpgBpIcon size={13} />
-            <span style={{ fontWeight: 800, color: '#1B4F8A' }}>{profile.bp} BP</span>
-            <span style={{ color: '#D4B475' }}>•</span>
+            <span style={{ fontWeight: 800, color: 'var(--rpg-ink-cobalt)' }}>{profile.bp.toLocaleString('vi-VN')} BP</span>
+            <span style={{ color: 'var(--rpg-border-soft)' }}>•</span>
             <RpgTrophyIcon size={13} />
-            <span style={{ fontWeight: 800, color: '#1E5A3D' }}>{profile.badges.length}/8</span>
+            <span style={{ fontWeight: 800, color: 'var(--rpg-ink-emerald)' }}>{profile.badges.length}/8</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 3, flexShrink: 0 }}>
@@ -310,6 +327,16 @@ export const PcHud: React.FC = () => {
                 </button>
               );
             })}
+
+            <button
+              type="button"
+              className="pc-icon-btn"
+              onClick={toggleUiTheme}
+              title={uiTheme === 'light' ? 'Chuyển sang Giao diện Tối (Dark Sci-Fi)' : 'Chuyển về Giao diện Sáng (Warm Parchment)'}
+              aria-label="Chuyển giao diện Sáng / Tối"
+            >
+              {uiTheme === 'light' ? <RpgSunIcon size={14} /> : <RpgMoonIcon size={14} />}
+            </button>
 
             <button
               type="button"
@@ -447,7 +474,7 @@ export const PcHud: React.FC = () => {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 3,
-                            color: mon.current_hp <= 0 ? '#B62E2E' : '#2A211C',
+                            color: mon.current_hp <= 0 ? 'var(--rpg-ink-crimson)' : 'var(--rpg-ink)',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -463,7 +490,7 @@ export const PcHud: React.FC = () => {
                           style={{
                             fontSize: 10,
                             fontWeight: 800,
-                            color: '#8F5B08',
+                            color: 'var(--rpg-ink-gold)',
                             flexShrink: 0,
                             fontVariantNumeric: 'tabular-nums',
                           }}
@@ -480,7 +507,7 @@ export const PcHud: React.FC = () => {
                           style={{
                             fontSize: 10,
                             fontWeight: 700,
-                            color: '#5C4D40',
+                            color: 'var(--rpg-ink-muted, #94A3B8)',
                             minWidth: 42,
                             textAlign: 'right',
                             fontVariantNumeric: 'tabular-nums',
@@ -528,8 +555,8 @@ export const PcHud: React.FC = () => {
 
             <div className="pc-rail-body">
               {activeQuests.length === 0 ? (
-                <div style={{ fontSize: 11, color: '#5C4D40', lineHeight: 1.45, padding: '2px 2px' }}>
-                  Chưa có nhiệm vụ đang chạy. Nhấn <strong style={{ color: '#2C6B4E' }}>[Q]</strong> hoặc trò chuyện với NPC có dấu <strong style={{ color: '#C23B3B' }}>!</strong> trên bản đồ.
+                <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', lineHeight: 1.45, padding: '2px 2px' }}>
+                  Chưa có nhiệm vụ đang chạy. Nhấn <strong style={{ color: 'var(--rpg-ink-emerald)' }}>[Q]</strong> hoặc trò chuyện với NPC có dấu <strong style={{ color: 'var(--rpg-ink-gold)' }}>!</strong> trên bản đồ.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
@@ -546,7 +573,7 @@ export const PcHud: React.FC = () => {
                           style={{
                             fontSize: 11,
                             fontWeight: 800,
-                            color: ready ? '#A82828' : '#2A211C',
+                            color: ready ? 'var(--rpg-ink-gold)' : 'var(--rpg-ink)',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -566,7 +593,7 @@ export const PcHud: React.FC = () => {
                                   justifyContent: 'space-between',
                                   gap: 6,
                                   fontSize: 10,
-                                  color: done ? '#1E6B45' : '#5C4D40',
+                                  color: done ? 'var(--rpg-ink-emerald)' : 'var(--rpg-ink-muted)',
                                 }}
                               >
                                 <span
@@ -632,7 +659,7 @@ export const PcHud: React.FC = () => {
           <div className="pc-chat-box">
             <div
               className="pc-chat-header"
-              style={{ borderBottom: chatCollapsed ? 'none' : '2px solid #2A211C' }}
+              style={{ borderBottom: chatCollapsed ? 'none' : '1px solid rgba(56, 189, 248, 0.25)' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
                 <RpgChatIcon size={15} />
@@ -672,21 +699,21 @@ export const PcHud: React.FC = () => {
               <>
                 <div className="pc-chat-messages rpg-scroll">
                   {filteredMessages.length === 0 ? (
-                    <div style={{ color: '#7A6856', fontSize: 11 }}>
+                    <div style={{ color: 'var(--rpg-ink-muted)', fontSize: 11 }}>
                       Kênh {CHAT_TABS.find((t) => t.id === chatTab)?.label} sẵn sàng. Gõ tin nhắn để trò chuyện cùng các HLV PC & Mobile!
                     </div>
                   ) : (
                     filteredMessages.map((msg) => {
                       const tabColor =
                         msg.channel === 'system'
-                          ? '#9C5A0E'
-                          : CHAT_TABS.find((t) => t.id === msg.channel)?.inkColor ?? '#2A211C';
+                          ? 'var(--rpg-ink-gold)'
+                          : CHAT_TABS.find((t) => t.id === msg.channel)?.inkColor ?? 'var(--rpg-ink-cobalt)';
                       return (
                         <div key={msg.id} style={{ wordBreak: 'break-word' }}>
                           <span style={{ color: tabColor, fontWeight: 800 }}>
                             {msg.channel === 'system' ? '[HỆ THỐNG]' : `${msg.sender_name}:`}
                           </span>{' '}
-                          <span style={{ color: '#2A211C' }}>{msg.text}</span>
+                          <span style={{ color: 'var(--rpg-ink)' }}>{msg.text}</span>
                         </div>
                       );
                     })

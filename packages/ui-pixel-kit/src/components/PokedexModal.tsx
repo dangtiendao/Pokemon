@@ -217,7 +217,7 @@ const DexScreenHardwareBar: React.FC<{ code: string; isShiny: boolean }> = ({ co
       style={{
         fontSize: 10,
         fontWeight: 800,
-        color: isShiny ? '#7D540B' : '#4D6644',
+        color: isShiny ? 'var(--rpg-ink-gold)' : 'var(--rpg-ink-emerald)',
         fontVariantNumeric: 'tabular-nums',
         letterSpacing: '0.03em',
       }}
@@ -1952,12 +1952,12 @@ export const PokedexModal: React.FC<PokedexModalProps> = ({ onClose }) => {
                       flexDirection: 'column',
                       gap: 9,
                       padding: 12,
-                      background: status === 'CLAIMED' ? '#F3F8F4' : undefined,
+                      background: status === 'CLAIMED' ? 'rgba(16, 185, 129, 0.14)' : undefined,
                       borderColor:
                         status === 'CLAIMED'
-                          ? '#74AB87'
+                          ? 'rgba(52, 211, 153, 0.5)'
                           : status === 'READY_TO_CLAIM'
-                            ? '#2A211C'
+                            ? '#22D3EE'
                             : undefined,
                     }}
                   >

@@ -107,6 +107,15 @@ function deriveWsUrl(apiUrl: string): string {
   return `ws://${clean}/ws`;
 }
 
+export interface EvolvePokemonResponse {
+  profile: PlayerProfile;
+  success: boolean;
+  evolved_from: number;
+  evolved_to: number;
+  chance: number;
+  pity_count: number;
+}
+
 export interface IGameClient {
   setToken(token: string | null): void;
   getToken(): string | null;
@@ -135,7 +144,17 @@ export interface IGameClient {
   evolvePokemon(payload: {
     pokemon_uid: string;
     item_id?: string;
-  }): Promise<{ profile: PlayerProfile; evolved_from: number; evolved_to: number }>;
+  }): Promise<EvolvePokemonResponse>;
+  resolvePendingMoveLearn(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number | null;
+  }): Promise<{ profile: PlayerProfile }>;
+  relearnMove(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number;
+  }): Promise<{ profile: PlayerProfile }>;
   healPokemon(payload?: { item_id?: string; pokemon_uid?: string }): Promise<{ profile: PlayerProfile }>;
   acceptQuest(quest_id: string): Promise<{ profile: PlayerProfile }>;
   claimQuest(
@@ -182,8 +201,28 @@ export interface IGameClient {
     battle_id: string,
     action: BattleAction,
   ): Promise<{ battle: BattleSnapshot; profile: PlayerProfile }>;
-  triggerWildHttp(): Promise<{ battle: BattleSnapshot }>;
+  triggerWildHttp(opts?: {
+    shaking?: boolean;
+    target_species_id?: number;
+  }): Promise<{ battle: BattleSnapshot }>;
   interactNpcHttp(npc_id: string): Promise<NpcInteractResponse>;
+  getDailyState(): Promise<{ profile: PlayerProfile }>;
+  claimDailyLogin(): Promise<{
+    profile: PlayerProfile;
+    streak_day: number;
+    reward: { day: number; label: string };
+  }>;
+  claimDailyMission(mission_id: string): Promise<{ profile: PlayerProfile }>;
+  openWorldChest(payload: {
+    zone_id?: string;
+    chest_id: string;
+    kind: 'rare' | 'supply';
+  }): Promise<{
+    profile: PlayerProfile;
+    already_opened: boolean;
+    pokedollars_gained: number;
+    items_gained: Array<{ item_id: string; qty: number }>;
+  }>;
   onMessage(handler: (msg: ServerWsMessage) => void): () => void;
   onConnectionChange(handler: (connected: boolean) => void): () => void;
   isWsOpen(): boolean;
@@ -335,10 +374,36 @@ export class GameNetClient implements IGameClient {
   public evolvePokemon(payload: {
     pokemon_uid: string;
     item_id?: string;
-  }): Promise<{ profile: PlayerProfile; evolved_from: number; evolved_to: number }> {
-    return this.request<{ profile: PlayerProfile; evolved_from: number; evolved_to: number }>(
+  }): Promise<EvolvePokemonResponse> {
+    return this.request<EvolvePokemonResponse>(
       'POST',
       '/api/pokemon/evolve',
+      payload,
+    );
+  }
+
+  /** 10B. POST /api/pokemon/resolve-move */
+  public resolvePendingMoveLearn(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number | null;
+  }): Promise<{ profile: PlayerProfile }> {
+    return this.request<{ profile: PlayerProfile }>(
+      'POST',
+      '/api/pokemon/resolve-move',
+      payload,
+    );
+  }
+
+  /** 10C. POST /api/pokemon/relearn-move */
+  public relearnMove(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number;
+  }): Promise<{ profile: PlayerProfile }> {
+    return this.request<{ profile: PlayerProfile }>(
+      'POST',
+      '/api/pokemon/relearn-move',
       payload,
     );
   }
@@ -526,13 +591,51 @@ export class GameNetClient implements IGameClient {
   }
 
   /** 34. POST /api/battle/wild (HTTP fallback alongside WS TRIGGER_ENCOUNTER) */
-  public triggerWildHttp(): Promise<{ battle: BattleSnapshot }> {
-    return this.request<{ battle: BattleSnapshot }>('POST', '/api/battle/wild', {});
+  public triggerWildHttp(opts?: {
+    shaking?: boolean;
+    target_species_id?: number;
+  }): Promise<{ battle: BattleSnapshot }> {
+    return this.request<{ battle: BattleSnapshot }>('POST', '/api/battle/wild', opts ?? {});
   }
 
   /** 35. POST /api/npc/interact */
   public interactNpcHttp(npc_id: string): Promise<NpcInteractResponse> {
     return this.request<NpcInteractResponse>('POST', '/api/npc/interact', { npc_id });
+  }
+
+  /** 36. GET /api/daily */
+  public getDailyState(): Promise<{ profile: PlayerProfile }> {
+    return this.request<{ profile: PlayerProfile }>('GET', '/api/daily');
+  }
+
+  /** 37. POST /api/daily/login */
+  public claimDailyLogin(): Promise<{
+    profile: PlayerProfile;
+    streak_day: number;
+    reward: { day: number; label: string };
+  }> {
+    return this.request('POST', '/api/daily/login', {});
+  }
+
+  /** 38. POST /api/daily/mission-claim */
+  public claimDailyMission(mission_id: string): Promise<{ profile: PlayerProfile }> {
+    return this.request<{ profile: PlayerProfile }>('POST', '/api/daily/mission-claim', {
+      mission_id,
+    });
+  }
+
+  /** 39. POST /api/world/chest */
+  public openWorldChest(payload: {
+    zone_id?: string;
+    chest_id: string;
+    kind: 'rare' | 'supply';
+  }): Promise<{
+    profile: PlayerProfile;
+    already_opened: boolean;
+    pokedollars_gained: number;
+    items_gained: Array<{ item_id: string; qty: number }>;
+  }> {
+    return this.request('POST', '/api/world/chest', payload);
   }
 
   // ==========================================================================

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BFS_BY_ID,
-  NPCS_BY_ID,
+  QUESTS_BY_ID,
   QUESTS_LIST,
   ZONES_BY_ID,
   type BFSId,
@@ -23,8 +23,12 @@ import {
   type ZoneTilemap,
 } from '@pokemon/pixel-engine';
 import {
+  getNpcsForZoneOrInterior,
   getWorldClock,
   resolveActiveLeadPokemon,
+  resolveInteriorForBuilding,
+  resolveZoneOrInteriorDef,
+  type InteriorZoneId,
   type OverworldPlayerState,
   type PlayerProfile,
 } from '@pokemon/shared';
@@ -118,6 +122,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
   const chatMessages = useGameStore((s) => s.chatMessages);
   const requestedWalkTarget = useGameStore((s) => s.requestedWalkTarget);
   const clearWalkRequest = useGameStore((s) => s.clearWalkRequest);
+  const trackedQuestId = useGameStore((s) => s.trackedQuestId);
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -135,7 +140,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
   const npcsRef = useRef<OverworldNpcEntity[]>([]);
   const pendingNpcIdRef = useRef<string | null>(null);
   const pendingBfsRef = useRef<BFSId | null>(null);
-  const pendingDoorRef = useRef<'pokecenter' | 'pokemart' | null>(null);
+  const pendingDoorRef = useRef<InteriorZoneId | null>(null);
   const isSteppingRef = useRef<boolean>(false);
   const stepProgressRef = useRef<number>(0);
   const lastEncounterMsRef = useRef<number>(0);
@@ -150,8 +155,14 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
 
   const resolvedAssets = assets ?? getSharedAssetManager();
   const currentZone = useMemo(
-    () => ZONES_BY_ID[profile?.zone_id ?? 'pallet_town'] ?? ZONES_BY_ID['pallet_town'],
+    () => resolveZoneOrInteriorDef(profile?.zone_id ?? 'pallet_town') ?? ZONES_BY_ID['pallet_town'],
     [profile?.zone_id],
+  );
+  const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
+
+  const zoneNpcDefs = useMemo(
+    () => (currentZone ? getNpcsForZoneOrInterior(currentZone.id, returnZoneId) : []),
+    [currentZone, returnZoneId],
   );
 
   // Build NPC list with live Quest Markers (! available, ? ready to claim)
@@ -160,13 +171,10 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
     const questsState = profile?.quests ?? {};
     const list: OverworldNpcEntity[] = [];
 
-    for (const npcId of currentZone.npcs) {
-      const def = NPCS_BY_ID[npcId];
-      if (!def) continue;
-
+    for (const def of zoneNpcDefs) {
       let marker: '!' | '?' | null = null;
       for (const q of QUESTS_LIST) {
-        if (q.npc_giver !== npcId) continue;
+        if (q.npc_giver !== def.id) continue;
         const st = questsState[q.id];
         if (st?.status === 'READY_TO_CLAIM') {
           marker = '?';
@@ -195,23 +203,42 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
       });
     }
     return list;
-  }, [currentZone, profile?.quests]);
+  }, [currentZone, zoneNpcDefs, profile?.quests]);
 
   // Deterministic 16x16 Zone Tilemap
   const tilemap = useMemo<ZoneTilemap | null>(() => {
     if (!currentZone) return null;
-    const npcCoords = currentZone.npcs
-      .map((id) => NPCS_BY_ID[id])
-      .filter((n): n is NonNullable<typeof n> => Boolean(n))
-      .map((n) => ({ x: n.x, y: n.y }));
+    const npcCoords = zoneNpcDefs.map((n) => ({ x: n.x, y: n.y }));
     return buildZoneTilemap(currentZone, npcCoords);
-  }, [currentZone]);
+  }, [currentZone, zoneNpcDefs]);
 
-  // Keep refs updated
+  // Keep refs updated + update Quest Waypoint Compass target
   useEffect(() => {
     tilemapRef.current = tilemap;
     npcsRef.current = overworldNpcs;
-  }, [tilemap, overworldNpcs]);
+    const renderer = rendererRef.current;
+    if (!renderer || !currentZone) return;
+
+    const questNpc =
+      overworldNpcs.find((n) => n.questMarker === '?') ??
+      overworldNpcs.find((n) => n.questMarker === '!');
+    if (questNpc) {
+      renderer.setWaypointTarget({ x: questNpc.x, y: questNpc.y, label: questNpc.name });
+      return;
+    }
+
+    const tracked = trackedQuestId ? QUESTS_BY_ID[trackedQuestId] : undefined;
+    if (tracked && tracked.zone_id && tracked.zone_id !== currentZone.id) {
+      const targetPortal =
+        currentZone.portals.find((p) => p.target_zone === tracked.zone_id) ??
+        currentZone.portals[0];
+      if (targetPortal) {
+        renderer.setWaypointTarget({ x: targetPortal.x, y: targetPortal.y, label: tracked.title });
+        return;
+      }
+    }
+    renderer.setWaypointTarget(null);
+  }, [tilemap, overworldNpcs, currentZone, trackedQuestId]);
 
   // Helper to update dynamic context hint based on player's tile & facing
   const refreshContextHint = (
@@ -284,14 +311,13 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
     );
     controllerRef.current = controller;
 
-    // Resize observer for crisp PC integer pixel scaling
+    // Resize observer for crisp PC integer pixel scaling (ignore transient 0x0 collapse)
     const handleResize = () => {
       if (!containerRef.current || !rendererRef.current) return;
-      rendererRef.current.resize(
-        containerRef.current.clientWidth,
-        containerRef.current.clientHeight,
-        window.devicePixelRatio || 1,
-      );
+      const cw = containerRef.current.clientWidth;
+      const ch = containerRef.current.clientHeight;
+      if (cw < 16 || ch < 16) return;
+      rendererRef.current.resize(cw, ch, window.devicePixelRatio || 1);
     };
     const ro = new ResizeObserver(handleResize);
     ro.observe(container);
@@ -418,18 +444,33 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
           return;
         }
 
-        // 3. Standing at PokéCenter or PokéMart door
+        // 2.5 Interactive Chests (Rare / Daily Supply) or Road Signs
+        const chestHit = tm.chests.find(
+          (c) => (c.x === fx && c.y === fy) || Math.abs(c.x - pos.x) + Math.abs(c.y - pos.y) === 1,
+        );
+        if (chestHit) {
+          void state.openWorldChest(chestHit.id, chestHit.kind, tm.zoneId);
+          return;
+        }
+        const signHit = tm.signs.find(
+          (s) => (s.x === fx && s.y === fy) || Math.abs(s.x - pos.x) + Math.abs(s.y - pos.y) === 1,
+        );
+        if (signHit) {
+          state.pushToast('info', `Biển chỉ dẫn: ${signHit.text}`);
+          return;
+        }
+
+        // 3. Standing at enterable building door (PokéCenter / PokéMart / Gym / Oak's Lab)
         const doorBld = tm.buildings.find(
           (b) =>
             (b.doorX === pos.x && Math.abs(b.doorY - pos.y) <= 1) ||
             (b.doorX === fx && b.doorY === fy),
         );
-        if (doorBld?.kind === 'pokecenter') {
-          void state.healParty();
-          return;
-        }
-        if (doorBld?.kind === 'pokemart') {
-          state.setActiveModal('shop');
+        const doorInterior = doorBld
+          ? resolveInteriorForBuilding(doorBld.kind, doorBld.label)
+          : null;
+        if (doorBld && doorInterior) {
+          state.enterInterior(doorInterior, doorBld.doorX, doorBld.doorY + 1);
           return;
         }
 
@@ -441,7 +482,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
         }
 
         // 5. Wild encounter in tall grass or wild zone
-        const zoneDef = ZONES_BY_ID[prof.zone_id];
+        const zoneDef = resolveZoneOrInteriorDef(prof.zone_id);
         if (
           zoneDef &&
           zoneDef.spawns.length > 0 &&
@@ -457,6 +498,17 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
       if (ev.type === 'TAP_TILE') {
         if (state.dialogue) return;
         const pos = localPosRef.current;
+
+        // Check if clicked directly on another online player in the same Zone/Channel
+        const clickedOnlinePlayer = state.zonePlayers.find(
+          (p) => p.player_id !== prof.id && p.x === ev.x && p.y === ev.y,
+        );
+        if (clickedOnlinePlayer) {
+          controller.clearPath();
+          renderer.setActivePath([]);
+          state.selectOverworldPlayer(clickedOnlinePlayer);
+          return;
+        }
 
         // Check if clicked directly on an NPC
         const clickedNpc = npcs.find((n) => n.x === ev.x && n.y === ev.y);
@@ -496,23 +548,25 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
           return;
         }
 
-        // Check if clicked directly on a PokéCenter / PokéMart door
+        // Check if clicked directly on an enterable building door
         const clickedDoor = tm.buildings.find(
           (b) =>
-            (b.kind === 'pokecenter' || b.kind === 'pokemart') &&
+            resolveInteriorForBuilding(b.kind, b.label) !== null &&
             b.doorX === ev.x &&
             (b.doorY === ev.y || b.doorY + 1 === ev.y),
         );
-        if (clickedDoor && (clickedDoor.kind === 'pokecenter' || clickedDoor.kind === 'pokemart')) {
+        const clickedInterior = clickedDoor
+          ? resolveInteriorForBuilding(clickedDoor.kind, clickedDoor.label)
+          : null;
+        if (clickedDoor && clickedInterior) {
           const doorDist = Math.abs(clickedDoor.doorX - pos.x) + Math.abs(clickedDoor.doorY - pos.y);
           if (doorDist <= 1) {
             controller.clearPath();
             renderer.setActivePath([]);
-            if (clickedDoor.kind === 'pokecenter') void state.healParty();
-            else state.setActiveModal('shop');
+            state.enterInterior(clickedInterior, clickedDoor.doorX, clickedDoor.doorY + 1);
             return;
           }
-          pendingDoorRef.current = clickedDoor.kind;
+          pendingDoorRef.current = clickedInterior;
         } else {
           pendingDoorRef.current = null;
         }
@@ -585,7 +639,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
           break;
         case 'KeyH': {
           e.preventDefault();
-          const zoneDef = ZONES_BY_ID[state.profile.zone_id];
+          const zoneDef = resolveZoneOrInteriorDef(state.profile.zone_id);
           if (zoneDef?.has_pokecenter) {
             void state.healParty();
           } else {
@@ -631,7 +685,7 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
 
         const blockingNpc = npcs.find((n) => n.x === nx && n.y === ny);
         const walkable =
-          !blockingNpc && isTileWalkable(tm, nx, ny, prof.unlocked_bfs);
+          !blockingNpc && isTileWalkable(tm, nx, ny, prof.unlocked_bfs, cur.x, cur.y);
 
         if (!walkable) {
           // Blocked: turn to face direction; if blocked by locked BFS obstacle, inform cleanly
@@ -691,6 +745,19 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
           return false;
         }
 
+        // Check stepping directly into an enterable building doorway tile
+        const steppedDoor = tm.buildings.find((b) => b.doorX === nx && b.doorY === ny);
+        const steppedInterior = steppedDoor
+          ? resolveInteriorForBuilding(steppedDoor.kind, steppedDoor.label)
+          : null;
+        if (steppedDoor && steppedInterior) {
+          pendingDoorRef.current = null;
+          controller.clearPath();
+          renderer.setActivePath([]);
+          state.enterInterior(steppedInterior, steppedDoor.doorX, steppedDoor.doorY + 1);
+          return false;
+        }
+
         // Check pending click-to-interact NPC or BFS obstacle upon arrival
         if (pendingNpcIdRef.current) {
           const target = npcs.find((n) => n.id === pendingNpcIdRef.current);
@@ -702,14 +769,15 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
             return false;
           }
         } else if (pendingDoorRef.current) {
-          const doorKind = pendingDoorRef.current;
-          const bld = tm.buildings.find((b) => b.kind === doorKind);
+          const interiorId = pendingDoorRef.current;
+          const bld = tm.buildings.find(
+            (b) => resolveInteriorForBuilding(b.kind, b.label) === interiorId,
+          );
           if (bld && Math.abs(bld.doorX - nx) + Math.abs(bld.doorY - ny) <= 1) {
             pendingDoorRef.current = null;
             controller.clearPath();
             renderer.setActivePath([]);
-            if (doorKind === 'pokecenter') void state.healParty();
-            else state.setActiveModal('shop');
+            state.enterInterior(interiorId, bld.doorX, bld.doorY + 1);
             return false;
           }
         } else if (pendingBfsRef.current) {
@@ -723,20 +791,24 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
             return false;
           }
         } else if (tm.encounter[ny]?.[nx]) {
-          // Tall grass / encounter tile check with fair cooldown & step counter
-          const zoneDef = ZONES_BY_ID[prof.zone_id];
+          // Tall grass / encounter tile check — Shaking Grass guarantees PokéRadar boosted encounter!
+          const zoneDef = resolveZoneOrInteriorDef(prof.zone_id);
+          const isShakingTile = tm.shakingPatches.some((sp) => sp.x === nx && sp.y === ny);
           if (zoneDef && zoneDef.spawns.length > 0) {
             grassStepsRef.current += 1;
             if (
-              grassStepsRef.current >= WILD_ENCOUNTER_MIN_STEPS &&
-              now - lastEncounterMsRef.current >= WILD_ENCOUNTER_COOLDOWN_MS &&
-              Math.random() < WILD_ENCOUNTER_CHANCE
+              isShakingTile ||
+              (grassStepsRef.current >= WILD_ENCOUNTER_MIN_STEPS &&
+                now - lastEncounterMsRef.current >= WILD_ENCOUNTER_COOLDOWN_MS &&
+                Math.random() < WILD_ENCOUNTER_CHANCE)
             ) {
               lastEncounterMsRef.current = now;
               grassStepsRef.current = 0;
               controller.clearPath();
               renderer.setActivePath([]);
-              void state.triggerWildEncounter();
+              void state.triggerWildEncounter(
+                isShakingTile ? { shaking: true } : undefined,
+              );
               return false;
             }
           }

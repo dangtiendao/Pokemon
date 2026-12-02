@@ -850,12 +850,12 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                       justifyContent: 'space-between',
                       gap: 6,
                       padding: '5px 8px',
-                      background: '#FFF7DF',
-                      border: '1.5px solid #D4982A',
+                      background: 'rgba(245, 158, 11, 0.16)',
+                      border: '1.5px solid rgba(251, 191, 36, 0.5)',
                       borderRadius: 6,
                       fontSize: 11,
                       fontWeight: 700,
-                      color: '#5C3D06',
+                      color: 'var(--rpg-ink-gold)',
                     }}
                   >
                     <span
@@ -971,12 +971,12 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                       flexDirection: 'column',
                       gap: 5,
                       padding: '6px 8px',
-                      background: '#FFF7DF',
-                      border: '1.5px solid #D4982A',
+                      background: 'rgba(245, 158, 11, 0.16)',
+                      border: '1.5px solid rgba(251, 191, 36, 0.5)',
                       borderRadius: 6,
                       fontSize: 11,
                       lineHeight: 1.35,
-                      color: '#5C3D06',
+                      color: 'var(--rpg-ink-gold)',
                     }}
                   >
                     <span>
@@ -1245,7 +1245,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                             opacity: item.count >= 4 ? 1 : 0.78,
                           }}
                         >
-                          <strong style={{ color: item.count >= 4 ? '#7D540B' : '#6A5A4D' }}>
+                          <strong style={{ color: item.count >= 4 ? 'var(--rpg-ink-gold)' : 'var(--rpg-ink-muted)' }}>
                             4/4 {item.count >= 4 ? '(Kích hoạt)' : '(Cần đủ 4 món)'}:
                           </strong>{' '}
                           {item.set.set_4pc_desc}
@@ -1584,13 +1584,13 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                               }}
                             >
                               <div>
-                                <strong style={{ color: '#1E5A3D' }}>
+                                <strong style={{ color: 'var(--rpg-ink-emerald)' }}>
                                   Bộ 2/4 (×{set.bonus_gear_2pc.toFixed(2)}):
                                 </strong>{' '}
                                 {set.set_2pc_desc}
                               </div>
                               <div>
-                                <strong style={{ color: '#7D540B' }}>Bộ 4/4:</strong>{' '}
+                                <strong style={{ color: 'var(--rpg-ink-gold)' }}>Bộ 4/4:</strong>{' '}
                                 {set.set_4pc_desc}
                               </div>
                               <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', marginTop: 1 }}>
@@ -1620,9 +1620,9 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                                 <div
                                   key={piece.id}
                                   style={{
-                                    background: isActiveHere ? '#FDF5F8' : 'var(--rpg-paper)',
+                                    background: isActiveHere ? 'rgba(157, 23, 77, 0.24)' : 'var(--rpg-paper)',
                                     border: `1.5px solid ${
-                                      isActiveHere ? '#6E2C47' : 'var(--rpg-border-soft)'
+                                      isActiveHere ? '#F472B6' : 'var(--rpg-border-soft)'
                                     }`,
                                     borderRadius: 6,
                                     padding: '6px 8px',
@@ -1645,12 +1645,12 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                                     >
                                       {SLOT_SHORT_LABEL[piece.slot]}
                                       {!isTransmogMode && isEquippedTr && (
-                                        <span style={{ color: '#6E2C47', marginLeft: 5 }}>
+                                        <span style={{ color: 'var(--rpg-ink-crimson)', marginLeft: 5 }}>
                                           · Đang ảo hóa
                                         </span>
                                       )}
                                       {isTransmogMode && isEquippedPve && (
-                                        <span style={{ color: '#1E5A3D', marginLeft: 5 }}>
+                                        <span style={{ color: 'var(--rpg-ink-emerald)', marginLeft: 5 }}>
                                           · Đang mặc PvE
                                         </span>
                                       )}
@@ -1769,9 +1769,9 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                             gap: 8,
                             padding: 11,
                             borderColor: isFullyApplied
-                              ? '#6E2C47'
+                              ? '#F472B6'
                               : unlocked
-                                ? '#D4982A'
+                                ? '#FBBF24'
                                 : undefined,
                           }}
                         >
@@ -1788,7 +1788,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                               <strong
                                 style={{
                                   fontSize: 13.5,
-                                  color: '#4A1A2E',
+                                  color: 'var(--rpg-ink)',
                                   lineHeight: 1.25,
                                 }}
                               >
@@ -1823,7 +1823,7 @@ export const WardrobeModal: React.FC<WardrobeModalProps> = ({ assets, onClose })
                             </span>
                           </div>
 
-                          <div style={{ fontSize: 11, color: '#6E2C47', fontWeight: 700 }}>
+                          <div style={{ fontSize: 11, color: '#F9A8D4', fontWeight: 700 }}>
                             Mốc mở khóa: {sp.unlock_source}
                           </div>
 

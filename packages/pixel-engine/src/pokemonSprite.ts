@@ -323,12 +323,11 @@ export function drawPokemonBattle(
   let effDrawSize = targetBox;
 
   if (!skipFlashFrame) {
-    const battleFrame = Math.floor(timeMs / 520) % 2;
     const rect =
-      assets?.getPokemonSpriteRect(
+      assets?.getPokemonBattleRect(
         opts.speciesId,
         isShiny,
-        battleFrame,
+        timeMs,
         isBack ? 'back' : 'front',
         opts.formId,
       ) ?? null;

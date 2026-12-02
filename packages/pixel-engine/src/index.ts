@@ -65,6 +65,27 @@ export {
 } from './assetLoader';
 
 export {
+  HANDCRAFTED_KANTO_ZONE_IDS,
+  isHandcraftedKantoZone,
+  type HandcraftedKantoZoneId,
+} from './handcraftedKanto';
+
+export { isInteriorTilemapZone } from './interiorZones';
+
+export {
+  REGIONAL_PALETTES,
+  getRegionalPalette,
+  pickBiomeArchetype,
+  pickUrbanDistrictLayout,
+  type ArchetypeGridContext,
+  type BiomeArchetypeId,
+  type RegionalPalette,
+  type UrbanDistrictLayoutId,
+  type WorldChestPlacement,
+  type WorldSignPlacement,
+} from './mapArchetypes';
+
+export {
   TileId,
   buildZoneTilemap,
   clearTilemapGroundCache,

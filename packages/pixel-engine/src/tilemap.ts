@@ -1,5 +1,22 @@
 import type { PixelAssetManager } from './assetLoader';
 import {
+  applyHandcraftedKantoLayout,
+  isHandcraftedKantoZone,
+  type HandcraftedBuildContext,
+} from './handcraftedKanto';
+import {
+  applyInteriorZoneLayout,
+  isInteriorTilemapZone,
+} from './interiorZones';
+import {
+  applyArchetypeTopology,
+  traceBezierPathPoints,
+  type BiomeArchetypeId,
+  type UrbanDistrictLayoutId,
+  type WorldChestPlacement,
+  type WorldSignPlacement,
+} from './mapArchetypes';
+import {
   TILE_SIZE,
   createSeededRng,
   hashCoords,
@@ -90,6 +107,17 @@ export const TileId = {
   METRO_PLANTER: 85,
   ULTRA_CRYSTAL: 86,
   ZERO_CRYSTAL: 87,
+
+  // HD-2D Overworld Elevation, 1-Way Ledges, World Chests & Plaza Landmarks
+  CLIFF_WALL: 88,
+  CLIFF_STAIRS: 89,
+  LEDGE_DOWN: 90,
+  LEDGE_LEFT: 91,
+  LEDGE_RIGHT: 92,
+  CHEST_RARE: 93,
+  CHEST_SUPPLY: 94,
+  FOUNTAIN: 95,
+  FLOWER_BED: 96,
 } as const;
 
 export type TileIdValue = (typeof TileId)[keyof typeof TileId];
@@ -127,6 +155,12 @@ export interface ZoneTilemap {
   buildings: ZoneBuilding[];
   lightSources: LightSource[];
   seed: number;
+  elevation: number[][];
+  chests: WorldChestPlacement[];
+  shakingPatches: GridPoint[];
+  signs: WorldSignPlacement[];
+  archetype?: BiomeArchetypeId;
+  urbanLayout?: UrbanDistrictLayoutId;
 }
 
 export interface YSortedRenderItem {
@@ -173,10 +207,23 @@ export function isTileWalkable(
   tilemap: ZoneTilemap,
   x: number,
   y: number,
-  unlockedBfs?: ReadonlySet<BFSId> | readonly BFSId[]
+  unlockedBfs?: ReadonlySet<BFSId> | readonly BFSId[],
+  fromX?: number,
+  fromY?: number,
 ): boolean {
   if (x < 0 || y < 0 || x >= tilemap.width || y >= tilemap.height) return false;
   if (tilemap.collision[y][x]) return false;
+
+  const decorTile = tilemap.decor[y][x];
+  if (decorTile === TileId.LEDGE_DOWN && fromY !== undefined && y <= fromY) {
+    return false;
+  }
+  if (decorTile === TileId.LEDGE_LEFT && fromX !== undefined && x >= fromX) {
+    return false;
+  }
+  if (decorTile === TileId.LEDGE_RIGHT && fromX !== undefined && x <= fromX) {
+    return false;
+  }
 
   const obs = tilemap.obstacleMap.get(coordKey(x, y));
   if (obs && unlockedBfs) {
@@ -215,6 +262,7 @@ export function buildZoneTilemap(
   const decor: TileIdValue[][] = [];
   const collision: boolean[][] = [];
   const encounter: boolean[][] = [];
+  const elevation: number[][] = [];
 
   // 1. Initialize biome base terrain
   const baseGround = getBiomeBaseGround(zone.biome);
@@ -302,6 +350,7 @@ export function buildZoneTilemap(
     decor.push(dRow);
     collision.push(cRow);
     encounter.push(eRow);
+    elevation.push(new Array<number>(width).fill(0));
   }
 
   // Track reserved coordinates (portals, spawn, NPCs, obstacles) so buildings/decor never clobber them
@@ -350,8 +399,39 @@ export function buildZoneTilemap(
 
   const buildings: ZoneBuilding[] = [];
   const lightSources: LightSource[] = [];
+  const pathTile = getBiomePathTile(zone.biome);
+  let chests: WorldChestPlacement[] = [];
+  let signs: WorldSignPlacement[] = [];
+  let archetypeResult: ReturnType<typeof applyArchetypeTopology> | null = null;
 
-  // 2. Place required landmark buildings (PokéCenter, PokéMart, Gym, plus decorative town house)
+  const customCtx: HandcraftedBuildContext = {
+    zone,
+    width,
+    height,
+    spawnX,
+    spawnY,
+    ground,
+    decor,
+    collision,
+    encounter,
+    elevation,
+    buildings,
+    lightSources,
+    portals: clampedPortals,
+    reserved,
+    tileIds: TileId,
+  };
+
+  if (isInteriorTilemapZone(zone.id)) {
+    const res = applyInteriorZoneLayout(customCtx);
+    chests = res.chests;
+    signs = res.signs;
+  } else if (isHandcraftedKantoZone(zone.id)) {
+    const res = applyHandcraftedKantoLayout(customCtx);
+    chests = res.chests;
+    signs = res.signs;
+  } else {
+    // 2. Place required landmark buildings (PokéCenter, PokéMart, Gym, plus decorative town house)
   const tryPlaceBuilding = (
     kind: ZoneBuilding['kind'],
     prefW: number,
@@ -518,8 +598,31 @@ export function buildZoneTilemap(
     placeWildEncounterZones(zone, width, height, rng, ground, decor, collision, encounter, reserved);
   }
 
-  // 5. Carve attractive biome paths from spawn to all portals, building doors, NPCs, and obstacles
-  const pathTile = getBiomePathTile(zone.biome);
+    // 4.5 Apply 6 Biome Topology Archetypes / 4 Urban District Layouts, Plateaus, Ledges, Chests & Signs
+    archetypeResult = applyArchetypeTopology({
+      zone,
+      width,
+      height,
+      spawnX,
+      spawnY,
+      seed,
+      ground: ground as unknown as number[][],
+      decor: decor as unknown as number[][],
+      collision,
+      encounter,
+      elevation,
+      reserved,
+      lightSources,
+      portals: clampedPortals,
+      pathTile,
+      tileIds: TileId,
+      isBuildingSolid: (t) => isBuildingSolidTile(t as TileIdValue),
+    });
+    chests = archetypeResult.chests;
+    signs = archetypeResult.signs;
+  }
+
+  // 5. Carve curved Bezier biome roads from spawn to portals, building doors, NPCs, obstacles, chests & signs
   const carveTileWalkable = (x: number, y: number, layPath: boolean) => {
     if (x < 0 || y < 0 || x >= width || y >= height) return;
     if (
@@ -532,120 +635,138 @@ export function buildZoneTilemap(
     } else if (layPath && ground[y][x] !== TileId.TALL_GRASS) {
       ground[y][x] = pathTile;
     }
-    // Preserve building doors & portals, clear blocking walls/trees/rocks
     const d = decor[y][x];
-    if (
+    if (d === TileId.CLIFF_WALL) {
+      decor[y][x] = TileId.CLIFF_STAIRS;
+    } else if (
       d !== TileId.POKECENTER_DOOR &&
       d !== TileId.POKEMART_DOOR &&
       d !== TileId.GYM_DOOR &&
       d !== TileId.HOUSE_DOOR &&
-      d !== TileId.PORTAL_MAT
+      d !== TileId.PORTAL_MAT &&
+      d !== TileId.CLIFF_STAIRS &&
+      d !== TileId.CHEST_RARE &&
+      d !== TileId.CHEST_SUPPLY &&
+      d !== TileId.SIGN
     ) {
       decor[y][x] = TileId.NONE;
     }
-    collision[y][x] = false;
+    if (
+      d !== TileId.CHEST_RARE &&
+      d !== TileId.CHEST_SUPPLY &&
+      d !== TileId.SIGN
+    ) {
+      collision[y][x] = false;
+    }
   };
 
   // Clear central spawn area
-  carveTileWalkable(spawnX, spawnY, zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'indoor');
-  if (zone.biome === 'town' || zone.biome === 'league') {
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        const nx = spawnX + dx;
-        const ny = spawnY + dy;
-        if (nx >= 1 && ny >= 1 && nx < width - 1 && ny < height - 1 && !collision[ny][nx]) {
-          ground[ny][nx] = zone.biome === 'league' ? TileId.LEAGUE_CARPET : TileId.PLAZA_TILE;
+  carveTileWalkable(spawnX, spawnY, false);
+
+  if (!isInteriorTilemapZone(zone.id) && !isHandcraftedKantoZone(zone.id)) {
+    if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'indoor') {
+      ground[spawnY][spawnX] = pathTile;
+    }
+    if (zone.biome === 'town' || zone.biome === 'league') {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = spawnX + dx;
+          const ny = spawnY + dy;
+          if (nx >= 1 && ny >= 1 && nx < width - 1 && ny < height - 1 && !collision[ny][nx]) {
+            ground[ny][nx] = zone.biome === 'league' ? TileId.LEAGUE_CARPET : TileId.PLAZA_TILE;
+          }
         }
       }
     }
-  }
 
-  // Helper to carve an L-shaped organic path from (ax, ay) to (bx, by)
-  const carveCorridor = (ax: number, ay: number, bx: number, by: number, layPath: boolean) => {
-    let cx = ax;
-    let cy = ay;
-    const horizFirst = ((ax + by + seed) & 1) === 0;
-    const stepX = () => {
-      while (cx !== bx) {
-        cx += cx < bx ? 1 : -1;
-        // Avoid punching through building interiors when routing around them
-        if (!isBuildingSolidTile(decor[cy][cx])) {
-          carveTileWalkable(cx, cy, layPath);
+    // Smooth Bezier winding road carver (main arteries 2-wide in hubs/valleys, trails 1-wide elsewhere)
+    const carveCorridor = (
+      ax: number,
+      ay: number,
+      bx: number,
+      by: number,
+      layPath: boolean,
+      wideRoad = false,
+    ) => {
+      const bendSign = ((ax + by + seed) & 1) === 0 ? 1 : -1;
+      const bendMag = Math.min(4.2, Math.max(1.5, Math.hypot(bx - ax, by - ay) * 0.16)) * bendSign;
+      const pts = traceBezierPathPoints(ax, ay, bx, by, bendMag);
+      for (const pt of pts) {
+        const px = clamp(pt.x, 1, width - 2);
+        const py = clamp(pt.y, 1, height - 2);
+        if (!isBuildingSolidTile(decor[py][px])) {
+          carveTileWalkable(px, py, layPath);
+        }
+        if (wideRoad && px + 1 < width - 1 && !isBuildingSolidTile(decor[py][px + 1]) && decor[py][px + 1] === TileId.NONE) {
+          carveTileWalkable(px + 1, py, layPath);
         }
       }
+      carveTileWalkable(bx, by, layPath);
     };
-    const stepY = () => {
-      while (cy !== by) {
-        cy += cy < by ? 1 : -1;
-        if (!isBuildingSolidTile(decor[cy][cx])) {
-          carveTileWalkable(cx, cy, layPath);
-        }
-      }
-    };
-    if (horizFirst) {
-      stepX();
-      stepY();
-    } else {
-      stepY();
-      stepX();
+
+    const isWideHub = zone.biome === 'town' || zone.biome === 'city_metro' || zone.biome === 'league';
+    for (const p of clampedPortals) {
+      carveCorridor(spawnX, spawnY, p.x, p.y, true, isWideHub);
+      decor[p.y][p.x] = TileId.PORTAL_MAT;
+      collision[p.y][p.x] = false;
+      encounter[p.y][p.x] = false;
+      const inX = clamp(p.x, 1, width - 2);
+      const inY = clamp(p.y, 1, height - 2);
+      carveTileWalkable(inX, inY, true);
     }
-    carveTileWalkable(bx, by, layPath);
-  };
 
-  for (const p of clampedPortals) {
-    carveCorridor(spawnX, spawnY, p.x, p.y, true);
-    decor[p.y][p.x] = TileId.PORTAL_MAT;
-    collision[p.y][p.x] = false;
-    encounter[p.y][p.x] = false;
-    // Also ensure an interior entry tile next to border portals is open
-    const inX = clamp(p.x, 1, width - 2);
-    const inY = clamp(p.y, 1, height - 2);
-    carveTileWalkable(inX, inY, true);
-  }
+    for (const b of buildings) {
+      carveCorridor(spawnX, spawnY, b.doorX, Math.min(height - 2, b.doorY + 1), true, isWideHub);
+      collision[b.doorY][b.doorX] = false;
+    }
 
-  for (const b of buildings) {
-    carveCorridor(spawnX, spawnY, b.doorX, Math.min(height - 2, b.doorY + 1), true);
-    collision[b.doorY][b.doorX] = false;
-  }
+    for (const n of npcCoords) {
+      carveCorridor(spawnX, spawnY, n.x, n.y, false, false);
+      encounter[n.y][n.x] = false;
+    }
 
-  for (const n of npcCoords) {
-    carveCorridor(spawnX, spawnY, n.x, n.y, false);
-    encounter[n.y][n.x] = false;
-  }
+    for (const ch of chests) {
+      const adjY = ch.y + 1 < height - 1 ? ch.y + 1 : ch.y - 1;
+      carveCorridor(spawnX, spawnY, ch.x, adjY, true, false);
+    }
 
-  for (const o of clampedObstacles) {
-    carveCorridor(spawnX, spawnY, o.x, o.y, false);
-    decor[o.y][o.x] = bfsTileForId(o.bfs_id);
-    // Keep static terrain collision false so the tile is guaranteed reachable;
-    // dynamic BFS locking is handled by `isTileWalkable(tilemap, x, y, unlockedBfs)`.
-    collision[o.y][o.x] = false;
-    encounter[o.y][o.x] = false;
-  }
+    for (const sg of signs) {
+      const adjY = sg.y + 1 < height - 1 ? sg.y + 1 : sg.y - 1;
+      carveCorridor(spawnX, spawnY, sg.x, adjY, true, false);
+    }
 
-  // 6. Place decorative street lamps along town/league/route/city_metro roads (never blocking paths)
-  if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'route' || zone.biome === 'city_metro') {
-    const lampTarget = zone.biome === 'city_metro' ? 8 : zone.biome === 'town' ? 6 : 4;
-    let placedLamps = 0;
-    for (let attempt = 0; attempt < 40 && placedLamps < lampTarget; attempt++) {
-      const lx = 2 + Math.floor(rng() * (width - 4));
-      const ly = 2 + Math.floor(rng() * (height - 4));
-      if (reserved.has(coordKey(lx, ly)) || collision[ly][lx] || decor[ly][lx] !== TileId.NONE) continue;
-      const nearPath =
-        ground[ly][lx - 1] === pathTile ||
-        ground[ly][lx + 1] === pathTile ||
-        ground[ly - 1][lx] === pathTile ||
-        ground[ly + 1][lx] === pathTile;
-      if (!nearPath || ground[ly][lx] === pathTile) continue;
-      decor[ly][lx] = zone.biome === 'city_metro' ? TileId.METRO_LAMP : TileId.LAMP_POST;
-      collision[ly][lx] = true;
-      lightSources.push({
-        x: lx + 0.5,
-        y: ly + 0.25,
-        color: zone.biome === 'city_metro' ? '#7DD3FC' : '#FFD27D',
-        radius: zone.biome === 'city_metro' ? 46 : 40,
-        intensity: 0.95,
-      });
-      placedLamps++;
+    for (const o of clampedObstacles) {
+      carveCorridor(spawnX, spawnY, o.x, o.y, false, false);
+      decor[o.y][o.x] = bfsTileForId(o.bfs_id);
+      collision[o.y][o.x] = false;
+      encounter[o.y][o.x] = false;
+    }
+
+    // 6. Place decorative street lamps along town/league/route/city_metro roads (never blocking paths)
+    if (zone.biome === 'town' || zone.biome === 'league' || zone.biome === 'route' || zone.biome === 'city_metro') {
+      const lampTarget = zone.biome === 'city_metro' ? 8 : zone.biome === 'town' ? 6 : 4;
+      let placedLamps = 0;
+      for (let attempt = 0; attempt < 40 && placedLamps < lampTarget; attempt++) {
+        const lx = 2 + Math.floor(rng() * (width - 4));
+        const ly = 2 + Math.floor(rng() * (height - 4));
+        if (reserved.has(coordKey(lx, ly)) || collision[ly][lx] || decor[ly][lx] !== TileId.NONE) continue;
+        const nearPath =
+          ground[ly][lx - 1] === pathTile ||
+          ground[ly][lx + 1] === pathTile ||
+          ground[ly - 1][lx] === pathTile ||
+          ground[ly + 1][lx] === pathTile;
+        if (!nearPath || ground[ly][lx] === pathTile) continue;
+        decor[ly][lx] = zone.biome === 'city_metro' ? TileId.METRO_LAMP : TileId.LAMP_POST;
+        collision[ly][lx] = true;
+        lightSources.push({
+          x: lx + 0.5,
+          y: ly + 0.25,
+          color: zone.biome === 'city_metro' ? '#7DD3FC' : '#FFD27D',
+          radius: zone.biome === 'city_metro' ? 46 : 40,
+          intensity: 0.95,
+        });
+        placedLamps++;
+      }
     }
   }
 
@@ -657,6 +778,7 @@ export function buildZoneTilemap(
     ...buildings.map((b) => ({ x: b.doorX, y: Math.min(height - 1, b.doorY + 1) })),
     ...npcCoords,
     ...clampedObstacles.map((o) => ({ x: o.x, y: o.y })),
+    ...chests.map((c) => ({ x: c.x, y: Math.min(height - 2, c.y + 1) })),
   ];
 
   // Ensure all required targets themselves are walkable first
@@ -666,6 +788,10 @@ export function buildZoneTilemap(
     collision[pt.y][pt.x] = false;
     if (
       decor[pt.y][pt.x] !== TileId.PORTAL_MAT &&
+      decor[pt.y][pt.x] !== TileId.CLIFF_STAIRS &&
+      decor[pt.y][pt.x] !== TileId.CHEST_RARE &&
+      decor[pt.y][pt.x] !== TileId.CHEST_SUPPLY &&
+      decor[pt.y][pt.x] !== TileId.SIGN &&
       !isBfsTile(decor[pt.y][pt.x]) &&
       !isDoorTile(decor[pt.y][pt.x])
     ) {
@@ -683,6 +809,29 @@ export function buildZoneTilemap(
   for (const o of clampedObstacles) {
     decor[o.y][o.x] = bfsTileForId(o.bfs_id);
     collision[o.y][o.x] = false;
+  }
+
+  // Final pass to collect up to 3 guaranteed walkable Shaking Grass tiles
+  const finalShaking: GridPoint[] = [];
+  if (zone.spawns.length > 0) {
+    for (let y = 2; y < height - 2 && finalShaking.length < 3; y++) {
+      for (let x = 2; x < width - 2 && finalShaking.length < 3; x++) {
+        if (encounter[y][x] && !collision[y][x] && decor[y][x] === TileId.NONE) {
+          if ((hashCoords(seed + 409, x, y) % 19) === 0) {
+            finalShaking.push({ x, y });
+          }
+        }
+      }
+    }
+    if (finalShaking.length === 0) {
+      for (let y = 2; y < height - 2 && finalShaking.length < 2; y++) {
+        for (let x = 2; x < width - 2 && finalShaking.length < 2; x++) {
+          if (encounter[y][x] && !collision[y][x] && decor[y][x] === TileId.NONE) {
+            finalShaking.push({ x, y });
+          }
+        }
+      }
+    }
   }
 
   return {
@@ -704,6 +853,12 @@ export function buildZoneTilemap(
     buildings,
     lightSources,
     seed,
+    elevation,
+    chests,
+    shakingPatches: finalShaking,
+    signs,
+    ...(archetypeResult ? { archetype: archetypeResult.archetype } : {}),
+    ...(archetypeResult?.urbanLayout ? { urbanLayout: archetypeResult.urbanLayout } : {}),
   };
 }
 
@@ -1046,7 +1201,19 @@ function ensureConnectivity(
         } else if (ground[cy][cx] !== TileId.TALL_GRASS) {
           ground[cy][cx] = pathTile;
         }
-        if (decor[cy][cx] !== TileId.PORTAL_MAT && !isBfsTile(decor[cy][cx]) && !isDoorTile(decor[cy][cx])) {
+        if (
+          decor[cy][cx] === TileId.CLIFF_WALL
+        ) {
+          decor[cy][cx] = TileId.CLIFF_STAIRS;
+        } else if (
+          decor[cy][cx] !== TileId.PORTAL_MAT &&
+          decor[cy][cx] !== TileId.CLIFF_STAIRS &&
+          decor[cy][cx] !== TileId.CHEST_RARE &&
+          decor[cy][cx] !== TileId.CHEST_SUPPLY &&
+          decor[cy][cx] !== TileId.SIGN &&
+          !isBfsTile(decor[cy][cx]) &&
+          !isDoorTile(decor[cy][cx])
+        ) {
           decor[cy][cx] = TileId.NONE;
         }
       }
@@ -1213,6 +1380,12 @@ export function findGridPath(
       const nx = current.x + dx;
       const ny = current.y + dy;
       if (isBlocked(nx, ny)) continue;
+      if (!Array.isArray(gridOrTilemap)) {
+        const dt = gridOrTilemap.decor[ny]?.[nx];
+        if (dt === TileId.LEDGE_DOWN && ny <= current.y) continue;
+        if (dt === TileId.LEDGE_LEFT && nx >= current.x) continue;
+        if (dt === TileId.LEDGE_RIGHT && nx <= current.x) continue;
+      }
       const nIdx = ny * width + nx;
       if (closed[nIdx]) continue;
 
@@ -1304,10 +1477,21 @@ function drawTerrainSubtile(
   const subRow = ((row % 4) + 4) % 4;
   const srcX = Math.max(0, Math.min(tw - cellW, subCol * cellW + offsetX));
   const srcY = Math.max(0, Math.min(th - cellH, subRow * cellH + offsetY));
+  const halfTexel = cellW >= 32 ? 0.5 : 0;
   const prevSmooth = ctx.imageSmoothingEnabled;
   ctx.imageSmoothingEnabled = true;
   if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(tex, srcX, srcY, cellW, cellH, sx, sy, w, h);
+  ctx.drawImage(
+    tex,
+    srcX + halfTexel,
+    srcY + halfTexel,
+    cellW - halfTexel * 2,
+    cellH - halfTexel * 2,
+    sx,
+    sy,
+    w,
+    h
+  );
   ctx.imageSmoothingEnabled = prevSmooth;
 }
 
@@ -2194,10 +2378,21 @@ function drawAutoTiledRoad(
   }
 
   // Continuous curved border along exposed edges ONLY (avoid seam lines between matching neighbors)
-  ctx.strokeStyle = rimStroke;
-  ctx.lineWidth = isDirt ? 1.5 : 1.2;
-  traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
-  ctx.stroke();
+  if (isMetro) {
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.42)';
+    ctx.lineWidth = 2.0;
+    traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.36)';
+    ctx.lineWidth = 0.85;
+    traceOrganicBlobPath(ctx, sx, sy, inset + 0.65, mask, outerRadius, col, row, wobbleAmp, 3);
+    ctx.stroke();
+  } else {
+    ctx.strokeStyle = rimStroke;
+    ctx.lineWidth = isDirt ? 1.5 : 1.25;
+    traceOrganicBlobPath(ctx, sx, sy, inset, mask, outerRadius, col, row, wobbleAmp, 3);
+    ctx.stroke();
+  }
   ctx.restore();
 
   // Subtle rounded grass tufts overhanging natural trails on grass biomes
@@ -2278,6 +2473,23 @@ function drawRoundedFluidTile(
       const shimmerX = ((col * 5 + animFrame * 3) % 10) + 1.5;
       drawRoundRect(ctx, sx + shimmerX, sy + 6.5, 4.8, 1.3, 0.65, 'rgba(186, 230, 253, 0.52)');
       drawRoundRect(ctx, sx + ((shimmerX + 6) % 11) + 1, sy + 11.2, 3.2, 1.1, 0.55, 'rgba(255, 255, 255, 0.45)');
+    }
+
+    // HD-2D Real-time Water Reflections from northern shorelines / foliage + undulating sky sheen
+    const northTile = row > 0 ? tilemap.decor[row - 1]?.[col] : undefined;
+    const hasNorthReflect =
+      northTile !== undefined &&
+      northTile !== TileId.NONE &&
+      northTile !== TileId.PORTAL_MAT;
+    const waveShift = Math.sin(timeMs * 0.004 + col * 0.9 + row * 0.6) * 1.4;
+    if (hasNorthReflect || !mask.n) {
+      ctx.fillStyle = hasNorthReflect ? 'rgba(16, 65, 58, 0.28)' : 'rgba(224, 242, 254, 0.18)';
+      drawRoundRect(ctx, sx + 1.5 + waveShift * 0.5, sy + 1.5, 13, 3.2, 1.4, ctx.fillStyle as string);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+      drawRoundRect(ctx, sx + 3 + waveShift, sy + 5.8, 9.5, 1.1, 0.55, 'rgba(255, 255, 255, 0.22)');
+    } else if (((col + row) & 1) === 0) {
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.14)';
+      drawRoundRect(ctx, sx + 4 + waveShift * 0.6, sy + 8, 7, 1.2, 0.6, 'rgba(224, 242, 254, 0.14)');
     }
 
     // Smooth rounded deep-water contour inside shallow water
@@ -3210,14 +3422,24 @@ function drawHdDecorTile(
       break;
     }
 
-    case TileId.INDOOR_WALL:
-      ctx.fillStyle = '#334155';
+    case TileId.INDOOR_WALL: {
+      const wallProp = assets?.getPropImage('indoor_wall') ?? null;
+      if (wallProp) {
+        ctx.drawImage(wallProp, sx, sy, 16, 16);
+        break;
+      }
+      ctx.fillStyle = '#1E293B';
       ctx.fillRect(sx, sy, 16, 16);
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(sx + 0.8, sy + 1, 14.4, 11.5);
+      drawRoundRect(ctx, sx + 0.5, sy + 0.5, 15, 14.5, 1.2, '#334155', '#0F172A', 0.6);
+      // Clean brushed metal / plaster molding trim
       ctx.fillStyle = '#64748B';
-      ctx.fillRect(sx + 0.8, sy + 1, 14.4, 2.2);
+      ctx.fillRect(sx + 1, sy + 1, 14, 2.4);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillRect(sx + 1, sy + 1, 14, 0.9);
+      ctx.fillStyle = '#1E293B';
+      ctx.fillRect(sx + 1, sy + 12.8, 14, 1.8);
       break;
+    }
 
     case TileId.LAMP_POST: {
       const lampProp = assets?.getPropImage('lamp_post') ?? null;
@@ -3614,6 +3836,197 @@ function drawHdDecorTile(
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      break;
+    }
+
+    case TileId.CLIFF_WALL: {
+      const cliffProp = assets?.getPropImage('cliff_wall') ?? null;
+      if (cliffProp) {
+        ctx.drawImage(cliffProp, sx, sy - 1, 16, 17);
+        break;
+      }
+      // Multi-layered HD-2D earth strata & chiseled rock face (replaces flat brown stripes)
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
+      ctx.fillRect(sx, sy + 14.2, 16, 2.2);
+      ctx.fillStyle = '#3D2B1F';
+      ctx.fillRect(sx, sy + 1, 16, 15);
+      drawRoundRect(ctx, sx + 0.4, sy + 2.6, 7.2, 6.2, 1.2, '#6E5038', '#2C1D13', 0.65);
+      drawRoundRect(ctx, sx + 8.0, sy + 2.6, 7.6, 6.2, 1.2, '#5F432E', '#2C1D13', 0.65);
+      drawRoundRect(ctx, sx + 0.4, sy + 9.2, 9.8, 6.2, 1.2, '#543B28', '#2C1D13', 0.65);
+      drawRoundRect(ctx, sx + 10.6, sy + 9.2, 5.0, 6.2, 1.2, '#684B34', '#2C1D13', 0.65);
+      ctx.fillStyle = '#8C6A4D';
+      ctx.fillRect(sx + 1.2, sy + 3.2, 5.4, 1.2);
+      ctx.fillRect(sx + 8.8, sy + 3.2, 5.4, 1.2);
+      // Natural overhanging moss / regional rim
+      drawRoundRect(ctx, sx, sy - 0.5, 16, 3.6, 1.3, accentColor || '#4D8B31', '#1E293B', 0.55);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(sx + 1, sy + 0.2, 14, 0.9);
+      break;
+    }
+
+    case TileId.CLIFF_STAIRS: {
+      const stairsProp = assets?.getPropImage('cliff_stairs') ?? null;
+      if (stairsProp) {
+        ctx.drawImage(stairsProp, sx, sy, 16, 16);
+        break;
+      }
+      // Carved stone stairway with warm rim highlights & step riser shadows
+      ctx.fillStyle = '#47423B';
+      ctx.fillRect(sx + 0.6, sy, 14.8, 16);
+      ctx.fillStyle = '#6B6257';
+      ctx.fillRect(sx + 0.6, sy, 1.6, 16);
+      ctx.fillRect(sx + 13.8, sy, 1.6, 16);
+      for (let st = 0; st < 4; st++) {
+        const syStep = sy + 0.5 + st * 4;
+        ctx.fillStyle = '#332E28';
+        ctx.fillRect(sx + 2.2, syStep + 2.8, 11.6, 1.2);
+        drawRoundRect(
+          ctx,
+          sx + 2.0,
+          syStep,
+          12.0,
+          3.0,
+          0.6,
+          st % 2 === 0 ? '#C7BFB0' : '#B5AC9C',
+          '#44403C',
+          0.45
+        );
+        ctx.fillStyle = 'rgba(255, 251, 235, 0.45)';
+        ctx.fillRect(sx + 2.6, syStep + 0.5, 10.8, 0.7);
+      }
+      break;
+    }
+
+    case TileId.LEDGE_DOWN:
+    case TileId.LEDGE_LEFT:
+    case TileId.LEDGE_RIGHT: {
+      const ledgeProp = tile === TileId.LEDGE_DOWN ? (assets?.getPropImage('ledge_down') ?? null) : null;
+      if (ledgeProp) {
+        ctx.drawImage(ledgeProp, sx, sy - 1, 16, 17);
+        break;
+      }
+      if (tile === TileId.LEDGE_DOWN) {
+        drawRoundRect(ctx, sx + 0.4, sy + 4, 15.2, 7.5, 2.2, '#6A4C32', '#26190E', 0.85);
+        drawRoundRect(ctx, sx + 0.8, sy + 4.4, 14.4, 2.6, 1.2, '#9A724E');
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+        ctx.fillRect(sx + 1, sy + 11.4, 14, 2.5);
+      } else {
+        drawRoundRect(ctx, sx + 4, sy + 0.4, 7.5, 15.2, 2.2, '#6A4C32', '#26190E', 0.85);
+        drawRoundRect(ctx, sx + 4.4, sy + 0.8, 2.6, 14.4, 1.2, '#9A724E');
+      }
+      break;
+    }
+
+    case TileId.CHEST_RARE:
+    case TileId.CHEST_SUPPLY: {
+      const isRare = tile === TileId.CHEST_RARE;
+      const chestProp = assets?.getPropImage(isRare ? 'rare_chest' : 'daily_supply') ?? null;
+      if (chestProp) {
+        drawCenteredProp(ctx, chestProp, sx, sy, 18, 18, 0, 6.2, 2.2, 14.4);
+        break;
+      }
+      const shimmer = 0.65 + 0.35 * Math.sin(timeMs * 0.005 + col);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 14.2, 6.5, 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Chamfered Poké-supply / treasure crate with metallic straps & bevel shading
+      drawRoundRect(
+        ctx,
+        sx + 2,
+        sy + 3.8,
+        12,
+        10.0,
+        1.8,
+        isRare ? '#78350F' : '#1E3A5F',
+        '#0F172A',
+        0.9
+      );
+      drawRoundRect(
+        ctx,
+        sx + 2.2,
+        sy + 3.6,
+        11.6,
+        4.4,
+        1.5,
+        isRare ? '#D97706' : '#0EA5E9',
+        '#0F172A',
+        0.65
+      );
+      // Metal corner straps & top specular line
+      ctx.fillStyle = isRare ? '#FDE68A' : '#E2E8F0';
+      ctx.fillRect(sx + 3.4, sy + 4.1, 9.2, 0.8);
+      ctx.fillRect(sx + 3.8, sy + 3.9, 1.3, 9.6);
+      ctx.fillRect(sx + 10.9, sy + 3.9, 1.3, 9.6);
+      drawRoundRect(ctx, sx + 6.5, sy + 6.9, 3.0, 3.0, 0.6, isRare ? '#FEF08A' : '#38BDF8', '#0F172A', 0.6);
+      if (shimmer > 0.84) {
+        const gsx = sx + 12;
+        const gsy = sy + 2;
+        ctx.fillStyle = '#FFFBEB';
+        ctx.fillRect(gsx - 1, gsy, 3, 1);
+        ctx.fillRect(gsx, gsy - 1, 1, 3);
+      }
+      break;
+    }
+
+    case TileId.FOUNTAIN: {
+      const fountainProp = assets?.getPropImage('fountain') ?? null;
+      if (fountainProp) {
+        drawCenteredProp(ctx, fountainProp, sx, sy, 26, 26, 0, 9.2, 3.2, 15.2);
+        break;
+      }
+      const pulse = Math.sin(timeMs * 0.006) * 1.4;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
+      ctx.beginPath();
+      ctx.ellipse(sx + 8, sy + 13.5, 8.8, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      drawRoundRect(ctx, sx + 0.5, sy + 4.5, 15, 9.5, 4.2, '#CBD5E1', '#334155', 0.9);
+      drawRoundRect(ctx, sx + 2.2, sy + 6.0, 11.6, 6.2, 3.0, '#38BDF8', '#0284C7', 0.6);
+      drawRoundRect(ctx, sx + 6.3, sy + 0.5, 3.4, 7.5, 1.2, '#E2E8F0', '#334155', 0.7);
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.arc(sx + 8, sy - 0.8 + pulse * 0.4, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+
+    case TileId.FLOWER_BED: {
+      const flowerBedProp = assets?.getPropImage('flower_bed') ?? null;
+      if (flowerBedProp) {
+        drawCenteredProp(ctx, flowerBedProp, sx, sy, 18, 17, 0, 6.6, 2.2, 14.6);
+        break;
+      }
+      // Subtle timber-edged garden bed with shaded foliage bed + natural multi-petal clusters
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      drawRoundRect(ctx, sx + 1.2, sy + 4.4, 13.8, 10.6, 2.2, 'rgba(15, 23, 42, 0.22)');
+      drawRoundRect(ctx, sx + 1, sy + 3.5, 14, 10.5, 2.2, '#63432B', '#2C1D13', 0.75);
+      drawRoundRect(ctx, sx + 2, sy + 4.4, 12, 8.2, 1.6, '#26532B');
+      ctx.fillStyle = '#3B7A3E';
+      ctx.fillRect(sx + 2.8, sy + 5.0, 10.4, 3.4);
+      const blossomPal = [
+        ['#F472B6', '#FBCFE8'],
+        ['#FACC15', '#FEF08A'],
+        ['#60A5FA', '#DBEAFE'],
+        ['#FB7185', '#FFE4E6'],
+      ];
+      const clusters = [
+        [4.2, 6.4],
+        [11.4, 6.0],
+        [5.2, 10.2],
+        [10.8, 10.4],
+        [8.0, 8.2],
+      ];
+      for (let i = 0; i < clusters.length; i++) {
+        const [bx, by] = clusters[i]!;
+        const pal = blossomPal[(i + col + row) % blossomPal.length]!;
+        ctx.fillStyle = '#1E4620';
+        ctx.fillRect(sx + bx - 1.5, sy + by - 0.5, 3, 2);
+        ctx.fillStyle = pal[0]!;
+        ctx.fillRect(sx + bx - 1.3, sy + by - 1.1, 2.6, 1.6);
+        ctx.fillRect(sx + bx - 0.7, sy + by - 1.6, 1.4, 2.6);
+        ctx.fillStyle = pal[1]!;
+        ctx.fillRect(sx + bx - 0.5, sy + by - 0.6, 1.0, 1.0);
+      }
       break;
     }
 

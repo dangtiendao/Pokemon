@@ -11,8 +11,11 @@ import type {
   BattleSnapshot,
   ChatMessage,
   OverworldPlayerState,
+  P2pTradeSessionView,
+  PlayerInspectView,
   PlayerProfile,
   PokemonInstance,
+  RaidLobbyInfo,
   ServerWsMessage,
   WorldClockState,
 } from '@pokemon/shared';
@@ -26,6 +29,16 @@ export interface ToastItem {
   id: string;
   level: 'info' | 'success' | 'warning' | 'error';
   text: string;
+}
+
+export type BattleSpeedMode = 1 | 2 | 'skip';
+
+export interface EvolutionCeremonyState {
+  success: boolean;
+  fromSpeciesId: number;
+  toSpeciesId: number;
+  chance: number;
+  pityCount: number;
 }
 
 export interface GameState {
@@ -45,6 +58,12 @@ export interface GameState {
   batterySaver: boolean;
   muted: boolean;
   battleSpriteScale: 'equal' | 'perspective';
+  battleSpeed: BattleSpeedMode;
+  bgmVolume: number;
+  sfxVolume: number;
+  evolutionCeremony: EvolutionCeremonyState | null;
+  trackedQuestId: string | null;
+  onboardingDismissed: boolean;
   offlineMode: boolean;
   isOfflineBuild: boolean;
   selectedStarter: 'bulbasaur' | 'charmander' | 'squirtle';
@@ -64,10 +83,20 @@ export interface GameState {
   // Overworld & Realtime
   sendMove: (x: number, y: number, facing: 'up' | 'down' | 'left' | 'right') => void;
   usePortal: (portal: Pick<MapPortal, 'target_zone' | 'target_x' | 'target_y'>) => void;
+  enterInterior: (
+    interiorId: 'interior_pokecenter' | 'interior_pokemart' | 'interior_oaks_lab' | 'interior_gym',
+    returnX: number,
+    returnY: number,
+  ) => void;
+  exitInterior: () => void;
   switchChannel: (ch: number) => void;
   interactNpc: (npcId: string) => Promise<void>;
   triggerBfs: (bfsId: BFSId, targetZone?: string) => void;
-  triggerWildEncounter: () => Promise<void>;
+  triggerWildEncounter: (opts?: { shaking?: boolean; targetSpeciesId?: number }) => Promise<void>;
+  openWorldChest: (chestId: string, kind: 'rare' | 'supply', zoneId?: string) => Promise<void>;
+  refreshDailyState: () => Promise<void>;
+  claimDailyLogin: () => Promise<void>;
+  claimDailyMission: (missionId: string) => Promise<void>;
 
   // Battle & Recovery
   sendBattleAction: (action: BattleAction) => Promise<void>;
@@ -99,7 +128,14 @@ export interface GameState {
     code: string,
     idx: number,
   ) => Promise<void>;
+  resolvePendingMoveLearn: (
+    uid: string,
+    moveName: string,
+    replaceIdx: number | null,
+  ) => Promise<void>;
+  relearnMove: (uid: string, moveName: string, replaceIdx: number) => Promise<void>;
   evolvePokemon: (uid: string, itemId?: string) => Promise<void>;
+  dismissEvolutionCeremony: () => void;
   reorderParty: (
     partyUids: string[],
     boxUids: string[],
@@ -126,6 +162,36 @@ export interface GameState {
   requestedWalkTarget: { x: number; y: number; zoneId: string; ts: number } | null;
   hudHidden: boolean;
   rightRailCollapsed: boolean;
+
+  // Live MMO PvP Queue, Direct Duel, 20s Co-op Raid Lobby, P2P Trade & Player Inspect
+  pvpQueue: { mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM'; startedAt: number } | null;
+  incomingChallenge: {
+    challengeId: string;
+    fromPlayerId: string;
+    fromName: string;
+    mode: 'PVP_RANKED' | 'PVP_CUSTOM';
+  } | null;
+  activeRaidLobby: RaidLobbyInfo | null;
+  p2pTrade: P2pTradeSessionView | null;
+  selectedOverworldPlayer: OverworldPlayerState | null;
+  inspectedPlayer: PlayerInspectView | null;
+
+  joinPvpQueue: (mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM') => void;
+  leavePvpQueue: () => void;
+  sendPvpChallenge: (targetPlayerId: string, mode: 'PVP_RANKED' | 'PVP_CUSTOM') => void;
+  respondPvpChallenge: (challengeId: string, accept: boolean) => void;
+  joinRaidLobby: (eventId: string, mode: '4P' | '12P') => void;
+  toggleRaidLobbyReady: (lobbyId: string) => void;
+  startRaidLobbyNow: (lobbyId: string) => void;
+  clearRaidLobby: () => void;
+  inviteP2pTrade: (targetPlayerId: string) => void;
+  respondP2pTrade: (tradeId: string, accept: boolean) => void;
+  offerP2pTrade: (tradeId: string, pokemonUid: string | null) => void;
+  lockP2pTrade: (tradeId: string) => void;
+  confirmP2pTrade: (tradeId: string) => void;
+  cancelP2pTrade: (tradeId: string) => void;
+  selectOverworldPlayer: (player: OverworldPlayerState | null) => void;
+
   requestWalkTo: (x: number, y: number) => void;
   clearWalkRequest: () => void;
   toggleHudHidden: () => void;
@@ -135,6 +201,11 @@ export interface GameState {
   toggleBatterySaver: () => void;
   toggleMute: () => void;
   toggleBattleSpriteScale: () => void;
+  setBattleSpeed: (speed: BattleSpeedMode) => void;
+  setBgmVolume: (vol: number) => void;
+  setSfxVolume: (vol: number) => void;
+  setTrackedQuestId: (questId: string | null) => void;
+  dismissOnboarding: () => void;
   pushToast: (level: ToastItem['level'], text: string) => void;
   dismissToast: (id: string) => void;
   clearError: () => void;
@@ -144,6 +215,10 @@ const STORAGE_TOKEN_KEY = 'pokemon_mmo_token';
 const STORAGE_MUTED_KEY = 'pokemon_mmo_muted';
 const STORAGE_BATTERY_KEY = 'pokemon_mmo_battery_saver';
 const STORAGE_BATTLE_SCALE_KEY = 'pokemon_mmo_battle_scale';
+const STORAGE_BATTLE_SPEED_KEY = 'pokemon_mmo_battle_speed';
+const STORAGE_BGM_VOL_KEY = 'pokemon_mmo_bgm_vol';
+const STORAGE_SFX_VOL_KEY = 'pokemon_mmo_sfx_vol';
+const STORAGE_ONBOARDING_DISMISSED_KEY = 'pokemon_mmo_onboarding_dismissed';
 const STORAGE_OFFLINE_KEY = 'pokemon_offline_mode';
 
 function detectOfflineBuildFlag(): boolean {
@@ -208,11 +283,30 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 export const useGameStore = create<GameState>((set, get) => {
   const initialMuted = readStorage(STORAGE_MUTED_KEY) === '1';
   const initialBattery = readStorage(STORAGE_BATTERY_KEY) === '1';
+  const initialBgmVol = (() => {
+    const v = Number(readStorage(STORAGE_BGM_VOL_KEY));
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.45;
+  })();
+  const initialSfxVol = (() => {
+    const v = Number(readStorage(STORAGE_SFX_VOL_KEY));
+    return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.75;
+  })();
   pixelSfx.setMuted(initialMuted);
+  pixelSfx.setBgmVolume(initialBgmVol);
+  pixelSfx.setSfxVolume(initialSfxVol);
 
+  let lastToastKey = '';
+  let lastToastAtMs = 0;
   const pushToastInternal = (level: ToastItem['level'], text: string) => {
-    const id = `t_${Date.now()}_${++toastSeq}`;
-    set((s) => ({ toasts: [...s.toasts.slice(-4), { id, level, text }] }));
+    const now = Date.now();
+    const dedupKey = `${level}:${text}`;
+    if (dedupKey === lastToastKey && now - lastToastAtMs < 1500) {
+      return;
+    }
+    lastToastKey = dedupKey;
+    lastToastAtMs = now;
+    const id = `t_${now}_${++toastSeq}`;
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { id, level, text }] }));
     setTimeout(() => {
       set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
     }, 4500);
@@ -278,7 +372,7 @@ export const useGameStore = create<GameState>((set, get) => {
           else if (lastLog?.kind === 'damage') pixelSfx.hit(1);
           else if (lastLog?.kind === 'heal') pixelSfx.heal();
         }
-        set({ activeBattle: nextBattle, activeModal: null });
+        set({ activeBattle: nextBattle, activeModal: null, activeRaidLobby: null, pvpQueue: null });
         break;
       }
       case 'NPC_DIALOGUE':
@@ -301,6 +395,40 @@ export const useGameStore = create<GameState>((set, get) => {
         if (msg.level === 'error') pixelSfx.error();
         else if (msg.level === 'success') pixelSfx.click();
         pushToastInternal(msg.level, msg.text);
+        break;
+      case 'PLAYER_PROFILE_VIEW':
+        set({ inspectedPlayer: msg.view });
+        break;
+      case 'PVP_QUEUE_STATUS':
+        set({
+          pvpQueue: msg.queued && msg.mode ? { mode: msg.mode, startedAt: Date.now() - (msg.waited_ms ?? 0) } : null,
+        });
+        break;
+      case 'PVP_CHALLENGE_OFFER':
+        pixelSfx.click();
+        set({
+          incomingChallenge: {
+            challengeId: msg.challenge_id,
+            fromPlayerId: msg.from_player_id,
+            fromName: msg.from_name,
+            mode: msg.mode,
+          },
+        });
+        break;
+      case 'RAID_LOBBY_SYNC':
+        set({ activeRaidLobby: msg.lobby });
+        break;
+      case 'P2P_TRADE_SYNC':
+        set({ p2pTrade: msg.trade, selectedOverworldPlayer: null });
+        break;
+      case 'P2P_TRADE_CLOSED':
+        set({ p2pTrade: null });
+        if (msg.completed) {
+          pixelSfx.catchSuccess();
+          pushToastInternal('success', 'Giao dịch Pokémon P2P hoàn tất!');
+        } else if (msg.reason) {
+          pushToastInternal('info', `Giao dịch P2P đã đóng: ${msg.reason}`);
+        }
         break;
       case 'PONG':
         break;
@@ -359,12 +487,33 @@ export const useGameStore = create<GameState>((set, get) => {
     batterySaver: initialBattery,
     muted: initialMuted,
     battleSpriteScale: readStorage(STORAGE_BATTLE_SCALE_KEY) === 'perspective' ? 'perspective' : 'equal',
+    battleSpeed: (() => {
+      const v = readStorage(STORAGE_BATTLE_SPEED_KEY);
+      return v === '2' ? 2 : v === 'skip' ? 'skip' : 1;
+    })(),
+    bgmVolume: (() => {
+      const v = Number(readStorage(STORAGE_BGM_VOL_KEY));
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.45;
+    })(),
+    sfxVolume: (() => {
+      const v = Number(readStorage(STORAGE_SFX_VOL_KEY));
+      return Number.isFinite(v) && v >= 0 && v <= 1 ? v : 0.75;
+    })(),
+    evolutionCeremony: null,
+    trackedQuestId: 'MQ-01',
+    onboardingDismissed: readStorage(STORAGE_ONBOARDING_DISMISSED_KEY) === '1',
     offlineMode: currentOfflineMode,
     isOfflineBuild: detectOfflineBuildFlag(),
     selectedStarter: 'charmander',
     requestedWalkTarget: null,
     hudHidden: false,
     rightRailCollapsed: false,
+    pvpQueue: null,
+    incomingChallenge: null,
+    activeRaidLobby: null,
+    p2pTrade: null,
+    selectedOverworldPlayer: null,
+    inspectedPlayer: null,
 
     initSession: async (platform) => {
       ensureWsListeners();
@@ -544,6 +693,21 @@ export const useGameStore = create<GameState>((set, get) => {
       }
     },
 
+    enterInterior: (interiorId, returnX, returnY) => {
+      pixelSfx.step();
+      netClient.sendWs({
+        type: 'ENTER_INTERIOR',
+        interior_id: interiorId,
+        return_x: returnX,
+        return_y: returnY,
+      });
+    },
+
+    exitInterior: () => {
+      pixelSfx.step();
+      netClient.sendWs({ type: 'EXIT_INTERIOR' });
+    },
+
     switchChannel: (ch) => {
       pixelSfx.click();
       netClient.sendWs({ type: 'SWITCH_CHANNEL', channel: ch });
@@ -583,17 +747,91 @@ export const useGameStore = create<GameState>((set, get) => {
       }
     },
 
-    triggerWildEncounter: async () => {
-      if (netClient.sendWs({ type: 'TRIGGER_ENCOUNTER' })) {
+    triggerWildEncounter: async (opts) => {
+      if (
+        netClient.sendWs({
+          type: 'TRIGGER_ENCOUNTER',
+          ...(opts?.shaking ? { shaking: true } : {}),
+          ...(opts?.targetSpeciesId ? { target_species_id: opts.targetSpeciesId } : {}),
+        })
+      ) {
         return;
       }
       try {
-        const res = await netClient.triggerWildHttp();
+        const res = await netClient.triggerWildHttp({
+          ...(opts?.shaking ? { shaking: true } : {}),
+          ...(opts?.targetSpeciesId ? { target_species_id: opts.targetSpeciesId } : {}),
+        });
         pixelSfx.encounter();
         set({ activeBattle: res.battle, activeModal: null });
       } catch (err) {
         pixelSfx.error();
         pushToastInternal('error', extractErrorMessage(err, 'Không tìm thấy Pokémon hoang dã'));
+      }
+    },
+
+    openWorldChest: async (chestId, kind, zoneId) => {
+      try {
+        const res = await netClient.openWorldChest({
+          chest_id: chestId,
+          kind,
+          ...(zoneId ? { zone_id: zoneId } : {}),
+        });
+        set({ profile: res.profile });
+        if (res.already_opened) {
+          pushToastInternal(
+            'info',
+            kind === 'rare'
+              ? 'Rương Kho Báu này đã được mở trước đó.'
+              : 'Rương Tiếp Tế hôm nay đã nhận rồi. Hãy quay lại ngày mai!',
+          );
+          return;
+        }
+        pixelSfx.catchSuccess();
+        const itemDesc = res.items_gained.map((it) => `${it.qty}× ${it.item_id}`).join(', ');
+        pushToastInternal(
+          'success',
+          `${kind === 'rare' ? 'Rương Kho Báu' : 'Rương Tiếp Tế'}: +${res.pokedollars_gained.toLocaleString('vi-VN')} ₽${itemDesc ? ` & ${itemDesc}` : ''}!`,
+        );
+      } catch (err) {
+        pixelSfx.error();
+        pushToastInternal('error', extractErrorMessage(err, 'Không thể mở rương'));
+      }
+    },
+
+    refreshDailyState: async () => {
+      try {
+        const res = await netClient.getDailyState();
+        set({ profile: res.profile });
+      } catch {
+        // Silent refresh
+      }
+    },
+
+    claimDailyLogin: async () => {
+      try {
+        const res = await netClient.claimDailyLogin();
+        pixelSfx.levelUp();
+        set({ profile: res.profile });
+        pushToastInternal(
+          'success',
+          `Điểm danh Ngày ${res.streak_day}/7 thành công: ${res.reward.label}!`,
+        );
+      } catch (err) {
+        pixelSfx.error();
+        pushToastInternal('error', extractErrorMessage(err, 'Không thể nhận thưởng điểm danh'));
+      }
+    },
+
+    claimDailyMission: async (missionId) => {
+      try {
+        const res = await netClient.claimDailyMission(missionId);
+        pixelSfx.levelUp();
+        set({ profile: res.profile });
+        pushToastInternal('success', 'Đã nhận thưởng Nhiệm vụ Hằng ngày!');
+      } catch (err) {
+        pixelSfx.error();
+        pushToastInternal('error', extractErrorMessage(err, 'Chưa thể nhận thưởng nhiệm vụ'));
       }
     },
 
@@ -774,22 +1012,75 @@ export const useGameStore = create<GameState>((set, get) => {
       }
     },
 
+    resolvePendingMoveLearn: async (uid, moveName, replaceIdx) => {
+      try {
+        const res = await netClient.resolvePendingMoveLearn({
+          pokemon_uid: uid,
+          move_name: moveName,
+          replace_index: replaceIdx,
+        });
+        pixelSfx.levelUp();
+        set({ profile: res.profile });
+        if (replaceIdx !== null) {
+          pushToastInternal('success', `Đã học chiêu ${moveName}!`);
+        }
+      } catch (err) {
+        pixelSfx.error();
+        pushToastInternal('error', extractErrorMessage(err, 'Không thể xử lý chiêu mới'));
+      }
+    },
+
+    relearnMove: async (uid, moveName, replaceIdx) => {
+      try {
+        const res = await netClient.relearnMove({
+          pokemon_uid: uid,
+          move_name: moveName,
+          replace_index: replaceIdx,
+        });
+        pixelSfx.levelUp();
+        set({ profile: res.profile });
+        pushToastInternal('success', `Đã nhớ lại chiêu ${moveName} (-500₽)!`);
+      } catch (err) {
+        pixelSfx.error();
+        pushToastInternal('error', extractErrorMessage(err, 'Không thể nhớ lại chiêu thức này'));
+      }
+    },
+
     evolvePokemon: async (uid, itemId) => {
       try {
         const res = await netClient.evolvePokemon({
           pokemon_uid: uid,
           ...(itemId ? { item_id: itemId } : {}),
         });
-        pixelSfx.shiny();
-        set({ profile: res.profile });
-        const fromName = POKEMON_BY_ID[res.evolved_from]?.display_name ?? `#${res.evolved_from}`;
-        const toName = POKEMON_BY_ID[res.evolved_to]?.display_name ?? `#${res.evolved_to}`;
-        pushToastInternal('success', `Chúc mừng! ${fromName} đã tiến hóa thành ${toName}!`);
+        set({
+          profile: res.profile,
+          evolutionCeremony: {
+            success: res.success,
+            fromSpeciesId: res.evolved_from,
+            toSpeciesId: res.evolved_to,
+            chance: res.chance,
+            pityCount: res.pity_count,
+          },
+        });
+        if (res.success) {
+          pixelSfx.shiny();
+          const fromName = POKEMON_BY_ID[res.evolved_from]?.display_name ?? `#${res.evolved_from}`;
+          const toName = POKEMON_BY_ID[res.evolved_to]?.display_name ?? `#${res.evolved_to}`;
+          pushToastInternal('success', `Chúc mừng! ${fromName} đã tiến hóa thành ${toName}!`);
+        } else {
+          pixelSfx.error();
+          pushToastInternal(
+            'warning',
+            `Tiến hóa thất bại! Vật phẩm bị tiêu hao (+4% Pity, tích lũy ${res.pity_count} lần).`,
+          );
+        }
       } catch (err) {
         pixelSfx.error();
         pushToastInternal('error', extractErrorMessage(err, 'Chưa đủ điều kiện tiến hóa'));
       }
     },
+
+    dismissEvolutionCeremony: () => set({ evolutionCeremony: null }),
 
     reorderParty: async (partyUids, boxUids, partnerUid) => {
       try {
@@ -991,6 +1282,116 @@ export const useGameStore = create<GameState>((set, get) => {
       const next = get().battleSpriteScale === 'equal' ? 'perspective' : 'equal';
       writeStorage(STORAGE_BATTLE_SCALE_KEY, next);
       set({ battleSpriteScale: next });
+    },
+
+    setBattleSpeed: (speed) => {
+      writeStorage(STORAGE_BATTLE_SPEED_KEY, String(speed));
+      set({ battleSpeed: speed });
+    },
+
+    setBgmVolume: (vol) => {
+      const clamped = Math.max(0, Math.min(1, vol));
+      pixelSfx.setBgmVolume(clamped);
+      writeStorage(STORAGE_BGM_VOL_KEY, String(clamped));
+      set({ bgmVolume: clamped });
+    },
+
+    setSfxVolume: (vol) => {
+      const clamped = Math.max(0, Math.min(1, vol));
+      pixelSfx.setSfxVolume(clamped);
+      writeStorage(STORAGE_SFX_VOL_KEY, String(clamped));
+      set({ sfxVolume: clamped });
+    },
+
+    setTrackedQuestId: (questId) => set({ trackedQuestId: questId }),
+
+    dismissOnboarding: () => {
+      writeStorage(STORAGE_ONBOARDING_DISMISSED_KEY, '1');
+      set({ onboardingDismissed: true });
+    },
+
+    joinPvpQueue: (mode) => {
+      if (get().offlineMode) {
+        void get().startPvp(mode);
+        return;
+      }
+      netClient.sendWs({ type: 'PVP_QUEUE_JOIN', mode });
+      set({ pvpQueue: { mode, startedAt: Date.now() } });
+    },
+
+    leavePvpQueue: () => {
+      netClient.sendWs({ type: 'PVP_QUEUE_LEAVE' });
+      set({ pvpQueue: null });
+    },
+
+    sendPvpChallenge: (targetPlayerId, mode) => {
+      if (get().offlineMode) {
+        pushToastInternal('info', 'Hãy chuyển sang Online Server để thách đấu trực tiếp!');
+        return;
+      }
+      netClient.sendWs({ type: 'PVP_CHALLENGE_SEND', target_player_id: targetPlayerId, mode });
+      set({ selectedOverworldPlayer: null });
+    },
+
+    respondPvpChallenge: (challengeId, accept) => {
+      netClient.sendWs({ type: 'PVP_CHALLENGE_RESPOND', challenge_id: challengeId, accept });
+      set({ incomingChallenge: null });
+    },
+
+    joinRaidLobby: (eventId, mode) => {
+      if (get().offlineMode) {
+        void get().startRaid(eventId, mode);
+        return;
+      }
+      netClient.sendWs({ type: 'RAID_LOBBY_JOIN', event_id: eventId, mode });
+      set({ activeModal: null });
+    },
+
+    toggleRaidLobbyReady: (lobbyId) => {
+      netClient.sendWs({ type: 'RAID_LOBBY_READY', lobby_id: lobbyId });
+    },
+
+    startRaidLobbyNow: (lobbyId) => {
+      netClient.sendWs({ type: 'RAID_LOBBY_START', lobby_id: lobbyId });
+    },
+
+    clearRaidLobby: () => set({ activeRaidLobby: null }),
+
+    inviteP2pTrade: (targetPlayerId) => {
+      if (get().offlineMode) {
+        pushToastInternal('info', 'Giao dịch P2P yêu cầu chế độ Online Server!');
+        return;
+      }
+      netClient.sendWs({ type: 'P2P_TRADE_INVITE', target_player_id: targetPlayerId });
+      set({ selectedOverworldPlayer: null });
+    },
+
+    respondP2pTrade: (tradeId, accept) => {
+      netClient.sendWs({ type: 'P2P_TRADE_RESPOND', trade_id: tradeId, accept });
+    },
+
+    offerP2pTrade: (tradeId, pokemonUid) => {
+      netClient.sendWs({ type: 'P2P_TRADE_OFFER', trade_id: tradeId, pokemon_uid: pokemonUid });
+    },
+
+    lockP2pTrade: (tradeId) => {
+      netClient.sendWs({ type: 'P2P_TRADE_LOCK', trade_id: tradeId });
+    },
+
+    confirmP2pTrade: (tradeId) => {
+      netClient.sendWs({ type: 'P2P_TRADE_CONFIRM', trade_id: tradeId });
+    },
+
+    cancelP2pTrade: (tradeId) => {
+      netClient.sendWs({ type: 'P2P_TRADE_CANCEL', trade_id: tradeId });
+      set({ p2pTrade: null });
+    },
+
+    selectOverworldPlayer: (player) => {
+      set({ selectedOverworldPlayer: player, inspectedPlayer: null });
+      if (player) {
+        netClient.sendWs({ type: 'INSPECT_PLAYER', target_player_id: player.player_id });
+      }
     },
 
     pushToast: (level, text) => pushToastInternal(level, text),

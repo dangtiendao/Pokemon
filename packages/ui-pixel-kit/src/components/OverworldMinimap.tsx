@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { NPCS_BY_ID, ZONES_BY_ID } from '@pokemon/game-data';
 import { TileId, buildZoneTilemap } from '@pokemon/pixel-engine';
+import { getNpcsForZoneOrInterior, resolveZoneOrInteriorDef } from '@pokemon/shared';
 import { useGameStore } from '../store';
 import { RpgMapIcon } from './RpgIcons';
 
@@ -54,13 +54,12 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
   const [collapsed, setCollapsed] = useState(variant === 'mobile');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  const zone = profile ? ZONES_BY_ID[profile.zone_id] : undefined;
+  const zone = profile ? resolveZoneOrInteriorDef(profile.zone_id) : undefined;
+  const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
   const zoneNpcs = useMemo(() => {
     if (!zone) return [];
-    return zone.npcs
-      .map((id) => NPCS_BY_ID[id])
-      .filter((n): n is NonNullable<typeof n> => Boolean(n));
-  }, [zone]);
+    return getNpcsForZoneOrInterior(zone.id, returnZoneId);
+  }, [zone, returnZoneId]);
 
   const tilemap = useMemo(
     () => (zone ? buildZoneTilemap(zone, zoneNpcs) : null),
@@ -206,11 +205,11 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
       style={{
         ...posStyle,
         width: collapsed ? 'auto' : frameWidth,
-        borderRadius: collapsed && variant === 'mobile' ? 999 : 9,
+        borderRadius: collapsed && variant === 'mobile' ? 999 : 10,
         boxShadow:
           collapsed && variant === 'mobile'
-            ? 'inset 0 0 0 1.5px #FFFDF7, 0 3px 0 rgba(42, 33, 28, 0.48)'
-            : 'inset 0 0 0 1.5px #FFFDF7, inset 0 0 0 3px rgba(217, 155, 38, 0.55), 0 4px 0 rgba(26, 18, 12, 0.45)',
+            ? '0 4px 14px rgba(2, 6, 23, 0.55)'
+            : '0 8px 24px rgba(2, 6, 23, 0.65), inset 0 0 0 1px rgba(34, 211, 238, 0.25)',
       }}
     >
       <button
@@ -219,8 +218,9 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
         onClick={() => setCollapsed((v) => !v)}
         aria-expanded={!collapsed}
         style={{
-          background: collapsed ? '#FAF4E4' : '#F2E7CF',
-          borderBottom: collapsed ? 'none' : '1.5px solid #CBB999',
+          background: collapsed ? 'var(--rpg-paper)' : 'var(--rpg-paper-2)',
+          color: 'var(--rpg-ink)',
+          borderBottom: collapsed ? 'none' : '1px solid var(--rpg-border-soft)',
           padding: collapsed && variant === 'mobile' ? '5px 10px' : '5px 8px',
           fontSize: 10.5,
         }}
@@ -255,16 +255,15 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
             display: 'flex',
             flexDirection: 'column',
             gap: 5,
-            background: '#FAF4E4',
+            background: 'var(--rpg-paper)',
           }}
         >
           <div
             style={{
               padding: 2,
-              background: '#D99B26',
-              border: '2px solid #2A211C',
+              background: 'var(--rpg-well)',
+              border: '1.5px solid var(--rpg-border-soft)',
               borderRadius: 6,
-              boxShadow: 'inset 0 1px 0 #FFF3BE',
             }}
           >
             <canvas
@@ -276,14 +275,14 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
                 height: 'auto',
                 display: 'block',
                 borderRadius: 3,
-                border: '1px solid #2A211C',
+                border: '1px solid var(--rpg-border)',
                 imageRendering: 'pixelated',
                 cursor: 'pointer',
               }}
             />
           </div>
 
-          {/* Warm Cream Legend Footer */}
+          {/* Minimap Legend Footer */}
           <div
             style={{
               display: 'flex',
@@ -291,12 +290,12 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
               justifyContent: 'space-between',
               gap: 4,
               padding: '3px 5px',
-              background: '#FFFDF7',
-              border: '1.5px solid #CBB999',
+              background: 'var(--rpg-paper-2)',
+              border: '1px solid var(--rpg-border-soft)',
               borderRadius: 5,
               fontSize: 9,
               fontWeight: 700,
-              color: '#52443A',
+              color: 'var(--rpg-ink-muted)',
             }}
           >
             {LEGEND_ITEMS.map((item) => (
@@ -311,7 +310,7 @@ export const OverworldMinimap: React.FC<OverworldMinimapProps> = ({ variant = 'p
                     height: 6,
                     borderRadius: item.shape === 'dot' ? '50%' : 1.5,
                     backgroundColor: item.color,
-                    border: '1px solid #2A211C',
+                    border: '1px solid rgba(255, 255, 255, 0.45)',
                     display: 'inline-block',
                     flexShrink: 0,
                   }}

@@ -1,10 +1,55 @@
 import React from 'react';
+import { TMS_LIST } from '@pokemon/game-data';
+import {
+  ITEM_ATLAS_COLS,
+  ITEM_ATLAS_COORDS,
+  ITEM_ATLAS_ROWS,
+} from '../data/itemIconAtlas';
 
 export interface RpgIconProps {
   size?: number;
   className?: string;
   title?: string;
   style?: React.CSSProperties;
+}
+
+const TM_TYPE_BY_CODE: Record<string, string> = Object.fromEntries(
+  TMS_LIST.map((tm) => [tm.code.toUpperCase(), tm.type.toLowerCase()]),
+);
+
+function renderAtlasSprite(
+  atlasKey: string,
+  size: number,
+  className?: string,
+  title?: string,
+  style?: React.CSSProperties,
+): React.ReactElement | null {
+  const coords = ITEM_ATLAS_COORDS[atlasKey];
+  if (!coords) return null;
+  const [col, row] = coords;
+  const posX = ITEM_ATLAS_COLS > 1 ? `${(col / (ITEM_ATLAS_COLS - 1)) * 100}%` : '0%';
+  const posY = ITEM_ATLAS_ROWS > 1 ? `${(row / (ITEM_ATLAS_ROWS - 1)) * 100}%` : '0%';
+  return (
+    <span
+      className={className ? `rpg-icon rpg-item-sprite ${className}` : 'rpg-icon rpg-item-sprite'}
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+      title={title}
+      style={{
+        display: 'inline-block',
+        width: size,
+        height: size,
+        flexShrink: 0,
+        verticalAlign: 'middle',
+        backgroundImage: "url('./assets/items/items_atlas.png')",
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: `${ITEM_ATLAS_COLS * 100}% ${ITEM_ATLAS_ROWS * 100}%`,
+        backgroundPosition: `${posX} ${posY}`,
+        ...style,
+      }}
+    />
+  );
 }
 
 const INK = '#2A211C';
@@ -600,6 +645,25 @@ export const RpgItemIcon: React.FC<RpgItemIconProps> = ({
   const low = id.toLowerCase().replace(/_/g, '-');
   const cat = (category || '').toLowerCase();
 
+  // 0. Retina HD-2D Sprite Atlas fast path (100% coverage for Shop, Bag & Gear)
+  let atlasKey = '';
+  if (ITEM_ATLAS_COORDS[id]) {
+    atlasKey = id;
+  } else if (ITEM_ATLAS_COORDS[low]) {
+    atlasKey = low;
+  } else if (cat === 'tm' || /^tm\d+/i.test(id)) {
+    const tmType = TM_TYPE_BY_CODE[id.toUpperCase()] ?? 'normal';
+    atlasKey = `tm_type_${tmType}`;
+  } else if (cat === 'tutor' || /^tut|^mt-|^scroll/i.test(id)) {
+    atlasKey = 'tutor-scroll';
+  } else if (cat === 'badge' || low === 'badge') {
+    atlasKey = 'ui-badge';
+  }
+  if (atlasKey) {
+    const sprite = renderAtlasSprite(atlasKey, size, className, title, style);
+    if (sprite) return sprite;
+  }
+
   // 1. Poké Balls
   if (cat === 'ball' || cat === 'pokeball' || low.endsWith('-ball') || low === 'pokeball') {
     return <RpgBallIcon ballId={low} size={size} className={className} title={title} style={style} />;
@@ -852,8 +916,9 @@ export const RpgItemIcon: React.FC<RpgItemIconProps> = ({
  * ============================================================================ */
 
 /** Leather Trainer Satchel / Backpack */
-export const RpgBagIcon: React.FC<RpgIconProps> = ({ size = 24, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
+export const RpgBagIcon: React.FC<RpgIconProps> = ({ size = 24, className, title, style }) =>
+  renderAtlasSprite('ui-bag', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
     {/* Top Handle */}
     <path d="M12 8 V6 C12 4.5 13.2 3.5 15 3.5 H17 C18.8 3.5 20 4.5 20 6 V8" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
     {/* Main Satchel Body */}
@@ -866,11 +931,12 @@ export const RpgBagIcon: React.FC<RpgIconProps> = ({ size = 24, className, title
     <rect x="13.5" y="14.5" width="5" height="5.2" rx="1" fill="#E8B838" stroke={INK} strokeWidth="1.7" />
     <circle cx="16" cy="17.1" r="1" fill={INK} />
   </svg>
-);
+  );
 
 /** Blue & White Poké Mart Shop Awning */
-export const RpgMartIcon: React.FC<RpgIconProps> = ({ size = 24, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
+export const RpgMartIcon: React.FC<RpgIconProps> = ({ size = 24, className, title, style }) =>
+  renderAtlasSprite('ui-mart', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
     {/* Shop Base Wall */}
     <rect x="5.5" y="13.5" width="21" height="14" rx="1.5" fill="#FAF4E4" stroke={INK} strokeWidth="2" />
     {/* Counter Window */}
@@ -885,7 +951,7 @@ export const RpgMartIcon: React.FC<RpgIconProps> = ({ size = 24, className, titl
     {/* Awning Scallop Edge */}
     <line x1="4" y1="13.5" x2="28" y2="13.5" stroke={INK} strokeWidth="2" />
   </svg>
-);
+  );
 
 /** Forest Leather Adventure Field Journal with Ribbon Bookmark */
 export const RpgJournalIcon: React.FC<RpgIconProps> = ({ size = 24, className, title, style }) => (
@@ -906,30 +972,32 @@ export const RpgJournalIcon: React.FC<RpgIconProps> = ({ size = 24, className, t
 );
 
 /** Stamped Gold Pokédollar Coin */
-export const RpgCoinIcon: React.FC<RpgIconProps> = ({ size = 20, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
-    <circle cx="16" cy="16" r="12" fill="#E8B22E" stroke={INK} strokeWidth="2.1" />
-    <circle cx="16" cy="16" r="8.8" fill="#F7D35C" stroke="#B37D14" strokeWidth="1.4" />
-    {/* Stamped ₽ P-with-double-bar Pokédollar Symbol */}
-    <path d="M13 22 V10 H17.5 C19.8 10 21 11.3 21 13.3 C21 15.3 19.8 16.5 17.5 16.5 H13" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-    <line x1="10.8" y1="18.2" x2="19.2" y2="18.2" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
-    <line x1="10.8" y1="15.2" x2="18.5" y2="15.2" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
-);
+export const RpgCoinIcon: React.FC<RpgIconProps> = ({ size = 20, className, title, style }) =>
+  renderAtlasSprite('ui-coin', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
+      <circle cx="16" cy="16" r="12" fill="#E8B22E" stroke={INK} strokeWidth="2.1" />
+      <circle cx="16" cy="16" r="8.8" fill="#F7D35C" stroke="#B37D14" strokeWidth="1.4" />
+      {/* Stamped ₽ P-with-double-bar Pokédollar Symbol */}
+      <path d="M13 22 V10 H17.5 C19.8 10 21 11.3 21 13.3 C21 15.3 19.8 16.5 17.5 16.5 H13" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <line x1="10.8" y1="18.2" x2="19.2" y2="18.2" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+      <line x1="10.8" y1="15.2" x2="18.5" y2="15.2" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  );
 
 /** Metallic Battle Point (BP) Ribbon Crest */
-export const RpgBpIcon: React.FC<RpgIconProps> = ({ size = 20, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
-    {/* Ribbon Tails */}
-    <path d="M11 20 L8 28.5 L13.5 26.2 L16 28.5" fill="#C23B3B" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-    <path d="M21 20 L24 28.5 L18.5 26.2 L16 28.5" fill="#9E2B2B" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
-    {/* Cobalt Enamel Medallion */}
-    <circle cx="16" cy="13.5" r="9.5" fill="#286DB8" stroke={INK} strokeWidth="2" />
-    <circle cx="16" cy="13.5" r="6.8" fill="#529BE6" stroke="#E8B838" strokeWidth="1.6" />
-    {/* Center Star */}
-    <polygon points="16,8.2 17.5,11.6 21.2,11.9 18.4,14.3 19.2,17.8 16,15.9 12.8,17.8 13.6,14.3 10.8,11.9 14.5,11.6" fill="#FFF5C4" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
-  </svg>
-);
+export const RpgBpIcon: React.FC<RpgIconProps> = ({ size = 20, className, title, style }) =>
+  renderAtlasSprite('ui-bp', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
+      {/* Ribbon Tails */}
+      <path d="M11 20 L8 28.5 L13.5 26.2 L16 28.5" fill="#C23B3B" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M21 20 L24 28.5 L18.5 26.2 L16 28.5" fill="#9E2B2B" stroke={INK} strokeWidth="1.8" strokeLinejoin="round" />
+      {/* Cobalt Enamel Medallion */}
+      <circle cx="16" cy="13.5" r="9.5" fill="#286DB8" stroke={INK} strokeWidth="2" />
+      <circle cx="16" cy="13.5" r="6.8" fill="#529BE6" stroke="#E8B838" strokeWidth="1.6" />
+      {/* Center Star */}
+      <polygon points="16,8.2 17.5,11.6 21.2,11.9 18.4,14.3 19.2,17.8 16,15.9 12.8,17.8 13.6,14.3 10.8,11.9 14.5,11.6" fill="#FFF5C4" stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
+    </svg>
+  );
 
 /** Sky-Blue Soaring Pidgeot Wing (Fast Travel / Fly) */
 export const RpgFlyWingIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) => (
@@ -947,19 +1015,20 @@ export const RpgFlyWingIcon: React.FC<RpgIconProps> = ({ size = 22, className, t
 );
 
 /** Wax Stamp / Completion Star Seal */
-export const RpgStarSealIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
-    <circle cx="16" cy="16" r="11.5" fill="#C23B3B" stroke={INK} strokeWidth="2" />
-    <circle cx="16" cy="16" r="8.8" fill="#D95343" stroke="#8C2323" strokeWidth="1.4" strokeDasharray="3 2" />
-    <polygon
-      points="16,8.5 18.1,13 23,13.6 19.4,17 20.3,21.8 16,19.4 11.7,21.8 12.6,17 9,13.6 13.9,13"
-      fill="#F7D35C"
-      stroke={INK}
-      strokeWidth="1.5"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+export const RpgStarSealIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) =>
+  renderAtlasSprite('ui-raid-seal', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
+      <circle cx="16" cy="16" r="11.5" fill="#C23B3B" stroke={INK} strokeWidth="2" />
+      <circle cx="16" cy="16" r="8.8" fill="#D95343" stroke="#8C2323" strokeWidth="1.4" strokeDasharray="3 2" />
+      <polygon
+        points="16,8.5 18.1,13 23,13.6 19.4,17 20.3,21.8 16,19.4 11.7,21.8 12.6,17 9,13.6 13.9,13"
+        fill="#F7D35C"
+        stroke={INK}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 
 /** PC Storage Link Cartridge / Cabinet Icon */
 export const RpgBoxIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) => (
@@ -1045,20 +1114,21 @@ export const RpgSwapIcon: React.FC<RpgIconProps> = ({ size = 20, className, titl
 );
 
 /** Market Stall Canopy (Chợ Online / GTS) */
-export const RpgMarketStallIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) => (
-  <svg {...svgProps(size, className, title, style)}>
-    {/* Posts & Counter */}
-    <line x1="7.5" y1="13" x2="7.5" y2="26.5" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-    <line x1="24.5" y1="13" x2="24.5" y2="26.5" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
-    <rect x="5" y="19" width="22" height="7.5" rx="1.2" fill="#C98D52" stroke={INK} strokeWidth="2" />
-    <line x1="5.5" y1="22.8" x2="26.5" y2="22.8" stroke="#996432" strokeWidth="1.6" />
-    {/* Crimson & Cream Striped Canopy */}
-    <path d="M3.5 13 L6.5 5.5 H25.5 L28.5 13 Z" fill="#C23B3B" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-    <path d="M10.5 5.5 L9.5 13 H14 L14.5 5.5 Z" fill="#FAF4E4" />
-    <path d="M17.5 5.5 L18 13 H22.5 L21.5 5.5 Z" fill="#FAF4E4" />
-    <path d="M3.5 13 L6.5 5.5 H25.5 L28.5 13 Z" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
-  </svg>
-);
+export const RpgMarketStallIcon: React.FC<RpgIconProps> = ({ size = 22, className, title, style }) =>
+  renderAtlasSprite('ui-gts-stall', size, className, title, style) ?? (
+    <svg {...svgProps(size, className, title, style)}>
+      {/* Posts & Counter */}
+      <line x1="7.5" y1="13" x2="7.5" y2="26.5" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      <line x1="24.5" y1="13" x2="24.5" y2="26.5" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="5" y="19" width="22" height="7.5" rx="1.2" fill="#C98D52" stroke={INK} strokeWidth="2" />
+      <line x1="5.5" y1="22.8" x2="26.5" y2="22.8" stroke="#996432" strokeWidth="1.6" />
+      {/* Crimson & Cream Striped Canopy */}
+      <path d="M3.5 13 L6.5 5.5 H25.5 L28.5 13 Z" fill="#C23B3B" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      <path d="M10.5 5.5 L9.5 13 H14 L14.5 5.5 Z" fill="#FAF4E4" />
+      <path d="M17.5 5.5 L18 13 H22.5 L21.5 5.5 Z" fill="#FAF4E4" />
+      <path d="M3.5 13 L6.5 5.5 H25.5 L28.5 13 Z" fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
 
 /** Crisp Ink Close Button Glyph */
 export const RpgCloseIcon: React.FC<RpgIconProps> = ({ size = 18, className, title, style }) => (

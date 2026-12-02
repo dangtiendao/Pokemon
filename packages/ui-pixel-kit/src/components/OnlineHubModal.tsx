@@ -11,7 +11,7 @@ import {
   type PokemonType,
   type RaidBossDef,
 } from '@pokemon/game-data';
-import type { GuildInfo, PokemonInstance, RaidLobbyInfo } from '@pokemon/shared';
+import { resolveZoneOrInteriorDef, type GuildInfo, type PokemonInstance, type RaidLobbyInfo } from '@pokemon/shared';
 import type { PvpLeaderboardEntry } from '../netClient';
 import { netClient, useGameStore } from '../store';
 import { PokemonThumb } from './PokemonThumb';
@@ -119,7 +119,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
   const platform = useGameStore((s) => s.platform);
   const zonePlayers = useGameStore((s) => s.zonePlayers);
   const startPvp = useGameStore((s) => s.startPvp);
-  const startRaid = useGameStore((s) => s.startRaid);
+  const joinPvpQueue = useGameStore((s) => s.joinPvpQueue);
+  const joinRaidLobby = useGameStore((s) => s.joinRaidLobby);
   const createGuild = useGameStore((s) => s.createGuild);
   const joinGuild = useGameStore((s) => s.joinGuild);
   const challengeGuildGym = useGameStore((s) => s.challengeGuildGym);
@@ -277,7 +278,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
 
   if (!profile) return null;
 
-  const currentZoneName = ZONES_BY_ID[profile.zone_id]?.name_vi ?? profile.zone_id;
+  const currentZoneName = resolveZoneOrInteriorDef(profile.zone_id)?.name_vi ?? profile.zone_id;
   const totalMatches = profile.pvp_wins + profile.pvp_losses;
   const winRate = totalMatches > 0 ? Math.round((profile.pvp_wins / totalMatches) * 100) : 0;
   const eloTier = getEloTierLabel(profile.pvp_elo);
@@ -395,7 +396,11 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               </span>
               <span
                 className="rpg-coin-badge"
-                style={{ background: '#FCECE8', color: '#8C2323' }}
+                style={{
+                  background: 'rgba(185, 28, 28, 0.3)',
+                  color: '#FCA5A5',
+                  borderColor: 'rgba(248, 113, 113, 0.5)',
+                }}
                 title={`Huy Chương Raid: ${profile.raid_emblems}`}
               >
                 <RpgRaidIcon size={13} />
@@ -403,7 +408,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               </span>
               <span
                 className="rpg-coin-badge rpg-coin-badge-bp"
-                title={`Battle Points (BP): ${profile.bp}`}
+                title={`Battle Points (BP): ${profile.bp.toLocaleString('vi-VN')}`}
               >
                 <RpgBpIcon size={13} />
                 <span>{profile.bp.toLocaleString('vi-VN')} BP</span>
@@ -434,7 +439,11 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               </span>
               <span
                 className="rpg-coin-badge"
-                style={{ background: '#FCECE8', color: '#8C2323' }}
+                style={{
+                  background: 'rgba(185, 28, 28, 0.3)',
+                  color: '#FCA5A5',
+                  borderColor: 'rgba(248, 113, 113, 0.5)',
+                }}
                 title={`Huy Chương Raid: ${profile.raid_emblems}`}
               >
                 <RpgRaidIcon size={15} />
@@ -442,7 +451,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               </span>
               <span
                 className="rpg-coin-badge rpg-coin-badge-bp"
-                title={`Battle Points (BP): ${profile.bp}`}
+                title={`Battle Points (BP): ${profile.bp.toLocaleString('vi-VN')}`}
               >
                 <RpgBpIcon size={15} />
                 <span>{profile.bp.toLocaleString('vi-VN')} BP</span>
@@ -572,10 +581,10 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               gap: 8,
               padding: '8px 12px',
               marginBottom: 10,
-              background: '#FFF9E8',
-              border: '2px solid #3B2E26',
-              borderLeft: '5px solid #D99B26',
-              borderRadius: 8,
+              background: 'rgba(245, 158, 11, 0.14)',
+              border: '1.5px solid rgba(251, 191, 36, 0.45)',
+              borderLeft: '4px solid #FBBF24',
+              borderRadius: 10,
               fontSize: 12,
               flexShrink: 0,
             }}
@@ -584,7 +593,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
               <span className="rpg-pill rpg-pill-gold" style={{ fontSize: 10.5 }}>
                 OFFLINE AI
               </span>
-              <span style={{ color: '#2A211C', fontWeight: 700 }}>
+              <span style={{ color: 'var(--rpg-ink)', fontWeight: 700 }}>
                 PvP / Raid / Market / Bang Hội đang chạy giả lập AI Local. Dữ liệu tự động lưu trên máy.
               </span>
             </div>
@@ -626,8 +635,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                       width: 34,
                       height: 34,
                       borderRadius: 7,
-                      background: '#FFFDF7',
-                      border: '2px solid #2A211C',
+                      background: 'var(--rpg-well)',
+                      border: '1.5px solid var(--rpg-border-soft)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -637,10 +646,10 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                     <RpgShieldIcon size={20} title="Tường lửa Zero-P2W" />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 800, color: '#2A211C', fontSize: 12.5 }}>
+                    <div style={{ fontWeight: 800, color: 'var(--rpg-ink-cobalt)', fontSize: 12.5 }}>
                       CHỨNG NHẬN CÔNG BẰNG ZERO-P2W (WE-09)
                     </div>
-                    <div style={{ color: '#4A3C32', marginTop: 2 }}>
+                    <div style={{ color: 'var(--rpg-ink-muted)', marginTop: 2 }}>
                       Chuẩn hóa toàn đội <strong>Lv.50</strong> • Chỉ số Trang Phục = <strong>0%</strong> • Chỉ dùng Cổ Vật Nhóm A (<code>36 RLC-*</code>) với <strong>Relic Clause</strong> (không trùng trong đội).
                     </div>
                   </div>
@@ -654,8 +663,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         width: 44,
                         height: 44,
                         borderRadius: 9,
-                        background: '#FAF4E4',
-                        border: '2px solid #2A211C',
+                        background: 'rgba(15, 23, 42, 0.9)',
+                        border: '1.5px solid rgba(251, 191, 36, 0.55)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -741,6 +750,16 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                     <RpgSparkleIcon size={16} />
                     <span>PvP Tự Do (4 Gimmicks)</span>
                   </button>
+                  <button
+                    type="button"
+                    className="rpg-btn rpg-btn-forest"
+                    disabled={loading}
+                    onClick={() => joinPvpQueue('PVP_RANKED')}
+                    title="Ghép đấu Live 1v1 Ranked theo thời gian thực (tự ghép AI sau 16s nếu trống)"
+                  >
+                    <RpgSwordIcon size={16} />
+                    <span>Tìm Trận Live PvP</span>
+                  </button>
                 </div>
 
                 <hr className="rpg-divider" />
@@ -777,9 +796,9 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         alignItems: 'flex-start',
                         gap: 8,
                         padding: '8px 10px',
-                        background: '#FCE6E3',
-                        color: '#8C2323',
-                        border: '2px solid #C23B3B',
+                        background: 'rgba(127, 29, 29, 0.45)',
+                        color: '#FECACA',
+                        border: '1.5px solid rgba(248, 113, 113, 0.6)',
                         borderRadius: 7,
                         fontSize: 12,
                         fontWeight: 700,
@@ -812,8 +831,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                             gridTemplateColumns: '40px minmax(0, 1fr)',
                             gap: 9,
                             alignItems: 'center',
-                            borderColor: isDup ? '#C23B3B' : undefined,
-                            background: isDup ? '#FDF0EE' : undefined,
+                            borderColor: isDup ? '#FB7185' : undefined,
+                            background: isDup ? 'rgba(244, 63, 94, 0.14)' : undefined,
                           }}
                         >
                           <div
@@ -821,7 +840,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                               width: 40,
                               height: 40,
                               borderRadius: 7,
-                              background: '#FFFDF7',
+                              background: 'var(--rpg-well)',
                               border: '1.5px solid var(--rpg-border-soft)',
                               display: 'flex',
                               alignItems: 'center',
@@ -1097,8 +1116,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                       width: 38,
                       height: 38,
                       borderRadius: 8,
-                      background: '#FFFDF7',
-                      border: '2px solid #2A211C',
+                      background: 'var(--rpg-well)',
+                      border: '1.5px solid var(--rpg-border-soft)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -1138,7 +1157,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                 className="rpg-well"
                 style={{
                   padding: '8px 10px',
-                  background: '#FFFDF7',
+                  background: 'var(--rpg-well)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 5,
@@ -1283,7 +1302,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                       </span>
                       <span className="rpg-pill rpg-pill-cobalt">
                         <RpgBpIcon size={12} />
-                        <span>+{boss.reward_bp} BP</span>
+                        <span>+{boss.reward_bp.toLocaleString('vi-VN')} BP</span>
                       </span>
                       {boss.featured_tm && (
                         <span className="rpg-pill rpg-pill-forest">{boss.featured_tm}</span>
@@ -1309,26 +1328,26 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         type="button"
                         className="rpg-btn rpg-btn-cobalt rpg-btn-sm"
                         disabled={loading}
-                        onClick={() => void startRaid(boss.event_id, '4P')}
+                        onClick={() => joinRaidLobby(boss.event_id, '4P')}
                       >
                         <RpgSwordIcon size={14} />
                         <span>
                           {isCompactMobile
                             ? `Phòng 4P (×${boss.hp_mult_4p})`
-                            : `Tạo phòng 4P (×${boss.hp_mult_4p})`}
+                            : `Phòng Chờ 4P 20s (×${boss.hp_mult_4p})`}
                         </span>
                       </button>
                       <button
                         type="button"
                         className="rpg-btn rpg-btn-crimson rpg-btn-sm"
                         disabled={loading}
-                        onClick={() => void startRaid(boss.event_id, '12P')}
+                        onClick={() => joinRaidLobby(boss.event_id, '12P')}
                       >
                         <RpgRaidIcon size={14} />
                         <span>
                           {isCompactMobile
                             ? `Raid 12P (×${boss.hp_mult_12p})`
-                            : `Đại chiến 12P (×${boss.hp_mult_12p})`}
+                            : `Phòng Chờ 12P 20s (×${boss.hp_mult_12p})`}
                         </span>
                       </button>
                     </div>
@@ -1416,7 +1435,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                             type="button"
                             className="rpg-btn rpg-btn-xs rpg-btn-forest"
                             disabled={loading || lb.status === 'CLEARED'}
-                            onClick={() => void startRaid(lb.event_id, lb.mode)}
+                            onClick={() => joinRaidLobby(lb.event_id, lb.mode)}
                           >
                             <RpgSwordIcon size={12} />
                             <span>Vào trận</span>
@@ -1451,8 +1470,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         width: 46,
                         height: 46,
                         borderRadius: 9,
-                        background: '#FAF4E4',
-                        border: '2px solid #2A211C',
+                        background: 'rgba(15, 23, 42, 0.9)',
+                        border: '1.5px solid rgba(251, 191, 36, 0.55)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -1514,7 +1533,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         gap: 7,
                         fontSize: 22,
                         fontWeight: 900,
-                        color: '#1B4F8A',
+                        color: 'var(--rpg-ink-cobalt)',
                       }}
                     >
                       <RpgBpIcon size={22} />
@@ -1817,8 +1836,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                   <div
                     className="rpg-banner"
                     style={{
-                      background: '#FFF7DF',
-                      borderColor: '#2A211C',
+                      background: 'rgba(245, 158, 11, 0.16)',
+                      borderColor: 'rgba(251, 191, 36, 0.55)',
                       justifyContent: 'flex-start',
                     }}
                   >
@@ -1980,8 +1999,8 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                             width: 44,
                             height: 44,
                             borderRadius: 9,
-                            background: '#FAF4E4',
-                            border: '2px solid #2A211C',
+                            background: 'rgba(15, 23, 42, 0.9)',
+                            border: '1.5px solid rgba(251, 191, 36, 0.55)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -2030,7 +2049,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                           </div>
                           <div className="rpg-ledger-row">
                             <span style={{ color: 'var(--rpg-ink-muted)' }}>Điểm Bang Chiến</span>
-                            <strong style={{ color: '#1B4F8A' }}>{myGuild.points} điểm</strong>
+                            <strong style={{ color: 'var(--rpg-ink-cobalt)' }}>{myGuild.points} điểm</strong>
                           </div>
                           <div className="rpg-ledger-row">
                             <span style={{ color: 'var(--rpg-ink-muted)' }}>Hệ Hội Quán</span>
@@ -2233,7 +2252,7 @@ export const OnlineHubModal: React.FC<OnlineHubModalProps> = ({ onClose }) => {
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--rpg-ink-muted)', marginTop: 4 }}>
                           Thành viên: <strong style={{ color: 'var(--rpg-ink)' }}>{g.members.length}</strong> • Điểm Bang:{' '}
-                          <strong style={{ color: '#1B4F8A' }}>{g.points}</strong>
+                          <strong style={{ color: 'var(--rpg-ink-cobalt)' }}>{g.points}</strong>
                         </div>
                       </div>
 

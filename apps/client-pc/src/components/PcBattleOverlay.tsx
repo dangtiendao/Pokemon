@@ -16,6 +16,7 @@ import {
 import {
   evaluateMovePreview,
   isPvPFirewallMode,
+  resolveZoneOrInteriorDef,
   type BattleLogEntry,
   type BattleMode,
   type MovePreview,
@@ -35,7 +36,9 @@ import {
   RpgSwordIcon,
   RpgTrophyIcon,
   TypeBadge,
+  VsBossSplashBanner,
   getSharedAssetManager,
+  pixelSfx,
   useGameStore,
 } from '@pokemon/ui-pixel-kit';
 
@@ -62,24 +65,24 @@ const CATEGORY_META: Record<
   'physical' | 'special' | 'status',
   { label: string; short: string; color: string; bg: string }
 > = {
-  physical: { label: 'Vật lý (Physical)', short: 'VL', color: '#9C3A16', bg: '#FCEAE2' },
-  special: { label: 'Đặc biệt (Special)', short: 'ĐB', color: '#1B4F8A', bg: '#E4EFFA' },
-  status: { label: 'Trạng thái (Status)', short: 'TT', color: '#6E2C47', bg: '#F5E6EE' },
+  physical: { label: 'Vật lý (Physical)', short: 'VL', color: '#FB7185', bg: 'rgba(244, 63, 94, 0.16)' },
+  special: { label: 'Đặc biệt (Special)', short: 'ĐB', color: '#38BDF8', bg: 'rgba(14, 165, 233, 0.16)' },
+  status: { label: 'Trạng thái (Status)', short: 'TT', color: '#E879F9', bg: 'rgba(192, 132, 252, 0.16)' },
 };
 
 const LOG_KIND_STYLE: Record<
   BattleLogEntry['kind'],
   { color: string; border: string; bg: string }
 > = {
-  info: { color: '#2A211C', border: 'transparent', bg: 'transparent' },
-  damage: { color: '#A32828', border: '#C23B3B', bg: '#FDF1EE' },
-  super: { color: '#7D4E06', border: '#D99B26', bg: '#FDF3D7' },
-  resist: { color: '#6A5A4D', border: '#B8A382', bg: '#F4ECDC' },
-  immune: { color: '#6A5A4D', border: '#92806E', bg: '#EFE6D5' },
-  status: { color: '#6E2C47', border: '#8E4163', bg: '#F7EAF0' },
-  catch: { color: '#1B4F8A', border: '#2364AA', bg: '#E8F1FA' },
-  heal: { color: '#1E5A3D', border: '#2C6B4E', bg: '#E7F4EC' },
-  system: { color: '#264063', border: '#264063', bg: '#EAF0F7' },
+  info: { color: 'var(--rpg-ink)', border: 'transparent', bg: 'transparent' },
+  damage: { color: 'var(--rpg-ink-crimson)', border: '#C23B3B', bg: 'rgba(194, 59, 59, 0.10)' },
+  super: { color: 'var(--rpg-ink-gold)', border: '#D99B26', bg: 'rgba(217, 155, 38, 0.14)' },
+  resist: { color: 'var(--rpg-ink-muted)', border: '#847261', bg: 'rgba(132, 114, 97, 0.10)' },
+  immune: { color: 'var(--rpg-ink-muted)', border: '#847261', bg: 'rgba(132, 114, 97, 0.14)' },
+  status: { color: 'var(--rpg-ink-crimson)', border: '#9E3C76', bg: 'rgba(158, 60, 118, 0.10)' },
+  catch: { color: 'var(--rpg-ink-cobalt)', border: '#2364AA', bg: 'rgba(35, 100, 170, 0.10)' },
+  heal: { color: 'var(--rpg-ink-emerald)', border: '#2C6B4E', bg: 'rgba(44, 107, 78, 0.10)' },
+  system: { color: 'var(--rpg-ink-cobalt)', border: '#2364AA', bg: 'rgba(35, 100, 170, 0.10)' },
 };
 
 const WEATHER_VI: Record<string, string> = {
@@ -140,6 +143,8 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
   const worldClock = useGameStore((s) => s.worldClock);
   const battleSpriteScale = useGameStore((s) => s.battleSpriteScale);
   const toggleBattleSpriteScale = useGameStore((s) => s.toggleBattleSpriteScale);
+  const battleSpeed = useGameStore((s) => s.battleSpeed);
+  const setBattleSpeed = useGameStore((s) => s.setBattleSpeed);
   const sendBattleAction = useGameStore((s) => s.sendBattleAction);
   const closeBattle = useGameStore((s) => s.closeBattle);
 
@@ -157,7 +162,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
   const [busy, setBusy] = useState(false);
 
   const resolvedAssets = assets ?? getSharedAssetManager();
-  const currentZone = profile ? ZONES_BY_ID[profile.zone_id] : undefined;
+  const currentZone = profile ? resolveZoneOrInteriorDef(profile.zone_id) : undefined;
 
   // Mount PixelBattleRenderer (480x270 crisp 16:9 canvas rendered at 2x HD)
   useEffect(() => {
@@ -191,6 +196,36 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
   useEffect(() => {
     rendererRef.current?.setPlayerScaleMode(battleSpriteScale);
   }, [battleSpriteScale]);
+
+  useEffect(() => {
+    rendererRef.current?.setBattleSpeed(battleSpeed);
+  }, [battleSpeed]);
+
+  // Play Battle BGM & Opponent Pokémon Cry when battle starts/ends
+  const lastCryBattleIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!battle) return;
+    const isBoss =
+      battle.mode === 'GYM' ||
+      battle.mode === 'ELITE_FOUR' ||
+      battle.mode === 'LEGENDARY' ||
+      battle.mode === 'RAID_4P' ||
+      battle.mode === 'PVP_RANKED';
+    if (battle.status === 'VICTORY' || battle.status === 'CAUGHT') {
+      pixelSfx.playBgm('victory');
+    } else if (battle.status === 'ACTIVE') {
+      pixelSfx.playBgm(isBoss ? 'battle_boss' : 'battle_wild');
+    }
+    if (lastCryBattleIdRef.current !== battle.battle_id) {
+      lastCryBattleIdRef.current = battle.battle_id;
+      const oppSp = POKEMON_BY_ID[battle.opponent_active.species_id];
+      pixelSfx.playPokemonCry(
+        battle.opponent_active.species_id,
+        battle.opponent_active.types[0],
+        oppSp?.base_stats.spe ?? 65,
+      );
+    }
+  }, [battle?.battle_id, battle?.status, battle?.mode, battle?.opponent_active.species_id, battle?.opponent_active.types]);
 
   // Feed authoritative BattleSnapshot updates into PixelBattleRenderer
   useEffect(() => {
@@ -404,12 +439,12 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
           style={{
             width: 'min(440px, 94%)',
             padding: 18,
-            background: '#FAF4E4',
-            color: '#2A211C',
-            border: '3px solid #2A211C',
-            borderTop: `6px solid ${cfg.accent}`,
-            borderRadius: 11,
-            boxShadow: 'inset 0 0 0 2px #FFFDF7, 0 12px 28px rgba(10, 7, 4, 0.65)',
+            background: 'var(--rpg-paper)',
+            color: 'var(--rpg-ink)',
+            border: '2px solid var(--rpg-border)',
+            borderTop: `5px solid ${cfg.accent}`,
+            borderRadius: 12,
+            boxShadow: '0 20px 50px rgba(2, 6, 23, 0.45)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -424,18 +459,18 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
           ) : (
             <RpgTrophyIcon size={34} />
           )}
-          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#2A211C', letterSpacing: '0.03em' }}>
+          <h2 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: 'var(--rpg-ink)', letterSpacing: '0.03em' }}>
             {cfg.title}
           </h2>
-          <p style={{ margin: 0, fontSize: 13, color: '#5C4D40', lineHeight: 1.45 }}>{cfg.desc}</p>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--rpg-ink-muted)', lineHeight: 1.45 }}>{cfg.desc}</p>
 
           {rw && (
             <div
               style={{
                 width: '100%',
                 padding: 10,
-                background: '#F2E7CF',
-                border: '1.5px solid #CBB999',
+                background: 'rgba(23, 35, 58, 0.85)',
+                border: '1px solid rgba(148, 163, 184, 0.25)',
                 borderRadius: 8,
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -453,7 +488,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                   +{rw.pokedollars.toLocaleString('vi-VN')} ₽
                 </span>
               ) : null}
-              {rw.bp ? <span className="rpg-pill rpg-pill-forest">+{rw.bp} BP</span> : null}
+              {rw.bp ? <span className="rpg-pill rpg-pill-forest">+{rw.bp.toLocaleString('vi-VN')} BP</span> : null}
               {rw.raid_emblems ? (
                 <span className="rpg-pill rpg-pill-crimson">+{rw.raid_emblems} Ấn Raid</span>
               ) : null}
@@ -573,6 +608,21 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
             <button
               type="button"
               className="rpg-pill"
+              onClick={() => setBattleSpeed(battleSpeed === 1 ? 2 : battleSpeed === 2 ? 'skip' : 1)}
+              title="Đổi tốc độ hiệu ứng trận đấu: 1× (Chuẩn) → 2× (Nhanh) → Skip VFX"
+              style={{
+                cursor: 'pointer',
+                background: battleSpeed !== 1 ? '#0E7490' : '#3F332C',
+                color: '#FAF4E4',
+                borderColor: battleSpeed !== 1 ? '#22D3EE' : '#5B4B40',
+              }}
+            >
+              {battleSpeed === 1 ? 'Tốc độ: 1×' : battleSpeed === 2 ? 'Tốc độ: 2×' : 'Skip VFX'}
+            </button>
+
+            <button
+              type="button"
+              className="rpg-pill"
               onClick={toggleBattleSpriteScale}
               title="Chuyển tỷ lệ kích thước Pokémon phe mình: 1:1 Bằng nhau (Mặc định) hoặc 1.18× Gần camera"
               style={{
@@ -608,6 +658,14 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                 className={`pc-battle-canvas ${resolvedAssets.isPixelCrisp ? 'pixelated' : ''}`}
               />
               <div key={battle.battle_id} className="pc-battle-enter-flash" aria-hidden="true" />
+              <VsBossSplashBanner
+                battleId={battle.battle_id}
+                mode={battle.mode}
+                opponentName={battle.opponent_name}
+                opponentTitle={battle.opponent_title}
+                skip={battleSpeed === 'skip'}
+                assets={resolvedAssets}
+              />
               {renderStatusBanner()}
             </div>
 
@@ -634,7 +692,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                           color: st.color,
                           padding: '4px 7px',
                           borderRadius: 5,
-                          background: st.bg !== 'transparent' ? st.bg : i % 2 === 0 ? '#FAF4E4' : 'transparent',
+                          background: st.bg !== 'transparent' ? st.bg : i % 2 === 0 ? 'rgba(30, 41, 59, 0.45)' : 'transparent',
                           borderLeft: `3px solid ${st.border}`,
                           fontWeight: entry.kind === 'super' || entry.kind === 'catch' ? 700 : 500,
                         }}
@@ -678,7 +736,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                       alignItems: 'center',
                       gap: 6,
                       fontSize: 12,
-                      color: '#1B4F8A',
+                      color: '#7DD3FC',
                     }}
                   >
                     <RpgBallIcon size={16} /> CHỌN NHANH 16 LOẠI POKÉ BALL (Nhấn để ném ngay!)
@@ -716,7 +774,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                               style={{
                                 fontSize: 12,
                                 fontWeight: 800,
-                                color: '#2A211C',
+                                color: 'var(--rpg-ink, #F1F5F9)',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -727,7 +785,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                             <div
                               style={{
                                 fontSize: 10,
-                                color: '#6A5A4D',
+                                color: 'var(--rpg-ink-muted, #94A3B8)',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -815,7 +873,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                               gap: 4,
                               fontSize: 12,
                               fontWeight: 800,
-                              color: '#2A211C',
+                              color: 'var(--rpg-ink, #F1F5F9)',
                             }}
                           >
                             <span
@@ -845,7 +903,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                             style={{
                               fontSize: 10,
                               fontWeight: 700,
-                              color: '#5C4D40',
+                              color: '#94A3B8',
                               marginTop: 2,
                               fontVariantNumeric: 'tabular-nums',
                             }}
@@ -928,13 +986,13 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
                           <RpgPotionIcon itemId={item.item_id} size={22} />
                           <div style={{ minWidth: 0 }}>
-                            <div style={{ fontSize: 12, fontWeight: 800, color: '#2A211C' }}>
+                            <div style={{ fontSize: 12, fontWeight: 800, color: 'var(--rpg-ink, #F1F5F9)' }}>
                               {item.name_vi}
                             </div>
                             <div
                               style={{
                                 fontSize: 10,
-                                color: '#6A5A4D',
+                                color: 'var(--rpg-ink-muted, #94A3B8)',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
@@ -1009,15 +1067,15 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                             gap: 6,
                             marginBottom: 6,
                             paddingBottom: 6,
-                            borderBottom: '1.5px dashed #CBB999',
+                            borderBottom: '1.5px dashed rgba(148, 163, 184, 0.25)',
                           }}
                         >
                           <div>
-                            <div style={{ fontSize: 13.5, fontWeight: 800, color: '#2A211C' }}>
+                            <div style={{ fontSize: 13.5, fontWeight: 800, color: 'var(--rpg-ink)' }}>
                               {preview.displayName}
                             </div>
                             {def && def.display_name !== preview.displayName && (
-                              <div style={{ fontSize: 10.5, color: '#6A5A4D' }}>{def.display_name}</div>
+                              <div style={{ fontSize: 10.5, color: 'var(--rpg-ink-muted)' }}>{def.display_name}</div>
                             )}
                           </div>
                           <TypeBadge type={preview.effectiveType} size="sm" />
@@ -1034,23 +1092,23 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                           }}
                         >
                           <div>
-                            <span style={{ color: '#6A5A4D' }}>Uy lực: </span>
-                            <strong style={{ color: '#2A211C' }}>{preview.power ?? '—'}</strong>
+                            <span style={{ color: 'var(--rpg-ink-muted)' }}>Uy lực: </span>
+                            <strong style={{ color: 'var(--rpg-ink)' }}>{preview.power ?? '—'}</strong>
                           </div>
                           <div>
-                            <span style={{ color: '#6A5A4D' }}>Chính xác: </span>
-                            <strong style={{ color: '#2A211C' }}>
+                            <span style={{ color: 'var(--rpg-ink-muted)' }}>Chính xác: </span>
+                            <strong style={{ color: 'var(--rpg-ink)' }}>
                               {preview.accuracy ? `${preview.accuracy}%` : 'Tất trúng'}
                             </strong>
                           </div>
                           <div>
-                            <span style={{ color: '#6A5A4D' }}>PP: </span>
-                            <strong style={{ color: '#2A211C' }}>
+                            <span style={{ color: 'var(--rpg-ink-muted)' }}>PP: </span>
+                            <strong style={{ color: 'var(--rpg-ink)' }}>
                               {slot.pp}/{slot.max_pp}
                             </strong>
                           </div>
                           <div>
-                            <span style={{ color: '#6A5A4D' }}>Loại: </span>
+                            <span style={{ color: 'var(--rpg-ink-muted)' }}>Loại: </span>
                             <strong style={{ color: catMeta.color }}>{catMeta.label}</strong>
                           </div>
                         </div>
@@ -1090,7 +1148,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                         </div>
 
                         {def?.effect_en && (
-                          <div style={{ fontSize: 11, color: '#5C4D40', lineHeight: 1.4 }}>
+                          <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', lineHeight: 1.4 }}>
                             {def.effect_en}
                           </div>
                         )}
@@ -1123,7 +1181,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                             style={{
                               fontSize: 13,
                               fontWeight: 800,
-                              color: '#2A211C',
+                              color: 'var(--rpg-ink)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -1136,7 +1194,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                           style={{
                             fontSize: 11,
                             fontWeight: 800,
-                            color: slot.pp <= 3 ? '#B8252A' : '#5C4D40',
+                            color: slot.pp <= 3 ? 'var(--rpg-ink-crimson)' : 'var(--rpg-ink-muted)',
                             flexShrink: 0,
                             fontVariantNumeric: 'tabular-nums',
                           }}
@@ -1175,9 +1233,9 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
                               style={{
                                 fontSize: 9.5,
                                 fontWeight: 800,
-                                color: '#7D5008',
-                                background: '#FDF1CF',
-                                border: '1px solid #CFA037',
+                                color: 'var(--rpg-ink-gold)',
+                                background: 'rgba(245, 158, 11, 0.16)',
+                                border: '1px solid rgba(217, 155, 38, 0.45)',
                                 padding: '1px 5px',
                                 borderRadius: 4,
                               }}
@@ -1310,7 +1368,7 @@ export const PcBattleOverlay: React.FC<PcBattleOverlayProps> = ({ assets }) => {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 11, color: '#5C4D40', fontWeight: 600 }}>
+                <span style={{ fontSize: 11, color: '#94A3B8', fontWeight: 600 }}>
                   Di chuột vào chiêu để xem STAB & Khắc hệ • Phím [1]–[4] ra đòn nhanh
                 </span>
                 <button

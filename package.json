@@ -10,6 +10,7 @@
   "scripts": {
     "generate:assets": "python scripts/generate-pixel-assets.py",
     "import:art": "python scripts/import-custom-art.py",
+    "import:items": "python scripts/import-shop-icons.py",
     "build:preview": "node scripts/build-map-effects-preview.mjs",
     "preview:effects": "node scripts/preview-server.mjs --watch-inbox",
     "scrape:pokedex:vn": "python scripts/scrape-portal-pokemon.py --start 0 --end 1025 --shard-out data/pokedex_vn/shards/shard_0000_1025.json --assets-dir assets/pokedex_vn --workers 8 --download-types",

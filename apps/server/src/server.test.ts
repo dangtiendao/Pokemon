@@ -352,20 +352,44 @@ describe('Authoritative Pokemon MMO Server Integration Suite', () => {
     expect(tutorRes.data.profile.party[0]!.moves[1]!.move_name).toBe('fire-blast');
     expect(tutorRes.data.profile.unlocked_tutors).toContain('TUTOR-01');
 
-    // Evolve Haunter (#93) -> Gengar (#94) using Linking Cord!
-    const evoRes = await apiJson<{
+    // Hardcore Manual Evolution: failure consumes item and grants +4% pity, success evolves Haunter (#93) -> Gengar (#94)
+    const failEvoRes = await apiJson<{
       profile: PlayerProfile;
+      success: boolean;
       evolved_from: number;
       evolved_to: number;
+      chance: number;
+      pity_count: number;
     }>(addr.httpUrl, 'POST', '/api/pokemon/evolve', token, {
       pokemon_uid: haunter.uid,
       item_id: 'linking-cord',
+      roll_override: 0.99,
+    });
+    expect(failEvoRes.status).toBe(200);
+    expect(failEvoRes.data.success).toBe(false);
+    expect(failEvoRes.data.pity_count).toBe(1);
+    expect(failEvoRes.data.profile.party[1]!.species_id).toBe(93);
+    expect(failEvoRes.data.profile.inventory['linking-cord']).toBe(1);
+
+    const evoRes = await apiJson<{
+      profile: PlayerProfile;
+      success: boolean;
+      evolved_from: number;
+      evolved_to: number;
+      chance: number;
+      pity_count: number;
+    }>(addr.httpUrl, 'POST', '/api/pokemon/evolve', token, {
+      pokemon_uid: haunter.uid,
+      item_id: 'linking-cord',
+      roll_override: 0.01,
     });
     expect(evoRes.status).toBe(200);
+    expect(evoRes.data.success).toBe(true);
     expect(evoRes.data.evolved_from).toBe(93);
     expect(evoRes.data.evolved_to).toBe(94);
+    expect(evoRes.data.pity_count).toBe(0);
     expect(evoRes.data.profile.party[1]!.species_id).toBe(94);
-    expect(evoRes.data.profile.inventory['linking-cord']).toBe(1);
+    expect(evoRes.data.profile.inventory['linking-cord']).toBeUndefined();
     expect(evoRes.data.profile.pokedex_caught).toContain(94);
   });
 
@@ -1033,5 +1057,251 @@ describe('Authoritative Pokemon MMO Server Integration Suite', () => {
     );
     expect(withdraw1.status).toBe(200);
     expect(withdraw1.data.profile.daycare_uids).toHaveLength(1);
+  });
+
+  it('8. Daily Login Streak, Daily Missions, Rare/Supply World Chests & Achievements', async () => {
+    const guest = await apiJson<{ token: string; profile: PlayerProfile }>(
+      addr.httpUrl,
+      'POST',
+      '/api/auth/guest',
+      undefined,
+      { display_name: 'ChestHunter' },
+    );
+    const token = guest.data.token;
+    await apiJson(addr.httpUrl, 'POST', '/api/starter/choose', token, { starter: 'bulbasaur' });
+
+    // 1. Daily login claim Day 1
+    const dailyInit = await apiJson<{ profile: PlayerProfile }>(addr.httpUrl, 'GET', '/api/daily', token);
+    expect(dailyInit.status).toBe(200);
+    expect(dailyInit.data.profile.daily_state?.missions).toHaveLength(3);
+
+    const loginRes = await apiJson<{ profile: PlayerProfile; streak_day: number }>(
+      addr.httpUrl,
+      'POST',
+      '/api/daily/login',
+      token,
+      {},
+    );
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.data.streak_day).toBe(1);
+    expect(loginRes.data.profile.daily_state?.claimed_login_today).toBe(true);
+
+    // Claiming twice on same day fails cleanly
+    const dupLogin = await apiJson<{ error: string }>(addr.httpUrl, 'POST', '/api/daily/login', token, {});
+    expect(dupLogin.status).toBe(400);
+
+    // 2. Open Rare Chest (1-time) & Supply Chest (daily) — Supply Chest also completes daily_chest_1 mission
+    const rare1 = await apiJson<{ profile: PlayerProfile; already_opened: boolean; pokedollars_gained: number }>(
+      addr.httpUrl,
+      'POST',
+      '/api/world/chest',
+      token,
+      { chest_id: 'rare_1', kind: 'rare' },
+    );
+    expect(rare1.status).toBe(200);
+    expect(rare1.data.already_opened).toBe(false);
+    expect(rare1.data.pokedollars_gained).toBeGreaterThan(0);
+
+    const rareDup = await apiJson<{ already_opened: boolean }>(
+      addr.httpUrl,
+      'POST',
+      '/api/world/chest',
+      token,
+      { chest_id: 'rare_1', kind: 'rare' },
+    );
+    expect(rareDup.status).toBe(200);
+    expect(rareDup.data.already_opened).toBe(true);
+
+    const supply1 = await apiJson<{ profile: PlayerProfile; already_opened: boolean }>(
+      addr.httpUrl,
+      'POST',
+      '/api/world/chest',
+      token,
+      { chest_id: 'supply_1', kind: 'supply' },
+    );
+    expect(supply1.status).toBe(200);
+    expect(supply1.data.already_opened).toBe(false);
+
+    // 3. Claim completed daily_chest_1 mission
+    const claimMission = await apiJson<{ profile: PlayerProfile }>(
+      addr.httpUrl,
+      'POST',
+      '/api/daily/mission-claim',
+      token,
+      { mission_id: 'daily_chest_1' },
+    );
+    expect(claimMission.status).toBe(200);
+    expect(claimMission.data.profile.daily_state?.missions.find((m) => m.id === 'daily_chest_1')?.claimed).toBe(true);
+  });
+
+  it('9. Multi-Client WS: Live PvP Matchmaking, 20s Co-op Raid Sync & 2-Step P2P Direct Trade Evolution', async () => {
+    const a1 = await apiJson<{ token: string; profile: PlayerProfile }>(
+      addr.httpUrl,
+      'POST',
+      '/api/auth/guest',
+      undefined,
+      { display_name: 'LiveAlpha' },
+    );
+    const a2 = await apiJson<{ token: string; profile: PlayerProfile }>(
+      addr.httpUrl,
+      'POST',
+      '/api/auth/guest',
+      undefined,
+      { display_name: 'LiveBeta' },
+    );
+    await apiJson(addr.httpUrl, 'POST', '/api/starter/choose', a1.data.token, { starter: 'charmander' });
+    await apiJson(addr.httpUrl, 'POST', '/api/starter/choose', a2.data.token, { starter: 'squirtle' });
+
+    // Give both Badge #1, Haunter (#93) & Machoke (#67) so both can enter PvP, Co-op Raid, and test P2P Trade Evolution!
+    const p1 = server.db.getProfileById(a1.data.profile.id)!;
+    const p2 = server.db.getProfileById(a2.data.profile.id)!;
+    p1.badges.push('boulder-badge');
+    p2.badges.push('boulder-badge');
+    const haunter = createPokemonInstance({ speciesId: 93, level: 32, rng: new SeededRng(701), otName: p1.display_name });
+    const machoke = createPokemonInstance({ speciesId: 67, level: 32, rng: new SeededRng(702), otName: p2.display_name });
+    p1.party.push(haunter);
+    p2.party.push(machoke);
+    server.db.saveProfile(p1);
+    server.db.saveProfile(p2);
+
+    const ws1 = await WsTestClient.connect(addr.wsUrl);
+    const ws2 = await WsTestClient.connect(addr.wsUrl);
+    ws1.send({ type: 'AUTH', token: a1.data.token, platform: 'pc' });
+    ws2.send({ type: 'AUTH', token: a2.data.token, platform: 'mobile' });
+    await ws1.waitFor((m) => m.type === 'WELCOME');
+    await ws2.waitFor((m) => m.type === 'WELCOME');
+
+    // A. Live 1v1 PvP Queue Matchmaking + Turn-Synced Combat
+    ws1.send({ type: 'PVP_QUEUE_JOIN', mode: 'PVP_RANKED' });
+    await ws1.waitFor((m) => m.type === 'PVP_QUEUE_STATUS' && m.queued === true);
+    ws2.send({ type: 'PVP_QUEUE_JOIN', mode: 'PVP_RANKED' });
+
+    const b1Start = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE');
+    const b2Start = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE');
+    expect(b1Start.battle.opponent_name).toBe('LiveBeta');
+    expect(b2Start.battle.opponent_name).toBe('LiveAlpha');
+
+    ws1.send({ type: 'BATTLE_ACTION', battle_id: b1Start.battle.battle_id, action: { type: 'MOVE', move_index: 0 } });
+    const waitAck = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE');
+    expect(waitAck.battle.waiting_for_opponent).toBe(true);
+
+    ws2.send({ type: 'BATTLE_ACTION', battle_id: b2Start.battle.battle_id, action: { type: 'MOVE', move_index: 0 } });
+    const b1Turn = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && !m.battle.waiting_for_opponent);
+    const b2Turn = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.turn === 1);
+    expect(b1Turn.battle.turn).toBe(1);
+    expect(b2Turn.battle.turn).toBe(1);
+
+    // B. 2-Step P2P Direct Trade (Starter Locked -> Offer Haunter & Machoke -> Lock -> Confirm -> Evolve to Gengar & Machamp!)
+    ws1.send({ type: 'P2P_TRADE_INVITE', target_player_id: p2.id });
+    const tInit1 = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'P2P_TRADE_SYNC' }> => m.type === 'P2P_TRADE_SYNC');
+    await ws2.waitFor((m) => m.type === 'P2P_TRADE_SYNC');
+    const tradeId = tInit1.trade.trade_id;
+
+    // Attempt offering Pallet Town Starter fails lock rule
+    ws1.send({ type: 'P2P_TRADE_OFFER', trade_id: tradeId, pokemon_uid: p1.party[0]!.uid });
+    const starterToast = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'TOAST' }> => m.type === 'TOAST' && m.level === 'error');
+    expect(starterToast.text).toContain('Khởi đầu');
+
+    ws1.send({ type: 'P2P_TRADE_OFFER', trade_id: tradeId, pokemon_uid: haunter.uid });
+    await ws1.waitFor((m) => m.type === 'P2P_TRADE_SYNC' && m.trade.left.offer_pokemon?.species_id === 93);
+    ws2.send({ type: 'P2P_TRADE_OFFER', trade_id: tradeId, pokemon_uid: machoke.uid });
+    await ws2.waitFor((m) => m.type === 'P2P_TRADE_SYNC' && m.trade.right.offer_pokemon?.species_id === 67);
+
+    ws1.send({ type: 'P2P_TRADE_LOCK', trade_id: tradeId });
+    await ws1.waitFor((m) => m.type === 'P2P_TRADE_SYNC' && m.trade.left.locked === true);
+    ws2.send({ type: 'P2P_TRADE_LOCK', trade_id: tradeId });
+    await ws2.waitFor((m) => m.type === 'P2P_TRADE_SYNC' && m.trade.status === 'LOCKED');
+
+    ws1.send({ type: 'P2P_TRADE_CONFIRM', trade_id: tradeId });
+    await ws1.waitFor((m) => m.type === 'P2P_TRADE_SYNC' && m.trade.left.confirmed === true);
+    ws2.send({ type: 'P2P_TRADE_CONFIRM', trade_id: tradeId });
+
+    const closed1 = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'P2P_TRADE_CLOSED' }> => m.type === 'P2P_TRADE_CLOSED');
+    const closed2 = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'P2P_TRADE_CLOSED' }> => m.type === 'P2P_TRADE_CLOSED');
+    expect(closed1.completed).toBe(true);
+    expect(closed2.completed).toBe(true);
+
+    // Verify Trade Evolutions executed atomically: P1 received Machamp (#68), P2 received Gengar (#94)!
+    const p1After = server.db.getProfileById(p1.id)!;
+    const p2After = server.db.getProfileById(p2.id)!;
+    expect(p1After.party.some((m) => m.species_id === 68)).toBe(true);
+    expect(p2After.party.some((m) => m.species_id === 94)).toBe(true);
+
+    // C. 20s Turn-Synced Co-op Raid Lobby + Shared Boss HP Synchronization
+    ws1.send({ type: 'RAID_LOBBY_JOIN', event_id: 'WE-01', mode: '4P' });
+    const lobby1 = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'RAID_LOBBY_SYNC' }> => m.type === 'RAID_LOBBY_SYNC');
+    ws2.send({ type: 'RAID_LOBBY_JOIN', event_id: 'WE-01', mode: '4P' });
+    const lobby2 = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'RAID_LOBBY_SYNC' }> => m.type === 'RAID_LOBBY_SYNC');
+    expect(lobby2.lobby.members).toHaveLength(2);
+
+    ws1.send({ type: 'RAID_LOBBY_START', lobby_id: lobby1.lobby.lobby_id });
+    const raidStart1 = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.mode === 'RAID_4P');
+    const raidStart2 = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.mode === 'RAID_4P');
+    expect(raidStart1.battle.opponent_active.current_hp).toBe(raidStart2.battle.opponent_active.current_hp);
+
+    // Player 1 attacks Raid Boss -> Player 2 sees synchronized lower Boss HP immediately!
+    const preHp = raidStart1.battle.opponent_active.current_hp;
+    ws1.send({ type: 'BATTLE_ACTION', battle_id: raidStart1.battle.battle_id, action: { type: 'MOVE', move_index: 0 } });
+    const r1After = await ws1.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.turn === 1);
+    const r2Synced = await ws2.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.battle_id === raidStart2.battle.battle_id);
+    expect(r2Synced.battle.opponent_active.current_hp).toBe(r1After.battle.opponent_active.current_hp);
+    expect(r2Synced.battle.opponent_active.current_hp).toBeLessThanOrEqual(preHp);
+
+    await ws1.close();
+    await ws2.close();
+  });
+
+  it('10. Enterable Building Interiors (Enter/Exit Return Pos, Interior Nurse Joy Heal & Gym Arena)', async () => {
+    const acc = await apiJson<{ token: string; profile: PlayerProfile }>(
+      addr.httpUrl,
+      'POST',
+      '/api/auth/guest',
+      undefined,
+      { display_name: 'InteriorWalker' },
+    );
+    const token = acc.data.token;
+    await apiJson(addr.httpUrl, 'POST', '/api/starter/choose', token, { starter: 'charmander' });
+    await apiJson(addr.httpUrl, 'POST', '/api/world/fly', token, { target_zone: 'pewter_city' });
+
+    // Scratch party HP so Nurse Joy heal inside PokéCenter interior proves restoration
+    const profBefore = server.db.getProfileById(acc.data.profile.id)!;
+    profBefore.party[0]!.current_hp = 1;
+    server.db.saveProfile(profBefore);
+
+    const ws = await WsTestClient.connect(addr.wsUrl);
+    ws.send({ type: 'AUTH', token, platform: 'pc' });
+    await ws.waitFor((m) => m.type === 'WELCOME');
+
+    // 1. Enter PokéCenter interior from Pewter City
+    ws.send({ type: 'ENTER_INTERIOR', interior_id: 'interior_pokecenter', return_x: 6, return_y: 14 });
+    const enteredCenter = await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'PROFILE_SYNC' }> => m.type === 'PROFILE_SYNC' && m.profile.zone_id === 'interior_pokecenter');
+    expect(enteredCenter.profile.interior_return_pos).toEqual({ zone_id: 'pewter_city', x: 6, y: 14 });
+
+    // Talk to Nurse Joy inside interior_pokecenter -> heals party to full HP
+    ws.send({ type: 'INTERACT_NPC', npc_id: 'npc_interior_joy' });
+    const healedSync = await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'PROFILE_SYNC' }> => m.type === 'PROFILE_SYNC' && m.profile.party[0]!.current_hp > 1);
+    expect(healedSync.profile.party[0]!.current_hp).toBe(healedSync.profile.party[0]!.max_hp);
+
+    // Step onto Exit Mat portal (__EXIT_INTERIOR__) -> restores Pewter City coords (6, 14)
+    ws.send({ type: 'PORTAL', target_zone: '__EXIT_INTERIOR__', target_x: 0, target_y: 0 });
+    const exitedCenter = await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'PROFILE_SYNC' }> => m.type === 'PROFILE_SYNC' && m.profile.zone_id === 'pewter_city');
+    expect(exitedCenter.profile.x).toBe(6);
+    expect(exitedCenter.profile.y).toBe(14);
+    expect(exitedCenter.profile.interior_return_pos).toBeNull();
+
+    // 2. Enter Pewter Gym interior, challenge Junior Gym Trainer inside room, then EXIT_INTERIOR
+    ws.send({ type: 'ENTER_INTERIOR', interior_id: 'interior_gym', return_x: 19, return_y: 13 });
+    await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'PROFILE_SYNC' }> => m.type === 'PROFILE_SYNC' && m.profile.zone_id === 'interior_gym');
+
+    ws.send({ type: 'INTERACT_NPC', npc_id: 'npc_interior_gym_t1' });
+    const gymTrainerBattle = await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'BATTLE_UPDATE' }> => m.type === 'BATTLE_UPDATE' && m.battle.mode === 'TRAINER');
+    expect(gymTrainerBattle.battle.opponent_name).toContain('Võ Sinh Hội Quán');
+
+    ws.send({ type: 'EXIT_INTERIOR' });
+    const exitedGym = await ws.waitFor((m): m is Extract<ServerWsMessage, { type: 'PROFILE_SYNC' }> => m.type === 'PROFILE_SYNC' && m.profile.zone_id === 'pewter_city');
+    expect(exitedGym.profile.x).toBe(19);
+    expect(exitedGym.profile.y).toBe(13);
+
+    await ws.close();
   });
 });

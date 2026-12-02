@@ -1879,14 +1879,77 @@ export const ALL_NPCS_TRAINERS: NpcTrainerDef[] = [
   },
 ];
 
+function computeVariedZoneDimensions(bp: ZoneBlueprint): { width: number; height: number } {
+  if (bp.width !== 30 || bp.height !== 24) {
+    return { width: bp.width, height: bp.height };
+  }
+  const h = Math.abs(
+    bp.id.split('').reduce((acc, ch) => ((acc * 31) ^ ch.charCodeAt(0)) | 0, bp.layout_seed || 7),
+  );
+  if (bp.id === 'indigo_plateau' || bp.id === 'saffron_city' || bp.id === 'celadon_city') {
+    return { width: 48, height: 36 };
+  }
+  if (bp.biome === 'league' || bp.biome === 'city_metro' || bp.gym_id) {
+    const sizes: Array<[number, number]> = [[40, 32], [44, 34], [48, 36], [38, 30]];
+    const [w, ht] = sizes[h % sizes.length]!;
+    return { width: w, height: ht };
+  }
+  if (bp.biome === 'water' || bp.biome === 'island' || bp.biome === 'canyon') {
+    const sizes: Array<[number, number]> = [[44, 30], [42, 32], [36, 28], [40, 28]];
+    const [w, ht] = sizes[h % sizes.length]!;
+    return { width: w, height: ht };
+  }
+  if (bp.biome === 'town') {
+    const sizes: Array<[number, number]> = [[24, 20], [28, 22], [32, 26], [34, 26]];
+    const [w, ht] = sizes[h % sizes.length]!;
+    return { width: w, height: ht };
+  }
+  if (bp.biome === 'indoor' || bp.biome === 'ruins') {
+    const sizes: Array<[number, number]> = [[28, 22], [34, 26], [36, 28], [32, 24]];
+    const [w, ht] = sizes[h % sizes.length]!;
+    return { width: w, height: ht };
+  }
+  const sizes: Array<[number, number]> = [[34, 26], [36, 28], [40, 30], [38, 28], [32, 26]];
+  const [w, ht] = sizes[h % sizes.length]!;
+  return { width: w, height: ht };
+}
+
+function scaleMapCoord(val: number, oldMax: number, newMax: number, interiorMargin = 0): number {
+  if (oldMax <= 0 || newMax <= 0) return 0;
+  if (interiorMargin === 0) {
+    if (val <= 0) return 0;
+    if (val >= oldMax) return newMax;
+  }
+  const scaled = Math.round((val / oldMax) * newMax);
+  return Math.max(interiorMargin, Math.min(newMax - interiorMargin, scaled));
+}
+
 export function buildWorldMapsAndNpcs(expansion?: {
   zones: ZoneBlueprint[];
   portals: PortalLink[];
   npcs: NpcTrainerDef[];
 }): { zones: MapZoneDef[]; npcs: NpcTrainerDef[] } {
-  const allZones = [...ZONE_BLUEPRINTS, ...(expansion?.zones ?? [])];
+  const rawZones = [...ZONE_BLUEPRINTS, ...(expansion?.zones ?? [])];
   const allPortals = [...PORTAL_LINKS, ...(expansion?.portals ?? [])];
-  const allNpcs = [...ALL_NPCS_TRAINERS, ...(expansion?.npcs ?? [])];
+  const rawNpcs = [...ALL_NPCS_TRAINERS, ...(expansion?.npcs ?? [])];
+
+  const zoneSizeInfo = new Map<string, { oldW: number; oldH: number; newW: number; newH: number }>();
+  const allZones: ZoneBlueprint[] = rawZones.map((bp) => {
+    const { width, height } = computeVariedZoneDimensions(bp);
+    zoneSizeInfo.set(bp.id, { oldW: bp.width, oldH: bp.height, newW: width, newH: height });
+    return {
+      ...bp,
+      width,
+      height,
+      spawn_x: scaleMapCoord(bp.spawn_x, bp.width - 1, width - 1, 2),
+      spawn_y: scaleMapCoord(bp.spawn_y, bp.height - 1, height - 1, 2),
+      obstacles: bp.obstacles.map((o) => ({
+        ...o,
+        x: scaleMapCoord(o.x, bp.width - 1, width - 1, 2),
+        y: scaleMapCoord(o.y, bp.height - 1, height - 1, 2),
+      })),
+    };
+  });
 
   const portalsByZone = new Map<string, MapPortal[]>();
   const npcsByZone = new Map<string, string[]>();
@@ -1899,37 +1962,50 @@ export function buildWorldMapsAndNpcs(expansion?: {
   for (const link of allPortals) {
     const fromPortals = portalsByZone.get(link.from);
     const toPortals = portalsByZone.get(link.to);
-    if (!fromPortals || !toPortals) {
+    const fromSize = zoneSizeInfo.get(link.from);
+    const toSize = zoneSizeInfo.get(link.to);
+    if (!fromPortals || !toPortals || !fromSize || !toSize) {
       throw new Error(`Invalid portal link ${link.from} <-> ${link.to}`);
     }
+    const fx = scaleMapCoord(link.fromX, fromSize.oldW - 1, fromSize.newW - 1, 0);
+    const fy = scaleMapCoord(link.fromY, fromSize.oldH - 1, fromSize.newH - 1, 0);
+    const tx = scaleMapCoord(link.toX, toSize.oldW - 1, toSize.newW - 1, 0);
+    const ty = scaleMapCoord(link.toY, toSize.oldH - 1, toSize.newH - 1, 0);
+
     fromPortals.push({
-      x: link.fromX,
-      y: link.fromY,
+      x: fx,
+      y: fy,
       target_zone: link.to,
-      target_x: link.toX,
-      target_y: link.toY,
+      target_x: tx,
+      target_y: ty,
       ...(link.reqBfsTo ? { required_bfs: link.reqBfsTo } : {}),
       ...(link.reqQuestTo ? { required_quest: link.reqQuestTo } : {}),
       label: link.labelTo,
     });
     toPortals.push({
-      x: link.toX,
-      y: link.toY,
+      x: tx,
+      y: ty,
       target_zone: link.from,
-      target_x: link.fromX,
-      target_y: link.fromY,
+      target_x: fx,
+      target_y: fy,
       ...(link.reqBfsBack ? { required_bfs: link.reqBfsBack } : {}),
       label: link.labelBack,
     });
   }
 
-  for (const npc of allNpcs) {
+  const allNpcs: NpcTrainerDef[] = rawNpcs.map((npc) => {
     const list = npcsByZone.get(npc.zone_id);
-    if (!list) {
+    const zInfo = zoneSizeInfo.get(npc.zone_id);
+    if (!list || !zInfo) {
       throw new Error(`NPC ${npc.id} references unknown zone ${npc.zone_id}`);
     }
     list.push(npc.id);
-  }
+    return {
+      ...npc,
+      x: scaleMapCoord(npc.x, zInfo.oldW - 1, zInfo.newW - 1, 2),
+      y: scaleMapCoord(npc.y, zInfo.oldH - 1, zInfo.newH - 1, 2),
+    };
+  });
 
   const zones: MapZoneDef[] = allZones.map((bp) => ({
     ...bp,

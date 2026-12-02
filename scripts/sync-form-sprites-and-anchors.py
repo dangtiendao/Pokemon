@@ -268,6 +268,23 @@ def main() -> None:
     encoded = json.dumps(payload, indent=2, ensure_ascii=False)
     PC_ANCHORS.write_text(encoded, encoding="utf-8")
     MOB_ANCHORS.write_text(encoded, encoding="utf-8")
+
+    # Sync animated spritesheet manifest & form strips if already generated
+    pc_anim_manifest = PC_PKMN_DIR / "anim_frames.json"
+    mob_anim_manifest = MOB_PKMN_DIR / "anim_frames.json"
+    if pc_anim_manifest.is_file():
+        shutil.copy2(pc_anim_manifest, mob_anim_manifest)
+        for sub in ("normal", "shiny"):
+            anim_src = PC_PKMN_DIR / "animated" / "forms" / sub
+            anim_dst = MOB_PKMN_DIR / "animated" / "forms" / sub
+            if anim_src.is_dir():
+                anim_dst.mkdir(parents=True, exist_ok=True)
+                for fn in anim_src.iterdir():
+                    if fn.is_file():
+                        dp = anim_dst / fn.name
+                        if not dp.is_file() or dp.stat().st_size != fn.stat().st_size:
+                            shutil.copy2(fn, dp)
+
     print(f"3/3 Wrote {len(anchors)} species anchors + {len(form_anchors)} form anchors in {time.time() - t0:.1f}s!")
 
 

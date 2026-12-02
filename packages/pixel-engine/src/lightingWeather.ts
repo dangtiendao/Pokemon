@@ -55,9 +55,9 @@ export const TIME_LIGHTING_PRESETS: Record<TimePeriod, TimeLightingConfig> = {
   },
   NIGHT_20_06: {
     period: 'NIGHT_20_06',
-    tintColor: 'rgba(15, 24, 68, 0.28)',
-    horizonTint: 'rgba(8, 14, 46, 0.34)',
-    darknessAlpha: 0.28,
+    tintColor: 'rgba(15, 24, 68, 0.16)',
+    horizonTint: 'rgba(8, 14, 46, 0.22)',
+    darknessAlpha: 0.16,
     lampIntensity: 1.0,
   },
 };
@@ -109,13 +109,13 @@ export function drawLightingAndWeather(
   if (typeof ctx.createLinearGradient === 'function') {
     const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
     if (lighting.period === 'NIGHT_20_06') {
-      skyGrad.addColorStop(0, 'rgba(9, 15, 48, 0.36)');
-      skyGrad.addColorStop(0.45, 'rgba(16, 26, 72, 0.25)');
-      skyGrad.addColorStop(1, 'rgba(10, 18, 52, 0.30)');
+      skyGrad.addColorStop(0, 'rgba(9, 15, 48, 0.22)');
+      skyGrad.addColorStop(0.45, 'rgba(16, 26, 72, 0.13)');
+      skyGrad.addColorStop(1, 'rgba(10, 18, 52, 0.18)');
     } else if (lighting.period === 'DUSK_18_20') {
-      skyGrad.addColorStop(0, 'rgba(128, 52, 138, 0.22)');
-      skyGrad.addColorStop(0.5, 'rgba(234, 112, 66, 0.16)');
-      skyGrad.addColorStop(1, 'rgba(42, 24, 68, 0.14)');
+      skyGrad.addColorStop(0, 'rgba(128, 52, 138, 0.18)');
+      skyGrad.addColorStop(0.5, 'rgba(234, 112, 66, 0.12)');
+      skyGrad.addColorStop(1, 'rgba(42, 24, 68, 0.10)');
     } else if (lighting.period === 'MORNING_06_10') {
       skyGrad.addColorStop(0, 'rgba(255, 206, 132, 0.16)');
       skyGrad.addColorStop(0.55, 'rgba(255, 232, 178, 0.07)');
@@ -140,10 +140,10 @@ export function drawLightingAndWeather(
     const vig = ctx.createRadialGradient(cx, cy, outerR * 0.45, cx, cy, outerR);
     const edgeAlpha =
       lighting.period === 'NIGHT_20_06'
-        ? 0.24
+        ? 0.12
         : lighting.period === 'DUSK_18_20'
-          ? 0.16
-          : 0.08;
+          ? 0.10
+          : 0.06;
     vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
     vig.addColorStop(1, `rgba(6, 10, 26, ${edgeAlpha})`);
     ctx.fillStyle = vig;
@@ -419,16 +419,27 @@ function drawWeatherParticles(
             ctx.fillRect(fx, fy, 2, 2);
           }
         }
-      } else if (period === 'DAY_10_18' || period === 'MORNING_06_10') {
-        // Gentle floating sunlit petals / breeze motes
-        const motes = Math.min(count, 8);
+      } else if (period === 'DAY_10_18' || period === 'MORNING_06_10' || period === 'DUSK_18_20') {
+        // Gentle floating sunlit petals / drifting breeze leaves (50% fewer in battery saver)
+        const motes = Math.min(count, 10);
         for (let i = 0; i < motes; i++) {
-          const mx = ((i * 107 + tSec * (11 + (i % 3) * 4)) % w + w) % w;
-          const my = ((i * 67 + Math.sin(tSec * 1.4 + i) * 12 + tSec * 4) % h + h) % h;
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.5)' : 'rgba(253, 224, 71, 0.45)';
-          ctx.beginPath();
-          ctx.arc(mx, my, 1.1, 0, Math.PI * 2);
-          ctx.fill();
+          const mx = ((i * 107 + tSec * (12 + (i % 3) * 4)) % w + w) % w;
+          const my = ((i * 67 + Math.sin(tSec * 1.4 + i) * 12 + tSec * 5) % h + h) % h;
+          if (i % 3 === 0) {
+            ctx.save();
+            ctx.translate(mx, my);
+            ctx.rotate(tSec * 1.6 + i);
+            ctx.fillStyle = period === 'DUSK_18_20' ? 'rgba(251, 146, 60, 0.52)' : 'rgba(134, 239, 172, 0.55)';
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 2.2, 1.0, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          } else {
+            ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.5)' : 'rgba(253, 224, 71, 0.45)';
+            ctx.beginPath();
+            ctx.arc(mx, my, 1.1, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
       }
       break;

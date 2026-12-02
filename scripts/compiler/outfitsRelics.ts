@@ -604,6 +604,7 @@ export function buildShopCatalog(tms: TMDef[]): ShopItemDef[] {
     { item_id: 'unremarkable-teacup', name_vi: 'Tách Trà Thường', category: 'stone', currency: 'pokedollars', price: 5000, description: 'Tiến hóa Poltchageist thành Sinistcha.' },
     { item_id: 'masterpiece-teacup', name_vi: 'Tách Trà Tuyệt Tác', category: 'stone', currency: 'pokedollars', price: 6000, description: 'Tiến hóa Poltchageist (Artisan) thành Sinistcha.' },
     { item_id: 'metal-alloy', name_vi: 'Hợp Kim Cương Thiết (Metal Alloy)', category: 'stone', currency: 'bp', price: 50, description: 'Tiến hóa Duraludon thành Archaludon.' },
+    { item_id: 'evolution-catalyst', name_vi: 'Tinh Thể Tiến Hóa (Evolution Catalyst)', category: 'stone', currency: 'pokedollars', price: 1500, description: 'Tinh thể kích hoạt tiến hóa thủ công cho các loài đã đạt điều kiện cấp độ, tình bạn hoặc chiêu thức (có tỷ lệ thất bại theo độ hiếm & bậc).' },
   ];
   catalog.push(...stones);
 

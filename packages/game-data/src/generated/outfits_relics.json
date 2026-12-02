@@ -4044,6 +4044,14 @@
       "description": "Tiến hóa Duraludon thành Archaludon."
     },
     {
+      "item_id": "evolution-catalyst",
+      "name_vi": "Tinh Thể Tiến Hóa (Evolution Catalyst)",
+      "category": "stone",
+      "currency": "pokedollars",
+      "price": 1500,
+      "description": "Tinh thể kích hoạt tiến hóa thủ công cho các loài đã đạt điều kiện cấp độ, tình bạn hoặc chiêu thức (có tỷ lệ thất bại theo độ hiếm & bậc)."
+    },
+    {
       "item_id": "TM09",
       "name_vi": "TM09 — protect",
       "category": "tm",

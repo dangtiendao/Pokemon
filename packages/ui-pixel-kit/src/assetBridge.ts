@@ -1,4 +1,5 @@
 import { PixelAssetManager } from '@pokemon/pixel-engine';
+import { pixelSfx } from './sfx';
 
 let sharedManager: PixelAssetManager | null = null;
 let loadStarted = false;
@@ -21,6 +22,10 @@ function notifyListeners(): void {
 export function setSharedAssetManager(manager: PixelAssetManager): void {
   sharedManager = manager;
   manager.onSpriteLoaded = notifyListeners;
+  pixelSfx.setAssetResolvers({
+    getBgmUrl: (track) => manager.getAudioBgmUrl(track),
+    getCryUrl: (speciesId) => manager.getPokemonCryUrl(speciesId),
+  });
   loadStarted = true;
   if (!manager.isLoaded && typeof window !== 'undefined') {
     manager

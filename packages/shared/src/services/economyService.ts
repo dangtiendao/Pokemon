@@ -22,6 +22,7 @@ import {
   STAT_KEYS,
   applyEvolution,
   checkEvolution,
+  computeEvolutionSuccessChance,
   createPokemonInstance,
   getWorldClock,
   hashSeed,
@@ -37,6 +38,11 @@ import { BattleService, resolveNpcForPlayer } from './battleService';
 import type { IGameDatabase } from './dbInterface';
 import { badRequest, conflict, notFound } from './errors';
 import type { QuestService } from './questService';
+import {
+  advanceDailyMission,
+  ensureDailyState,
+  evaluateAchievements,
+} from './retentionService';
 
 const VALID_OUTFIT_SLOTS = new Set<OutfitSlot>([
   'HEAD',
@@ -316,6 +322,106 @@ export class EconomyService {
     } else {
       pkmn.moves[replaceIndex] = newSlot;
     }
+    if (!pkmn.learned_move_pool) {
+      pkmn.learned_move_pool = pkmn.moves.map((m) => m.move_name);
+    }
+    addUnique(pkmn.learned_move_pool, moveDef.name);
+
+    this.db.saveProfile(profile);
+    return profile;
+  }
+
+  resolvePendingMoveLearn(
+    profile: PlayerProfile,
+    pokemonUid: string,
+    moveName: string,
+    replaceIndex: number | null,
+  ): PlayerProfile {
+    const found = findOwnedPokemon(profile, pokemonUid);
+    if (!found) {
+      throw notFound(`Pokémon "${pokemonUid}" not found.`);
+    }
+    const pkmn = found.pokemon;
+    const moveDef = MOVES_BY_NAME[moveName];
+    if (!moveDef) {
+      throw badRequest(`Move definition "${moveName}" not found.`);
+    }
+
+    if (!pkmn.learned_move_pool) {
+      pkmn.learned_move_pool = pkmn.moves.map((m) => m.move_name);
+    }
+    addUnique(pkmn.learned_move_pool, moveDef.name);
+
+    if (replaceIndex !== null) {
+      if (!Number.isInteger(replaceIndex) || replaceIndex < 0 || replaceIndex > 3) {
+        throw badRequest('replace_index must be null or an integer between 0 and 3.');
+      }
+      if (!pkmn.moves.some((m) => m.move_name === moveDef.name)) {
+        const newSlot = { move_name: moveDef.name, pp: moveDef.pp, max_pp: moveDef.pp };
+        if (pkmn.moves.length < 4 && replaceIndex >= pkmn.moves.length) {
+          pkmn.moves.push(newSlot);
+        } else {
+          pkmn.moves[replaceIndex] = newSlot;
+        }
+      }
+    }
+
+    if (profile.pending_move_learns) {
+      profile.pending_move_learns = profile.pending_move_learns.filter(
+        (p) => !(p.pokemon_uid === pokemonUid && p.move_name === moveDef.name),
+      );
+    }
+
+    this.db.saveProfile(profile);
+    return profile;
+  }
+
+  relearnMove(
+    profile: PlayerProfile,
+    pokemonUid: string,
+    moveName: string,
+    replaceIndex: number,
+  ): PlayerProfile {
+    const found = findOwnedPokemon(profile, pokemonUid);
+    if (!found) {
+      throw notFound(`Pokémon "${pokemonUid}" not found.`);
+    }
+    const pkmn = found.pokemon;
+    const sp = POKEMON_BY_ID[pkmn.species_id];
+    const moveDef = MOVES_BY_NAME[moveName];
+    if (!moveDef) {
+      throw badRequest(`Move definition "${moveName}" not found.`);
+    }
+    const pool = new Set(pkmn.learned_move_pool ?? pkmn.moves.map((m) => m.move_name));
+    if (sp) {
+      for (const entry of sp.level_up_moves) {
+        if (entry.level <= pkmn.level) pool.add(entry.move);
+      }
+    }
+    if (!pool.has(moveDef.name)) {
+      throw badRequest(`"${moveDef.display_name}" is not in this Pokémon's Move Relearner pool.`);
+    }
+    if (pkmn.moves.some((m) => m.move_name === moveDef.name)) {
+      throw conflict(`Pokémon already knows "${moveDef.display_name}".`);
+    }
+    if (!Number.isInteger(replaceIndex) || replaceIndex < 0 || replaceIndex > 3) {
+      throw badRequest('replace_index must be an integer between 0 and 3.');
+    }
+
+    const RELEARN_COST = 500;
+    if (profile.pokedollars < RELEARN_COST) {
+      throw badRequest(`Cần ${RELEARN_COST} Pokédollar để Nhớ Lại Chiêu.`);
+    }
+    profile.pokedollars -= RELEARN_COST;
+
+    const newSlot = { move_name: moveDef.name, pp: moveDef.pp, max_pp: moveDef.pp };
+    if (pkmn.moves.length < 4 && replaceIndex >= pkmn.moves.length) {
+      pkmn.moves.push(newSlot);
+    } else {
+      pkmn.moves[replaceIndex] = newSlot;
+    }
+    if (!pkmn.learned_move_pool) pkmn.learned_move_pool = [];
+    addUnique(pkmn.learned_move_pool, moveDef.name);
 
     this.db.saveProfile(profile);
     return profile;
@@ -326,21 +432,32 @@ export class EconomyService {
     pokemonUid: string,
     itemId?: string,
     clock: WorldClockState = getWorldClock(),
-  ): { profile: PlayerProfile; evolved_from: number; evolved_to: number } {
+    rollOverride?: number,
+  ): {
+    profile: PlayerProfile;
+    success: boolean;
+    evolved_from: number;
+    evolved_to: number;
+    chance: number;
+    pity_count: number;
+  } {
     const found = findOwnedPokemon(profile, pokemonUid);
     if (!found) {
       throw notFound(`Pokémon "${pokemonUid}" not found.`);
     }
 
-    if (itemId) {
-      const qty = profile.inventory[itemId] ?? 0;
-      if (qty <= 0) {
-        throw badRequest(`You do not have "${itemId}" in your inventory.`);
-      }
+    if (!itemId) {
+      throw badRequest(
+        'Bắt buộc sử dụng Vật phẩm Tiến hóa (Đá Hệ, Linking Cord hoặc Tinh Thể Tiến Hóa).',
+      );
     }
 
-    const trigger = itemId ? 'item' : 'level_up';
-    const check = checkEvolution(found.pokemon, trigger, {
+    const qty = profile.inventory[itemId] ?? 0;
+    if (qty <= 0) {
+      throw badRequest(`You do not have "${itemId}" in your inventory.`);
+    }
+
+    const check = checkEvolution(found.pokemon, 'item', {
       itemId,
       clock,
       zoneId: profile.zone_id,
@@ -348,19 +465,49 @@ export class EconomyService {
 
     if (!check.canEvolve || !check.targetSpeciesId) {
       throw badRequest(
-        `This Pokémon does not meet evolution requirements${itemId ? ` with "${itemId}"` : ''}.`,
+        `This Pokémon does not meet evolution requirements with "${itemId}".`,
       );
     }
 
+    // Consume 1 evolution item upfront on every attempt
+    profile.inventory[itemId] = (profile.inventory[itemId] ?? 1) - 1;
+    if (profile.inventory[itemId] <= 0) delete profile.inventory[itemId];
+
+    const breakdown = computeEvolutionSuccessChance(found.pokemon, check.targetSpeciesId);
+    const rng = new SeededRng(
+      hashSeed(`evolve:${profile.id}:${pokemonUid}:${itemId}:${Date.now()}`),
+    );
+    const roll = rollOverride !== undefined ? rollOverride : rng.next();
+    const succeeded = roll < breakdown.finalChance;
+
     const evolvedFrom = found.pokemon.species_id;
+
+    if (!succeeded) {
+      const nextPity = (found.pokemon.evolution_pity ?? 0) + 1;
+      found.pokemon.evolution_pity = nextPity;
+      this.db.saveProfile(profile);
+      this.db.logAudit(profile.id, 'EVOLVE_FAILED', {
+        pokemon_uid: pokemonUid,
+        from: evolvedFrom,
+        attempted_to: check.targetSpeciesId,
+        item_id: itemId,
+        chance: breakdown.finalChance,
+        pity_count: nextPity,
+      });
+
+      return {
+        profile,
+        success: false,
+        evolved_from: evolvedFrom,
+        evolved_to: evolvedFrom,
+        chance: breakdown.finalChance,
+        pity_count: nextPity,
+      };
+    }
+
     const evolved = applyEvolution(found.pokemon, check.targetSpeciesId, {
       consumeHeldItem: check.consumeHeldItem,
     });
-
-    if (itemId) {
-      profile.inventory[itemId] = (profile.inventory[itemId] ?? 1) - 1;
-      if (profile.inventory[itemId] <= 0) delete profile.inventory[itemId];
-    }
 
     if (found.container === 'party') {
       profile.party[found.index] = evolved;
@@ -370,6 +517,7 @@ export class EconomyService {
 
     addUnique(profile.pokedex_seen, evolved.species_id);
     addUnique(profile.pokedex_caught, evolved.species_id);
+    evaluateAchievements(profile);
 
     const targetSp = POKEMON_BY_ID[evolved.species_id];
     this.questService.recordEvent(profile, {
@@ -383,13 +531,17 @@ export class EconomyService {
       pokemon_uid: pokemonUid,
       from: evolvedFrom,
       to: evolved.species_id,
-      item_id: itemId ?? null,
+      item_id: itemId,
+      chance: breakdown.finalChance,
     });
 
     return {
       profile,
+      success: true,
       evolved_from: evolvedFrom,
       evolved_to: evolved.species_id,
+      chance: breakdown.finalChance,
+      pity_count: 0,
     };
   }
 
@@ -995,6 +1147,10 @@ export class EconomyService {
 
     addUnique(profile.pokedex_seen, hatched.species_id);
     addUnique(profile.pokedex_caught, hatched.species_id);
+    ensureDailyState(profile);
+    profile.stats_counters!.eggs_hatched += 1;
+    advanceDailyMission(profile, 'hatch', 1);
+    evaluateAchievements(profile);
     this.questService.recordEvent(profile, { type: 'TALK_NPC', npcId: 'npc_daycare_couple' });
     this.db.saveProfile(profile);
     this.db.logAudit(profile.id, 'DAYCARE_BREED', {
@@ -1024,6 +1180,7 @@ export class EconomyService {
     profile.zone_id = zone.id;
     profile.x = zone.spawn_x;
     profile.y = zone.spawn_y;
+    profile.interior_return_pos = null;
 
     this.questService.recordEvent(profile, { type: 'VISIT_ZONE', zoneId: zone.id });
     this.db.saveProfile(profile);
@@ -1092,7 +1249,8 @@ export class EconomyService {
       npc.role === 'ROCKET' ||
       npc.role === 'ELITE_FOUR' ||
       npc.role === 'CHAMPION' ||
-      npc.role === 'LEGENDARY';
+      npc.role === 'LEGENDARY' ||
+      npc.id.startsWith('npc_interior_gym_t');
 
     if (isCombatRole && npc.team.length > 0) {
       const battle = this.battleService.startNpcBattle(profile, npc.id, clock);

@@ -3,6 +3,7 @@
 export const PIXEL_THEME_CSS_PATH = '@pokemon/ui-pixel-kit/styles/pixel-theme.css';
 
 export { PixelSfx, pixelSfx } from './sfx';
+export { useUiTheme, type UiThemeMode } from './useUiTheme';
 
 export {
   getSharedAssetManager,
@@ -122,6 +123,11 @@ export { WardrobeModal, type WardrobeModalProps } from './components/WardrobeMod
 export { ShopMarketModal } from './components/ShopMarketModal';
 export { OnlineHubModal } from './components/OnlineHubModal';
 export { DialogueBox } from './components/DialogueBox';
+export { NpcPortraitFrame, type NpcPortraitFrameProps } from './components/NpcPortraitFrame';
+export { VsBossSplashBanner, type VsBossSplashBannerProps } from './components/VsBossSplashBanner';
+export { MoveLearnAndEvolutionModal } from './components/MoveLearnAndEvolutionModal';
+export { MultiplayerOverlay } from './components/MultiplayerOverlay';
+export { OnboardingChecklist } from './components/OnboardingChecklist';
 export { ToastStack } from './components/ToastStack';
 export { ZoneBanner, type ZoneBannerProps } from './components/ZoneBanner';
 export { OverworldMinimap, type OverworldMinimapProps } from './components/OverworldMinimap';

@@ -8,9 +8,17 @@ import {
 } from '@pokemon/game-data';
 import {
   BattleService,
+  EXIT_INTERIOR_TARGET,
   EconomyService,
+  INTERIOR_ZONES_BY_ID,
   QuestService,
+  claimDailyLogin as claimDailyLoginSvc,
+  claimDailyMission as claimDailyMissionSvc,
+  ensureDailyState,
   getWorldClock,
+  isInteriorZoneId,
+  openWorldChest as openWorldChestSvc,
+  resolveZoneOrInteriorDef,
   type BattleAction,
   type BattleSnapshot,
   type ChatMessage,
@@ -25,6 +33,7 @@ import {
 } from '@pokemon/shared';
 import type {
   AuthResponse,
+  EvolvePokemonResponse,
   HealthResponse,
   IGameClient,
   NpcInteractResponse,
@@ -209,13 +218,41 @@ export class OfflineGameClient implements IGameClient {
   public async evolvePokemon(payload: {
     pokemon_uid: string;
     item_id?: string;
-  }): Promise<{ profile: PlayerProfile; evolved_from: number; evolved_to: number }> {
+  }): Promise<EvolvePokemonResponse> {
     return this.economyService.evolvePokemon(
       this.getProfileOrThrow(),
       payload.pokemon_uid,
       payload.item_id,
       getWorldClock(),
     );
+  }
+
+  public async resolvePendingMoveLearn(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number | null;
+  }): Promise<{ profile: PlayerProfile }> {
+    const profile = this.economyService.resolvePendingMoveLearn(
+      this.getProfileOrThrow(),
+      payload.pokemon_uid,
+      payload.move_name,
+      payload.replace_index,
+    );
+    return { profile };
+  }
+
+  public async relearnMove(payload: {
+    pokemon_uid: string;
+    move_name: string;
+    replace_index: number;
+  }): Promise<{ profile: PlayerProfile }> {
+    const profile = this.economyService.relearnMove(
+      this.getProfileOrThrow(),
+      payload.pokemon_uid,
+      payload.move_name,
+      payload.replace_index,
+    );
+    return { profile };
   }
 
   public async healPokemon(
@@ -410,13 +447,60 @@ export class OfflineGameClient implements IGameClient {
     );
   }
 
-  public async triggerWildHttp(): Promise<{ battle: BattleSnapshot }> {
-    const battle = this.battleService.startWildBattle(this.getProfileOrThrow(), getWorldClock());
+  public async triggerWildHttp(opts?: {
+    shaking?: boolean;
+    target_species_id?: number;
+  }): Promise<{ battle: BattleSnapshot }> {
+    const battle = this.battleService.startWildBattle(
+      this.getProfileOrThrow(),
+      getWorldClock(),
+      opts ? { shaking: opts.shaking, targetSpeciesId: opts.target_species_id } : undefined,
+    );
     return { battle };
   }
 
   public async interactNpcHttp(npc_id: string): Promise<NpcInteractResponse> {
     return this.economyService.interactWithNpc(this.getProfileOrThrow(), npc_id, getWorldClock());
+  }
+
+  public async getDailyState(): Promise<{ profile: PlayerProfile }> {
+    const profile = this.getProfileOrThrow();
+    ensureDailyState(profile);
+    this.db.saveProfile(profile);
+    return { profile };
+  }
+
+  public async claimDailyLogin(): Promise<{
+    profile: PlayerProfile;
+    streak_day: number;
+    reward: { day: number; label: string };
+  }> {
+    return claimDailyLoginSvc(this.db, this.getProfileOrThrow());
+  }
+
+  public async claimDailyMission(mission_id: string): Promise<{ profile: PlayerProfile }> {
+    const res = claimDailyMissionSvc(this.db, this.getProfileOrThrow(), mission_id);
+    return { profile: res.profile };
+  }
+
+  public async openWorldChest(payload: {
+    zone_id?: string;
+    chest_id: string;
+    kind: 'rare' | 'supply';
+  }): Promise<{
+    profile: PlayerProfile;
+    already_opened: boolean;
+    pokedollars_gained: number;
+    items_gained: Array<{ item_id: string; qty: number }>;
+  }> {
+    const profile = this.getProfileOrThrow();
+    return openWorldChestSvc(
+      this.db,
+      profile,
+      payload.zone_id ?? profile.zone_id,
+      payload.chest_id,
+      payload.kind,
+    );
   }
 
   // ==================== IN-MEMORY WS SIMULATION ====================
@@ -477,7 +561,7 @@ export class OfflineGameClient implements IGameClient {
           this.emitMessage({ type: 'PONG', ts: msg.ts });
           break;
         case 'MOVE': {
-          const zone = ZONES_BY_ID[profile.zone_id];
+          const zone = resolveZoneOrInteriorDef(profile.zone_id);
           const maxX = zone ? zone.width - 1 : 29;
           const maxY = zone ? zone.height - 1 : 23;
           profile.x = Math.max(0, Math.min(maxX, Math.round(msg.x)));
@@ -489,7 +573,25 @@ export class OfflineGameClient implements IGameClient {
           break;
         }
         case 'PORTAL': {
-          const currentZone = ZONES_BY_ID[profile.zone_id];
+          if (msg.target_zone === EXIT_INTERIOR_TARGET) {
+            const ret = profile.interior_return_pos ?? { zone_id: 'pallet_town', x: 16, y: 13 };
+            const outerZone = resolveZoneOrInteriorDef(ret.zone_id) ?? ZONES_BY_ID['pallet_town']!;
+            profile.zone_id = outerZone.id;
+            profile.x = Math.max(0, Math.min(outerZone.width - 1, Math.round(ret.x)));
+            profile.y = Math.max(0, Math.min(outerZone.height - 1, Math.round(ret.y)));
+            profile.facing = 'down';
+            profile.interior_return_pos = null;
+            this.db.saveProfile(profile);
+            this.emitMessage({ type: 'PROFILE_SYNC', profile });
+            this.emitMessage({
+              type: 'ZONE_STATE',
+              zone_id: profile.zone_id,
+              channel: profile.channel,
+              players: [],
+            });
+            break;
+          }
+          const currentZone = resolveZoneOrInteriorDef(profile.zone_id);
           const targetZone = ZONES_BY_ID[msg.target_zone];
           if (!targetZone) {
             this.emitMessage({ type: 'TOAST', level: 'error', text: `Unknown zone "${msg.target_zone}".` });
@@ -514,9 +616,53 @@ export class OfflineGameClient implements IGameClient {
             return true;
           }
           profile.zone_id = targetZone.id;
+          profile.interior_return_pos = null;
           profile.x = Math.max(0, Math.min(targetZone.width - 1, Math.round(msg.target_x)));
           profile.y = Math.max(0, Math.min(targetZone.height - 1, Math.round(msg.target_y)));
           this.questService.recordEvent(profile, { type: 'VISIT_ZONE', zoneId: targetZone.id });
+          this.db.saveProfile(profile);
+          this.emitMessage({ type: 'PROFILE_SYNC', profile });
+          this.emitMessage({
+            type: 'ZONE_STATE',
+            zone_id: profile.zone_id,
+            channel: profile.channel,
+            players: [],
+          });
+          break;
+        }
+        case 'ENTER_INTERIOR': {
+          const interior = INTERIOR_ZONES_BY_ID[msg.interior_id];
+          if (!interior) return true;
+          const outerZone = resolveZoneOrInteriorDef(profile.zone_id);
+          if (!isInteriorZoneId(profile.zone_id)) {
+            profile.interior_return_pos = {
+              zone_id: profile.zone_id,
+              x: Math.max(0, Math.min((outerZone?.width ?? 32) - 1, Math.round(msg.return_x))),
+              y: Math.max(0, Math.min((outerZone?.height ?? 26) - 1, Math.round(msg.return_y))),
+            };
+          }
+          profile.zone_id = interior.id;
+          profile.x = interior.spawn_x;
+          profile.y = interior.spawn_y;
+          profile.facing = 'up';
+          this.db.saveProfile(profile);
+          this.emitMessage({ type: 'PROFILE_SYNC', profile });
+          this.emitMessage({
+            type: 'ZONE_STATE',
+            zone_id: profile.zone_id,
+            channel: profile.channel,
+            players: [],
+          });
+          break;
+        }
+        case 'EXIT_INTERIOR': {
+          const ret = profile.interior_return_pos ?? { zone_id: 'pallet_town', x: 16, y: 13 };
+          const outerZone = resolveZoneOrInteriorDef(ret.zone_id) ?? ZONES_BY_ID['pallet_town']!;
+          profile.zone_id = outerZone.id;
+          profile.x = Math.max(0, Math.min(outerZone.width - 1, Math.round(ret.x)));
+          profile.y = Math.max(0, Math.min(outerZone.height - 1, Math.round(ret.y)));
+          profile.facing = 'down';
+          profile.interior_return_pos = null;
           this.db.saveProfile(profile);
           this.emitMessage({ type: 'PROFILE_SYNC', profile });
           this.emitMessage({
@@ -590,7 +736,10 @@ export class OfflineGameClient implements IGameClient {
           break;
         }
         case 'TRIGGER_ENCOUNTER': {
-          const battle = this.battleService.startWildBattle(profile, clock);
+          const battle = this.battleService.startWildBattle(profile, clock, {
+            shaking: msg.shaking,
+            targetSpeciesId: msg.target_species_id,
+          });
           this.emitMessage({ type: 'BATTLE_UPDATE', battle });
           this.emitMessage({ type: 'PROFILE_SYNC', profile });
           break;

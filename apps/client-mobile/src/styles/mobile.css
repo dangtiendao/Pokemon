@@ -21,8 +21,8 @@ body,
   height: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: #1B1511;
-  color: #2A211C;
+  background: #060B16;
+  color: #F1F5F9;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-touch-callout: none;
@@ -36,7 +36,7 @@ body,
   width: 100%;
   height: 100dvh;
   overflow: hidden;
-  background: #1B1511;
+  background: #060B16;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -51,7 +51,7 @@ body,
   left: 0;
   right: 0;
   bottom: 0;
-  background: #1B1511;
+  background: #060B16;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1129,4 +1129,144 @@ body,
   .mob-thumb-right {
     bottom: calc(var(--sab) + 88px);
   }
+}
+
+
+/* ============================================================================
+ * Dark Sci-Fi Glassmorphism Pokédex Mobile HUD, D-Pad & Battle Theme Override
+ * ============================================================================ */
+html[data-ui-theme="dark"] .mob-hud-zone-btn,
+html[data-ui-theme="dark"] .mob-hud-pill,
+html[data-ui-theme="dark"] .mob-hud-btn,
+html[data-ui-theme="dark"] .mob-dock-bar,
+html[data-ui-theme="dark"] .mob-party-strip {
+  background: rgba(11, 18, 33, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(34, 211, 238, 0.38);
+  color: #F1F5F9;
+  box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+html[data-ui-theme="dark"] .mob-hud-pill-gold {
+  background: rgba(245, 158, 11, 0.18);
+  border-color: rgba(251, 191, 36, 0.52);
+  color: #FDE68A;
+}
+html[data-ui-theme="dark"] .mob-hud-btn-active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.35));
+  border-color: #FBBF24;
+  color: #FEF3C7;
+}
+html[data-ui-theme="dark"] .mob-dock-item {
+  background: rgba(20, 32, 56, 0.88);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #E2E8F0;
+}
+html[data-ui-theme="dark"] .mob-dock-item:active {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: #22D3EE;
+}
+html[data-ui-theme="dark"] .mob-path-badge {
+  background: rgba(13, 21, 38, 0.92);
+  border: 1.5px solid #22D3EE;
+  color: #67E8F9;
+}
+
+html[data-ui-theme="dark"] .mob-chat-drawer,
+html[data-ui-theme="dark"] .mob-fly-sheet {
+  background: rgba(11, 18, 33, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid rgba(34, 211, 238, 0.45);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .mob-chat-tab {
+  background: rgba(20, 32, 56, 0.85);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #94A3B8;
+}
+html[data-ui-theme="dark"] .mob-chat-tab-active {
+  background: rgba(34, 211, 238, 0.22);
+  border-color: #22D3EE;
+  color: #67E8F9;
+}
+
+html[data-ui-theme="dark"] .mob-dpad-arm,
+html[data-ui-theme="dark"] .mob-dpad-center {
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.42);
+  color: #E2E8F0;
+}
+html[data-ui-theme="dark"] .mob-dpad-arm-active {
+  background: rgba(34, 211, 238, 0.35);
+  color: #FFFFFF;
+}
+html[data-ui-theme="dark"] .mob-btn-a {
+  background: linear-gradient(145deg, #10B981, #059669);
+  border-color: rgba(110, 231, 183, 0.7);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+}
+html[data-ui-theme="dark"] .mob-btn-b {
+  background: linear-gradient(145deg, #F43F5E, #BE123C);
+  border-color: rgba(253, 164, 175, 0.7);
+  box-shadow: 0 4px 16px rgba(244, 63, 94, 0.4);
+}
+html[data-ui-theme="dark"] .mob-btn-bfs {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(251, 191, 36, 0.55);
+  color: #FDE68A;
+}
+
+html[data-ui-theme="dark"] .mob-battle-root {
+  background: #060B16;
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .mob-battle-topbar {
+  background: rgba(11, 18, 33, 0.94);
+  border-bottom: 1.5px solid rgba(34, 211, 238, 0.35);
+  color: #F8FAFC;
+}
+html[data-ui-theme="dark"] .mob-battle-log-strip {
+  background: rgba(13, 21, 38, 0.92);
+  border-top: 1px solid rgba(56, 189, 248, 0.25);
+  color: #E2E8F0;
+}
+html[data-ui-theme="dark"] .mob-battle-deck-col {
+  background: rgba(11, 18, 33, 0.95);
+  border-top: 1.5px solid rgba(34, 211, 238, 0.35);
+}
+html[data-ui-theme="dark"] .mob-battle-tabs {
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+}
+html[data-ui-theme="dark"] .mob-battle-tab-btn {
+  background: rgba(20, 32, 56, 0.85);
+  color: #94A3B8;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+html[data-ui-theme="dark"] .mob-battle-tab-btn-active {
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.35), rgba(37, 99, 235, 0.35));
+  border-color: #22D3EE;
+  color: #F8FAFC;
+}
+html[data-ui-theme="dark"] .mob-move-card,
+html[data-ui-theme="dark"] .mob-battle-card {
+  background: rgba(20, 32, 56, 0.92);
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  color: #F1F5F9;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45);
+}
+html[data-ui-theme="dark"] .mob-battle-card-selected {
+  border-color: #FBBF24;
+  background: rgba(245, 158, 11, 0.16);
+}
+html[data-ui-theme="dark"] .mob-move-info-btn {
+  background: rgba(15, 23, 42, 0.9);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #67E8F9;
+}
+html[data-ui-theme="dark"] .mob-move-card:active:not(:disabled),
+html[data-ui-theme="dark"] .mob-battle-card:active:not(:disabled) {
+  background: rgba(30, 48, 82, 0.96);
+  border-color: #22D3EE;
 }

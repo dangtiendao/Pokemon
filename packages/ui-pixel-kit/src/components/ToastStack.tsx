@@ -35,7 +35,7 @@ export const ToastStack: React.FC = () => {
           <div key={t.id} className={`rpg-toast rpg-toast-${t.level}`} role="status">
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 9, minWidth: 0 }}>
               <Icon size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-              <span style={{ lineHeight: 1.42, color: '#2A211C', wordBreak: 'break-word' }}>
+              <span style={{ lineHeight: 1.42, color: 'inherit', wordBreak: 'break-word' }}>
                 {t.text}
               </span>
             </div>

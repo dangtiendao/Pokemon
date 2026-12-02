@@ -18,7 +18,14 @@ import {
   ZONES_BY_ID,
   type PokemonType,
 } from '@pokemon/game-data';
-import { checkEvolution, getDirectEvolutionEdges, resolveActiveLeadPokemon, type PokemonInstance } from '@pokemon/shared';
+import {
+  checkEvolution,
+  computeEvolutionSuccessChance,
+  getDirectEvolutionEdges,
+  resolveActiveLeadPokemon,
+  resolveRequiredEvolutionItem,
+  type PokemonInstance,
+} from '@pokemon/shared';
 import { useGameStore } from '../store';
 import { useLandscapeCompact } from '../useLandscapeCompact';
 import { PokemonThumb } from './PokemonThumb';
@@ -153,6 +160,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
   const reorderParty = useGameStore((s) => s.reorderParty);
   const equipPokemon = useGameStore((s) => s.equipPokemon);
   const learnMove = useGameStore((s) => s.learnMove);
+  const relearnMove = useGameStore((s) => s.relearnMove);
   const evolvePokemon = useGameStore((s) => s.evolvePokemon);
   const healParty = useGameStore((s) => s.healParty);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
@@ -165,7 +173,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
   const [selectedBoxUid, setSelectedBoxUid] = useState<string | null>(null);
   const [boxSearch, setBoxSearch] = useState('');
   const [detailTab, setDetailTab] = useState<DetailTab>('stats');
-  const [moveSourceTab, setMoveSourceTab] = useState<'tm' | 'tutor'>('tm');
+  const [moveSourceTab, setMoveSourceTab] = useState<'tm' | 'tutor' | 'relearn'>('tm');
   const [moveSearch, setMoveSearch] = useState('');
   const [replaceIndex, setReplaceIndex] = useState<number>(0);
 
@@ -1092,7 +1100,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
               </div>
 
               <div>
-                <div style={{ fontSize: 11.5, fontWeight: 800, color: '#7D540B', marginBottom: 5 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 800, color: 'var(--rpg-ink-gold)', marginBottom: 5 }}>
                   Nhóm B — Vật Phẩm Cầm Tay PvE/Raid/Tower Đang Có ({ownedHeldItems.length}/19)
                 </div>
                 {ownedHeldItems.length > 0 ? (
@@ -1228,14 +1236,21 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                 className={`rpg-pocket-pill ${moveSourceTab === 'tm' ? 'active' : ''}`}
                 onClick={() => setMoveSourceTab('tm')}
               >
-                <RpgDiscIcon size={14} /> 60 TM ({profile.unlocked_tms.length}/60)
+                <RpgDiscIcon size={14} /> {TMS_LIST.length} TM ({profile.unlocked_tms.length}/{TMS_LIST.length})
               </button>
               <button
                 type="button"
                 className={`rpg-pocket-pill ${moveSourceTab === 'tutor' ? 'active' : ''}`}
                 onClick={() => setMoveSourceTab('tutor')}
               >
-                <RpgScrollIcon size={14} /> 35 Sách ({profile.unlocked_tutors.length}/35)
+                <RpgScrollIcon size={14} /> {TUTOR_SCROLLS_LIST.length} Sách ({profile.unlocked_tutors.length}/{TUTOR_SCROLLS_LIST.length})
+              </button>
+              <button
+                type="button"
+                className={`rpg-pocket-pill ${moveSourceTab === 'relearn' ? 'active' : ''}`}
+                onClick={() => setMoveSourceTab('relearn')}
+              >
+                <RpgSparkleIcon size={14} /> Nhớ Lại Chiêu (500₽)
               </button>
               <div className="rpg-search-wrap" style={{ minWidth: 130 }}>
                 <RpgSearchIcon size={15} />
@@ -1305,7 +1320,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                   );
                 })}
               </div>
-            ) : (
+            ) : moveSourceTab === 'tutor' ? (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 6 }}>
                 {TUTOR_SCROLLS_LIST.filter((t) => {
                   const q = moveSearch.trim().toLowerCase();
@@ -1340,7 +1355,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                         <TypeBadge type={scroll.type} size="xs" />
                       </div>
                       <div style={{ fontSize: 10.5, color: 'var(--rpg-ink-muted)' }}>
-                        Pow {mDef?.power ?? '—'} • {scroll.bp_cost} BP • {scroll.source_label}
+                        Pow {mDef?.power ?? '—'} • {scroll.bp_cost.toLocaleString('vi-VN')} BP • {scroll.source_label}
                       </div>
                       <button
                         type="button"
@@ -1360,6 +1375,65 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                   );
                 })}
               </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(175px, 1fr))', gap: 6 }}>
+                {(() => {
+                  const pool = new Set(mon.learned_move_pool ?? mon.moves.map((m) => m.move_name));
+                  if (sp) {
+                    for (const entry of sp.level_up_moves) {
+                      if (entry.level <= mon.level) pool.add(entry.move);
+                    }
+                  }
+                  const knownSet = new Set(mon.moves.map((m) => m.move_name));
+                  const q = moveSearch.trim().toLowerCase();
+                  const relearnCandidates = [...pool]
+                    .filter((mName) => !knownSet.has(mName))
+                    .filter((mName) => {
+                      if (!q) return true;
+                      const mDef = MOVES_BY_NAME[mName];
+                      return (
+                        mName.toLowerCase().includes(q) ||
+                        (mDef?.name_vi ?? '').toLowerCase().includes(q) ||
+                        (mDef?.display_name ?? '').toLowerCase().includes(q)
+                      );
+                    });
+                  if (relearnCandidates.length === 0) {
+                    return (
+                      <div style={{ gridColumn: '1 / -1', fontSize: 12, color: 'var(--rpg-ink-muted)' }}>
+                        Chưa có chiêu nào khác trong kho Nhớ Lại Chiêu của Pokémon này.
+                      </div>
+                    );
+                  }
+                  return relearnCandidates.map((mName) => {
+                    const mDef = MOVES_BY_NAME[mName];
+                    return (
+                      <div
+                        key={mName}
+                        className="rpg-card"
+                        style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 5 }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                          <strong style={{ fontSize: 11.5, flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {mDef?.name_vi ?? mDef?.display_name ?? mName}
+                          </strong>
+                          {mDef && <TypeBadge type={mDef.type} size="xs" />}
+                        </div>
+                        <div style={{ fontSize: 10.5, color: 'var(--rpg-ink-muted)' }}>
+                          Pow {mDef?.power ?? '—'} • Acc {mDef?.accuracy ?? '—'} • 500₽
+                        </div>
+                        <button
+                          type="button"
+                          className="rpg-btn rpg-btn-xs rpg-btn-block rpg-btn-gold"
+                          disabled={profile.pokedollars < 500}
+                          onClick={() => void relearnMove(mon.uid, mName, replaceIndex)}
+                        >
+                          Nhớ lại vào Ô #{replaceIndex + 1} (500₽)
+                        </button>
+                      </div>
+                    );
+                  });
+                })()}
+              </div>
             )}
           </div>
         )}
@@ -1369,7 +1443,7 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="rpg-well" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <div className="rpg-section-label">
-                Tiến hóa Pokémon (Cấp độ / Thân thiết / Đá / Linking Cord)
+                Tiến hóa Thủ công (Bắt buộc Vật phẩm • Có tỷ lệ thất bại & Pity +4%)
               </div>
 
               {directEvoEdges.length === 0 ? (
@@ -1381,31 +1455,33 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                   {levelEvoCheck?.canEvolve && (
                     <div className="rpg-banner">
                       <div style={{ fontSize: 12 }}>
-                        <strong style={{ color: '#9C2626' }}>Đủ điều kiện tiến hóa ngay!</strong>
+                        <strong style={{ color: '#22D3EE' }}>Đủ điều kiện cấp độ/tình bạn!</strong>
                         <div style={{ color: 'var(--rpg-ink-muted)', marginTop: 2 }}>
-                          Tiến hóa thành{' '}
+                          Dùng <strong>Tinh Thể Tiến Hóa</strong> (×{profile.inventory['evolution-catalyst'] ?? 0}) để tiến hóa thành{' '}
                           <strong>
                             {POKEMON_BY_ID[levelEvoCheck.targetSpeciesId ?? 0]?.display_name ??
                               levelEvoCheck.targetSpeciesName}
-                          </strong>{' '}
-                          ({levelEvoCheck.method})
+                          </strong>
                         </div>
                       </div>
                       <button
                         type="button"
                         className="rpg-btn rpg-btn-gold rpg-btn-sm"
-                        onClick={() => void evolvePokemon(mon.uid)}
+                        disabled={(profile.inventory['evolution-catalyst'] ?? 0) <= 0}
+                        onClick={() => void evolvePokemon(mon.uid, 'evolution-catalyst')}
                       >
-                        <RpgSparkleIcon size={15} /> Tiến Hóa Ngay!
+                        <RpgSparkleIcon size={15} /> Kích Hoạt Tiến Hóa!
                       </button>
                     </div>
                   )}
 
                   {directEvoEdges.map((edge, idx) => {
                     const targetSp = POKEMON_BY_ID[edge.toSpeciesId];
-                    const neededItem =
-                      edge.itemId ?? (edge.kind === 'trade' ? 'linking-cord' : edge.heldItemId);
-                    const ownedQty = neededItem ? (profile.inventory[neededItem] ?? 0) : 0;
+                    const neededItem = resolveRequiredEvolutionItem(edge);
+                    const ownedQty = profile.inventory[neededItem] ?? 0;
+                    const odds = computeEvolutionSuccessChance(mon, edge.toSpeciesId);
+                    const pct = Math.round(odds.finalChance * 100);
+                    const pityPct = Math.round(odds.pityBonus * 100);
 
                     return (
                       <div
@@ -1416,34 +1492,27 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                         <div className="rpg-sprite-well" style={{ width: 48, height: 48 }}>
                           <PokemonThumb speciesId={edge.toSpeciesId} size={42} showBadges={false} />
                         </div>
-                        <div style={{ flex: 1, minWidth: 130 }}>
+                        <div style={{ flex: 1, minWidth: 150 }}>
                           <strong style={{ fontSize: 13, color: 'var(--rpg-ink)' }}>
                             → {targetSp?.display_name ?? edge.toName}
                           </strong>
                           <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', marginTop: 2 }}>
-                            Điều kiện: {edge.raw || edge.kind}
-                            {edge.kind === 'trade' ? ' (Hoặc dùng Dây Liên Kết Solo!)' : ''}
+                            Điều kiện: {edge.raw || edge.kind} • Tỷ lệ thành công:{' '}
+                            <strong style={{ color: pct >= 70 ? '#34D399' : pct >= 45 ? '#FBBF24' : '#F87171' }}>
+                              {pct}%
+                            </strong>
+                            {odds.pityCount > 0 ? ` (+${pityPct}% Pity)` : ''}
                           </div>
                         </div>
-                        {neededItem ? (
-                          <button
-                            type="button"
-                            className={`rpg-btn rpg-btn-xs ${ownedQty > 0 ? 'rpg-btn-gold' : 'rpg-btn-ghost'}`}
-                            disabled={ownedQty <= 0}
-                            onClick={() => void evolvePokemon(mon.uid, neededItem)}
-                          >
-                            <RpgItemIcon itemId={neededItem} category="stone" size={14} />
-                            Dùng {getEvoItemName(neededItem)} (×{ownedQty})
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="rpg-btn rpg-btn-xs rpg-btn-cobalt"
-                            onClick={() => void evolvePokemon(mon.uid)}
-                          >
-                            Thử Tiến Hóa
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          className={`rpg-btn rpg-btn-xs ${ownedQty > 0 ? 'rpg-btn-gold' : 'rpg-btn-ghost'}`}
+                          disabled={ownedQty <= 0}
+                          onClick={() => void evolvePokemon(mon.uid, neededItem)}
+                        >
+                          <RpgItemIcon itemId={neededItem} category="stone" size={14} />
+                          Dùng {getEvoItemName(neededItem)} (×{ownedQty})
+                        </button>
                       </div>
                     );
                   })}
@@ -2318,8 +2387,8 @@ export const PartyBoxModal: React.FC<PartyBoxModalProps> = ({ onClose }) => {
                                   style={{
                                     fontSize: 9,
                                     fontWeight: 800,
-                                    color: '#9C2626',
-                                    background: '#FCE6E3',
+                                    color: 'var(--rpg-ink-crimson)',
+                                    background: 'rgba(185, 28, 28, 0.14)',
                                     borderRadius: 3,
                                     padding: '0 3px',
                                   }}

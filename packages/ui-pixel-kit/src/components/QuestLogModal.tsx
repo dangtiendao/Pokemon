@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BFS_BY_ID,
   BFS_LIST,
@@ -21,7 +21,11 @@ import {
   type QuestDef,
   type RegionId,
 } from '@pokemon/game-data';
-import type { QuestProgressState } from '@pokemon/shared';
+import {
+  ACHIEVEMENT_DEFS,
+  LOGIN_STREAK_REWARDS,
+  type QuestProgressState,
+} from '@pokemon/shared';
 import { useGameStore } from '../store';
 import { useLandscapeCompact } from '../useLandscapeCompact';
 import {
@@ -41,13 +45,15 @@ import {
   RpgShieldIcon,
   RpgSparkleIcon,
   RpgStarSealIcon,
+  RpgTrophyIcon,
+  RpgUserIcon,
 } from './RpgIcons';
 
 export interface QuestLogModalProps {
   onClose?: () => void;
 }
 
-type JournalTab = 'main' | 'side' | 'fly';
+type JournalTab = 'main' | 'side' | 'fly' | 'daily' | 'trainer';
 type SideSubFilter = 'ALL' | 'SIDE' | 'RESEARCH' | 'WORLD_EVENT';
 type MainStatusFilter = 'ALL' | 'ACTIVE_OR_READY' | 'AVAILABLE' | 'CLAIMED';
 type MapRegionFilter = 'all' | RegionId | 'flyable';
@@ -310,8 +316,15 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
   const acceptQuest = useGameStore((s) => s.acceptQuest);
   const claimQuest = useGameStore((s) => s.claimQuest);
   const flyToZone = useGameStore((s) => s.flyToZone);
+  const refreshDailyState = useGameStore((s) => s.refreshDailyState);
+  const claimDailyLogin = useGameStore((s) => s.claimDailyLogin);
+  const claimDailyMission = useGameStore((s) => s.claimDailyMission);
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const isLandscapeCompact = useLandscapeCompact();
+
+  useEffect(() => {
+    void refreshDailyState();
+  }, [refreshDailyState]);
 
   const [activeTab, setActiveTab] = useState<JournalTab>('main');
   const [mainFilter, setMainFilter] = useState<MainStatusFilter>('ALL');
@@ -721,6 +734,31 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
           <RpgFlyWingIcon size={15} />
           <span>Bay nhanh</span>
         </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'daily'}
+          className={`rpg-tab ${activeTab === 'daily' ? 'active' : ''}`}
+          onClick={() => setActiveTab('daily')}
+        >
+          <RpgSparkleIcon size={15} />
+          <span>Hằng Ngày</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'trainer'}
+          className={`rpg-tab ${activeTab === 'trainer' ? 'active' : ''}`}
+          onClick={() => setActiveTab('trainer')}
+        >
+          <RpgUserIcon size={15} />
+          <span>Thẻ HLV</span>
+          <span className="rpg-tab-count">
+            {(profile.achievements?.length ?? 0)}/{ACHIEVEMENT_DEFS.length}
+          </span>
+        </button>
       </div>
 
       {/* Modal Body */}
@@ -953,15 +991,15 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                         )}
                       </div>
 
-                      {/* Narrative Flavor Note on Cream Inset Box */}
+                      {/* Narrative Flavor Note on Dark Inset Well */}
                       <div
                         className="rpg-well"
                         style={{
-                          padding: '6px 9px',
-                          borderLeft: '3px solid #2C6B4E',
+                          padding: '7px 10px',
+                          borderLeft: '3px solid #34D399',
                           fontSize: 12,
                           lineHeight: 1.45,
-                          color: '#3A2E26',
+                          color: 'var(--rpg-ink)',
                         }}
                       >
                         {selectedQuest.summary}
@@ -1013,8 +1051,8 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                                           width: 16,
                                           height: 16,
                                           borderRadius: '50%',
-                                          border: '2px solid #8C7A68',
-                                          background: '#FFFDF7',
+                                          border: '2px solid var(--rpg-border-soft)',
+                                          background: 'var(--rpg-well)',
                                           flexShrink: 0,
                                           display: 'inline-block',
                                         }}
@@ -1024,7 +1062,7 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                                       style={{
                                         fontSize: 12,
                                         fontWeight: done ? 700 : 600,
-                                        color: done ? '#1D5237' : 'var(--rpg-ink)',
+                                        color: done ? '#34D399' : 'var(--rpg-ink)',
                                         lineHeight: 1.3,
                                       }}
                                     >
@@ -1036,7 +1074,7 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                                     style={{
                                       fontSize: 11.5,
                                       fontWeight: 800,
-                                      color: done ? '#216644' : '#7D540B',
+                                      color: done ? 'var(--rpg-ink-emerald)' : 'var(--rpg-ink-gold)',
                                       whiteSpace: 'nowrap',
                                       flexShrink: 0,
                                     }}
@@ -1200,13 +1238,13 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                     width: 42,
                     height: 42,
                     borderRadius: 8,
-                    background: '#FFFDF7',
-                    border: '2px solid #2A211C',
+                    background: 'var(--rpg-well)',
+                    border: '1.5px solid var(--rpg-border)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     flexShrink: 0,
-                    boxShadow: '0 2px 0 rgba(42,33,28,0.2)',
+                    boxShadow: '0 2px 8px rgba(2, 6, 23, 0.35)',
                   }}
                 >
                   {hasFly ? <RpgFlyWingIcon size={24} /> : <RpgLockIcon size={22} />}
@@ -1352,6 +1390,199 @@ export const QuestLogModal: React.FC<QuestLogModalProps> = ({ onClose }) => {
                 )}
               </>
             )}
+          </div>
+        )}
+
+        {/* TAB 4: 7-DAY LOGIN STREAK & DAILY MISSIONS */}
+        {activeTab === 'daily' && (
+          <div className="rpg-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 2 }}>
+            <div className="rpg-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <span className="rpg-section-label">Điểm Danh 7 Ngày Liên Tiếp</span>
+                  <div style={{ fontSize: 12, color: 'var(--rpg-ink-muted)', marginTop: 2 }}>
+                    Chuỗi hiện tại: <strong style={{ color: '#FBBF24' }}>{profile.daily_state?.streak_day ?? 0}/7 ngày</strong>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="rpg-btn rpg-btn-gold rpg-btn-sm"
+                  disabled={Boolean(profile.daily_state?.claimed_login_today)}
+                  onClick={() => void claimDailyLogin()}
+                >
+                  <RpgSparkleIcon size={14} />
+                  <span>{profile.daily_state?.claimed_login_today ? 'Đã nhận hôm nay' : 'Điểm Danh Nhận Quà'}</span>
+                </button>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))', gap: 8 }}>
+                {LOGIN_STREAK_REWARDS.map((rew) => {
+                  const streakDay = profile.daily_state?.streak_day ?? 0;
+                  const claimed = rew.day <= streakDay;
+                  const isTodayTarget =
+                    !profile.daily_state?.claimed_login_today && rew.day === (streakDay % 7) + 1;
+                  return (
+                    <div
+                      key={rew.day}
+                      className="rpg-well"
+                      style={{
+                        padding: '8px 9px',
+                        borderColor: isTodayTarget ? '#FBBF24' : claimed ? '#34D399' : undefined,
+                        background: claimed ? 'rgba(16, 185, 129, 0.14)' : isTodayTarget ? 'rgba(251, 191, 36, 0.14)' : undefined,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 4,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, fontWeight: 800 }}>
+                        <span style={{ color: isTodayTarget ? 'var(--rpg-ink-gold)' : 'var(--rpg-ink)' }}>Ngày {rew.day}</span>
+                        {claimed && <RpgCheckSealIcon size={13} />}
+                      </div>
+                      <div style={{ fontSize: 10.5, color: 'var(--rpg-ink-muted)', lineHeight: 1.35 }}>
+                        {rew.label}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="rpg-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <span className="rpg-section-label">Nhiệm Vụ Hằng Ngày (Làm mới mỗi ngày)</span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {(profile.daily_state?.missions ?? []).map((m) => {
+                  const pct = Math.min(100, Math.round((m.progress / Math.max(1, m.target)) * 100));
+                  const canClaim = !m.claimed && m.progress >= m.target;
+                  return (
+                    <div
+                      key={m.id}
+                      className="rpg-well"
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 10,
+                        padding: '9px 11px',
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: 180, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--rpg-ink)' }}>{m.title}</div>
+                        <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)' }}>
+                          Thưởng: +{m.reward_pokedollars.toLocaleString('vi-VN')}₽
+                          {m.reward_item_id ? ` • ${m.reward_item_qty ?? 1}× ${resolveItemNameVi(m.reward_item_id)}` : ''}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <div className="rpg-hp-track" style={{ height: 7, flex: 1, maxWidth: 200 }}>
+                            <div className="rpg-hp-fill high" style={{ width: `${pct}%` }} />
+                          </div>
+                          <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--rpg-ink)' }}>
+                            {m.progress}/{m.target}
+                          </span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        className={`rpg-btn rpg-btn-sm ${canClaim ? 'rpg-btn-gold' : 'rpg-btn-ghost'}`}
+                        disabled={!canClaim}
+                        onClick={() => void claimDailyMission(m.id)}
+                      >
+                        {m.claimed ? 'Đã nhận' : canClaim ? 'Nhận Thưởng' : 'Đang tiến hành'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* TAB 5: TRAINER CARD & ACHIEVEMENTS */}
+        {activeTab === 'trainer' && (
+          <div className="rpg-scroll" style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 2 }}>
+            <div className="rpg-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="rpg-icon-podium" style={{ width: 46, height: 46 }}>
+                    <RpgTrophyIcon size={24} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 900, color: 'var(--rpg-ink)' }}>
+                      {profile.display_name}
+                    </div>
+                    <div style={{ fontSize: 11.5, color: 'var(--rpg-ink-muted)' }}>
+                      ELO PvP: {profile.pvp_elo} • Chuỗi Battle Tower: {profile.battle_tower_streak} tầng
+                    </div>
+                  </div>
+                </div>
+                <span className="rpg-pill rpg-pill-gold">
+                  {profile.badges.length}/8 Huy Hiệu Gym
+                </span>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 }}>
+                <div className="rpg-well" style={{ padding: '7px 10px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted)' }}>Pokédex Đã Bắt</div>
+                  <strong style={{ fontSize: 15, color: 'var(--rpg-ink-cobalt)' }}>{profile.pokedex_caught.length} / 1,025</strong>
+                </div>
+                <div className="rpg-well" style={{ padding: '7px 10px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted)' }}>PokéRadar Combo Tốt Nhất</div>
+                  <strong style={{ fontSize: 15, color: 'var(--rpg-ink-gold)' }}>×{profile.catch_combo?.best_count ?? 0}</strong>
+                </div>
+                <div className="rpg-well" style={{ padding: '7px 10px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted)' }}>Trận Thắng / Raid</div>
+                  <strong style={{ fontSize: 15, color: 'var(--rpg-ink-emerald)' }}>
+                    {profile.stats_counters?.battles_won ?? 0} / {profile.stats_counters?.raids_won ?? 0}
+                  </strong>
+                </div>
+                <div className="rpg-well" style={{ padding: '7px 10px' }}>
+                  <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted)' }}>Rương Đã Mở / Trứng Nở</div>
+                  <strong style={{ fontSize: 15, color: 'var(--rpg-ink-crimson)' }}>
+                    {profile.collected_chest_ids?.length ?? 0} / {profile.stats_counters?.eggs_hatched ?? 0}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="rpg-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <span className="rpg-section-label">
+                Thành Tựu Danh Dự ({profile.achievements?.length ?? 0}/{ACHIEVEMENT_DEFS.length})
+              </span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
+                {ACHIEVEMENT_DEFS.map((ach) => {
+                  const unlocked = (profile.achievements ?? []).includes(ach.id);
+                  return (
+                    <div
+                      key={ach.id}
+                      className="rpg-well"
+                      style={{
+                        padding: '8px 10px',
+                        borderColor: unlocked ? '#FBBF24' : undefined,
+                        background: unlocked ? 'rgba(251, 191, 36, 0.12)' : undefined,
+                        opacity: unlocked ? 1 : 0.72,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 3,
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                        <strong style={{ fontSize: 12.5, color: unlocked ? 'var(--rpg-ink-gold)' : 'var(--rpg-ink)' }}>
+                          {ach.title}
+                        </strong>
+                        {unlocked ? <RpgCheckSealIcon size={14} /> : <RpgLockIcon size={12} />}
+                      </div>
+                      <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', lineHeight: 1.35 }}>
+                        {ach.description}
+                      </div>
+                      <div style={{ fontSize: 10.5, fontWeight: 700, color: 'var(--rpg-ink-cobalt)', marginTop: 2 }}>
+                        +{ach.reward_pokedollars.toLocaleString('vi-VN')}₽ • +{ach.reward_bp.toLocaleString('vi-VN')} BP
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
       </div>

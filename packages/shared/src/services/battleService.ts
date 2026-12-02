@@ -1,4 +1,4 @@
-import {
+﻿import {
   MOVES_BY_NAME,
   NPCS_BY_ID,
   POKEMON_BY_ID,
@@ -18,7 +18,6 @@ import {
 import {
   BattleEngine,
   SeededRng,
-  applyEvolution,
   calculateStats,
   checkEvolution,
   createPokemonInstance,
@@ -37,8 +36,42 @@ import {
   type WorldClockState,
 } from '../core';
 import type { IGameDatabase } from './dbInterface';
+import { resolveInteriorNpc, resolveZoneOrInteriorDef } from '../interiors';
 import { badRequest, notFound } from './errors';
 import type { QuestService } from './questService';
+import {
+  advanceDailyMission,
+  ensureDailyState,
+  evaluateAchievements,
+} from './retentionService';
+
+export interface LivePvpRoom {
+  roomId: string;
+  mode: 'PVP_RANKED' | 'PVP_CUSTOM';
+  engine: BattleEngine;
+  leftPlayerId: string;
+  leftName: string;
+  leftBattleId: string;
+  rightPlayerId: string;
+  rightName: string;
+  rightBattleId: string;
+  leftAction: BattleAction | null;
+  rightAction: BattleAction | null;
+  turnDeadlineMs: number;
+  settled: boolean;
+}
+
+export interface CoopRaidRoom {
+  lobbyId: string;
+  eventId: string;
+  bossName: string;
+  mode: '4P' | '12P';
+  bossHp: number;
+  bossMaxHp: number;
+  bossShields: number;
+  participantBattleIds: Map<string, string>; // playerId -> battleId
+  turnDeadlineMs: number;
+}
 
 export interface ActiveBattleSession {
   battleId: string;
@@ -50,9 +83,13 @@ export interface ActiveBattleSession {
   raidBoss?: RaidBossDef;
   raidMode?: '4P' | '12P';
   raidLobbyId?: string;
+  coopRaidRoomId?: string;
+  livePvpRoomId?: string;
   guildChallengeId?: string;
   wildInstance?: PokemonInstance;
   lastBallUsed?: string;
+  comboCount?: number;
+  isShakingPatch?: boolean;
   settled: boolean;
   createdAt: number;
 }
@@ -76,6 +113,11 @@ function clonePokemon(p: PokemonInstance): PokemonInstance {
  * the player's chosen starter ('bulbasaur' | 'charmander' | 'squirtle').
  */
 export function resolveNpcForPlayer(npcId: string, profile: PlayerProfile): NpcTrainerDef | undefined {
+  const interiorNpc = resolveInteriorNpc(npcId, profile);
+  if (interiorNpc) {
+    return interiorNpc;
+  }
+
   const suffix =
     profile.starter_choice === 'charmander'
       ? 'char'
@@ -137,6 +179,8 @@ export class BattleService {
   private readonly sessions = new Map<string, ActiveBattleSession>();
   private readonly playerActiveBattle = new Map<string, string>();
   private readonly activeRaidLobbies = new Map<string, RaidLobbyInfo>();
+  private readonly livePvpRooms = new Map<string, LivePvpRoom>();
+  private readonly coopRaidRooms = new Map<string, CoopRaidRoom>();
 
   constructor(
     private readonly db: IGameDatabase,
@@ -166,11 +210,11 @@ export class BattleService {
 
   private ensureUsableParty(profile: PlayerProfile): PokemonInstance[] {
     if (profile.party.length === 0) {
-      throw badRequest('You need at least one Pokémon in your party. Choose a starter first.');
+      throw badRequest('You need at least one PokÃ©mon in your party. Choose a starter first.');
     }
     const hasAlive = profile.party.some((p) => p.current_hp > 0);
     if (!hasAlive) {
-      throw badRequest('All Pokémon in your party have fainted. Heal at a Pokémon Center first.');
+      throw badRequest('All PokÃ©mon in your party have fainted. Heal at a PokÃ©mon Center first.');
     }
     return profile.party;
   }
@@ -187,7 +231,11 @@ export class BattleService {
 
   // ==================== WILD ENCOUNTER ====================
 
-  startWildBattle(profile: PlayerProfile, clock: WorldClockState = getWorldClock()): BattleSnapshot {
+  startWildBattle(
+    profile: PlayerProfile,
+    clock: WorldClockState = getWorldClock(),
+    options?: { shaking?: boolean; targetSpeciesId?: number },
+  ): BattleSnapshot {
     const party = this.ensureUsableParty(profile);
     const zone = ZONES_BY_ID[profile.zone_id] ?? ZONES_BY_ID['route_1'] ?? ZONES_BY_ID['pallet_town']!;
     const battleId = `bat_wild_${globalThis.crypto.randomUUID().slice(0, 12)}`;
@@ -199,18 +247,44 @@ export class BattleService {
       const weatherOk = !s.weathers || s.weathers.length === 0 || s.weathers.includes(clock.weather);
       return periodOk && weatherOk;
     });
-    const pool =
+    let pool =
       timeWeatherFiltered.length > 0
         ? timeWeatherFiltered
         : zone.spawns.length > 0
           ? zone.spawns
           : [{ species_id: 16, min_level: 2, max_level: 4, weight: 50, method: 'grass' as const }];
 
+    const requestedSpeciesId =
+      options?.targetSpeciesId ??
+      (options?.shaking && profile.catch_combo && profile.catch_combo.count > 0
+        ? profile.catch_combo.species_id
+        : undefined);
+    if (options?.shaking && requestedSpeciesId) {
+      const matching = pool.filter((s) => s.species_id === requestedSpeciesId);
+      if (matching.length > 0) {
+        pool = matching;
+      }
+    }
+
     const entry = weightedPickSpawn(pool, rng);
     const level = rng.int(entry.min_level, entry.max_level);
 
-    // SSOT-2: createPokemonInstance automatically applies 4pc Outfit (+25% HA & +1 Shiny/Alpha roll)
-    // and Heavy Fog (+15% HA) in PvE mode (isPvP: false)
+    // Strict PokÃ©Radar Catch Combo: encountering a DIFFERENT species resets active combo to 0
+    let activeCombo = 0;
+    if (profile.catch_combo && profile.catch_combo.count > 0) {
+      if (profile.catch_combo.species_id === entry.species_id) {
+        activeCombo = profile.catch_combo.count;
+      } else {
+        profile.catch_combo = {
+          species_id: entry.species_id,
+          count: 0,
+          best_count: profile.catch_combo.best_count,
+        };
+      }
+    }
+
+    // SSOT-2 + PokÃ©Radar Combo: applies 4pc Outfit (+25% HA & +1 Shiny/Alpha roll),
+    // Heavy Fog (+15% HA), and Catch Combo / Shaking Grass odds boost
     const wildPokemon = createPokemonInstance({
       speciesId: entry.species_id,
       level,
@@ -221,6 +295,8 @@ export class BattleService {
       caughtZone: zone.id,
       caughtAt: new Date().toISOString(),
       otName: profile.display_name,
+      catchComboCount: activeCombo,
+      isShakingPatch: Boolean(options?.shaking),
     });
 
     addUnique(profile.pokedex_seen, wildPokemon.species_id);
@@ -254,11 +330,17 @@ export class BattleService {
       mode: 'WILD',
       zoneId: zone.id,
       wildInstance: wildPokemon,
+      comboCount: activeCombo,
+      isShakingPatch: Boolean(options?.shaking),
       settled: false,
       createdAt: Date.now(),
     });
 
-    return engine.getSnapshot();
+    return {
+      ...engine.getSnapshot(),
+      ...(activeCombo > 0 ? { combo_count: activeCombo } : {}),
+      ...(options?.shaking ? { is_shaking_patch: true } : {}),
+    };
   }
 
   // ==================== NPC / RIVAL / GYM / E4 / LEGENDARY ====================
@@ -291,7 +373,7 @@ export class BattleService {
     }
     this.db.saveProfile(profile);
 
-    const zone = ZONES_BY_ID[npc.zone_id] ?? ZONES_BY_ID[profile.zone_id];
+    const zone = resolveZoneOrInteriorDef(npc.zone_id) ?? resolveZoneOrInteriorDef(profile.zone_id);
     const engine = new BattleEngine({
       battleId,
       mode,
@@ -416,11 +498,11 @@ export class BattleService {
     let bpReward = 30;
 
     if (mode === 'PVP_DRAFT') {
-      // Random Draft: 3 balanced Lv.50 Pokémon generated from 1,025-species roster
+      // Random Draft: 3 balanced Lv.50 PokÃ©mon generated from 1,025-species roster
       playerTeam = this.generateCompetitiveTeam(3, rng, profile.display_name, undefined, true);
       opponentTeam = this.generateCompetitiveTeam(3, rng, 'Draft Challenger', undefined, true);
       opponentName = 'Draft Rival';
-      opponentTitle = 'PvP Random Draft (Lv.50 • Zero-P2W)';
+      opponentTitle = 'PvP Random Draft (Lv.50 â€¢ Zero-P2W)';
       bpReward = 25;
     } else if (mode === 'PVP_CUSTOM') {
       const party = this.ensureUsableParty(profile);
@@ -432,7 +514,7 @@ export class BattleService {
       });
       opponentTeam = this.generateCompetitiveTeam(Math.min(3, Math.max(1, playerTeam.length)), rng, 'Custom Rival', undefined, true);
       opponentName = 'Custom Champion Arena';
-      opponentTitle = 'PvP Tự Do (Mega + Z-Move + Dynamax + Terastallize)';
+      opponentTitle = 'PvP Tá»± Do (Mega + Z-Move + Dynamax + Terastallize)';
       bpReward = 20;
     } else if (mode === 'PVP_RANKED') {
       const party = this.ensureUsableParty(profile);
@@ -477,7 +559,7 @@ export class BattleService {
       const oppCount = Math.max(1, Math.min(3, playerTeam.length));
       opponentTeam = this.generateCompetitiveTeam(oppCount, rng, 'Ranked Ace', undefined, true);
       opponentName = `Ace Trainer (ELO ${profile.pvp_elo})`;
-      opponentTitle = 'PvP Ranked Arena (Lv.50 • Zero-P2W Firewall)';
+      opponentTitle = 'PvP Ranked Arena (Lv.50 â€¢ Zero-P2W Firewall)';
       bpReward = 35;
     } else {
       // BATTLE_TOWER
@@ -497,7 +579,7 @@ export class BattleService {
         true,
       );
       opponentName = `Tower Challenger #${floor}`;
-      opponentTitle = `Indigo Battle Tower — Streak ${profile.battle_tower_streak}`;
+      opponentTitle = `Indigo Battle Tower â€” Streak ${profile.battle_tower_streak}`;
       bpReward = 20 + Math.min(80, floor * 5);
     }
 
@@ -584,7 +666,7 @@ export class BattleService {
       playerParty: party.map(clonePokemon),
       opponentParty: [bossInstance],
       opponentName: boss.name_vi,
-      opponentTitle: `Co-op Raid ${raidMode} (${boss.event_id} • HP ×${hpMult})`,
+      opponentTitle: `Co-op Raid ${raidMode} (${boss.event_id} â€¢ HP Ã—${hpMult})`,
       weather: clock.weather,
       canMega: profile.has_mega_ring,
       canZMove: profile.has_z_ring,
@@ -617,7 +699,7 @@ export class BattleService {
     return engine.getSnapshot();
   }
 
-  // ==================== GUILD GYM CHALLENGE (GvG WE-10 — ZERO-P2W FIREWALL) ====================
+  // ==================== GUILD GYM CHALLENGE (GvG WE-10 â€” ZERO-P2W FIREWALL) ====================
 
   startGuildGymChallenge(
     profile: PlayerProfile,
@@ -650,7 +732,7 @@ export class BattleService {
       playerParty: playerTeam,
       opponentParty: defenderTeam,
       opponentName: `[${guild.tag}] ${guild.name} Gym`,
-      opponentTitle: `Guild Gym War (${guild.gym_type.toUpperCase()} • Zero-P2W Lv.50)`,
+      opponentTitle: `Guild Gym War (${guild.gym_type.toUpperCase()} â€¢ Zero-P2W Lv.50)`,
       weather: 'clear',
       canMega: profile.has_mega_ring,
       playerWardrobe: null,
@@ -672,6 +754,290 @@ export class BattleService {
     return engine.getSnapshot();
   }
 
+  // ==================== LIVE 1v1 PVP MATCHMAKING & DUEL ====================
+
+  startLivePvpPair(
+    leftProfile: PlayerProfile,
+    rightProfile: PlayerProfile,
+    mode: 'PVP_RANKED' | 'PVP_CUSTOM' = 'PVP_RANKED',
+    clock: WorldClockState = getWorldClock(),
+  ): {
+    roomId: string;
+    left: { playerId: string; battle: BattleSnapshot };
+    right: { playerId: string; battle: BattleSnapshot };
+  } {
+    const leftParty = this.ensureUsableParty(leftProfile).map((m) => {
+      const c = clonePokemon(m);
+      c.current_hp = c.max_hp;
+      c.status = 'none';
+      return c;
+    });
+    const rightParty = this.ensureUsableParty(rightProfile).map((m) => {
+      const c = clonePokemon(m);
+      c.current_hp = c.max_hp;
+      c.status = 'none';
+      return c;
+    });
+
+    const roomId = `pvp_room_${globalThis.crypto.randomUUID().slice(0, 10)}`;
+    const leftBattleId = `${roomId}_L`;
+    const rightBattleId = `${roomId}_R`;
+
+    const engine = new BattleEngine({
+      battleId: leftBattleId,
+      mode,
+      seed: hashSeed(`${roomId}:${Date.now()}`),
+      playerParty: leftParty,
+      opponentParty: rightParty,
+      opponentName: rightProfile.display_name,
+      opponentTitle: `Live PvP ${mode === 'PVP_RANKED' ? 'Ranked Lv.50' : 'Custom'} (ELO ${rightProfile.pvp_elo})`,
+      weather: 'clear',
+      canMega: leftProfile.has_mega_ring || mode === 'PVP_CUSTOM',
+      canZMove: mode === 'PVP_CUSTOM',
+      canDynamax: mode === 'PVP_CUSTOM',
+      canTera: mode === 'PVP_CUSTOM',
+      playerWardrobe: null,
+      worldClock: clock,
+      rewards: { bp: mode === 'PVP_RANKED' ? 40 : 25 },
+    });
+
+    const deadline = Date.now() + 20_000;
+    const room: LivePvpRoom = {
+      roomId,
+      mode,
+      engine,
+      leftPlayerId: leftProfile.id,
+      leftName: leftProfile.display_name,
+      leftBattleId,
+      rightPlayerId: rightProfile.id,
+      rightName: rightProfile.display_name,
+      rightBattleId,
+      leftAction: null,
+      rightAction: null,
+      turnDeadlineMs: deadline,
+      settled: false,
+    };
+    this.livePvpRooms.set(roomId, room);
+
+    this.registerSession({
+      battleId: leftBattleId,
+      playerId: leftProfile.id,
+      engine,
+      mode,
+      zoneId: leftProfile.zone_id,
+      livePvpRoomId: roomId,
+      settled: false,
+      createdAt: Date.now(),
+    });
+    this.registerSession({
+      battleId: rightBattleId,
+      playerId: rightProfile.id,
+      engine,
+      mode,
+      zoneId: rightProfile.zone_id,
+      livePvpRoomId: roomId,
+      settled: false,
+      createdAt: Date.now(),
+    });
+
+    const leftSnap = { ...engine.getPerspectiveSnapshot('player', leftBattleId, rightProfile.display_name), turn_deadline_ms: deadline };
+    const rightSnap = { ...engine.getPerspectiveSnapshot('opponent', rightBattleId, leftProfile.display_name), turn_deadline_ms: deadline };
+    return {
+      roomId,
+      left: { playerId: leftProfile.id, battle: leftSnap },
+      right: { playerId: rightProfile.id, battle: rightSnap },
+    };
+  }
+
+  // ==================== TURN-SYNCED 20S CO-OP RAID LOBBY ====================
+
+  joinOrCreateRaidLobby(
+    profile: PlayerProfile,
+    eventId: string,
+    mode: '4P' | '12P',
+  ): RaidLobbyInfo {
+    this.ensureUsableParty(profile);
+    const boss = RAID_BOSSES_BY_EVENT[eventId];
+    if (!boss) {
+      throw notFound(`Raid Boss event "${eventId}" not found.`);
+    }
+
+    const maxMembers = mode === '12P' ? 12 : 4;
+    let lobby = [...this.activeRaidLobbies.values()].find(
+      (l) => l.event_id === eventId && l.mode === mode && l.status === 'OPEN' && l.members.length < maxMembers,
+    );
+
+    if (!lobby) {
+      const lobbyId = `lobby_${eventId.toLowerCase()}_${globalThis.crypto.randomUUID().slice(0, 8)}`;
+      lobby = {
+        lobby_id: lobbyId,
+        event_id: boss.event_id,
+        boss_name: boss.name_vi,
+        species_id: boss.species_id,
+        mode,
+        members: [],
+        status: 'OPEN',
+        host_id: profile.id,
+        countdown_ends_at: Date.now() + 20_000,
+      };
+      this.activeRaidLobbies.set(lobbyId, lobby);
+    }
+
+    if (!lobby.members.some((m) => m.id === profile.id)) {
+      lobby.members.push({ id: profile.id, display_name: profile.display_name, ready: false });
+    }
+    return { ...lobby, members: lobby.members.map((m) => ({ ...m })) };
+  }
+
+  toggleRaidLobbyReady(profileId: string, lobbyId: string): RaidLobbyInfo {
+    const lobby = this.activeRaidLobbies.get(lobbyId);
+    if (!lobby || lobby.status !== 'OPEN') {
+      throw notFound('PhÃ²ng chá» Raid khÃ´ng kháº£ dá»¥ng hoáº·c Ä‘Ã£ báº¯t Ä‘áº§u.');
+    }
+    const member = lobby.members.find((m) => m.id === profileId);
+    if (!member) {
+      throw badRequest('Báº¡n khÃ´ng thuá»™c phÃ²ng chá» Raid nÃ y.');
+    }
+    member.ready = !member.ready;
+    return { ...lobby, members: lobby.members.map((m) => ({ ...m })) };
+  }
+
+  startCoopRaidFromLobby(
+    lobbyId: string,
+    clock: WorldClockState = getWorldClock(),
+  ): Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }> {
+    const lobby = this.activeRaidLobbies.get(lobbyId);
+    if (!lobby || lobby.status !== 'OPEN') {
+      throw notFound('PhÃ²ng chá» Raid khÃ´ng tá»“n táº¡i hoáº·c Ä‘Ã£ báº¯t Ä‘áº§u.');
+    }
+    const boss = RAID_BOSSES_BY_EVENT[lobby.event_id];
+    if (!boss) {
+      throw notFound(`Raid Boss "${lobby.event_id}" not found.`);
+    }
+
+    lobby.status = 'IN_BATTLE';
+    const hpMult = lobby.mode === '12P' ? boss.hp_mult_12p : boss.hp_mult_4p;
+    const rng = new SeededRng(hashSeed(`coop:${lobbyId}:${Date.now()}`));
+    const sharedBossTemplate = createPokemonInstance({
+      speciesId: boss.species_id,
+      level: boss.level,
+      rng,
+      uid: `raid_${boss.event_id}_${rng.int(1000, 9999)}`,
+      nickname: boss.name_vi,
+      moves: boss.moves,
+      ability: boss.ability,
+      isAlpha: true,
+      isShiny: false,
+      ivs: { hp: 31, atk: 31, def: 31, spa: 31, spd: 31, spe: 31 },
+      otName: 'World Raid',
+      caughtZone: 'indigo_plateau',
+      caughtAt: new Date().toISOString(),
+    });
+
+    const participantNames = lobby.members.map((m) => m.display_name);
+    const maxSlots = lobby.mode === '12P' ? 12 : 4;
+    if (participantNames.length < maxSlots) {
+      participantNames.push(`+${maxSlots - participantNames.length} AI Äá»“ng HÃ nh`);
+    }
+
+    const participantBattleIds = new Map<string, string>();
+    const deadline = Date.now() + 20_000;
+    const coopMaxHp = Math.floor(sharedBossTemplate.max_hp * hpMult);
+    const room: CoopRaidRoom = {
+      lobbyId,
+      eventId: boss.event_id,
+      bossName: boss.name_vi,
+      mode: lobby.mode,
+      bossHp: coopMaxHp,
+      bossMaxHp: coopMaxHp,
+      bossShields: boss.shield_bars,
+      participantBattleIds,
+      turnDeadlineMs: deadline,
+    };
+    this.coopRaidRooms.set(lobbyId, room);
+
+    const results: Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }> = [];
+    for (const member of lobby.members) {
+      const prof = this.db.getProfileById(member.id);
+      if (!prof || prof.party.length === 0) continue;
+      addUnique(prof.pokedex_seen, boss.species_id);
+      this.db.saveProfile(prof);
+
+      const battleId = `bat_coop_${lobbyId.slice(-6)}_${member.id.slice(0, 6)}`;
+      participantBattleIds.set(prof.id, battleId);
+
+      const engine = new BattleEngine({
+        battleId,
+        mode: 'RAID_4P',
+        seed: hashSeed(`${battleId}:${Date.now()}`),
+        playerParty: prof.party.map(clonePokemon),
+        opponentParty: [clonePokemon(sharedBossTemplate)],
+        opponentName: boss.name_vi,
+        opponentTitle: `Co-op Raid ${lobby.mode} (${participantNames.join(', ')})`,
+        weather: clock.weather,
+        canMega: prof.has_mega_ring,
+        canZMove: prof.has_z_ring,
+        canDynamax: prof.has_dynamax_band,
+        canTera: prof.has_tera_orb,
+        playerWardrobe: prof.wardrobe,
+        worldClock: clock,
+        raidShieldBars: boss.shield_bars,
+        raidHpMultiplier: hpMult,
+        rewards: {
+          raid_emblems: boss.reward_emblems,
+          bp: boss.reward_bp,
+          ...(boss.featured_tm ? { tm_unlocked: boss.featured_tm } : {}),
+        },
+      });
+
+      this.registerSession({
+        battleId,
+        playerId: prof.id,
+        engine,
+        mode: 'RAID_4P',
+        zoneId: prof.zone_id,
+        raidBoss: boss,
+        raidMode: lobby.mode,
+        raidLobbyId: lobbyId,
+        coopRaidRoomId: lobbyId,
+        settled: false,
+        createdAt: Date.now(),
+      });
+
+      results.push({
+        playerId: prof.id,
+        profile: prof,
+        battle: {
+          ...engine.getSnapshot(),
+          turn_deadline_ms: deadline,
+          coop_participants: participantNames,
+        },
+      });
+    }
+
+    return results;
+  }
+
+  processExpiredLobbies(
+    clock: WorldClockState = getWorldClock(),
+  ): Array<{
+    lobbyId: string;
+    started: Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }>;
+  }> {
+    const now = Date.now();
+    const out: Array<{
+      lobbyId: string;
+      started: Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }>;
+    }> = [];
+    for (const lobby of this.activeRaidLobbies.values()) {
+      if (lobby.status === 'OPEN' && lobby.countdown_ends_at && now >= lobby.countdown_ends_at) {
+        const started = this.startCoopRaidFromLobby(lobby.lobby_id, clock);
+        out.push({ lobbyId: lobby.lobby_id, started });
+      }
+    }
+    return out;
+  }
+
   // ==================== TURN SUBMISSION & POST-BATTLE SETTLEMENT ====================
 
   submitAction(
@@ -679,7 +1045,11 @@ export class BattleService {
     battleId: string,
     action: BattleAction,
     clock: WorldClockState = getWorldClock(),
-  ): { battle: BattleSnapshot; profile: PlayerProfile } {
+  ): {
+    battle: BattleSnapshot;
+    profile: PlayerProfile;
+    peerUpdates?: Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }>;
+  } {
     const session = this.sessions.get(battleId);
     if (!session || session.playerId !== profile.id) {
       throw notFound(`Active battle "${battleId}" not found.`);
@@ -689,10 +1059,76 @@ export class BattleService {
       return { battle: session.engine.getSnapshot(), profile };
     }
 
+    // Live 1v1 PvP Dual-Player Turn Sync
+    if (session.livePvpRoomId) {
+      const room = this.livePvpRooms.get(session.livePvpRoomId);
+      if (room && !room.settled) {
+        const isLeft = profile.id === room.leftPlayerId;
+        if (isLeft) room.leftAction = action;
+        else room.rightAction = action;
+
+        if (!room.leftAction || !room.rightAction) {
+          const waitSnap = room.engine.getPerspectiveSnapshot(
+            isLeft ? 'player' : 'opponent',
+            battleId,
+            isLeft ? room.rightName : room.leftName,
+          );
+          return {
+            battle: {
+              ...waitSnap,
+              waiting_for_opponent: true,
+              turn_deadline_ms: room.turnDeadlineMs,
+            },
+            profile,
+          };
+        }
+
+        const la = room.leftAction;
+        const ra = room.rightAction;
+        room.leftAction = null;
+        room.rightAction = null;
+        room.turnDeadlineMs = Date.now() + 20_000;
+
+        room.engine.submitAction(la, ra);
+
+        const leftProfile = this.db.getProfileById(room.leftPlayerId) ?? profile;
+        const rightProfile = this.db.getProfileById(room.rightPlayerId) ?? profile;
+        const leftSnap: BattleSnapshot = {
+          ...room.engine.getPerspectiveSnapshot('player', room.leftBattleId, room.rightName),
+          turn_deadline_ms: room.turnDeadlineMs,
+        };
+        const rightSnap: BattleSnapshot = {
+          ...room.engine.getPerspectiveSnapshot('opponent', room.rightBattleId, room.leftName),
+          turn_deadline_ms: room.turnDeadlineMs,
+        };
+
+        if (leftSnap.status !== 'ACTIVE') {
+          room.settled = true;
+          const leftSess = this.sessions.get(room.leftBattleId);
+          const rightSess = this.sessions.get(room.rightBattleId);
+          if (leftSess) this.settleBattle(leftSess, leftProfile, leftSnap, clock);
+          if (rightSess) this.settleBattle(rightSess, rightProfile, rightSnap, clock);
+          this.livePvpRooms.delete(room.roomId);
+        }
+
+        const callerSnap = isLeft ? leftSnap : rightSnap;
+        const callerProf = isLeft ? leftProfile : rightProfile;
+        const peerSnap = isLeft ? rightSnap : leftSnap;
+        const peerProf = isLeft ? rightProfile : leftProfile;
+        const peerId = isLeft ? room.rightPlayerId : room.leftPlayerId;
+
+        return {
+          battle: callerSnap,
+          profile: callerProf,
+          peerUpdates: [{ playerId: peerId, battle: peerSnap, profile: peerProf }],
+        };
+      }
+    }
+
     // Validate & consume inventory items on server before executing turn
     if (action.type === 'BALL') {
       if (!session.engine.canCatch) {
-        throw badRequest('Cannot throw Poké Balls in this battle mode.');
+        throw badRequest('Cannot throw PokÃ© Balls in this battle mode.');
       }
       const owned = profile.inventory[action.ball_id] ?? 0;
       if (owned <= 0) {
@@ -721,7 +1157,50 @@ export class BattleService {
       }
     }
 
+    const preBossHp = session.engine.getSnapshot().opponent_active.current_hp;
+    const preBossShields = session.engine.getSnapshot().opponent_active.shield_bars ?? 0;
+
     const snapshot = session.engine.submitAction(action);
+    const peerUpdates: Array<{ playerId: string; battle: BattleSnapshot; profile: PlayerProfile }> = [];
+
+    // Shared Boss HP & Shield Bar Synchronization across Co-op Raid Room participants
+    if (session.coopRaidRoomId) {
+      const room = this.coopRaidRooms.get(session.coopRaidRoomId);
+      if (room) {
+        const dmgDealt = Math.max(0, preBossHp - snapshot.opponent_active.current_hp);
+        const shieldDelta = Math.max(0, preBossShields - (snapshot.opponent_active.shield_bars ?? 0));
+        room.bossHp = Math.max(0, room.bossHp - dmgDealt);
+        room.bossShields = Math.max(0, room.bossShields - shieldDelta);
+        room.turnDeadlineMs = Date.now() + 20_000;
+        const syncedSelf = session.engine.syncSharedRaidBossState(room.bossHp, room.bossShields);
+        if (syncedSelf) {
+          snapshot.opponent_active.current_hp = syncedSelf.opponent_active.current_hp;
+          snapshot.opponent_active.shield_bars = syncedSelf.opponent_active.shield_bars;
+          snapshot.status = syncedSelf.status;
+          snapshot.logs = syncedSelf.logs;
+          if (syncedSelf.rewards_summary) snapshot.rewards_summary = syncedSelf.rewards_summary;
+        }
+        snapshot.turn_deadline_ms = room.turnDeadlineMs;
+
+        for (const [peerId, peerBattleId] of room.participantBattleIds.entries()) {
+          if (peerId === profile.id) continue;
+          const peerSess = this.sessions.get(peerBattleId);
+          const peerProf = this.db.getProfileById(peerId);
+          if (!peerSess || !peerProf || peerSess.settled) continue;
+          const syncedPeer = peerSess.engine.syncSharedRaidBossState(room.bossHp, room.bossShields);
+          if (syncedPeer) {
+            syncedPeer.turn_deadline_ms = room.turnDeadlineMs;
+            if (syncedPeer.status !== 'ACTIVE') {
+              this.settleBattle(peerSess, peerProf, syncedPeer, clock);
+            }
+            peerUpdates.push({ playerId: peerId, battle: syncedPeer, profile: peerProf });
+          }
+        }
+        if (room.bossHp <= 0) {
+          this.coopRaidRooms.delete(room.lobbyId);
+        }
+      }
+    }
 
     if (snapshot.status !== 'ACTIVE') {
       this.settleBattle(session, profile, snapshot, clock);
@@ -730,22 +1209,30 @@ export class BattleService {
       this.db.saveProfile(profile);
     }
 
-    return { battle: snapshot, profile };
+    return peerUpdates.length > 0
+      ? { battle: snapshot, profile, peerUpdates }
+      : { battle: snapshot, profile };
   }
 
   private applyPartyExpAndLevelUp(
     profile: PlayerProfile,
     expGained: number,
     clock: WorldClockState,
-  ): number[] {
-    if (expGained <= 0 || profile.party.length === 0) return [];
+  ): {
+    readyToEvolve: Array<{ pokemon_uid: string; species_id: number; target_species_id: number }>;
+    pendingMoves: Array<{ pokemon_uid: string; move_name: string }>;
+  } {
+    const readyToEvolve: Array<{ pokemon_uid: string; species_id: number; target_species_id: number }> = [];
+    const pendingMoves: Array<{ pokemon_uid: string; move_name: string }> = [];
+    if (expGained <= 0 || profile.party.length === 0) {
+      return { readyToEvolve, pendingMoves };
+    }
     const alive = profile.party.filter((p) => p.current_hp > 0);
     const recipients = alive.length > 0 ? alive : [profile.party[0]!];
     const perMon = Math.max(1, Math.floor(expGained / recipients.length));
-    const evolvedTo: number[] = [];
 
     for (let i = 0; i < profile.party.length; i++) {
-      let mon = profile.party[i]!;
+      const mon = profile.party[i]!;
       if (!recipients.includes(mon)) continue;
       const sp = POKEMON_BY_ID[mon.species_id];
       if (!sp || mon.level >= 100) continue;
@@ -767,42 +1254,53 @@ export class BattleService {
             ? expForLevel(100, sp.growth_rate)
             : expForLevel(newLevel + 1, sp.growth_rate);
 
-        // Learn newly unlocked level-up moves if < 4 moves
+        // Learn newly unlocked level-up moves, or queue into pending_move_learns + learned_move_pool when 4 moves full
+        if (!mon.learned_move_pool) {
+          mon.learned_move_pool = mon.moves.map((m) => m.move_name);
+        }
+        if (!profile.pending_move_learns) {
+          profile.pending_move_learns = [];
+        }
         const known = new Set(mon.moves.map((m) => m.move_name));
         for (const entry of sp.level_up_moves) {
-          if (entry.level > oldLevel && entry.level <= newLevel && !known.has(entry.move)) {
+          if (entry.level > oldLevel && entry.level <= newLevel) {
             const def = MOVES_BY_NAME[entry.move];
-            if (def && mon.moves.length < 4) {
-              mon.moves.push({ move_name: def.name, pp: def.pp, max_pp: def.pp });
-              known.add(def.name);
+            if (!def) continue;
+            addUnique(mon.learned_move_pool, def.name);
+            if (!known.has(def.name)) {
+              if (mon.moves.length < 4) {
+                mon.moves.push({ move_name: def.name, pp: def.pp, max_pp: def.pp });
+                known.add(def.name);
+              } else {
+                const alreadyQueued = profile.pending_move_learns.some(
+                  (q) => q.pokemon_uid === mon.uid && q.move_name === def.name,
+                );
+                if (!alreadyQueued) {
+                  const item = { pokemon_uid: mon.uid, move_name: def.name };
+                  profile.pending_move_learns.push(item);
+                  pendingMoves.push(item);
+                }
+              }
             }
           }
         }
 
-        // Check level-up evolution (SSOT-3 clock & zone-aware)
+        // Manual Hardcore Evolution: never auto-evolve on level-up; notify eligibility for Evolution Catalyst
         const evoCheck = checkEvolution(mon, 'level_up', {
           clock,
           zoneId: profile.zone_id,
         });
         if (evoCheck.canEvolve && evoCheck.targetSpeciesId) {
-          mon = applyEvolution(mon, evoCheck.targetSpeciesId, {
-            consumeHeldItem: evoCheck.consumeHeldItem,
-          });
-          profile.party[i] = mon;
-          evolvedTo.push(evoCheck.targetSpeciesId);
-          addUnique(profile.pokedex_seen, evoCheck.targetSpeciesId);
-          addUnique(profile.pokedex_caught, evoCheck.targetSpeciesId);
-          const evolvedSp = POKEMON_BY_ID[evoCheck.targetSpeciesId];
-          this.questService.recordEvent(profile, {
-            type: 'EVOLVE',
-            speciesId: evoCheck.targetSpeciesId,
-            isCrossGen: Boolean(evolvedSp && !evolvedSp.is_kanto),
+          readyToEvolve.push({
+            pokemon_uid: mon.uid,
+            species_id: mon.species_id,
+            target_species_id: evoCheck.targetSpeciesId,
           });
         }
       }
     }
 
-    return evolvedTo;
+    return { readyToEvolve, pendingMoves };
   }
 
   private settleBattle(
@@ -858,13 +1356,29 @@ export class BattleService {
 
       addUnique(profile.pokedex_seen, caughtMon.species_id);
       addUnique(profile.pokedex_caught, caughtMon.species_id);
+      ensureDailyState(profile);
+      if (caughtMon.is_shiny) {
+        profile.stats_counters!.shiny_caught += 1;
+      }
+      if (session.mode === 'WILD') {
+        const prevCombo = profile.catch_combo;
+        const nextCount =
+          prevCombo && prevCombo.species_id === caughtMon.species_id ? prevCombo.count + 1 : 1;
+        profile.catch_combo = {
+          species_id: caughtMon.species_id,
+          count: nextCount,
+          best_count: Math.max(prevCombo?.best_count ?? 0, nextCount),
+        };
+      }
+      advanceDailyMission(profile, 'catch', 1);
 
       const expGained = snapshot.rewards_summary?.exp_gained ?? caughtMon.level * 30;
-      const evolvedTo = this.applyPartyExpAndLevelUp(profile, expGained, clock);
-      if (evolvedTo.length > 0) {
+      const levelResult = this.applyPartyExpAndLevelUp(profile, expGained, clock);
+      if (levelResult.pendingMoves.length > 0 || levelResult.readyToEvolve.length > 0) {
         snapshot.rewards_summary = {
           ...(snapshot.rewards_summary ?? {}),
-          evolved_to: evolvedTo,
+          ...(levelResult.pendingMoves.length > 0 ? { pending_moves: levelResult.pendingMoves } : {}),
+          ...(levelResult.readyToEvolve.length > 0 ? { ready_to_evolve: levelResult.readyToEvolve } : {}),
         };
       }
 
@@ -876,6 +1390,13 @@ export class BattleService {
       });
     } else if (snapshot.status === 'VICTORY') {
       const rw = snapshot.rewards_summary;
+      ensureDailyState(profile);
+      profile.stats_counters!.battles_won += 1;
+      advanceDailyMission(profile, 'battle_win', 1);
+      if (session.mode === 'WILD' && profile.catch_combo && profile.catch_combo.count > 0) {
+        // Strict PokÃ©Radar: knocking out target wild PokÃ©mon breaks the combo chain
+        profile.catch_combo = { ...profile.catch_combo, count: 0 };
+      }
       if (rw?.pokedollars) profile.pokedollars += rw.pokedollars;
       if (rw?.bp) profile.bp += rw.bp;
       if (rw?.raid_emblems) profile.raid_emblems += rw.raid_emblems;
@@ -883,11 +1404,12 @@ export class BattleService {
       if (rw?.tm_unlocked) addUnique(profile.unlocked_tms, rw.tm_unlocked);
 
       if (!session.engine.normalizedLv50 && rw?.exp_gained) {
-        const evolvedTo = this.applyPartyExpAndLevelUp(profile, rw.exp_gained, clock);
-        if (evolvedTo.length > 0) {
+        const levelResult = this.applyPartyExpAndLevelUp(profile, rw.exp_gained, clock);
+        if (levelResult.pendingMoves.length > 0 || levelResult.readyToEvolve.length > 0) {
           snapshot.rewards_summary = {
             ...rw,
-            evolved_to: evolvedTo,
+            ...(levelResult.pendingMoves.length > 0 ? { pending_moves: levelResult.pendingMoves } : {}),
+            ...(levelResult.readyToEvolve.length > 0 ? { ready_to_evolve: levelResult.readyToEvolve } : {}),
           };
         }
       }
@@ -947,19 +1469,24 @@ export class BattleService {
           const lobby = this.activeRaidLobbies.get(session.raidLobbyId);
           if (lobby) lobby.status = 'CLEARED';
         }
+        profile.stats_counters!.raids_won += 1;
+        advanceDailyMission(profile, 'raid', 1);
         this.questService.recordEvent(profile, {
           type: 'RAID_CLEAR',
           eventId: session.raidBoss.event_id,
         });
       }
     } else if (snapshot.status === 'DEFEAT') {
+      if (session.mode === 'WILD' && profile.catch_combo && profile.catch_combo.count > 0) {
+        profile.catch_combo = { ...profile.catch_combo, count: 0 };
+      }
       if (session.mode === 'PVP_RANKED' && !session.guildChallengeId) {
         profile.pvp_losses += 1;
         profile.pvp_elo = Math.max(100, profile.pvp_elo - 15);
       } else if (session.mode === 'BATTLE_TOWER') {
         profile.battle_tower_streak = 0;
       } else if (!session.engine.normalizedLv50) {
-        // White-out recovery at Pokémon Center so player isn't soft-locked
+        // White-out recovery at PokÃ©mon Center so player isn't soft-locked
         for (const mon of profile.party) {
           mon.current_hp = mon.max_hp;
           mon.status = 'none';
@@ -969,6 +1496,11 @@ export class BattleService {
       if (session.raidLobbyId) {
         this.activeRaidLobbies.delete(session.raidLobbyId);
       }
+    } else if (snapshot.status === 'ESCAPED') {
+      if (session.mode === 'WILD' && profile.catch_combo && profile.catch_combo.count > 0) {
+        // Strict PokÃ©Radar: running from battle resets Catch Combo chain to 0
+        profile.catch_combo = { ...profile.catch_combo, count: 0 };
+      }
     }
 
     // 3. Cleanup & persist
@@ -977,6 +1509,7 @@ export class BattleService {
       this.playerActiveBattle.delete(profile.id);
     }
 
+    evaluateAchievements(profile);
     this.questService.syncAvailableQuests(profile, false);
     this.db.saveProfile(profile);
     this.db.logAudit(profile.id, 'BATTLE_END', {

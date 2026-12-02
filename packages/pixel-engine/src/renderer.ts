@@ -288,6 +288,7 @@ export class PixelOverworldRenderer {
   private players: Map<string, OverworldPlayerState> = new Map();
   private actors: Map<string, InterpolatedActor> = new Map();
   private npcs: OverworldNpcEntity[] = [];
+  private waypointTarget: { x: number; y: number; label?: string } | null = null;
   private chatBubbles: Map<string, ChatBubbleState> = new Map();
   private activePath: GridPoint[] = [];
   private worldClock: WorldClockState = {
@@ -580,6 +581,10 @@ export class PixelOverworldRenderer {
     this.npcs = [...npcs];
   }
 
+  public setWaypointTarget(target: { x: number; y: number; label?: string } | null): void {
+    this.waypointTarget = target;
+  }
+
   public setWorldClock(clock: WorldClockState): void {
     this.worldClock = clock;
   }
@@ -793,6 +798,59 @@ export class PixelOverworldRenderer {
     // 4. Layer 1: Ground, Auto-Tiled paths/water, animated tall grass, portals
     renderTilemapGround(ctx, tilemap, this.assets, camX, camY, viewW, viewH, nowMs);
 
+    // 4.5 PokéRadar Shaking Grass / Anomaly Sparkle (organic grass wisps or soft dust glints — never harsh flat rings)
+    if (tilemap.shakingPatches.length > 0) {
+      for (const sp of tilemap.shakingPatches) {
+        const sx = sp.x * TILE_SIZE - camX;
+        const sy = sp.y * TILE_SIZE - camY;
+        if (sx + TILE_SIZE < 0 || sy + TILE_SIZE < 0 || sx > viewW || sy > viewH) continue;
+        const phase = nowMs * 0.008 + sp.x * 1.3 + sp.y * 0.9;
+        const shimmer = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(phase));
+        const sway = Math.sin(nowMs * 0.016 + sp.x * 2.1) * 1.1;
+        const groundTile = tilemap.ground[sp.y]?.[sp.x];
+        const decorTile = tilemap.decor[sp.y]?.[sp.x];
+        const isFoliage =
+          decorTile === TileId.TALL_GRASS ||
+          decorTile === TileId.FLOWERS ||
+          decorTile === TileId.FLOWER_BED ||
+          groundTile === TileId.TALL_GRASS ||
+          groundTile === TileId.GRASS;
+
+        ctx.save();
+        if (isFoliage) {
+          // Subtle swaying bright grass highlights
+          ctx.strokeStyle = `rgba(190, 242, 100, ${(0.55 * shimmer).toFixed(2)})`;
+          ctx.lineWidth = 1.1;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx + 4.5, sy + 12.5);
+          ctx.lineTo(sx + 3.8 + sway, sy + 6.5);
+          ctx.moveTo(sx + 8.2, sy + 13.0);
+          ctx.lineTo(sx + 8.2 + sway * 1.15, sy + 5.2);
+          ctx.moveTo(sx + 11.8, sy + 12.2);
+          ctx.lineTo(sx + 12.6 + sway, sy + 7.0);
+          ctx.stroke();
+        }
+        // Crisp 4-point sparkle cross + secondary glint
+        const starAlpha = Math.max(0.25, shimmer);
+        const gx = Math.round(sx + 8 + sway * 0.7);
+        const gy = Math.round(sy + (isFoliage ? 5 : 7) + Math.cos(phase * 0.7) * 1.2);
+        ctx.fillStyle = isFoliage
+          ? `rgba(254, 240, 138, ${starAlpha.toFixed(2)})`
+          : `rgba(186, 230, 253, ${(starAlpha * 0.75).toFixed(2)})`;
+        ctx.fillRect(gx - 2, gy, 5, 1);
+        ctx.fillRect(gx, gy - 2, 1, 5);
+        ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha.toFixed(2)})`;
+        ctx.fillRect(gx, gy, 1, 1);
+        const gx2 = Math.round(sx + 12 - sway * 0.5);
+        const gy2 = Math.round(sy + 10 + Math.sin(phase) * 0.8);
+        ctx.fillStyle = `rgba(167, 243, 208, ${(starAlpha * 0.7).toFixed(2)})`;
+        ctx.fillRect(gx2 - 1, gy2, 3, 1);
+        ctx.fillRect(gx2, gy2 - 1, 1, 3);
+        ctx.restore();
+      }
+    }
+
     // 5. Tap-to-Move A* path preview breadcrumbs
     if (this.activePath.length > 0) {
       drawTapPathOverlay(ctx, this.activePath, camX, camY, nowMs);
@@ -920,11 +978,15 @@ export class PixelOverworldRenderer {
 
     // 7.5 Smooth Zone Transition Fade-In
     if (this.zoneTransitionStartMs >= 0) {
-      const elapsed = nowMs - this.zoneTransitionStartMs;
-      const duration = 260;
+      let elapsed = nowMs - this.zoneTransitionStartMs;
+      if (elapsed < 0) {
+        this.zoneTransitionStartMs = nowMs;
+        elapsed = 0;
+      }
+      const duration = 200;
       if (elapsed >= 0 && elapsed < duration) {
         const alpha = 1 - elapsed / duration;
-        ctx.fillStyle = `rgba(27, 21, 17, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.fillStyle = `rgba(11, 18, 33, ${(alpha * 0.45).toFixed(3)})`;
         ctx.fillRect(0, 0, viewW, viewH);
       } else if (elapsed >= duration) {
         this.zoneTransitionStartMs = -1;
@@ -938,6 +1000,64 @@ export class PixelOverworldRenderer {
     ctx.imageSmoothingEnabled = true;
     this.drawNpcLabels(ctx, camX, camY, nowMs, s);
     this.drawPlayerOverlays(ctx, camX, camY, nowMs, s);
+    this.drawWaypointCompass(ctx, camX, camY, viewW, viewH, nowMs, s);
+    ctx.restore();
+  }
+
+  private drawWaypointCompass(
+    ctx: CanvasRenderingContext2D,
+    camX: number,
+    camY: number,
+    viewW: number,
+    viewH: number,
+    nowMs: number,
+    hdScale: number,
+  ): void {
+    if (!this.waypointTarget) return;
+    const worldX = (this.waypointTarget.x + 0.5) * TILE_SIZE;
+    const worldY = (this.waypointTarget.y + 0.5) * TILE_SIZE;
+    const vx = worldX - camX;
+    const vy = worldY - camY;
+    const pulse = Math.sin(nowMs * 0.006) * 2.5;
+
+    const margin = 20;
+    const inView = vx >= margin && vx <= viewW - margin && vy >= margin && vy <= viewH - margin;
+    ctx.save();
+    if (inView) {
+      const sx = vx * hdScale;
+      const sy = (vy - 24 + pulse) * hdScale;
+      ctx.fillStyle = '#22D3EE';
+      ctx.strokeStyle = '#070B14';
+      ctx.lineWidth = 1.6 * hdScale;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 6 * hdScale);
+      ctx.lineTo(sx - 4.5 * hdScale, sy - 2 * hdScale);
+      ctx.lineTo(sx + 4.5 * hdScale, sy - 2 * hdScale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      const cx = viewW / 2;
+      const cy = viewH / 2;
+      const angle = Math.atan2(vy - cy, vx - cx);
+      const edgeX = Math.max(margin, Math.min(viewW - margin, vx));
+      const edgeY = Math.max(margin + 12, Math.min(viewH - margin, vy));
+      const sx = edgeX * hdScale;
+      const sy = edgeY * hdScale;
+      ctx.translate(sx, sy);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#22D3EE';
+      ctx.strokeStyle = '#070B14';
+      ctx.lineWidth = 1.5 * hdScale;
+      ctx.beginPath();
+      ctx.moveTo(7 * hdScale, 0);
+      ctx.lineTo(-4 * hdScale, -5 * hdScale);
+      ctx.lineTo(-2 * hdScale, 0);
+      ctx.lineTo(-4 * hdScale, 5 * hdScale);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 

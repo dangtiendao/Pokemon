@@ -4110,4 +4110,86 @@ export class BattleEngine {
         : c.moves.map((m) => ({ ...m })),
     }));
   }
+
+  /** Produces a perspective-flipped BattleSnapshot for Live 1v1 PvP opponent client. */
+  public getPerspectiveSnapshot(
+    perspective: 'player' | 'opponent',
+    overrideBattleId?: string,
+    overrideOpponentName?: string,
+  ): BattleSnapshot {
+    if (perspective === 'player') {
+      const snap = this.getSnapshot();
+      return overrideBattleId ? { ...snap, battle_id: overrideBattleId } : snap;
+    }
+
+    const flippedStatus: BattleSnapshot['status'] =
+      this.status === 'VICTORY' ? 'DEFEAT' : this.status === 'DEFEAT' ? 'VICTORY' : this.status;
+
+    const flipSide = (s?: 'player' | 'opponent'): 'player' | 'opponent' | undefined =>
+      s === 'player' ? 'opponent' : s === 'opponent' ? 'player' : undefined;
+
+    return {
+      battle_id: overrideBattleId ?? this.battleId,
+      mode: this.mode,
+      turn: this.turn,
+      weather: this.weather,
+      weather_turns: this.weatherTurns,
+      terrain: this.terrain,
+      terrain_turns: this.terrainTurns,
+      pvp_firewall_active: this.pvpFirewallActive,
+      normalized_lv50: this.normalizedLv50,
+      can_catch: this.canCatch,
+      can_run: this.canRun,
+      can_mega: this.canMega,
+      mega_used: this.opponentMegaUsed,
+      can_z_move: this.canZMove,
+      z_move_used: this.opponentZMoveUsed,
+      can_dynamax: this.canDynamax,
+      dynamax_used: this.opponentDynamaxUsed,
+      can_tera: this.canTera,
+      tera_used: this.opponentTeraUsed,
+      opponent_name: overrideOpponentName ?? 'Đối Thủ PvP',
+      ...(this.opponentTitle ? { opponent_title: this.opponentTitle } : {}),
+      player_active: this.toCombatantView(this.opponentActive, true),
+      opponent_active: this.toCombatantView(this.playerActive, false),
+      player_party_summary: this.opponentParty.map((p) => ({
+        uid: p.uid,
+        species_id: p.species_id,
+        name: p.name,
+        hp: p.current_hp,
+        max_hp: p.max_hp,
+        status: p.status,
+        fainted: p.current_hp <= 0,
+      })),
+      opponent_party_remaining: this.playerParty.filter((p) => p.current_hp > 0).length,
+      player_hazards: { ...this.opponentHazards },
+      opponent_hazards: { ...this.playerHazards },
+      status: flippedStatus,
+      logs: this.logs.map((entry) => ({
+        ...entry,
+        ...(entry.actor_side ? { actor_side: flipSide(entry.actor_side) } : {}),
+        ...(entry.target_side ? { target_side: flipSide(entry.target_side) } : {}),
+      })),
+      ...(this.rewardsSummary ? { rewards_summary: { ...this.rewardsSummary } } : {}),
+    };
+  }
+
+  /** Syncs shared Raid Boss HP & Shield Bars across co-op participants. */
+  public syncSharedRaidBossState(hp: number, shieldBars: number): BattleSnapshot | null {
+    const boss = this.opponentParty[0];
+    if (!boss || this.status !== 'ACTIVE') return null;
+    boss.current_hp = Math.max(0, Math.min(boss.max_hp, Math.floor(hp)));
+    if (boss.shield_bars !== undefined) {
+      boss.shield_bars = Math.max(0, Math.floor(shieldBars));
+    }
+    if (boss.current_hp <= 0) {
+      this.status = 'VICTORY';
+      this.rewardsSummary = {
+        exp_gained: boss.level * 120,
+        ...this.configuredRewards,
+      };
+      this.addLog(`${boss.name} đã bị tổ đội Co-op Raid đánh bại!`, 'system');
+    }
+    return this.getSnapshot();
+  }
 }

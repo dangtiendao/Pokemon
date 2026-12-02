@@ -18,27 +18,19 @@ import { TypeBadge } from './TypeBadge';
 type AuthMode = 'login' | 'register';
 
 const RPG_AUTH_VARS = {
-  '--rpg-paper': '#FAF4E4',
-  '--rpg-paper-2': '#F2E7CF',
-  '--rpg-well': '#E8DAC0',
-  '--rpg-card': '#FFFDF7',
-  '--rpg-ink': '#2A211C',
-  '--rpg-ink-muted': '#6A5A4D',
-  '--rpg-ink-faint': '#92806E',
-  '--rpg-border': '#3B2E26',
-  '--rpg-border-soft': '#CBB999',
-  '--rpg-theme-primary': '#C23B3B',
-  '--rpg-theme-deep': '#8C2323',
+  '--rpg-theme-primary': '#2364AA',
+  '--rpg-theme-deep': '#154273',
   '--rpg-theme-accent': '#D99B26',
-  '--rpg-theme-soft': '#FBE9E4',
+  '--rpg-theme-soft': 'rgba(35, 100, 170, 0.14)',
   '--rpg-theme-text': '#FFFDF7',
 } as React.CSSProperties;
 
 const RPG_STARTER_VARS = {
-  ...RPG_AUTH_VARS,
   '--rpg-theme-primary': '#2C6B4E',
-  '--rpg-theme-deep': '#1D4B36',
-  '--rpg-theme-soft': '#E3F0E9',
+  '--rpg-theme-deep': '#1B4733',
+  '--rpg-theme-accent': '#D99B26',
+  '--rpg-theme-soft': 'rgba(44, 107, 78, 0.14)',
+  '--rpg-theme-text': '#FFFDF7',
 } as React.CSSProperties;
 
 const STARTER_OPTIONS: ReadonlyArray<{
@@ -57,9 +49,9 @@ const STARTER_OPTIONS: ReadonlyArray<{
     elementClass: 'grass',
     ballId: 'nest-ball',
     tagline: 'Bền bỉ vượt ải đầu game, khắc chế Brock & Misty dễ dàng.',
-    accent: '#2E7D46',
-    pedestalBg: 'radial-gradient(ellipse at 50% 78%, #E4F5E6 0%, #F5FBF3 58%, #FAF4E4 100%)',
-    pedestalBorder: '#8AB896',
+    accent: '#2C6B4E',
+    pedestalBg: 'radial-gradient(ellipse at 50% 78%, rgba(52, 211, 153, 0.18) 0%, var(--rpg-well) 72%, var(--rpg-paper-2) 100%)',
+    pedestalBorder: 'rgba(44, 107, 78, 0.35)',
   },
   {
     key: 'charmander',
@@ -67,9 +59,9 @@ const STARTER_OPTIONS: ReadonlyArray<{
     elementClass: 'fire',
     ballId: 'repeat-ball',
     tagline: 'Tốc độ & Hỏa lực bùng nổ, sở hữu 2 dạng Mega Charizard X/Y.',
-    accent: '#C9442A',
-    pedestalBg: 'radial-gradient(ellipse at 50% 78%, #FCE9E1 0%, #FFF7F2 58%, #FAF4E4 100%)',
-    pedestalBorder: '#D89A82',
+    accent: '#C23B3B',
+    pedestalBg: 'radial-gradient(ellipse at 50% 78%, rgba(251, 113, 133, 0.18) 0%, var(--rpg-well) 72%, var(--rpg-paper-2) 100%)',
+    pedestalBorder: 'rgba(194, 59, 59, 0.35)',
   },
   {
     key: 'squirtle',
@@ -77,9 +69,9 @@ const STARTER_OPTIONS: ReadonlyArray<{
     elementClass: 'water',
     ballId: 'dive-ball',
     tagline: 'Phòng thủ toàn diện, dẫn dắt đội hình Thủy vượt mọi hang động.',
-    accent: '#2468AD',
-    pedestalBg: 'radial-gradient(ellipse at 50% 78%, #E2EFFC 0%, #F3F8FE 58%, #FAF4E4 100%)',
-    pedestalBorder: '#88AED4',
+    accent: '#2364AA',
+    pedestalBg: 'radial-gradient(ellipse at 50% 78%, rgba(56, 189, 248, 0.18) 0%, var(--rpg-well) 72%, var(--rpg-paper-2) 100%)',
+    pedestalBorder: 'rgba(35, 100, 170, 0.35)',
   },
 ];
 
@@ -183,11 +175,11 @@ export const AuthStarterScreen: React.FC = () => {
                 alignItems: 'center',
                 gap: 12,
                 padding: '10px 13px',
-                background: '#FFFDF7',
-                border: '2px solid #3B2E26',
-                borderLeft: '5px solid #2C6B4E',
-                borderRadius: 8,
-                boxShadow: 'inset 0 0 0 1.5px #FAF4E4, 0 2px 0 rgba(42, 33, 28, 0.14)',
+                background: 'var(--rpg-card)',
+                border: '1.5px solid var(--rpg-border)',
+                borderLeft: '4px solid #22D3EE',
+                borderRadius: 10,
+                boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(2, 6, 23, 0.45)',
               }}
             >
               <div
@@ -197,9 +189,9 @@ export const AuthStarterScreen: React.FC = () => {
                   gap: 5,
                   padding: '4px 9px',
                   borderRadius: 6,
-                  background: '#2C6B4E',
-                  color: '#FFFDF7',
-                  border: '2px solid #2A211C',
+                  background: 'linear-gradient(135deg, #0891B2, #0E7490)',
+                  color: '#F8FAFC',
+                  border: '1px solid rgba(34, 211, 238, 0.6)',
                   fontSize: 11,
                   fontWeight: 800,
                   letterSpacing: '0.03em',
@@ -215,7 +207,7 @@ export const AuthStarterScreen: React.FC = () => {
                   margin: 0,
                   fontSize: 12.5,
                   lineHeight: 1.48,
-                  color: '#2A211C',
+                  color: 'var(--rpg-ink)',
                   fontWeight: 500,
                 }}
               >
@@ -262,8 +254,9 @@ export const AuthStarterScreen: React.FC = () => {
                       <span
                         className="rpg-pill"
                         style={{
-                          background: isSelected ? '#FFF7DF' : '#F2E7CF',
-                          borderColor: isSelected ? '#2A211C' : '#CBB999',
+                          background: isSelected ? 'var(--rpg-theme-soft)' : 'var(--rpg-paper-2)',
+                          borderColor: isSelected ? 'var(--rpg-theme-primary)' : 'var(--rpg-border-soft)',
+                          color: isSelected ? 'var(--rpg-ink-cobalt)' : 'var(--rpg-ink)',
                           padding: '2px 7px 2px 5px',
                         }}
                       >
@@ -287,8 +280,8 @@ export const AuthStarterScreen: React.FC = () => {
                         padding: '10px 8px 9px',
                         borderRadius: 9,
                         background: opt.pedestalBg,
-                        border: `1.5px solid ${isSelected ? '#3B2E26' : opt.pedestalBorder}`,
-                        boxShadow: 'inset 0 -3px 0 rgba(42, 33, 28, 0.08)',
+                        border: `1.5px solid ${isSelected ? '#22D3EE' : opt.pedestalBorder}`,
+                        boxShadow: 'inset 0 -3px 0 rgba(2, 6, 23, 0.35)',
                       }}
                     >
                       <PokemonThumb
@@ -303,13 +296,13 @@ export const AuthStarterScreen: React.FC = () => {
                           fontWeight: 800,
                           fontSize: 16,
                           marginTop: 2,
-                          color: '#2A211C',
+                          color: 'var(--rpg-ink)',
                           lineHeight: 1.2,
                         }}
                       >
                         {sp.display_name}
                       </div>
-                      <div style={{ fontSize: 11, fontWeight: 600, color: '#6A5A4D', marginTop: 1 }}>
+                      <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--rpg-ink-muted)', marginTop: 1 }}>
                         {sp.genus_en}
                       </div>
                     </div>
@@ -320,7 +313,7 @@ export const AuthStarterScreen: React.FC = () => {
                         margin: 0,
                         fontSize: 12,
                         lineHeight: 1.42,
-                        color: '#52443A',
+                        color: 'var(--rpg-ink-muted)',
                         minHeight: 34,
                       }}
                     >
@@ -338,8 +331,8 @@ export const AuthStarterScreen: React.FC = () => {
                             className="rpg-stat-bar-row"
                             style={{ gridTemplateColumns: '30px 26px minmax(0, 1fr)', gap: 6, fontSize: 11 }}
                           >
-                            <span style={{ color: '#6A5A4D', fontWeight: 800 }}>{row.label}</span>
-                            <span style={{ textAlign: 'right', fontWeight: 800, color: '#2A211C' }}>
+                            <span style={{ color: 'var(--rpg-ink-muted)', fontWeight: 800 }}>{row.label}</span>
+                            <span style={{ textAlign: 'right', fontWeight: 800, color: 'var(--rpg-ink)' }}>
                               {val}
                             </span>
                             <div className="rpg-stat-bar-track" style={{ height: 8 }}>
@@ -362,13 +355,13 @@ export const AuthStarterScreen: React.FC = () => {
                         gap: 6,
                         paddingTop: 6,
                         marginTop: 'auto',
-                        borderTop: '1px dashed #D8C7A8',
+                        borderTop: '1px dashed var(--rpg-border-soft)',
                         fontSize: 11,
                       }}
                     >
                       <span
                         style={{
-                          color: '#6A5A4D',
+                          color: 'var(--rpg-ink-muted)',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                           whiteSpace: 'nowrap',
@@ -378,7 +371,7 @@ export const AuthStarterScreen: React.FC = () => {
                           .join(' / ')}
                       >
                         Đặc tính:{' '}
-                        <strong style={{ color: '#2A211C' }}>
+                        <strong style={{ color: 'var(--rpg-ink)' }}>
                           {sp.abilities
                             .map((a) => ABILITIES_BY_NAME[a.name]?.display_name ?? a.name)
                             .join(' / ')}
@@ -415,9 +408,9 @@ export const AuthStarterScreen: React.FC = () => {
                 flexWrap: 'wrap',
                 gap: 10,
                 padding: '10px 13px',
-                background: '#F2E7CF',
-                border: '2px solid #3B2E26',
-                borderRadius: 9,
+                background: 'var(--rpg-paper-2)',
+                border: '1.5px solid var(--rpg-border)',
+                borderRadius: 10,
               }}
             >
               <div
@@ -426,7 +419,7 @@ export const AuthStarterScreen: React.FC = () => {
                   alignItems: 'center',
                   gap: 8,
                   fontSize: 13,
-                  color: '#2A211C',
+                  color: 'var(--rpg-ink)',
                 }}
               >
                 <RpgBallIcon ballId={activeStarter.ballId} size={20} />
@@ -435,7 +428,7 @@ export const AuthStarterScreen: React.FC = () => {
                   <strong style={{ color: activeStarter.accent }}>
                     {activeSpecies?.display_name ?? selectedStarter}
                   </strong>{' '}
-                  <span style={{ color: '#6A5A4D', fontSize: 12 }}>
+                  <span style={{ color: 'var(--rpg-ink-muted)', fontSize: 12 }}>
                     (BST {activeSpecies?.base_stats.bst})
                   </span>
                 </span>
@@ -503,10 +496,10 @@ export const AuthStarterScreen: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'space-around',
               padding: '6px 8px',
-              background: '#F2E7CF',
-              border: '1.5px solid #CBB999',
-              borderRadius: 8,
-              boxShadow: 'inset 0 2px 0 rgba(42, 33, 28, 0.06)',
+              background: 'var(--rpg-paper-2)',
+              border: '1px solid var(--rpg-border-soft)',
+              borderRadius: 10,
+              boxShadow: 'inset 0 2px 8px rgba(2, 6, 23, 0.4)',
             }}
             aria-hidden="true"
           >
@@ -516,15 +509,15 @@ export const AuthStarterScreen: React.FC = () => {
             <PokemonThumb speciesId={7} size={46} spriteSize={64} animate showBadges={false} />
           </div>
 
-          {/* Quick Play Guest CTA (Prominent Matte Gold) */}
+          {/* Quick Play Guest CTA (Prominent Gold Sci-Fi Rim) */}
           <div
             style={{
               padding: '11px 12px',
-              background: '#FFF9E8',
-              border: '2px solid #3B2E26',
-              borderLeft: '5px solid #D99B26',
-              borderRadius: 9,
-              boxShadow: 'inset 0 0 0 1.5px #FFFDF7, 0 2px 0 rgba(42, 33, 28, 0.14)',
+              background: 'rgba(245, 158, 11, 0.12)',
+              border: '1.5px solid rgba(251, 191, 36, 0.45)',
+              borderLeft: '4px solid #FBBF24',
+              borderRadius: 10,
+              boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(2, 6, 23, 0.4)',
               display: 'flex',
               flexDirection: 'column',
               gap: 8,
@@ -538,7 +531,7 @@ export const AuthStarterScreen: React.FC = () => {
                 gap: 6,
                 fontSize: 12,
                 fontWeight: 800,
-                color: '#7D540B',
+                color: 'var(--rpg-ink-gold)',
               }}
             >
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>

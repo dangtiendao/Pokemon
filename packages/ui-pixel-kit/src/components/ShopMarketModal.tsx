@@ -558,10 +558,10 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                     const unitShort = currencyUnitShort(item.currency);
                     const priceColor =
                       item.currency === 'bp'
-                        ? '#1B4F8A'
+                        ? 'var(--rpg-ink-cobalt)'
                         : item.currency === 'raid_emblems'
-                          ? '#9C2626'
-                          : '#7D540B';
+                          ? 'var(--rpg-ink-crimson)'
+                          : 'var(--rpg-ink-gold)';
 
                     return (
                       <button
@@ -737,7 +737,7 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                               alignItems: 'center',
                               gap: 5,
                               fontSize: 14,
-                              color: selectedMartItem.currency === 'bp' ? '#1B4F8A' : '#7D540B',
+                              color: selectedMartItem.currency === 'bp' ? 'var(--rpg-ink-cobalt)' : 'var(--rpg-ink-gold)',
                             }}
                           >
                             {renderCurrencyIcon(selectedMartItem.currency, 16)}
@@ -751,7 +751,7 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                           <span style={{ color: 'var(--rpg-ink-muted)' }}>Còn lại</span>
                           <strong
                             style={{
-                              color: martCanAfford ? '#1E5A3D' : '#9C2626',
+                              color: martCanAfford ? 'var(--rpg-ink-emerald)' : 'var(--rpg-ink-crimson)',
                             }}
                           >
                             {martCanAfford
@@ -846,10 +846,10 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                     const unitShort = currencyUnitShort(entry.currency);
                     const priceColor =
                       entry.currency === 'bp'
-                        ? '#1B4F8A'
+                        ? 'var(--rpg-ink-cobalt)'
                         : entry.currency === 'raid_emblems'
-                          ? '#9C2626'
-                          : '#7D540B';
+                          ? 'var(--rpg-ink-crimson)'
+                          : 'var(--rpg-ink-gold)';
 
                     return (
                       <button
@@ -980,10 +980,10 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                                   fontSize: 14,
                                   color:
                                     selectedBpEntry.currency === 'bp'
-                                      ? '#1B4F8A'
+                                      ? 'var(--rpg-ink-cobalt)'
                                       : selectedBpEntry.currency === 'raid_emblems'
-                                        ? '#9C2626'
-                                        : '#7D540B',
+                                        ? 'var(--rpg-ink-crimson)'
+                                        : 'var(--rpg-ink-gold)',
                                 }}
                               >
                                 {renderCurrencyIcon(selectedBpEntry.currency, 16)}
@@ -1000,7 +1000,7 @@ export const ShopMarketModal: React.FC<ShopMarketModalProps> = ({ onClose }) => 
                             </div>
                             <div className="rpg-ledger-row">
                               <span style={{ color: 'var(--rpg-ink-muted)' }}>Còn lại</span>
-                              <strong style={{ color: canAfford ? '#1E5A3D' : '#9C2626' }}>
+                              <strong style={{ color: canAfford ? 'var(--rpg-ink-emerald)' : 'var(--rpg-ink-crimson)' }}>
                                 {selectedBpEntry.unlockedUnique
                                   ? 'Đã sở hữu vĩnh viễn'
                                   : canAfford

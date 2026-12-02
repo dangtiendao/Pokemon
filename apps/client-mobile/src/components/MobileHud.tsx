@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ZONES_BY_ID, type WeatherType } from '@pokemon/game-data';
-import { getWorldClock } from '@pokemon/shared';
+import { getWorldClock, resolveZoneOrInteriorDef } from '@pokemon/shared';
 import {
   RpgBagIcon,
   RpgBatteryIcon,
@@ -27,6 +27,7 @@ import {
   RpgWardrobeIcon,
   RpgWindIcon,
   useGameStore,
+  useUiTheme,
   type ActiveModal,
   type RpgIconProps,
 } from '@pokemon/ui-pixel-kit';
@@ -104,6 +105,7 @@ export const MobileHud: React.FC = () => {
   const setActiveModal = useGameStore((s) => s.setActiveModal);
   const toggleBatterySaver = useGameStore((s) => s.toggleBatterySaver);
   const toggleMute = useGameStore((s) => s.toggleMute);
+  const [uiTheme, toggleUiTheme] = useUiTheme();
   const switchChannel = useGameStore((s) => s.switchChannel);
   const sendChat = useGameStore((s) => s.sendChat);
 
@@ -137,7 +139,7 @@ export const MobileHud: React.FC = () => {
 
   if (!profile || activeBattle) return null;
 
-  const zone = ZONES_BY_ID[profile.zone_id];
+  const zone = resolveZoneOrInteriorDef(profile.zone_id);
   const clock = worldClock ?? getWorldClock();
   const hh = String(clock.game_hour).padStart(2, '0');
   const mm = String(clock.game_minute).padStart(2, '0');
@@ -224,19 +226,41 @@ export const MobileHud: React.FC = () => {
             <WeatherIcon size={13} />
             <span style={{ color: weatherMeta.color }}>{weatherMeta.label}</span>
           </div>
+
+          {profile.catch_combo && profile.catch_combo.count > 0 && (
+            <div
+              className="mob-hud-pill"
+              style={{ borderColor: 'var(--rpg-ink-cobalt)', color: 'var(--rpg-ink-cobalt)' }}
+              title="Chuỗi PokéRadar"
+            >
+              Radar ×{profile.catch_combo.count}
+            </div>
+          )}
         </div>
 
-        {/* Right: Pokédollar + BP + Battery Saver + Audio + Haptics + Chat */}
+        {/* Right: Pokédollar + BP + Battery Saver + Theme + Audio + Haptics + Chat */}
         <div className="mob-hud-group mob-hud-group-right">
           <div className="mob-hud-pill mob-hud-pill-gold" title="Pokédollar & Battle Points">
             <RpgCoinIcon size={13} />
-            <span style={{ color: '#7D5008' }}>{formatCompact(profile.pokedollars)}₽</span>
-            <span style={{ color: '#D4B475' }}>•</span>
+            <span style={{ color: 'var(--rpg-ink-gold)' }}>{formatCompact(profile.pokedollars)}₽</span>
+            <span style={{ color: 'var(--rpg-border-soft)' }}>•</span>
             <RpgBpIcon size={13} />
-            <span style={{ color: '#1B4F8A' }}>{formatCompact(profile.bp)} BP</span>
+            <span style={{ color: 'var(--rpg-ink-cobalt)' }}>{formatCompact(profile.bp)} BP</span>
           </div>
 
           <div className="mob-hud-actions">
+            <button
+              type="button"
+              className="mob-hud-btn"
+              onClick={() => {
+                hapticTap();
+                toggleUiTheme();
+              }}
+              aria-label="Chuyển giao diện Sáng / Tối"
+              title={uiTheme === 'light' ? 'Chuyển sang Giao diện Tối' : 'Chuyển về Giao diện Sáng'}
+            >
+              {uiTheme === 'light' ? <RpgSunIcon size={14} /> : <RpgMoonIcon size={14} />}
+            </button>
             <button
               type="button"
               className={`mob-hud-btn ${batterySaver ? 'mob-hud-btn-active' : ''}`}
@@ -305,7 +329,7 @@ export const MobileHud: React.FC = () => {
             }}
             aria-label="Trạng thái HP 6 Pokémon trong đội hình — chạm để mở Đội hình"
           >
-            <span style={{ fontSize: 9.5, fontWeight: 800, color: '#5C4D40' }}>ĐỘI</span>
+            <span style={{ fontSize: 9.5, fontWeight: 800, color: '#94A3B8' }}>ĐỘI</span>
             {Array.from({ length: 6 }).map((_, idx) => {
               const mon = profile.party[idx];
               if (!mon) {
@@ -418,15 +442,15 @@ export const MobileHud: React.FC = () => {
               style={{
                 flex: 1,
                 padding: 8,
-                background: '#FFFDF7',
-                borderColor: '#2A211C',
+                background: 'var(--rpg-well, rgba(10, 17, 32, 0.85))',
+                borderColor: 'var(--rpg-border, rgba(56, 189, 248, 0.32))',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 5,
               }}
             >
               {filteredChats.length === 0 ? (
-                <div style={{ fontSize: 12, color: '#7A6856', textAlign: 'center', marginTop: 24 }}>
+                <div style={{ fontSize: 12, color: 'var(--rpg-ink-muted, #94A3B8)', textAlign: 'center', marginTop: 24 }}>
                   Chưa có tin nhắn nào trong kênh này. Hãy gửi lời chào tới các HLV!
                 </div>
               ) : (
@@ -436,16 +460,16 @@ export const MobileHud: React.FC = () => {
                       style={{
                         color:
                           msg.channel === 'system'
-                            ? '#9C5A0E'
+                            ? 'var(--rpg-ink-gold)'
                             : msg.sender_id === profile.id
-                              ? '#1E6B45'
-                              : '#1D5694',
+                              ? 'var(--rpg-ink-emerald)'
+                              : 'var(--rpg-ink-cobalt)',
                         marginRight: 5,
                       }}
                     >
                       [{msg.sender_name}]
                     </strong>
-                    <span style={{ color: '#2A211C' }}>{msg.text}</span>
+                    <span style={{ color: 'var(--rpg-ink)' }}>{msg.text}</span>
                   </div>
                 ))
               )}

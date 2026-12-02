@@ -1,8 +1,10 @@
-import { MOVES_LIST } from '@pokemon/game-data';
+import { MOVES_LIST, ZONES_BY_ID } from '@pokemon/game-data';
+import { INTERIOR_ZONES_BY_ID, INTERIOR_ZONE_IDS, getNpcsForZoneOrInterior } from '@pokemon/shared';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_MOVE_VFX_STYLES,
   CANONICAL_MOVE_VFX_OVERRIDES,
+  HANDCRAFTED_KANTO_ZONE_IDS,
   OFFENSIVE_VFX_STYLES,
   PixelAssetManager,
   PixelBattleRenderer,
@@ -26,6 +28,8 @@ import {
   findGridPath,
   getTimeLightingConfig,
   getWeatherParticleCount,
+  isHandcraftedKantoZone,
+  isInteriorTilemapZone,
   isStatusVfxStyle,
   isTileWalkable,
   resolveBattleSpriteSize,
@@ -1480,5 +1484,106 @@ describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
       expect(snap?.isMoving).toBe(true);
       expect(saveDepth()).toBe(0);
     }
+  });
+
+  it('generates distinct biome archetypes, chests, signs, shaking patches, and enforces 1-way ledges', () => {
+    const routeZone = makeZone({
+      id: 'test_route_ledge',
+      biome: 'route',
+      width: 36,
+      height: 28,
+      layout_seed: 101,
+      spawns: [{ species_id: 25, min_level: 3, max_level: 5, weight: 50, method: 'grass' }],
+    });
+    const tm = buildZoneTilemap(routeZone);
+    expect(tm.chests.length).toBeGreaterThanOrEqual(2);
+    expect(tm.signs.length).toBeGreaterThanOrEqual(1);
+    expect(tm.shakingPatches.length).toBeGreaterThanOrEqual(1);
+    expect(tm.elevation.length).toBe(28);
+
+    // Every chest adjacent tile must be reachable from spawnX, spawnY via A*
+    for (const ch of tm.chests) {
+      const adjPath = findGridPath(tm, tm.spawnX, tm.spawnY, ch.x, ch.y, { allowGoalBlocked: true });
+      expect(adjPath.length).toBeGreaterThan(0);
+    }
+
+    // Check 1-way LEDGE_DOWN directional constraint
+    tm.decor[10]![10] = TileId.LEDGE_DOWN;
+    tm.collision[10]![10] = false;
+    expect(isTileWalkable(tm, 10, 10, undefined, 10, 9)).toBe(true); // moving down onto ledge -> allowed
+    expect(isTileWalkable(tm, 10, 10, undefined, 10, 11)).toBe(false); // moving up onto ledge -> blocked
+  });
+
+  it('builds all 10 handcrafted Kanto maps and 4 enterable interiors with 100% reachability', () => {
+    expect(HANDCRAFTED_KANTO_ZONE_IDS).toHaveLength(10);
+    for (const zid of HANDCRAFTED_KANTO_ZONE_IDS) {
+      expect(isHandcraftedKantoZone(zid)).toBe(true);
+      const z = ZONES_BY_ID[zid];
+      expect(z).toBeDefined();
+      const tm = buildZoneTilemap(z!);
+      expect(tm.ground.length).toBe(z!.height);
+      expect(tm.ground[0]!.length).toBe(z!.width);
+      // Every portal & building front apron must be reachable via A* from spawn
+      for (const p of tm.portals) {
+        if (p.x === tm.spawnX && p.y === tm.spawnY) continue;
+        const path = findGridPath(tm, tm.spawnX, tm.spawnY, p.x, p.y, { maxNodes: 8000 });
+        expect(path.length).toBeGreaterThan(0);
+      }
+      for (const b of tm.buildings) {
+        const apronY = Math.min(tm.height - 2, b.doorY + 1);
+        const path = findGridPath(tm, tm.spawnX, tm.spawnY, b.doorX, apronY, { maxNodes: 8000 });
+        expect(path.length).toBeGreaterThan(0);
+      }
+    }
+
+    // Check distinctive handcrafted landmarks (Celadon Pond bridge, Indigo carpet stairs, Mt Moon crystal)
+    const indigo = buildZoneTilemap(ZONES_BY_ID['indigo_plateau']!);
+    expect(indigo.ground.flat().includes(TileId.LEAGUE_CARPET)).toBe(true);
+    const cerulean = buildZoneTilemap(ZONES_BY_ID['cerulean_city']!);
+    expect(cerulean.ground.flat().includes(TileId.BRIDGE)).toBe(true);
+
+    // 4 Enterable Interior templates
+    expect(INTERIOR_ZONE_IDS).toHaveLength(4);
+    for (const iid of INTERIOR_ZONE_IDS) {
+      expect(isInteriorTilemapZone(iid)).toBe(true);
+      const z = INTERIOR_ZONES_BY_ID[iid];
+      const npcs = getNpcsForZoneOrInterior(iid, 'pewter_city');
+      expect(npcs.length).toBeGreaterThanOrEqual(1);
+      const tm = buildZoneTilemap(z, npcs);
+      for (const p of tm.portals) {
+        const exitPath = findGridPath(tm, tm.spawnX, tm.spawnY, p.x, p.y);
+        expect(exitPath.length).toBeGreaterThan(0);
+      }
+      for (const n of npcs) {
+        const talkPath = findGridPath(tm, tm.spawnX, tm.spawnY, n.x, n.y, { allowGoalBlocked: true });
+        expect(talkPath.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('slices time-based animated spritesheet battle frames and falls back cleanly when absent', () => {
+    const mgr = new PixelAssetManager('default', '/assets/packs');
+    // Before loading or injecting manifest, returns null safely
+    expect(mgr.getPokemonAnimatedBattleRect(1, false, 0, 'front')).toBeNull();
+
+    mgr.ingestAnimFramesManifest({
+      version: 1,
+      fps: 10,
+      entries: {
+        '25_normal': { file: 'normal/0025.png', frameCount: 4, frameW: 36, frameH: 40, fps: 10 },
+        '25_back-normal': { file: 'back-normal/0025.png', frameCount: 4, frameW: 34, frameH: 38, fps: 10 },
+      },
+    });
+    const fakeFrontStrip = { complete: true, naturalWidth: 144, naturalHeight: 40, width: 144, height: 40 } as unknown as HTMLImageElement;
+    const fakeBackStrip = { complete: true, naturalWidth: 136, naturalHeight: 38, width: 136, height: 38 } as unknown as HTMLImageElement;
+    mgr.injectAnimatedStripImage('25_normal', fakeFrontStrip);
+    mgr.injectAnimatedStripImage('25_back-normal', fakeBackStrip);
+
+    const f0 = mgr.getPokemonBattleRect(25, false, 0, 'front');
+    const f2 = mgr.getPokemonBattleRect(25, false, 200, 'front');
+    const b1 = mgr.getPokemonBattleRect(25, false, 100, 'back');
+    expect(f0).toMatchObject({ sx: 0, sy: 0, sw: 36, sh: 40, isAnimated: true, isTrueBack: false });
+    expect(f2).toMatchObject({ sx: 72, sy: 0, sw: 36, sh: 40, isAnimated: true });
+    expect(b1).toMatchObject({ sx: 34, sy: 0, sw: 34, sh: 38, isAnimated: true, isTrueBack: true });
   });
 });

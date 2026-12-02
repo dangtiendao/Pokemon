@@ -368,6 +368,8 @@ export function checkEvolution(
 
   const heldItem = context.heldItemId !== undefined ? context.heldItemId : pokemon.held_item_id;
   const itemId = context.itemId?.toLowerCase();
+  const isCatalyst = trigger === 'item' && itemId === 'evolution-catalyst';
+  const allowConditionTrigger = trigger === 'level_up' || isCatalyst;
   const knownMoves = new Set(pokemon.moves.map((m) => m.move_name));
 
   // Priority ordering so Sylveon & location/move checks precede generic friendship/level branches
@@ -417,7 +419,7 @@ export function checkEvolution(
             consumeHeldItem: false,
           };
         }
-        if (trigger === 'level_up' && context.zoneId) {
+        if ((trigger === 'level_up' || isCatalyst) && context.zoneId) {
           const z = context.zoneId.toLowerCase();
           if (
             (edge.toName === 'leafeon' && MOSSY_ZONES.has(z)) ||
@@ -494,7 +496,7 @@ export function checkEvolution(
       }
 
       case 'sylveon': {
-        if (trigger === 'level_up') {
+        if (allowConditionTrigger) {
           const knowsFairyMove = pokemon.moves.some(
             (m) => MOVES_BY_NAME[m.move_name]?.type === 'fairy',
           );
@@ -514,7 +516,7 @@ export function checkEvolution(
       }
 
       case 'annihilape': {
-        if (trigger === 'level_up') {
+        if (allowConditionTrigger) {
           const knowsRageFist = knownMoves.has('rage-fist');
           const enoughUses =
             context.rageFistUses === undefined ? true : context.rageFistUses >= 20;
@@ -532,7 +534,7 @@ export function checkEvolution(
       }
 
       case 'move': {
-        if (trigger === 'level_up' && edge.requiredMove && knownMoves.has(edge.requiredMove)) {
+        if (allowConditionTrigger && edge.requiredMove && knownMoves.has(edge.requiredMove)) {
           return {
             canEvolve: true,
             targetSpeciesId: edge.toSpeciesId,
@@ -554,7 +556,7 @@ export function checkEvolution(
             consumeHeldItem: false,
           };
         }
-        if (trigger === 'level_up' && heldItem === edge.heldItemId) {
+        if (allowConditionTrigger && heldItem === edge.heldItemId) {
           const timeOk =
             !edge.timeWindow ||
             !context.clock ||
@@ -575,7 +577,7 @@ export function checkEvolution(
       }
 
       case 'friendship': {
-        if (trigger === 'level_up' && pokemon.friendship >= (edge.minFriendship ?? 160)) {
+        if (allowConditionTrigger && pokemon.friendship >= (edge.minFriendship ?? 160)) {
           if (edge.timeWindow === 'day') {
             // SSOT-3: Espeon / Day friendship window is strictly 06:00-17:59
             if (context.clock && isEspeonWindow(context.clock)) {
@@ -612,7 +614,7 @@ export function checkEvolution(
       }
 
       case 'tyrogue': {
-        if (trigger === 'level_up' && pokemon.level >= 20) {
+        if (allowConditionTrigger && pokemon.level >= 20) {
           const { atk, def } = pokemon.stats;
           if (
             (edge.toName === 'hitmonlee' && atk > def) ||
@@ -633,7 +635,7 @@ export function checkEvolution(
 
       case 'three_crits': {
         if (
-          (trigger === 'battle_end' || trigger === 'level_up') &&
+          (allowConditionTrigger || trigger === 'battle_end') &&
           (context.criticalHitsInBattle ?? 0) >= 3
         ) {
           return {
@@ -648,7 +650,7 @@ export function checkEvolution(
       }
 
       case 'level': {
-        if (trigger === 'level_up' && pokemon.level >= (edge.minLevel ?? 1)) {
+        if (allowConditionTrigger && pokemon.level >= (edge.minLevel ?? 1)) {
           // Guard Kanto Meowth -> Persian over Galarian Perrserker unless specified
           if (edge.fromName === 'meowth' && edge.toName === 'perrserker' && context.regionalForm !== 'galar') {
             continue;
@@ -805,6 +807,13 @@ export function applyEvolution(
       ? expForLevel(100, targetSpecies.growth_rate)
       : expForLevel(pokemon.level + 1, targetSpecies.growth_rate);
 
+  const mergedMovePool = Array.from(
+    new Set([
+      ...(pokemon.learned_move_pool ?? pokemon.moves.map((m) => m.move_name)),
+      ...moves.map((m) => m.move_name),
+    ]),
+  );
+
   return {
     ...pokemon,
     species_id: targetSpecies.id,
@@ -815,6 +824,93 @@ export function applyEvolution(
     is_hidden_ability: isHidden,
     next_level_exp: nextLevelExp,
     moves,
+    learned_move_pool: mergedMovePool,
+    evolution_pity: 0,
     held_item_id: options.consumeHeldItem ? null : pokemon.held_item_id,
+  };
+}
+
+export interface EvolutionSuccessBreakdown {
+  baseChance: number;
+  pityBonus: number;
+  finalChance: number;
+  pityCount: number;
+  isFinalStage: boolean;
+  stageStep: 1 | 2;
+  rarity: string;
+}
+
+/**
+ * Resolves the required item ID to trigger an EvolutionEdge manually.
+ */
+export function resolveRequiredEvolutionItem(edge: EvolutionEdge): string {
+  if (edge.itemId) return edge.itemId;
+  if (edge.kind === 'trade') return 'linking-cord';
+  if (edge.heldItemId) return edge.heldItemId;
+  return 'evolution-catalyst';
+}
+
+/**
+ * Computes manual item-based evolution success rate scaling with species rarity and stage,
+ * plus a small +4% pity increment per failed evolution attempt (capped at +40%).
+ */
+export function computeEvolutionSuccessChance(
+  pokemon: PokemonInstance,
+  targetSpeciesId: number,
+  pityOverride?: number,
+): EvolutionSuccessBreakdown {
+  const currentSp = POKEMON_BY_ID[pokemon.species_id];
+  const targetSp = POKEMON_BY_ID[targetSpeciesId];
+  let rarity = targetSp?.rarity ?? currentSp?.rarity ?? 'common';
+
+  // Detect whether this is stage 1->2 or stage 2->3 / final evolution, and check pseudo_legendary line
+  let stageStep: 1 | 2 = 1;
+  const isFinalStage = getDirectEvolutionEdges(targetSpeciesId).length === 0;
+  if (currentSp && currentSp.evolution_chain.length > 0) {
+    const chain = currentSp.evolution_chain[0]!;
+    const segs = chain.split('->').map((s) => s.split('(')[0]!.trim().toLowerCase());
+    const idx = segs.indexOf(currentSp.name);
+    if (idx >= 1) stageStep = 2;
+    const lastSp = POKEMON_BY_NAME[segs[segs.length - 1] ?? ''];
+    if (lastSp?.rarity === 'pseudo_legendary' && rarity !== 'legendary' && rarity !== 'mythical') {
+      rarity = 'pseudo_legendary';
+    }
+  }
+
+  let baseChance = 0.82;
+  switch (rarity) {
+    case 'common':
+      baseChance = stageStep === 2 || isFinalStage ? 0.72 : 0.85;
+      break;
+    case 'uncommon':
+      baseChance = stageStep === 2 || isFinalStage ? 0.62 : 0.75;
+      break;
+    case 'rare':
+      baseChance = stageStep === 2 ? 0.48 : isFinalStage ? 0.56 : 0.66;
+      break;
+    case 'pseudo_legendary':
+      baseChance = stageStep === 2 ? 0.35 : 0.50;
+      break;
+    case 'legendary':
+    case 'mythical':
+      baseChance = 0.25;
+      break;
+    default:
+      baseChance = stageStep === 2 ? 0.55 : 0.75;
+      break;
+  }
+
+  const pityCount = Math.max(0, Math.floor(pityOverride ?? pokemon.evolution_pity ?? 0));
+  const pityBonus = Math.min(0.4, pityCount * 0.04);
+  const finalChance = Math.min(0.98, Math.max(0.15, Number((baseChance + pityBonus).toFixed(4))));
+
+  return {
+    baseChance,
+    pityBonus,
+    finalChance,
+    pityCount,
+    isFinalStage,
+    stageStep,
+    rarity,
   };
 }

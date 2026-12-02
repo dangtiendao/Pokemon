@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MapPin, Plane, X } from 'lucide-react';
-import { ZONES_LIST, type RegionId } from '@pokemon/game-data';
+import { ZONES_BY_ID, ZONES_LIST, type RegionId } from '@pokemon/game-data';
+import { resolveZoneOrInteriorDef } from '@pokemon/shared';
 import {
   PixelAssetManager,
   UnifiedInputController,
@@ -12,9 +13,13 @@ import {
   ActiveModalRouter,
   AuthStarterScreen,
   DialogueBox,
+  MoveLearnAndEvolutionModal,
+  MultiplayerOverlay,
+  OnboardingChecklist,
   OverworldMinimap,
   ToastStack,
   ZoneBanner,
+  pixelSfx,
   registerExternalSaveMirror,
   setSharedAssetManager,
   useGameStore,
@@ -81,6 +86,7 @@ function createConfiguredAssetManager(): PixelAssetManager {
 export const App: React.FC = () => {
   const initSession = useGameStore((s) => s.initSession);
   const profile = useGameStore((s) => s.profile);
+  const activeBattle = useGameStore((s) => s.activeBattle);
   const loading = useGameStore((s) => s.loading);
   const flyToZone = useGameStore((s) => s.flyToZone);
 
@@ -135,6 +141,17 @@ export const App: React.FC = () => {
       (z) => flyRegion === 'all' || z.region === flyRegion,
     );
   }, [flyRegion]);
+
+  useEffect(() => {
+    if (activeBattle) return;
+    if (!profile || !profile.starter_choice) {
+      pixelSfx.playBgm('title');
+      return;
+    }
+    const biome = resolveZoneOrInteriorDef(profile.zone_id)?.biome ?? 'town';
+    const isTown = biome === 'town' || biome === 'city_metro' || biome === 'indoor' || biome === 'league';
+    pixelSfx.playBgm(isTown ? 'town' : 'route');
+  }, [profile?.starter_choice, profile?.zone_id, activeBattle]);
 
   // Brief splash while checking saved session token
   if (loading && !profile) {
@@ -192,6 +209,7 @@ export const App: React.FC = () => {
       {/* Layer 2: Compact Safe-Area Top Bar + Bottom Thumb Dock + 6-Dot Party HP */}
       <MobileHud />
       <OverworldMinimap variant="mobile" />
+      <OnboardingChecklist />
       <ZoneBanner compact />
 
       {/* Layer 3: Left Virtual D-Pad / Tap-to-Move Switch + Right A / B / Context BFS */}
@@ -212,6 +230,7 @@ export const App: React.FC = () => {
 
       {/* Layer 6: Shared Modals rendered as Mobile Bottom-Sheet Drawers */}
       <ActiveModalRouter variant="mobile" assets={assetManager} />
+      <MoveLearnAndEvolutionModal />
 
       {/* Layer 7: Quick 1-Tap Fly Sheet triggered by outdoor Context BFS-04 button */}
       {flySheetOpen && (
@@ -328,7 +347,8 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Layer 8: Global Toast Notifications */}
+      {/* Layer 8: Global Multiplayer Overlays & Toast Notifications */}
+      <MultiplayerOverlay />
       <ToastStack />
     </div>
   );

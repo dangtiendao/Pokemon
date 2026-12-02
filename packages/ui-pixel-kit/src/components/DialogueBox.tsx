@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { NpcDialoguePayload } from '../netClient';
 import { useGameStore } from '../store';
+import { NpcPortraitFrame } from './NpcPortraitFrame';
 import {
   RpgChatIcon,
   RpgHealIcon,
@@ -10,13 +11,7 @@ import {
 } from './RpgIcons';
 
 const RPG_DIALOGUE_VARS = {
-  '--rpg-paper': '#FAF4E4',
-  '--rpg-paper-2': '#F2E7CF',
-  '--rpg-card': '#FFFDF7',
-  '--rpg-ink': '#2A211C',
-  '--rpg-ink-muted': '#6A5A4D',
-  '--rpg-border': '#3B2E26',
-  '--rpg-border-soft': '#CBB999',
+  // Inherit default Light Parchment or active [data-ui-theme="dark"] root variables
 } as React.CSSProperties;
 
 const ACTION_META: Record<
@@ -145,7 +140,16 @@ export const DialogueBox: React.FC = () => {
           )}
         </div>
 
-        <p className="rpg-dialogue-text">{visibleText}</p>
+        <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+          <NpcPortraitFrame
+            npcId={dialogue.npc_id}
+            npcName={dialogue.npc_name}
+            size={64}
+          />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p className="rpg-dialogue-text">{visibleText}</p>
+          </div>
+        </div>
 
         <div className="rpg-dialogue-footer">
           <span>

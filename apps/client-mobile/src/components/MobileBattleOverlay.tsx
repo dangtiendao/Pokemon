@@ -15,6 +15,7 @@ import {
   PixelBattleRenderer,
   type PixelAssetManager,
 } from '@pokemon/pixel-engine';
+import { resolveZoneOrInteriorDef } from '@pokemon/shared';
 import {
   EffectivenessBadge,
   PokemonThumb,
@@ -30,6 +31,8 @@ import {
   RpgSwordIcon,
   RpgTrophyIcon,
   TypeBadge,
+  VsBossSplashBanner,
+  pixelSfx,
   subscribeAssetReady,
   useGameStore,
 } from '@pokemon/ui-pixel-kit';
@@ -88,22 +91,21 @@ const RAID_QUICK_MESSAGES: readonly string[] = [
 function getLogInkColor(kind: string): string {
   switch (kind) {
     case 'super':
-      return '#8F5808';
+      return 'var(--rpg-ink-gold)';
     case 'damage':
-      return '#A82828';
+      return 'var(--rpg-ink-crimson)';
     case 'heal':
-      return '#1E6B45';
+      return 'var(--rpg-ink-emerald)';
     case 'catch':
-      return '#1D5694';
+    case 'system':
+      return 'var(--rpg-ink-cobalt)';
     case 'status':
-      return '#6E2C47';
+      return 'var(--rpg-ink-crimson)';
     case 'resist':
     case 'immune':
-      return '#6A5A4D';
-    case 'system':
-      return '#264063';
+      return 'var(--rpg-ink-muted)';
     default:
-      return '#2A211C';
+      return 'var(--rpg-ink)';
   }
 }
 
@@ -114,6 +116,8 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
   const batterySaver = useGameStore((s) => s.batterySaver);
   const battleSpriteScale = useGameStore((s) => s.battleSpriteScale);
   const toggleBattleSpriteScale = useGameStore((s) => s.toggleBattleSpriteScale);
+  const battleSpeed = useGameStore((s) => s.battleSpeed);
+  const setBattleSpeed = useGameStore((s) => s.setBattleSpeed);
   const sendBattleAction = useGameStore((s) => s.sendBattleAction);
   const closeBattle = useGameStore((s) => s.closeBattle);
   const sendChat = useGameStore((s) => s.sendChat);
@@ -142,7 +146,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
   } | null>(null);
 
   const zoneBiome = useMemo(() => {
-    const z = profile ? ZONES_BY_ID[profile.zone_id] : undefined;
+    const z = profile ? resolveZoneOrInteriorDef(profile.zone_id) : undefined;
     return z?.biome ?? 'route';
   }, [profile]);
 
@@ -179,7 +183,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeBattle?.battle_id, assets]);
 
-  // Sync biome, battery saver & battle sprite scale dynamically
+  // Sync biome, battery saver, battle sprite scale & battle speed dynamically
   useEffect(() => {
     const r = rendererRef.current;
     if (!r) return;
@@ -187,7 +191,24 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
     r.setLowPowerMode(batterySaver);
     r.setTargetFps(batterySaver ? 30 : 60);
     r.setPlayerScaleMode(battleSpriteScale);
-  }, [zoneBiome, batterySaver, battleSpriteScale]);
+    r.setBattleSpeed(battleSpeed);
+  }, [zoneBiome, batterySaver, battleSpriteScale, battleSpeed]);
+
+  // Play Battle BGM & Opponent Cry
+  useEffect(() => {
+    if (!activeBattle) return;
+    const isBoss =
+      activeBattle.mode === 'GYM' ||
+      activeBattle.mode === 'ELITE_FOUR' ||
+      activeBattle.mode === 'LEGENDARY' ||
+      activeBattle.mode === 'RAID_4P' ||
+      activeBattle.mode === 'PVP_RANKED';
+    if (activeBattle.status === 'VICTORY' || activeBattle.status === 'CAUGHT') {
+      pixelSfx.playBgm('victory');
+    } else if (activeBattle.status === 'ACTIVE') {
+      pixelSfx.playBgm(isBoss ? 'battle_boss' : 'battle_wild');
+    }
+  }, [activeBattle?.battle_id, activeBattle?.status, activeBattle?.mode]);
 
   // Feed snapshots & trigger Haptics on Shiny / Catch / Crit / Super Effective / Shield Break
   useEffect(() => {
@@ -215,6 +236,12 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
       } else {
         hapticAction();
       }
+      const oppSp = POKEMON_BY_ID[activeBattle.opponent_active.species_id];
+      pixelSfx.playPokemonCry(
+        activeBattle.opponent_active.species_id,
+        activeBattle.opponent_active.types[0],
+        oppSp?.base_stats.spe ?? 65,
+      );
       return;
     }
 
@@ -376,6 +403,26 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
               className="rpg-pill"
               onClick={() => {
                 hapticTap();
+                setBattleSpeed(battleSpeed === 1 ? 2 : battleSpeed === 2 ? 'skip' : 1);
+              }}
+              title="Đổi tốc độ hiệu ứng: 1× → 2× → Skip"
+              style={{
+                cursor: 'pointer',
+                fontSize: 9.5,
+                padding: '1px 6px',
+                background: battleSpeed !== 1 ? '#0E7490' : '#3F332C',
+                color: '#FAF4E4',
+                borderColor: battleSpeed !== 1 ? '#22D3EE' : '#5B4B40',
+              }}
+            >
+              {battleSpeed === 1 ? '1×' : battleSpeed === 2 ? '2×' : 'Skip'}
+            </button>
+
+            <button
+              type="button"
+              className="rpg-pill"
+              onClick={() => {
+                hapticTap();
                 toggleBattleSpriteScale();
               }}
               title="Chuyển tỷ lệ kích thước phe mình: 1:1 Bằng nhau (Mặc định) / 1.18× Phối cảnh"
@@ -418,6 +465,14 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
             aria-label="Sân đấu Pokémon HD-Pixel"
           />
           <div key={activeBattle.battle_id} className="mob-battle-enter-flash" aria-hidden="true" />
+          <VsBossSplashBanner
+            battleId={activeBattle.battle_id}
+            mode={activeBattle.mode}
+            opponentName={activeBattle.opponent_name}
+            opponentTitle={activeBattle.opponent_title}
+            skip={battleSpeed === 'skip'}
+            assets={assets}
+          />
         </div>
 
         {/* Concise 2-Line Latest Parchment Battle Log (Tap to toggle full history) */}
@@ -431,7 +486,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
           }}
         >
           {latestTwoLogs.length === 0 ? (
-            <div className="mob-battle-log-line" style={{ color: '#5C4D40' }}>
+            <div className="mob-battle-log-line" style={{ color: '#94A3B8' }}>
               Trận chiến với <strong>{activeBattle.opponent_name}</strong> bắt đầu!
             </div>
           ) : (
@@ -459,8 +514,8 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
             style={{
               maxHeight: 105,
               padding: '6px 10px',
-              background: '#F2E7CF',
-              borderTop: '1.5px solid #CBB999',
+              background: 'var(--rpg-paper-2)',
+              borderTop: '1px solid var(--rpg-border-soft)',
               display: 'flex',
               flexDirection: 'column',
               gap: 3,
@@ -468,7 +523,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
           >
             {activeBattle.logs.slice(-12).map((entry, i) => (
               <div key={i} style={{ fontSize: 11, color: getLogInkColor(entry.kind) }}>
-                <span style={{ color: '#7A6856', marginRight: 4, fontWeight: 700 }}>
+                <span style={{ color: 'var(--rpg-ink-muted)', marginRight: 4, fontWeight: 700 }}>
                   [L{entry.turn}]
                 </span>
                 {entry.text}
@@ -521,10 +576,11 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                 width: '100%',
                 maxWidth: 400,
                 padding: 14,
-                background: '#FFFDF7',
-                border: '2.5px solid #2A211C',
-                borderRadius: 10,
-                boxShadow: '0 4px 0 rgba(42, 33, 28, 0.25)',
+                background: 'var(--rpg-paper)',
+                color: 'var(--rpg-ink)',
+                border: '2px solid var(--rpg-border)',
+                borderRadius: 12,
+                boxShadow: '0 14px 36px rgba(2, 6, 23, 0.35)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 10,
@@ -538,7 +594,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                 ) : (
                   <RpgTrophyIcon size={24} />
                 )}
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: '#2A211C' }}>
+                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 800, color: 'var(--rpg-ink)' }}>
                   {activeBattle.status === 'VICTORY' && 'CHIẾN THẮNG!'}
                   {activeBattle.status === 'CAUGHT' && 'BẮT POKÉMON THÀNH CÔNG!'}
                   {activeBattle.status === 'DEFEAT' && 'ĐỘI HÌNH ĐÃ KIỆT SỨC'}
@@ -555,7 +611,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                   ) : null}
                   {activeBattle.rewards_summary.bp ? (
                     <span className="rpg-pill rpg-pill-cobalt">
-                      +{activeBattle.rewards_summary.bp} BP
+                      +{activeBattle.rewards_summary.bp.toLocaleString('vi-VN')} BP
                     </span>
                   ) : null}
                   {activeBattle.rewards_summary.raid_emblems ? (
@@ -670,7 +726,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                      <span style={{ fontSize: 10.5, color: '#5C4D40', fontWeight: 800 }}>
+                      <span style={{ fontSize: 10.5, color: '#94A3B8', fontWeight: 800 }}>
                         Hệ địch:
                       </span>
                       {oppActive.types.map((t) => (
@@ -821,7 +877,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                                   fontWeight: 800,
                                   fontSize: 12.5,
                                   lineHeight: 1.15,
-                                  color: '#2A211C',
+                                  color: 'var(--rpg-ink, #F1F5F9)',
                                   overflow: 'hidden',
                                   textOverflow: 'ellipsis',
                                   display: '-webkit-box',
@@ -851,9 +907,9 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                                       fontWeight: 800,
                                       padding: '1px 4px',
                                       borderRadius: 4,
-                                      background: '#FDF1CF',
-                                      color: '#7D5008',
-                                      border: '1px solid #CFA037',
+                                      background: 'rgba(245, 158, 11, 0.16)',
+                                      color: 'var(--rpg-ink-gold)',
+                                      border: '1px solid rgba(217, 155, 38, 0.45)',
                                     }}
                                   >
                                     STAB
@@ -878,7 +934,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                                   style={{
                                     fontSize: 9.5,
                                     fontWeight: 800,
-                                    color: '#5C4D40',
+                                    color: 'var(--rpg-ink-muted)',
                                     fontVariantNumeric: 'tabular-nums',
                                   }}
                                 >
@@ -889,7 +945,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                                 style={{
                                   fontSize: 10,
                                   fontWeight: 800,
-                                  color: slot.pp <= 3 ? '#B8252A' : '#5C4D40',
+                                  color: slot.pp <= 3 ? 'var(--rpg-ink-crimson)' : 'var(--rpg-ink-muted)',
                                   fontVariantNumeric: 'tabular-nums',
                                   flexShrink: 0,
                                 }}
@@ -930,10 +986,10 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                     <div
                       style={{
                         padding: 10,
-                        background: '#FFFDF7',
-                        border: '2px solid #2A211C',
+                        background: 'var(--rpg-paper)',
+                        border: '1.5px solid var(--rpg-border-soft)',
                         borderLeft: '4px solid #D99B26',
-                        borderRadius: 8,
+                        borderRadius: 10,
                         display: 'flex',
                         flexDirection: 'column',
                         gap: 6,
@@ -948,7 +1004,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexWrap: 'wrap' }}>
-                          <strong style={{ fontSize: 13, color: '#2A211C' }}>
+                          <strong style={{ fontSize: 13, color: 'var(--rpg-ink)' }}>
                             {inspectMove.move.name_vi ?? inspectMove.move.display_name}
                           </strong>
                           <TypeBadge type={inspectMove.move.type} size="xs" />
@@ -978,13 +1034,13 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                           flexWrap: 'wrap',
                           gap: 9,
                           fontSize: 11,
-                          color: '#5C4D40',
+                          color: 'var(--rpg-ink-muted)',
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       >
                         <span>
                           Loại:{' '}
-                          <strong style={{ color: '#2A211C' }}>
+                          <strong style={{ color: 'var(--rpg-ink)' }}>
                             {inspectMove.move.category === 'physical'
                               ? 'Vật lý'
                               : inspectMove.move.category === 'special'
@@ -993,26 +1049,26 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                           </strong>
                         </span>
                         <span>
-                          Sức mạnh: <strong style={{ color: '#2A211C' }}>{inspectMove.move.power ?? '—'}</strong>
+                          Sức mạnh: <strong style={{ color: 'var(--rpg-ink)' }}>{inspectMove.move.power ?? '—'}</strong>
                         </span>
                         <span>
                           Chính xác:{' '}
-                          <strong style={{ color: '#2A211C' }}>
+                          <strong style={{ color: 'var(--rpg-ink)' }}>
                             {inspectMove.move.accuracy ? `${inspectMove.move.accuracy}%` : 'Luôn trúng'}
                           </strong>
                         </span>
                         <span>
                           Ưu tiên:{' '}
-                          <strong style={{ color: '#2A211C' }}>
+                          <strong style={{ color: 'var(--rpg-ink)' }}>
                             {inspectMove.move.priority >= 0 ? `+${inspectMove.move.priority}` : inspectMove.move.priority}
                           </strong>
                         </span>
                         <span>
-                          PP: <strong style={{ color: '#2A211C' }}>{inspectMove.pp}/{inspectMove.maxPp}</strong>
+                          PP: <strong style={{ color: 'var(--rpg-ink)' }}>{inspectMove.pp}/{inspectMove.maxPp}</strong>
                         </span>
                       </div>
 
-                      <div style={{ fontSize: 11, color: '#5C4D40', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: 11, color: 'var(--rpg-ink-muted)', lineHeight: 1.4 }}>
                         {inspectMove.move.effect_en}
                       </div>
                     </div>
@@ -1024,11 +1080,11 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
               {tab === 'balls' && (
                 <>
                   {!activeBattle.can_catch ? (
-                    <div className="rpg-card" style={{ textAlign: 'center', color: '#5C4D40', fontSize: 12 }}>
+                    <div className="rpg-card" style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12 }}>
                       Không thể ném Poké Ball trong trận đấu Huấn Luyện Viên / PvP / Raid này!
                     </div>
                   ) : ownedBalls.length === 0 ? (
-                    <div className="rpg-card" style={{ textAlign: 'center', color: '#5C4D40', fontSize: 12 }}>
+                    <div className="rpg-card" style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12 }}>
                       Túi hết Poké Ball! Hãy ghé PokéMart để mua thêm bóng bắt thú.
                     </div>
                   ) : (
@@ -1055,7 +1111,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                               ×{qty}
                             </span>
                           </div>
-                          <div style={{ fontSize: 10, color: '#6A5A4D', lineHeight: 1.3 }}>
+                          <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted, #94A3B8)', lineHeight: 1.3 }}>
                             {ball.condition_desc}
                           </div>
                         </button>
@@ -1104,7 +1160,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                             <strong
                               style={{
                                 fontSize: 11.5,
-                                color: '#2A211C',
+                                color: 'var(--rpg-ink, #F1F5F9)',
                                 flex: 1,
                                 minWidth: 0,
                                 overflow: 'hidden',
@@ -1157,7 +1213,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
               {tab === 'bag' && (
                 <>
                   {activeBattle.pvp_firewall_active ? (
-                    <div className="rpg-banner" style={{ borderColor: '#2C6B4E', background: '#E3F2EA' }}>
+                    <div className="rpg-banner" style={{ borderColor: 'rgba(52, 211, 153, 0.5)', background: 'rgba(16, 185, 129, 0.16)' }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12 }}>
                         <RpgShieldIcon size={18} />
                         <span>
@@ -1166,7 +1222,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                       </span>
                     </div>
                   ) : ownedMedicines.length === 0 ? (
-                    <div className="rpg-card" style={{ textAlign: 'center', color: '#5C4D40', fontSize: 12 }}>
+                    <div className="rpg-card" style={{ textAlign: 'center', color: '#94A3B8', fontSize: 12 }}>
                       Túi đồ chưa có vật phẩm hồi phục. Mua Potion / Full Restore tại PokéMart!
                     </div>
                   ) : (
@@ -1197,7 +1253,7 @@ export const MobileBattleOverlay: React.FC<MobileBattleOverlayProps> = ({ assets
                               ×{qty}
                             </span>
                           </div>
-                          <div style={{ fontSize: 10, color: '#6A5A4D', lineHeight: 1.3 }}>
+                          <div style={{ fontSize: 10, color: 'var(--rpg-ink-muted, #94A3B8)', lineHeight: 1.3 }}>
                             {item.description}
                           </div>
                         </button>

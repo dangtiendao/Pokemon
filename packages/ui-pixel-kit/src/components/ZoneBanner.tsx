@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ZONES_BY_ID } from '@pokemon/game-data';
+import { resolveZoneOrInteriorDef } from '@pokemon/shared';
 import { useGameStore } from '../store';
 import { RpgPinIcon } from './RpgIcons';
 
@@ -41,7 +41,7 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
   }, [zoneId]);
 
   if (!visibleZoneId || activeBattle) return null;
-  const zone = ZONES_BY_ID[visibleZoneId];
+  const zone = resolveZoneOrInteriorDef(visibleZoneId);
   if (!zone) return null;
 
   const regionLabel = REGION_LABELS[zone.region] ?? 'Vùng Kanto';
@@ -74,15 +74,14 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
           animation: 'pxPopIn 220ms cubic-bezier(0.2, 0.85, 0.3, 1.05)',
         }}
       >
-        {/* Left Crimson & Gold Emblem Seal */}
+        {/* Left Emblem Seal */}
         <span
           style={{
             width: compact ? 24 : 28,
             height: compact ? 24 : 28,
             borderRadius: '50%',
-            background: '#FFF7DF',
-            border: '2px solid #2A211C',
-            boxShadow: 'inset 0 0 0 1.5px #D99B26',
+            background: 'var(--rpg-well, #E8DAC0)',
+            border: '1.5px solid var(--rpg-border, #3B2E26)',
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -97,7 +96,7 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
             style={{
               fontSize: compact ? 12.5 : 14,
               fontWeight: 800,
-              color: '#2A211C',
+              color: 'var(--rpg-ink, #F1F5F9)',
               letterSpacing: '0.015em',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
@@ -109,7 +108,7 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
           <span
             style={{
               fontSize: compact ? 10 : 10.5,
-              color: '#6A5A4D',
+              color: 'var(--rpg-ink-muted, #94A3B8)',
               fontWeight: 700,
               whiteSpace: 'nowrap',
             }}
@@ -118,7 +117,7 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
           </span>
         </div>
 
-        {/* Subtle Antique-Gold Brass Stud */}
+        {/* Subtle Gold Telemetry Diamond */}
         <span
           aria-hidden="true"
           style={{
@@ -126,8 +125,8 @@ export const ZoneBanner: React.FC<ZoneBannerProps> = ({ compact = false }) => {
             height: 6,
             borderRadius: 2,
             transform: 'rotate(45deg)',
-            background: '#D99B26',
-            border: '1.5px solid #2A211C',
+            background: '#FBBF24',
+            border: '1px solid rgba(255, 255, 255, 0.5)',
             flexShrink: 0,
           }}
         />

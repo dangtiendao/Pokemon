@@ -126,6 +126,15 @@ export class PixelBattleRenderer {
   private cameraShakes: ScheduledCameraShake[] = [];
   private shieldBreakFlashStart = 0;
   private shieldBreakFlashUntil = 0;
+  private battleSpeed: 1 | 2 | 'skip' = 1;
+  private introStartMs = 0;
+  private introDurationMs = 0;
+  private gimmickCutscene: {
+    kind: 'mega' | 'z_move' | 'dynamax' | 'tera';
+    startedAtMs: number;
+    durationMs: number;
+    label: string;
+  } | null = null;
 
   // Snapshot diff tracking
   private lastLogCount = 0;
@@ -190,8 +199,17 @@ export class PixelBattleRenderer {
     return this.playerScaleMode;
   }
 
+  public setBattleSpeed(speed: 1 | 2 | 'skip'): void {
+    this.battleSpeed = speed;
+  }
+
+  public getBattleSpeed(): 1 | 2 | 'skip' {
+    return this.battleSpeed;
+  }
+
   public setSnapshot(snapshot: BattleSnapshot, nowMs = performanceNow()): void {
     const isNewBattle = this.lastBattleId !== snapshot.battle_id;
+    const speedFactor = this.battleSpeed === 2 ? 0.55 : 1;
     if (isNewBattle) {
       this.lastBattleId = snapshot.battle_id;
       this.lastLogCount = snapshot.logs.length;
@@ -208,6 +226,25 @@ export class PixelBattleRenderer {
       this.cameraShakes = [];
       this.shieldBreakFlashStart = 0;
       this.shieldBreakFlashUntil = 0;
+      this.gimmickCutscene = null;
+      if (this.battleSpeed !== 'skip') {
+        this.introStartMs = nowMs;
+        this.introDurationMs = Math.round(780 * speedFactor);
+      } else {
+        this.introStartMs = 0;
+        this.introDurationMs = 0;
+      }
+      this.snapshot = snapshot;
+      return;
+    }
+
+    if (this.battleSpeed === 'skip') {
+      this.lastLogCount = snapshot.logs.length;
+      this.lastPlayerHp = snapshot.player_active.current_hp;
+      this.lastOpponentHp = snapshot.opponent_active.current_hp;
+      this.displayedPlayerHp = snapshot.player_active.current_hp;
+      this.displayedOpponentHp = snapshot.opponent_active.current_hp;
+      this.lastOpponentShields = snapshot.opponent_active.shield_bars ?? null;
       this.snapshot = snapshot;
       return;
     }
@@ -228,20 +265,44 @@ export class PixelBattleRenderer {
       for (const entry of newLogs) {
         const vfxEvent = entry.vfx_event;
         const isPrimaryMoveOrMega =
-          vfxEvent === 'move' || vfxEvent === 'mega' || (!vfxEvent && Boolean(entry.vfx_type));
+          vfxEvent === 'move' ||
+          vfxEvent === 'mega' ||
+          vfxEvent === 'z_move' ||
+          vfxEvent === 'dynamax' ||
+          vfxEvent === 'tera' ||
+          (!vfxEvent && Boolean(entry.vfx_type));
 
         if (isPrimaryMoveOrMega) {
+          if (vfxEvent === 'mega' || vfxEvent === 'z_move' || vfxEvent === 'dynamax' || vfxEvent === 'tera') {
+            this.gimmickCutscene = {
+              kind: vfxEvent,
+              startedAtMs: nowMs,
+              durationMs: Math.round(920 * speedFactor),
+              label:
+                vfxEvent === 'mega'
+                  ? 'MEGA EVOLUTION!'
+                  : vfxEvent === 'z_move'
+                    ? 'Z-POWER UNLEASHED!'
+                    : vfxEvent === 'dynamax'
+                      ? 'DYNAMAX SURGE!'
+                      : 'TERASTALLIZE!',
+            };
+          }
           const startMs = hasPrimaryAction ? nextMoveStartMs : nowMs;
           hasPrimaryAction = true;
 
           const moveType: PokemonType = entry.vfx_type ?? 'normal';
-          const spec = resolveMoveVfxSpec({
+          const rawSpec = resolveMoveVfxSpec({
             moveName: entry.move_name,
             moveType,
             moveCategory: entry.move_category,
             vfxEvent: vfxEvent ?? 'move',
             hitCount: entry.hit_count,
           });
+          const spec =
+            speedFactor === 1
+              ? rawSpec
+              : { ...rawSpec, durationMs: Math.max(180, Math.round(rawSpec.durationMs * speedFactor)) };
 
           const actorSide: 'player' | 'opponent' =
             entry.actor_side ??
@@ -270,10 +331,10 @@ export class PixelBattleRenderer {
           lastPrimaryTargetSide = targetSide;
           lastPrimaryStyle = spec.style;
           lastImpactMsBySide[targetSide] = impactAtMs;
-          nextSecondaryStartMs = Math.max(impactAtMs + 120, startMs + SECONDARY_STAGGER_MS);
+          nextSecondaryStartMs = Math.max(impactAtMs + 120, startMs + Math.round(SECONDARY_STAGGER_MS * speedFactor));
           nextMoveStartMs = Math.max(
-            startMs + MOVE_STAGGER_MS,
-            startMs + Math.min(spec.durationMs + 100, 960)
+            startMs + Math.round(MOVE_STAGGER_MS * speedFactor),
+            startMs + Math.min(spec.durationMs + 100, Math.round(960 * speedFactor))
           );
           continue;
         }
@@ -601,7 +662,7 @@ export class PixelBattleRenderer {
       }
     }
 
-    // Camera impact screen shake from all currently active shake windows
+    // Camera impact screen shake & subtle impact zoom pulse
     let activeShakeAmp = 0;
     for (const s of this.cameraShakes) {
       if (timeMs < s.startedAtMs || timeMs >= s.startedAtMs + s.durationMs) continue;
@@ -610,10 +671,16 @@ export class PixelBattleRenderer {
     }
     const shakeX = activeShakeAmp > 0 ? Math.sin(timeMs * 0.085) * activeShakeAmp : 0;
     const shakeY = activeShakeAmp > 0 ? Math.cos(timeMs * 0.11) * activeShakeAmp * 0.65 : 0;
+    const impactZoom = activeShakeAmp >= 3.5 ? 1 + Math.min(0.045, activeShakeAmp * 0.008) : 1;
 
     ctx.save();
     if (scale !== 1) {
       ctx.scale(scale, scale);
+    }
+    if (impactZoom !== 1) {
+      ctx.translate(VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT / 2);
+      ctx.scale(impactZoom, impactZoom);
+      ctx.translate(-VIRTUAL_WIDTH / 2, -VIRTUAL_HEIGHT / 2);
     }
     ctx.translate(shakeX, shakeY);
 
@@ -699,49 +766,86 @@ export class PixelBattleRenderer {
       }
     }
 
-    // 4. Player Pokemon + Persistent Status Aura
-    const playerSize = resolveBattleSpriteSize(snap.player_active, false);
-    const playerHit = this.getActiveHitFlash('player', timeMs);
-    const playerMotion = computeCombatantMotion(
-      'player',
-      playingVfx,
-      this.getActiveLungeProgress('player', timeMs),
-      timeMs
-    );
-    const playerFaint = snap.player_active.current_hp <= 0 ? 1 : 0;
+    // 4. Player Pokemon + Trainer Ball-Throw Opening + Persistent Status Aura
+    const introElapsed = this.introDurationMs > 0 ? timeMs - this.introStartMs : 99999;
+    const ballOpeningActive = introElapsed >= 0 && introElapsed < this.introDurationMs;
+    const hidePlayerForBallThrow = ballOpeningActive && introElapsed < this.introDurationMs * 0.68;
 
-    drawTransformedBattlePokemon(ctx, this.assets, {
-      speciesId: snap.player_active.species_id,
-      formId: snap.player_active.form_id,
-      x: PLAYER_POS.x,
-      y: PLAYER_POS.y,
-      side: 'back',
-      size: playerSize,
-      playerScaleMode: this.playerScaleMode,
-      timeMs,
-      isShiny: snap.player_active.is_shiny,
-      isAlpha: snap.player_active.is_alpha,
-      isMega: snap.player_active.is_mega,
-      isDynamax: snap.player_active.is_dynamax,
-      isTerastallized: snap.player_active.is_terastallized,
-      teraType: snap.player_active.tera_type,
-      cosmeticId: snap.player_active.cosmetic_id,
-      primaryType: snap.player_active.types[0],
-      hitFlash: playerHit,
-      attackLunge: playerMotion.lunge,
-      faintProgress: playerFaint,
-    }, playerMotion);
-
-    if (snap.player_active.status !== 'none' && snap.player_active.current_hp > 0) {
-      drawCombatantStatusAura(
-        ctx,
-        snap.player_active.status,
-        PLAYER_POS.x + playerMotion.dx,
-        PLAYER_POS.y - playerSize * 0.48 + playerMotion.dy,
-        playerSize * 0.46,
-        timeMs,
-        this.lowPowerMode
+    if (!hidePlayerForBallThrow) {
+      const playerSize = resolveBattleSpriteSize(snap.player_active, false);
+      const playerHit = this.getActiveHitFlash('player', timeMs);
+      const playerMotion = computeCombatantMotion(
+        'player',
+        playingVfx,
+        this.getActiveLungeProgress('player', timeMs),
+        timeMs
       );
+      const playerFaint = snap.player_active.current_hp <= 0 ? 1 : 0;
+
+      drawTransformedBattlePokemon(ctx, this.assets, {
+        speciesId: snap.player_active.species_id,
+        formId: snap.player_active.form_id,
+        x: PLAYER_POS.x,
+        y: PLAYER_POS.y,
+        side: 'back',
+        size: playerSize,
+        playerScaleMode: this.playerScaleMode,
+        timeMs,
+        isShiny: snap.player_active.is_shiny,
+        isAlpha: snap.player_active.is_alpha,
+        isMega: snap.player_active.is_mega,
+        isDynamax: snap.player_active.is_dynamax,
+        isTerastallized: snap.player_active.is_terastallized,
+        teraType: snap.player_active.tera_type,
+        cosmeticId: snap.player_active.cosmetic_id,
+        primaryType: snap.player_active.types[0],
+        hitFlash: playerHit,
+        attackLunge: playerMotion.lunge,
+        faintProgress: playerFaint,
+      }, playerMotion);
+
+      if (snap.player_active.status !== 'none' && snap.player_active.current_hp > 0) {
+        drawCombatantStatusAura(
+          ctx,
+          snap.player_active.status,
+          PLAYER_POS.x + playerMotion.dx,
+          PLAYER_POS.y - playerSize * 0.48 + playerMotion.dy,
+          playerSize * 0.46,
+          timeMs,
+          this.lowPowerMode
+        );
+      }
+    }
+
+    if (ballOpeningActive) {
+      const p = clamp01(introElapsed / Math.max(1, this.introDurationMs));
+      if (p < 0.72) {
+        const arc = p / 0.72;
+        const bx = 24 + (PLAYER_POS.x - 24) * arc;
+        const by = VIRTUAL_HEIGHT - 26 + (PLAYER_POS.y - 24 - (VIRTUAL_HEIGHT - 26)) * arc - Math.sin(arc * Math.PI) * 56;
+        ctx.save();
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.arc(bx, by, 6, Math.PI, 0);
+        ctx.fill();
+        ctx.fillStyle = '#F8FAFC';
+        ctx.beginPath();
+        ctx.arc(bx, by, 6, 0, Math.PI);
+        ctx.fill();
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        const burst = (p - 0.72) / 0.28;
+        ctx.save();
+        ctx.strokeStyle = `rgba(34, 211, 238, ${(1 - burst).toFixed(3)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(PLAYER_POS.x, PLAYER_POS.y - 24, 12 + burst * 42, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // 5. Canonical Move VFX Animations (29 Offensive + 9 Status Archetypes)
@@ -858,6 +962,73 @@ export class PixelBattleRenderer {
         );
       }
       ctx.restore();
+    }
+
+    // 10. Layer 1 & Layer 3 Cinematics: Battle Intro Wipe & Gimmick Transformation Cutscene
+    if (this.introDurationMs > 0) {
+      const wipeDur = this.introDurationMs * 0.65;
+      let elapsed = timeMs - this.introStartMs;
+      if (elapsed < 0) {
+        this.introStartMs = timeMs;
+        elapsed = 0;
+      }
+      if (elapsed >= 0 && elapsed < wipeDur) {
+        const p = clamp01(elapsed / Math.max(1, wipeDur));
+        const halfOpen = p * (VIRTUAL_HEIGHT / 2 + 24);
+        ctx.save();
+        if (scale !== 1) ctx.scale(scale, scale);
+        ctx.fillStyle = '#070B14';
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, Math.max(0, VIRTUAL_HEIGHT / 2 - halfOpen));
+        ctx.fillRect(0, VIRTUAL_HEIGHT / 2 + halfOpen, VIRTUAL_WIDTH, VIRTUAL_HEIGHT / 2);
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, Math.max(0, VIRTUAL_HEIGHT / 2 - halfOpen));
+        ctx.lineTo(VIRTUAL_WIDTH, Math.max(0, VIRTUAL_HEIGHT / 2 - halfOpen));
+        ctx.moveTo(0, Math.min(VIRTUAL_HEIGHT, VIRTUAL_HEIGHT / 2 + halfOpen));
+        ctx.lineTo(VIRTUAL_WIDTH, Math.min(VIRTUAL_HEIGHT, VIRTUAL_HEIGHT / 2 + halfOpen));
+        ctx.stroke();
+        ctx.restore();
+      } else if (elapsed >= this.introDurationMs) {
+        this.introDurationMs = 0;
+      }
+    }
+
+    if (this.gimmickCutscene) {
+      const elapsed = timeMs - this.gimmickCutscene.startedAtMs;
+      if (elapsed >= 0 && elapsed < this.gimmickCutscene.durationMs) {
+        const p = clamp01(elapsed / Math.max(1, this.gimmickCutscene.durationMs));
+        const alpha = p < 0.2 ? p / 0.2 : p > 0.78 ? (1 - p) / 0.22 : 1;
+        const accent =
+          this.gimmickCutscene.kind === 'mega'
+            ? '#A855F7'
+            : this.gimmickCutscene.kind === 'z_move'
+              ? '#FBBF24'
+              : this.gimmickCutscene.kind === 'dynamax'
+                ? '#EF4444'
+                : '#22D3EE';
+        ctx.save();
+        if (scale !== 1) ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha * 0.92;
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.68)';
+        ctx.fillRect(0, VIRTUAL_HEIGHT / 2 - 26, VIRTUAL_WIDTH, 52);
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(-2, VIRTUAL_HEIGHT / 2 - 26, VIRTUAL_WIDTH + 4, 52);
+        drawCrispOutlinedText(
+          ctx,
+          this.gimmickCutscene.label,
+          VIRTUAL_WIDTH / 2,
+          VIRTUAL_HEIGHT / 2 + 5,
+          accent,
+          '#050811',
+          'center',
+          '900 18px "Be Vietnam Pro", system-ui, sans-serif'
+        );
+        ctx.restore();
+      } else if (elapsed >= this.gimmickCutscene.durationMs) {
+        this.gimmickCutscene = null;
+      }
     }
   }
 

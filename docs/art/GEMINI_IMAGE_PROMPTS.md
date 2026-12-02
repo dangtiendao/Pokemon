@@ -316,3 +316,56 @@
 30. `rocket_grid_sheet.png` — Sleek Team Rocket Grunt with matte charcoal-black peaked cap, sharp black tactical uniform with bold crimson "R" chest emblem, black boots and gloves.
 31. `gym_grid_sheet.png` — Prestigious Pokémon Gym Leader & Ace Champion wearing ornate crimson-and-gold trimmed martial badge coat, golden shoulder epaulettes, dark tailored trousers, polished boots, and proud cape.
 32. `villager_grid_sheet.png` — Warm Kanto friendly town villager wearing casual sage-green cardigan sweater over cream shirt, neat brown trousers, comfortable tan walking shoes, small satchel.
+
+---
+
+## Phần 10: Chân Dung Nhân Vật Hologram (`assets/art_inbox/portraits/<npc_id>.png`) & Props Mới (`props/`)
+
+> **Quy tắc Sản xuất (Gemini Chrome):** Toàn bộ tranh vẽ mới phải được sinh trực tiếp trên **Gemini Chrome** rồi lưu vào `assets/art_inbox/portraits/<npc_id>.png` (hoặc `props/<prop>.png`) và chạy `npm run import:art`. Không dùng model tạo ảnh khác.
+
+### Khung Template Prompt Chân Dung NPC (`1:1` nền `#FFFFFF`)
+`Clean anime-inspired HD-2D RPG upper-body bust portrait of [MÔ TẢ NHÂN VẬT], expressive confident eyes, crisp dark ink lineart with clean cel shading, centered waist-up framing, isolated on solid flat pure white #FFFFFF background, no text, no border, no background scenery.`
+
+### Danh sách Chân Dung Khuyên Tạo Trước (`portraits/`)
+1. `npc_prof_oak.png` — Senior Pokémon Professor Oak with silver-grey hair, warm wise smile, white lab coat over burgundy polo.
+2. `rival_blue.png` — Confident spiky auburn-haired Pokémon rival wearing navy collar jacket and emerald pendant.
+3. `gym_brock.png` — Stoic rock-type Gym Leader with spiky dark hair, olive vest over orange shirt.
+4. `gym_misty.png` — Energetic water-type Gym Leader with orange side-ponytail hair, yellow tank top and denim shorts.
+5. `boss_giovanni.png` — Ruthless crime syndicate boss in sharp dark tailored suit with crimson "R" lapel pin.
+6. `champion_cynthia.png` — Elegant Sinnoh Champion with long flowing blonde hair and sleek black fur-trimmed coat.
+
+### Props Mở Rộng Bản Đồ & Nội Thất (`assets/art_inbox/props/`)
+1. `rare_chest.png` — Ornate golden-and-crimson Poké-Ball treasure chest resting cleanly on solid `#FFFFFF` background.
+2. `daily_supply.png` — Sleek blue-and-cyan Poké-Supply drop capsule crate resting cleanly on solid `#FFFFFF` background.
+3. `fountain.png` — Grand limestone town plaza fountain with sparkling clear water jets, isolated on `#FFFFFF`.
+4. `healing_machine.png` — Iconic Pokémon Center healing machine console with 6 glowing cyan Poké-Ball slots, isolated on `#FFFFFF`.
+5. `pc_terminal.png` — Sleek glowing cyan Sci-fi Pokémon Storage PC terminal kiosk, isolated on `#FFFFFF`.
+
+
+---
+
+## Phần 11 — Vẽ Lại Props Góc Nhìn Top-Down 3/4 Chuẩn (`assets/art_inbox/props/`)
+
+> **Quan trọng để tránh lỗi sai phối cảnh / viền trắng / lỗ hổng khi import:**
+> - **Góc nhìn:** BẮT BUỘC dùng **strict flat-front top-down 3/4 orthographic RPG camera** (nhìn thẳng từ trên xuống hơi chếch, cạnh đáy nằm NGANG song song mép dưới ảnh). **TUYỆT ĐỐI KHÔNG** vẽ góc isometric 45 độ chéo góc!
+> - **Nền:** Solid flat pure `#FFFFFF` white background, **KHÔNG** vẽ hào quang phát sáng (glow/mist/aura), **KHÔNG** vẽ bóng đổ xám lan ra nền, **KHÔNG** để lỗ trống hở nền trắng bên trong tán lá.
+> - Sau khi tạo xong bằng **Gemini Chrome**, lưu PNG vào `assets/art_inbox/props/<tên>.png` rồi chạy `npm run import:art`.
+
+### Template Prompt Chuẩn Cho Props
+```text
+Create ONE single HD-2D Pokémon RPG map prop asset for: [OBJECT DESCRIPTION].
+CAMERA & PROJECTION: Strict orthographic 3/4 top-down 2D RPG perspective (front wall/edge completely HORIZONTAL and parallel to the bottom edge of the image — NEVER isometric, NEVER 45-degree rotated, NEVER tilted).
+STYLE: Hand-painted crisp pixel-inspired HD-2D JRPG prop (Octopath Traveler / classic DS Pokémon aesthetic), subtle dark 1px silhouette outline, solid lush shading with zero gaps inside foliage.
+ISOLATION: Centered cleanly on a completely solid flat pure white (#FFFFFF) background. NO drop shadow on the white floor, NO glowing mist/halo fading into white, NO frame border, NO text.
+```
+
+### Danh sách cần vẽ lại bằng Gemini Chrome (`assets/art_inbox/props/`)
+1. `metro_planter.png` — Horizontal rectangular modern stone street planter box filled with lush rounded green hedges and tiny pink & yellow blossoms, front face perfectly horizontal (NOT angled isometric).
+2. `flower_bed.png` — Rustic low timber garden planter border packed tightly with dense dark-green foliage and varied colorful wildflowers (rose pink, buttercup yellow, sky blue), zero gaps showing background.
+3. `portal_mat.png` — Flat circular stone & teal-rune teleportation floor pad with crisp glowing cyan chevron arrow carved in stone, clean hard dark rim edge on pure `#FFFFFF` (no outer white haze).
+4. `bush.png` — Dense rounded emerald hedge shrub with layered leaves and subtle wild berries, completely solid interior with zero white gaps between leaves.
+5. `cliff_wall.png` — Seamless horizontal rocky plateau cliff face topped with a lush overhanging grass rim, front rock face completely horizontal, tileable left-to-right.
+6. `cliff_stairs.png` — Carved stone outdoor hillside stairway ascending straight up (front steps completely horizontal), flanked by low stone curbs.
+7. `daily_supply.png` — Compact metallic cyan-and-navy Poké-Supply supply crate chest with silver clasps and glowing teal Poké-emblem lock.
+8. `rare_chest.png` — Ornate crimson-and-gold luxury Poké-Ball treasure chest with brushed brass trim.
+9. `indoor_wall.png` — Clean modern Pokémon Center / Lab paneled upper wall segment with brushed steel wainscoting trim, horizontal orientation.

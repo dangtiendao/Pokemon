@@ -123,6 +123,18 @@ VALID_PROPS = {
     "metro_planter",
     "ultra_crystal",
     "zero_crystal",
+    "rare_chest",
+    "daily_supply",
+    "fountain",
+    "dock",
+    "healing_machine",
+    "pc_terminal",
+    "oak_table",
+    "ledge_down",
+    "flower_bed",
+    "cliff_wall",
+    "cliff_stairs",
+    "indoor_wall",
 }
 
 VALID_BATTLE_FX = {
@@ -815,6 +827,7 @@ def sync_manifest(
     terrains: Sequence[str] = (),
     props: Sequence[str] = (),
     battle_fx: Sequence[str] = (),
+    portraits: Sequence[str] = (),
 ) -> None:
     manifest_path = pack_dir / "manifest.json"
     if manifest_path.is_file():
@@ -850,6 +863,12 @@ def sync_manifest(
             existing_fx[fx] = f"battle_fx/{fx}.png"
         manifest["battleFx"] = dict(sorted(existing_fx.items()))
 
+    if portraits or manifest.get("portraits"):
+        existing_portraits = manifest.get("portraits") or {}
+        for ptr in portraits:
+            existing_portraits[ptr] = f"portraits/{ptr}.png"
+        manifest["portraits"] = dict(sorted(existing_portraits.items()))
+
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -865,14 +884,16 @@ def main() -> int:
     pr_inbox = INBOX_DIR / "props"
     sh_inbox = INBOX_DIR / "sheets"
     fx_inbox = INBOX_DIR / "battle_fx"
+    pt_inbox = INBOX_DIR / "portraits"
     bg_files = sorted(bg_inbox.glob("*.png")) if bg_inbox.is_dir() else []
     lm_files = sorted(lm_inbox.glob("*.png")) if lm_inbox.is_dir() else []
     tr_files = sorted(tr_inbox.glob("*.png")) if tr_inbox.is_dir() else []
     pr_files = sorted(pr_inbox.glob("*.png")) if pr_inbox.is_dir() else []
     sh_files = sorted(sh_inbox.glob("*.png")) if sh_inbox.is_dir() else []
     fx_files = sorted(fx_inbox.glob("*.png")) if fx_inbox.is_dir() else []
+    pt_files = sorted(pt_inbox.glob("*.png")) if pt_inbox.is_dir() else []
 
-    if not bg_files and not lm_files and not tr_files and not pr_files and not sh_files and not fx_files:
+    if not bg_files and not lm_files and not tr_files and not pr_files and not sh_files and not fx_files and not pt_files:
         print(f"[import-custom-art] No PNG files found in {INBOX_DIR}.")
         print("  Drop Gemini Chrome PNGs into:")
         print(f"    - {bg_inbox}\\<biome>.png     (biomes: {', '.join(sorted(VALID_BIOMES))})")
@@ -881,6 +902,7 @@ def main() -> int:
         print(f"    - {pr_inbox}\\<prop>.png      (props: {', '.join(sorted(VALID_PROPS))})")
         print(f"    - {sh_inbox}\\<sheet>.png     (2x2 sheets: {', '.join(sorted(GRID_2X2_SHEETS))})")
         print(f"    - {fx_inbox}\\<battle_fx>.png (battle_fx: {', '.join(sorted(VALID_BATTLE_FX))})")
+        print(f"    - {pt_inbox}\\<npc_id>.png    (NPC Hologram Portraits)")
         return 0
 
     imported_bgs: List[str] = []
@@ -888,6 +910,7 @@ def main() -> int:
     imported_trs: List[str] = []
     imported_prs: List[str] = []
     imported_fxs: List[str] = []
+    imported_pts: List[str] = []
 
     for f in bg_files:
         biome = f.stem.lower()
@@ -995,6 +1018,9 @@ def main() -> int:
             continue
         sliced = process_grid_sheet_2x2(f, targets)
         for folder, name, dw, dh, png_bytes in sliced:
+            if (folder == "battle_fx" and name in imported_fxs) or (folder == "props" and name in imported_prs):
+                print(f"[SKIP] sheet:{sheet_key} -> {folder}/{name}.png (standalone inbox file takes priority)")
+                continue
             for base in TARGETS:
                 out_path = base / args.pack / folder / f"{name}.png"
                 out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1005,14 +1031,30 @@ def main() -> int:
                 imported_prs.append(name)
             print(f"[OK] sheet:{sheet_key} -> {folder}/{name}.png ({dw}x{dh}, {len(png_bytes) // 1024} KB)")
 
-    if not args.dry_run and (imported_bgs or imported_lms or imported_trs or imported_prs or imported_fxs):
+    for f in pt_files:
+        ptr_key = f.stem.lower()
+        if args.dry_run:
+            w, h, _ = decode_png(f)
+            print(f"[DRY-RUN] portraits/{f.name}: {w}x{h}")
+            imported_pts.append(ptr_key)
+            continue
+        dw, dh, png_bytes = process_landmark(f)
+        for base in TARGETS:
+            out_path = base / args.pack / "portraits" / f"{ptr_key}.png"
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_bytes(png_bytes)
+        imported_pts.append(ptr_key)
+        print(f"[OK] portraits/{ptr_key}.png -> {dw}x{dh} transparent ({len(png_bytes) // 1024} KB)")
+
+    if not args.dry_run and (imported_bgs or imported_lms or imported_trs or imported_prs or imported_fxs or imported_pts):
         for base in TARGETS:
             pack_dir = base / args.pack
             if pack_dir.is_dir():
-                sync_manifest(pack_dir, imported_bgs, imported_lms, imported_trs, imported_prs, imported_fxs)
+                sync_manifest(pack_dir, imported_bgs, imported_lms, imported_trs, imported_prs, imported_fxs, imported_pts)
         print(
             f"[DONE] Synced {len(imported_bgs)} battle BGs, {len(imported_lms)} landmarks, "
-            f"{len(imported_trs)} terrains, {len(imported_prs)} props, and {len(imported_fxs)} battle FX to PC & Mobile."
+            f"{len(imported_trs)} terrains, {len(imported_prs)} props, {len(imported_fxs)} battle FX, "
+            f"and {len(imported_pts)} portraits to PC & Mobile."
         )
 
     return 0

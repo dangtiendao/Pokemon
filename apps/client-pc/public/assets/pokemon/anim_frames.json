@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "fps": 12,
+  "count": 16,
+  "entries": {
+    "1_shiny": {
+      "file": "shiny/0001.png",
+      "frameCount": 99,
+      "frameW": 37,
+      "frameH": 38,
+      "fps": 19
+    },
+    "1_normal": {
+      "file": "normal/0001.png",
+      "frameCount": 99,
+      "frameW": 37,
+      "frameH": 38,
+      "fps": 19
+    },
+    "1_back-normal": {
+      "file": "back-normal/0001.png",
+      "frameCount": 99,
+      "frameW": 33,
+      "frameH": 38,
+      "fps": 19
+    },
+    "1_back-shiny": {
+      "file": "back-shiny/0001.png",
+      "frameCount": 99,
+      "frameW": 33,
+      "frameH": 38,
+      "fps": 19
+    },
+    "2_normal": {
+      "file": "normal/0002.png",
+      "frameCount": 111,
+      "frameW": 58,
+      "frameH": 51,
+      "fps": 20
+    },
+    "4_normal": {
+      "file": "normal/0004.png",
+      "frameCount": 107,
+      "frameW": 42,
+      "frameH": 42,
+      "fps": 20
+    },
+    "2_back-normal": {
+      "file": "back-normal/0002.png",
+      "frameCount": 111,
+      "frameW": 57,
+      "frameH": 45,
+      "fps": 20
+    },
+    "3_back-shiny": {
+      "file": "back-shiny/0003.png",
+      "frameCount": 167,
+      "frameW": 89,
+      "frameH": 63,
+      "fps": 17
+    },
+    "3_shiny": {
+      "file": "shiny/0003.png",
+      "frameCount": 167,
+      "frameW": 86,
+      "frameH": 71,
+      "fps": 17
+    },
+    "4_shiny": {
+      "file": "shiny/0004.png",
+      "frameCount": 107,
+      "frameW": 42,
+      "frameH": 42,
+      "fps": 20
+    },
+    "3_back-normal": {
+      "file": "back-normal/0003.png",
+      "frameCount": 167,
+      "frameW": 89,
+      "frameH": 63,
+      "fps": 17
+    },
+    "4_back-normal": {
+      "file": "back-normal/0004.png",
+      "frameCount": 107,
+      "frameW": 43,
+      "frameH": 44,
+      "fps": 20
+    },
+    "4_back-shiny": {
+      "file": "back-shiny/0004.png",
+      "frameCount": 107,
+      "frameW": 43,
+      "frameH": 44,
+      "fps": 20
+    },
+    "2_shiny": {
+      "file": "shiny/0002.png",
+      "frameCount": 111,
+      "frameW": 58,
+      "frameH": 51,
+      "fps": 20
+    },
+    "3_normal": {
+      "file": "normal/0003.png",
+      "frameCount": 167,
+      "frameW": 86,
+      "frameH": 71,
+      "fps": 17
+    },
+    "2_back-shiny": {
+      "file": "back-shiny/0002.png",
+      "frameCount": 111,
+      "frameW": 57,
+      "frameH": 45,
+      "fps": 20
+    }
+  }
+}

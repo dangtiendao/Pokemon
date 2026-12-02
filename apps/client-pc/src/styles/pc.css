@@ -11,8 +11,8 @@ body,
   padding: 0;
   width: 100%;
   height: 100%;
-  background: #1B1511;
-  color: #2A211C;
+  background: #060B16;
+  color: #F1F5F9;
   overflow: hidden;
   user-select: none;
   font-family: var(--px-font-body, 'Be Vietnam Pro', system-ui, sans-serif);
@@ -25,7 +25,7 @@ body,
   left: 0;
   right: 0;
   bottom: 0;
-  background: #1B1511;
+  background: #060B16;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -39,7 +39,7 @@ body,
   max-width: 100%;
   max-height: 100%;
   cursor: crosshair;
-  background: #1B1511;
+  background: #060B16;
 }
 
 /* ============================================================================
@@ -944,4 +944,246 @@ body,
   .pc-right-rail {
     width: 230px;
   }
+}
+
+
+/* ============================================================================
+ * Dark Sci-Fi Glassmorphism Pokédex HUD & Battle Deck Theme Override
+ * ============================================================================ */
+html[data-ui-theme="dark"] .pc-topbar {
+  background: rgba(11, 18, 33, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(34, 211, 238, 0.42);
+  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #F1F5F9;
+}
+
+html[data-ui-theme="dark"] .pc-chip {
+  background: rgba(20, 32, 56, 0.88);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-chip-zone {
+  background: rgba(14, 27, 48, 0.94);
+  border: 1.5px solid rgba(34, 211, 238, 0.45);
+}
+html[data-ui-theme="dark"] .pc-chip-currency {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(251, 191, 36, 0.48);
+  color: #FDE68A;
+}
+html[data-ui-theme="dark"] .pc-chip-event {
+  background: linear-gradient(135deg, #E11D48, #9F1239);
+  border: 1px solid rgba(251, 113, 133, 0.65);
+  color: #F8FAFC;
+}
+
+html[data-ui-theme="dark"] .pc-channel-select {
+  background: rgba(13, 21, 38, 0.95);
+  color: #67E8F9;
+  border-color: rgba(34, 211, 238, 0.35);
+}
+html[data-ui-theme="dark"] .pc-channel-select option {
+  background: #0F172A;
+  color: #F1F5F9;
+}
+
+html[data-ui-theme="dark"] .pc-keycap {
+  color: #67E8F9;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(34, 211, 238, 0.4);
+}
+
+html[data-ui-theme="dark"] .pc-menu-btn,
+html[data-ui-theme="dark"] .pc-icon-btn,
+html[data-ui-theme="dark"] .pc-right-rail-collapsed {
+  background: rgba(18, 29, 51, 0.92);
+  color: #E2E8F0;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  box-shadow: 0 3px 10px rgba(2, 6, 23, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-ui-theme="dark"] .pc-menu-btn:hover:not(:disabled),
+html[data-ui-theme="dark"] .pc-icon-btn:hover,
+html[data-ui-theme="dark"] .pc-right-rail-collapsed:hover {
+  background: rgba(30, 48, 82, 0.95);
+  border-color: rgba(34, 211, 238, 0.55);
+  color: #F8FAFC;
+}
+html[data-ui-theme="dark"] .pc-menu-btn-active {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.34));
+  border-color: #FBBF24;
+  color: #FEF3C7;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+}
+html[data-ui-theme="dark"] .pc-menu-btn-active:hover:not(:disabled) {
+  background: rgba(245, 158, 11, 0.36);
+}
+
+html[data-ui-theme="dark"] .pc-rail-card {
+  background: rgba(11, 18, 33, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(34, 211, 238, 0.36);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-rail-header {
+  border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+  color: #F8FAFC;
+}
+html[data-ui-theme="dark"] .pc-rail-header-crimson {
+  background: linear-gradient(135deg, #0891B2, #1D4ED8);
+}
+html[data-ui-theme="dark"] .pc-rail-header-forest {
+  background: linear-gradient(135deg, #059669, #0F766E);
+}
+html[data-ui-theme="dark"] .pc-heal-btn {
+  background: linear-gradient(180deg, #10B981, #059669);
+  color: #F8FAFC;
+  border: 1px solid rgba(110, 231, 183, 0.6);
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.35);
+}
+html[data-ui-theme="dark"] .pc-heal-btn:hover {
+  background: linear-gradient(180deg, #34D399, #10B981);
+}
+html[data-ui-theme="dark"] .pc-rail-link-btn {
+  background: rgba(15, 23, 42, 0.85);
+  color: #67E8F9;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+}
+html[data-ui-theme="dark"] .pc-rail-link-btn:hover {
+  background: rgba(30, 41, 59, 0.95);
+}
+
+html[data-ui-theme="dark"] .pc-party-slot,
+html[data-ui-theme="dark"] .pc-quest-slip {
+  background: rgba(18, 29, 51, 0.85);
+  border-color: rgba(148, 163, 184, 0.25);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-party-slot:hover {
+  border-color: #22D3EE;
+  background: rgba(30, 48, 82, 0.9);
+}
+html[data-ui-theme="dark"] .pc-party-slot-partner {
+  border-color: rgba(251, 191, 36, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.25);
+}
+html[data-ui-theme="dark"] .pc-party-slot-empty {
+  background: rgba(10, 17, 32, 0.65);
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #64748B;
+}
+html[data-ui-theme="dark"] .pc-party-slot-empty:hover {
+  background: rgba(17, 27, 48, 0.8);
+}
+html[data-ui-theme="dark"] .pc-quest-slip-ready {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+html[data-ui-theme="dark"] .pc-chat-box {
+  background: rgba(11, 18, 33, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.65);
+}
+html[data-ui-theme="dark"] .pc-chat-header {
+  background: rgba(16, 26, 48, 0.95);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-chat-tab {
+  color: #94A3B8;
+  background: transparent;
+}
+html[data-ui-theme="dark"] .pc-chat-tab:hover:not(.pc-chat-tab-active) {
+  color: #E2E8F0;
+  background: rgba(56, 189, 248, 0.12);
+}
+html[data-ui-theme="dark"] .pc-chat-tab-active {
+  background: rgba(34, 211, 238, 0.22);
+  color: #67E8F9;
+  border-color: rgba(34, 211, 238, 0.55);
+}
+html[data-ui-theme="dark"] .pc-chat-messages {
+  background: rgba(8, 14, 27, 0.72);
+  color: #E2E8F0;
+}
+
+html[data-ui-theme="dark"] .pc-bfs-bar {
+  background: rgba(11, 18, 33, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+}
+html[data-ui-theme="dark"] .pc-bfs-btn {
+  background: rgba(20, 32, 56, 0.9);
+  border-color: rgba(148, 163, 184, 0.3);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-bfs-btn:hover {
+  background: rgba(30, 48, 82, 0.95);
+  border-color: #22D3EE;
+}
+html[data-ui-theme="dark"] .pc-bfs-btn-locked {
+  opacity: 0.55;
+}
+html[data-ui-theme="dark"] .pc-controls-hint {
+  background: rgba(11, 18, 33, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #CBD5E1;
+}
+
+html[data-ui-theme="dark"] .pc-battle-backdrop {
+  background: rgba(4, 8, 18, 0.82);
+  backdrop-filter: blur(6px);
+}
+html[data-ui-theme="dark"] .pc-battle-shell {
+  background: rgba(11, 18, 33, 0.94);
+  border: 1.5px solid rgba(34, 211, 238, 0.5);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #F1F5F9;
+}
+html[data-ui-theme="dark"] .pc-battle-header {
+  background: linear-gradient(135deg, rgba(14, 34, 68, 0.96), rgba(15, 23, 42, 0.96));
+  border-bottom: 1.5px solid rgba(34, 211, 238, 0.35);
+  color: #F8FAFC;
+}
+html[data-ui-theme="dark"] .pc-battle-log-col {
+  background: rgba(13, 21, 38, 0.92);
+  border-left: 1px solid rgba(56, 189, 248, 0.25);
+}
+html[data-ui-theme="dark"] .pc-battle-log-head {
+  background: rgba(20, 32, 56, 0.95);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.25);
+  color: #67E8F9;
+}
+html[data-ui-theme="dark"] .pc-battle-deck {
+  background: rgba(13, 21, 38, 0.96);
+  border-top: 1.5px solid rgba(34, 211, 238, 0.35);
+}
+html[data-ui-theme="dark"] .pc-move-btn,
+html[data-ui-theme="dark"] .pc-subcard {
+  background: rgba(20, 32, 56, 0.92);
+  border: 1.5px solid rgba(148, 163, 184, 0.3);
+  color: #F1F5F9;
+  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html[data-ui-theme="dark"] .pc-move-btn:hover:not(:disabled),
+html[data-ui-theme="dark"] .pc-subcard:hover:not(:disabled) {
+  background: rgba(30, 48, 82, 0.96);
+  border-color: #22D3EE;
+  box-shadow: 0 6px 18px rgba(34, 211, 238, 0.22);
+}
+html[data-ui-theme="dark"] .pc-subcard-active {
+  border-color: #FBBF24;
+  background: rgba(245, 158, 11, 0.16);
+}
+html[data-ui-theme="dark"] .pc-move-tooltip {
+  background: rgba(13, 21, 38, 0.97);
+  border: 1.5px solid rgba(34, 211, 238, 0.55);
+  color: #F1F5F9;
+  box-shadow: 0 12px 32px rgba(2, 6, 23, 0.8);
 }

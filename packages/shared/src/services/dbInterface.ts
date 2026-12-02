@@ -72,6 +72,7 @@ export function createDefaultProfile(
       'poke-ball': 10,
       potion: 5,
       'linking-cord': 2,
+      'evolution-catalyst': 2,
     },
     wardrobe: {
       equipped: {
@@ -115,5 +116,18 @@ export function createDefaultProfile(
     battle_tower_streak: 0,
     guild_id: null,
     daycare_uids: [],
+    pending_move_learns: [],
+    onboarding_step: 0,
+    onboarding_dismissed: false,
+    catch_combo: null,
+    collected_chest_ids: [],
+    daily_supply_claims: {},
+    achievements: [],
+    stats_counters: {
+      battles_won: 0,
+      raids_won: 0,
+      eggs_hatched: 0,
+      shiny_caught: 0,
+    },
   };
 }

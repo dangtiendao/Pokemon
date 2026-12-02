@@ -62,6 +62,10 @@ export interface PokemonInstance {
   caught_zone: string;
   caught_at: string;
   ot_name: string;
+  /** Number of failed evolution attempts on this individual (+4% pity per fail). */
+  evolution_pity?: number;
+  /** Historical pool of moves learned by this individual (supports Move Relearner). */
+  learned_move_pool?: string[];
 }
 
 export interface WardrobeState {
@@ -77,6 +81,41 @@ export interface QuestProgressState {
   status: 'AVAILABLE' | 'ACTIVE' | 'READY_TO_CLAIM' | 'CLAIMED';
   progress: Record<string, number>;
   reward_claim_token?: string;
+}
+
+export type DailyMissionKind = 'catch' | 'battle_win' | 'heal' | 'raid' | 'hatch' | 'chest';
+
+export interface DailyMissionProgress {
+  id: string;
+  title: string;
+  kind: DailyMissionKind;
+  target: number;
+  progress: number;
+  claimed: boolean;
+  reward_pokedollars: number;
+  reward_item_id?: string;
+  reward_item_qty?: number;
+}
+
+export interface CatchComboState {
+  species_id: number;
+  count: number;
+  best_count: number;
+}
+
+export interface DailyState {
+  last_login_date: string;
+  streak_day: number;
+  claimed_login_today: boolean;
+  missions_date: string;
+  missions: DailyMissionProgress[];
+}
+
+export interface ProfileStatsCounters {
+  battles_won: number;
+  raids_won: number;
+  eggs_hatched: number;
+  shiny_caught: number;
 }
 
 export interface PlayerProfile {
@@ -118,6 +157,25 @@ export interface PlayerProfile {
   battle_tower_streak: number;
   guild_id: string | null;
   daycare_uids: string[];
+  /** Pending level-up moves queued when a Pokémon already had 4 moves. */
+  pending_move_learns?: Array<{ pokemon_uid: string; move_name: string }>;
+  /** Guided onboarding progression step (0..4) and dismiss state. */
+  onboarding_step?: number;
+  onboarding_dismissed?: boolean;
+  /** PokéRadar strict Catch Combo chain tracking. */
+  catch_combo?: CatchComboState | null;
+  /** Opened 1-time world Rare Chest IDs (`zoneId:chestId`). */
+  collected_chest_ids?: string[];
+  /** Daily respawning Supply Chests claimed (`{ [chestKey]: 'YYYY-MM-DD' }`). */
+  daily_supply_claims?: Record<string, string>;
+  /** Daily Missions & 7-Day Login Streak state. */
+  daily_state?: DailyState;
+  /** Unlocked Achievement badge IDs for Trainer Card. */
+  achievements?: string[];
+  /** Cumulative milestone counters for achievements & Trainer Card. */
+  stats_counters?: ProfileStatsCounters;
+  /** Saved exterior return coordinates while inside an enterable building interior. */
+  interior_return_pos?: { zone_id: string; x: number; y: number } | null;
 }
 
 export interface OverworldPlayerState {
@@ -267,6 +325,16 @@ export interface BattleSnapshot {
   player_hazards: BattleSideHazards;
   opponent_hazards: BattleSideHazards;
   status: 'ACTIVE' | 'VICTORY' | 'DEFEAT' | 'CAUGHT' | 'ESCAPED';
+  /** Active PokéRadar combo chain for this wild encounter, if any. */
+  combo_count?: number;
+  /** Whether wild encounter came from a Shaking Grass patch. */
+  is_shaking_patch?: boolean;
+  /** Server-enforced epoch ms turn deadline for Live PvP & 20s Co-op Raid. */
+  turn_deadline_ms?: number;
+  /** True while waiting for opponent / raid allies to lock in their turn move. */
+  waiting_for_opponent?: boolean;
+  /** Co-op Raid participants sharing boss HP/Shield. */
+  coop_participants?: string[];
   logs: BattleLogEntry[];
   rewards_summary?: {
     pokedollars?: number;
@@ -277,6 +345,8 @@ export interface BattleSnapshot {
     badge?: string;
     tm_unlocked?: string;
     evolved_to?: number[];
+    pending_moves?: Array<{ pokemon_uid: string; move_name: string }>;
+    ready_to_evolve?: Array<{ pokemon_uid: string; species_id: number; target_species_id: number }>;
   };
 }
 
@@ -340,6 +410,36 @@ export interface RaidLobbyInfo {
   mode: '4P' | '12P';
   members: Array<{ id: string; display_name: string; ready: boolean }>;
   status: 'OPEN' | 'IN_BATTLE' | 'CLEARED';
+  host_id?: string;
+  countdown_ends_at?: number;
+}
+
+export interface P2pTradePartySlot {
+  player_id: string;
+  display_name: string;
+  offer_pokemon: PokemonInstance | null;
+  locked: boolean;
+  confirmed: boolean;
+}
+
+export interface P2pTradeSessionView {
+  trade_id: string;
+  zone_id: string;
+  channel: number;
+  left: P2pTradePartySlot;
+  right: P2pTradePartySlot;
+  status: 'OPEN' | 'LOCKED' | 'COMPLETED' | 'CANCELLED';
+  trade_evolutions?: Array<{ player_id: string; from_species_id: number; to_species_id: number }>;
+}
+
+export interface PlayerInspectView {
+  player_id: string;
+  display_name: string;
+  pvp_elo: number;
+  badges_count: number;
+  pokedex_caught: number;
+  best_combo: number;
+  party_preview: Array<{ species_id: number; level: number; is_shiny: boolean }>;
 }
 
 export type ClientWsMessage =
@@ -349,10 +449,31 @@ export type ClientWsMessage =
   | { type: 'SWITCH_CHANNEL'; channel: number }
   | { type: 'INTERACT_NPC'; npc_id: string }
   | { type: 'TRIGGER_BFS'; bfs_id: BFSId; target_zone?: string }
-  | { type: 'TRIGGER_ENCOUNTER' }
+  | { type: 'TRIGGER_ENCOUNTER'; shaking?: boolean; target_species_id?: number }
   | { type: 'BATTLE_ACTION'; battle_id: string; action: BattleAction }
   | { type: 'HEAL_PARTY' }
   | { type: 'CHAT'; channel: 'zone' | 'global' | 'guild' | 'raid'; text: string }
+  | { type: 'INSPECT_PLAYER'; target_player_id: string }
+  | { type: 'PVP_QUEUE_JOIN'; mode: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM' }
+  | { type: 'PVP_QUEUE_LEAVE' }
+  | { type: 'PVP_CHALLENGE_SEND'; target_player_id: string; mode: 'PVP_RANKED' | 'PVP_CUSTOM' }
+  | { type: 'PVP_CHALLENGE_RESPOND'; challenge_id: string; accept: boolean }
+  | { type: 'RAID_LOBBY_JOIN'; event_id: string; mode: '4P' | '12P' }
+  | { type: 'RAID_LOBBY_READY'; lobby_id: string }
+  | { type: 'RAID_LOBBY_START'; lobby_id: string }
+  | { type: 'P2P_TRADE_INVITE'; target_player_id: string }
+  | { type: 'P2P_TRADE_RESPOND'; trade_id: string; accept: boolean }
+  | { type: 'P2P_TRADE_OFFER'; trade_id: string; pokemon_uid: string | null }
+  | { type: 'P2P_TRADE_LOCK'; trade_id: string }
+  | { type: 'P2P_TRADE_CONFIRM'; trade_id: string }
+  | { type: 'P2P_TRADE_CANCEL'; trade_id: string }
+  | {
+      type: 'ENTER_INTERIOR';
+      interior_id: 'interior_pokecenter' | 'interior_pokemart' | 'interior_oaks_lab' | 'interior_gym';
+      return_x: number;
+      return_y: number;
+    }
+  | { type: 'EXIT_INTERIOR' }
   | { type: 'PING'; ts: number };
 
 export type ServerWsMessage =
@@ -366,4 +487,10 @@ export type ServerWsMessage =
   | { type: 'NPC_DIALOGUE'; npc_id: string; npc_name: string; text: string; action?: 'BATTLE' | 'HEAL' | 'SHOP' | 'QUEST' }
   | { type: 'CHAT_MSG'; message: ChatMessage }
   | { type: 'TOAST'; level: 'info' | 'success' | 'warning' | 'error'; text: string }
+  | { type: 'PLAYER_PROFILE_VIEW'; view: PlayerInspectView }
+  | { type: 'PVP_QUEUE_STATUS'; queued: boolean; mode?: 'PVP_RANKED' | 'PVP_DRAFT' | 'PVP_CUSTOM'; waited_ms?: number; fallback_ai?: boolean }
+  | { type: 'PVP_CHALLENGE_OFFER'; challenge_id: string; from_player_id: string; from_name: string; mode: 'PVP_RANKED' | 'PVP_CUSTOM' }
+  | { type: 'RAID_LOBBY_SYNC'; lobby: RaidLobbyInfo }
+  | { type: 'P2P_TRADE_SYNC'; trade: P2pTradeSessionView }
+  | { type: 'P2P_TRADE_CLOSED'; trade_id: string; completed: boolean; reason?: string }
   | { type: 'PONG'; ts: number };

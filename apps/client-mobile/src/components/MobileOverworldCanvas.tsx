@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Navigation, X } from 'lucide-react';
 import {
-  NPCS_BY_ID,
+  QUESTS_BY_ID,
   QUESTS_LIST,
   ZONES_BY_ID,
   ZONES_LIST,
@@ -10,7 +10,15 @@ import {
   type OutfitSlot,
   type OutfitTier,
 } from '@pokemon/game-data';
-import { getWorldClock, resolveActiveLeadPokemon, type OverworldPlayerState } from '@pokemon/shared';
+import {
+  getNpcsForZoneOrInterior,
+  getWorldClock,
+  resolveActiveLeadPokemon,
+  resolveInteriorForBuilding,
+  resolveZoneOrInteriorDef,
+  type InteriorZoneId,
+  type OverworldPlayerState,
+} from '@pokemon/shared';
 import {
   PixelOverworldRenderer,
   TileId,
@@ -67,12 +75,11 @@ function readSafeAreaInsets(probeEl: HTMLDivElement | null): SafeAreaInsets {
 function resolveZoneNpcs(
   zone: MapZoneDef,
   starterChoice: 'bulbasaur' | 'charmander' | 'squirtle' | null,
+  returnZoneId: string | null,
 ): NpcTrainerDef[] {
   const list: NpcTrainerDef[] = [];
   const seenCoords = new Set<string>();
-  for (const id of zone.npcs) {
-    const npc = NPCS_BY_ID[id];
-    if (!npc) continue;
+  for (const npc of getNpcsForZoneOrInterior(zone.id, returnZoneId)) {
     if (npc.starter_variant && starterChoice && npc.starter_variant !== starterChoice) {
       continue;
     }
@@ -149,6 +156,7 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
   const clearWalkRequest = useGameStore((s) => s.clearWalkRequest);
 
   const usePortal = useGameStore((s) => s.usePortal);
+  const enterInterior = useGameStore((s) => s.enterInterior);
   const interactNpc = useGameStore((s) => s.interactNpc);
   const triggerBfs = useGameStore((s) => s.triggerBfs);
   const triggerWildEncounter = useGameStore((s) => s.triggerWildEncounter);
@@ -178,19 +186,20 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
   const lastPortalMsRef = useRef(0);
   const grassStepsRef = useRef(0);
   const pendingNpcRef = useRef<string | null>(null);
-  const pendingDoorRef = useRef<'pokecenter' | 'pokemart' | null>(null);
+  const pendingDoorRef = useRef<InteriorZoneId | null>(null);
   const lastChatIdRef = useRef<string | null>(null);
 
   const currentZone: MapZoneDef = useMemo(() => {
     const id = profile?.zone_id ?? 'pallet_town';
-    return ZONES_BY_ID[id] ?? ZONES_BY_ID['pallet_town'] ?? ZONES_LIST[0]!;
+    return resolveZoneOrInteriorDef(id) ?? ZONES_BY_ID['pallet_town'] ?? ZONES_LIST[0]!;
   }, [profile?.zone_id]);
+  const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
 
   const isOutdoor = currentZone.biome !== 'indoor' && currentZone.biome !== 'cave';
 
   const zoneNpcDefs = useMemo(
-    () => resolveZoneNpcs(currentZone, profile?.starter_choice ?? null),
-    [currentZone, profile?.starter_choice],
+    () => resolveZoneNpcs(currentZone, profile?.starter_choice ?? null, returnZoneId),
+    [currentZone, profile?.starter_choice, returnZoneId],
   );
 
   const tilemap = useMemo(
@@ -238,6 +247,30 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
     return map;
   }, [npcEntities]);
 
+  useEffect(() => {
+    const renderer = rendererRef.current;
+    if (!renderer) return;
+    const questNpc =
+      npcEntities.find((n) => n.questMarker === '?') ??
+      npcEntities.find((n) => n.questMarker === '!');
+    if (questNpc) {
+      renderer.setWaypointTarget({ x: questNpc.x, y: questNpc.y, label: questNpc.name });
+      return;
+    }
+    const trackedId = useGameStore.getState().trackedQuestId;
+    const tracked = trackedId ? QUESTS_BY_ID[trackedId] : undefined;
+    if (tracked && tracked.zone_id && tracked.zone_id !== currentZone.id) {
+      const targetPortal =
+        currentZone.portals.find((p) => p.target_zone === tracked.zone_id) ??
+        currentZone.portals[0];
+      if (targetPortal) {
+        renderer.setWaypointTarget({ x: targetPortal.x, y: targetPortal.y, label: tracked.title });
+        return;
+      }
+    }
+    renderer.setWaypointTarget(null);
+  }, [npcEntities, currentZone, profile?.quests]);
+
   const refreshContextSignals = useCallback(() => {
     const state = useGameStore.getState();
     const prof = state.profile;
@@ -274,11 +307,15 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
 
     const frontDecor = tilemap.decor[fy]?.[fx];
     if (frontDecor === TileId.POKECENTER_DOOR) {
-      onInteractHintChange('Hồi máu');
+      onInteractHintChange('Vào Center');
       return;
     }
     if (frontDecor === TileId.POKEMART_DOOR) {
-      onInteractHintChange('Shop');
+      onInteractHintChange('Vào Mart');
+      return;
+    }
+    if (frontDecor === TileId.GYM_DOOR || frontDecor === TileId.HOUSE_DOOR) {
+      onInteractHintChange('Vào Cửa');
       return;
     }
 
@@ -566,14 +603,33 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
           return;
         }
 
-        // 3. Building doors (PokéCenter / PokéMart)
-        const frontDecor = tilemap.decor[fy]?.[fx];
-        if (frontDecor === TileId.POKECENTER_DOOR) {
-          void healParty();
+        // 2.5 Interactive Chests (Rare / Daily Supply) or Road Signs
+        const chestHit = tilemap.chests.find(
+          (c) => (c.x === fx && c.y === fy) || Math.abs(c.x - pos.x) + Math.abs(c.y - pos.y) === 1,
+        );
+        if (chestHit) {
+          void state.openWorldChest(chestHit.id, chestHit.kind, tilemap.zoneId);
           return;
         }
-        if (frontDecor === TileId.POKEMART_DOOR) {
-          setActiveModal('shop');
+        const signHit = tilemap.signs.find(
+          (s) => (s.x === fx && s.y === fy) || Math.abs(s.x - pos.x) + Math.abs(s.y - pos.y) === 1,
+        );
+        if (signHit) {
+          pushToast('info', `Biển chỉ dẫn: ${signHit.text}`);
+          return;
+        }
+
+        // 3. Enterable building doors (PokéCenter / PokéMart / Gym / Oak's Lab)
+        const doorBld = tilemap.buildings.find(
+          (b) =>
+            (b.doorX === pos.x && Math.abs(b.doorY - pos.y) <= 1) ||
+            (b.doorX === fx && b.doorY === fy),
+        );
+        const doorInterior = doorBld
+          ? resolveInteriorForBuilding(doorBld.kind, doorBld.label)
+          : null;
+        if (doorBld && doorInterior) {
+          enterInterior(doorInterior, doorBld.doorX, doorBld.doorY + 1);
           return;
         }
 
@@ -691,13 +747,14 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
                 void state.interactNpc(targetNpc.id);
               }
             } else if (pendingDoorRef.current) {
-              const doorKind = pendingDoorRef.current;
-              const bld = tm.buildings.find((b) => b.kind === doorKind);
+              const interiorId = pendingDoorRef.current;
+              const bld = tm.buildings.find(
+                (b) => resolveInteriorForBuilding(b.kind, b.label) === interiorId,
+              );
               pendingDoorRef.current = null;
               if (bld && Math.abs(bld.doorX - pos.x) + Math.abs(bld.doorY - pos.y) <= 1) {
                 hapticAction();
-                if (doorKind === 'pokecenter') void state.healParty();
-                else state.setActiveModal('shop');
+                state.enterInterior(interiorId, bld.doorX, bld.doorY + 1);
               }
             }
           }
@@ -710,7 +767,7 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
 
         const npcBlocking = npcsByCoord.has(`${nextX},${nextY}`);
         const walkable =
-          !npcBlocking && isTileWalkable(tm, nextX, nextY, prof.unlocked_bfs);
+          !npcBlocking && isTileWalkable(tm, nextX, nextY, prof.unlocked_bfs, pos.x, pos.y);
 
         if (!walkable) {
           if (pos.facing !== dir) {
@@ -767,17 +824,36 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
           return false;
         }
 
-        // Tall grass / cave / water wild encounter roll
+        // Auto-enter building interior when stepping onto a doorway tile
+        const steppedDoor = tm.buildings.find((b) => b.doorX === nextX && b.doorY === nextY);
+        const steppedInterior = steppedDoor
+          ? resolveInteriorForBuilding(steppedDoor.kind, steppedDoor.label)
+          : null;
+        if (steppedDoor && steppedInterior && now - lastPortalMsRef.current > 750) {
+          lastPortalMsRef.current = now;
+          controller.clearPath();
+          renderer.setActivePath([]);
+          setPathStepsRemaining(0);
+          pendingDoorRef.current = null;
+          hapticTap();
+          state.enterInterior(steppedInterior, steppedDoor.doorX, steppedDoor.doorY + 1);
+          return false;
+        }
+
+        // Tall grass / cave / water wild encounter roll (Shaking Grass guarantees boosted PokéRadar encounter)
         if (tm.encounter[nextY]?.[nextX] && hasWildSpawnsRef.current) {
+          const isShakingTile = tm.shakingPatches.some((sp) => sp.x === nextX && sp.y === nextY);
           grassStepsRef.current += 1;
-          if (grassStepsRef.current >= 3 && Math.random() < 0.14) {
+          if (isShakingTile || (grassStepsRef.current >= 3 && Math.random() < 0.14)) {
             grassStepsRef.current = 0;
             controller.clearPath();
             renderer.setActivePath([]);
             setPathStepsRemaining(0);
             pendingNpcRef.current = null;
             hapticAction();
-            void state.triggerWildEncounter();
+            void state.triggerWildEncounter(
+              isShakingTile ? { shaking: true } : undefined,
+            );
             return false;
           }
         }
@@ -829,6 +905,18 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
       setTapRipple({ id: Date.now(), x: e.clientX, y: e.clientY });
 
       const pos = localPosRef.current;
+      const tappedOnlinePlayer = state.zonePlayers.find(
+        (p) => p.player_id !== prof.id && p.x === tile.x && p.y === tile.y,
+      );
+      if (tappedOnlinePlayer) {
+        controller.clearPath();
+        renderer.setActivePath([]);
+        setPathStepsRemaining(0);
+        hapticAction();
+        state.selectOverworldPlayer(tappedOnlinePlayer);
+        return;
+      }
+
       const tappedNpc = npcCoordMap.get(`${tile.x},${tile.y}`);
 
       // If tapping an adjacent NPC directly, interact immediately!
@@ -849,24 +937,26 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
         return;
       }
 
-      // If tapping a PokéCenter / PokéMart door, trigger immediately if adjacent or queue auto-trigger on arrival
+      // If tapping an enterable building door, enter immediately if adjacent or queue on arrival
       const tappedDoor = tilemap.buildings.find(
         (b) =>
-          (b.kind === 'pokecenter' || b.kind === 'pokemart') &&
+          resolveInteriorForBuilding(b.kind, b.label) !== null &&
           b.doorX === tile.x &&
           (b.doorY === tile.y || b.doorY + 1 === tile.y),
       );
-      if (tappedDoor && (tappedDoor.kind === 'pokecenter' || tappedDoor.kind === 'pokemart')) {
+      const tappedInterior = tappedDoor
+        ? resolveInteriorForBuilding(tappedDoor.kind, tappedDoor.label)
+        : null;
+      if (tappedDoor && tappedInterior) {
         if (Math.abs(tappedDoor.doorX - pos.x) + Math.abs(tappedDoor.doorY - pos.y) <= 1) {
           controller.clearPath();
           renderer.setActivePath([]);
           setPathStepsRemaining(0);
           hapticAction();
-          if (tappedDoor.kind === 'pokecenter') void healParty();
-          else setActiveModal('shop');
+          enterInterior(tappedInterior, tappedDoor.doorX, tappedDoor.doorY + 1);
           return;
         }
-        pendingDoorRef.current = tappedDoor.kind;
+        pendingDoorRef.current = tappedInterior;
       } else {
         pendingDoorRef.current = null;
       }

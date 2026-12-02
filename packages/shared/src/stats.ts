@@ -93,9 +93,9 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
- * Ensures at least 3 IVs are 31 for Alpha Pokemon without overriding existing 31s.
+ * Ensures at least `minPerfect` IVs are 31 without overriding existing 31s.
  */
-export function normalizeAlphaIvs(ivs: StatBlock, rng?: SeededRng): StatBlock {
+export function ensurePerfectIvs(ivs: StatBlock, minPerfect: number, rng?: SeededRng): StatBlock {
   const out: StatBlock = {
     hp: clamp(ivs.hp, 0, 31),
     atk: clamp(ivs.atk, 0, 31),
@@ -106,16 +106,23 @@ export function normalizeAlphaIvs(ivs: StatBlock, rng?: SeededRng): StatBlock {
   };
 
   let perfectCount = STAT_KEYS.filter((k) => out[k] === 31).length;
-  if (perfectCount >= 3) return out;
+  if (perfectCount >= minPerfect) return out;
 
   const candidates = STAT_KEYS.filter((k) => out[k] < 31);
-  while (perfectCount < 3 && candidates.length > 0) {
+  while (perfectCount < minPerfect && candidates.length > 0) {
     const idx = rng ? rng.int(0, candidates.length - 1) : 0;
     const key = candidates.splice(idx, 1)[0]!;
     out[key] = 31;
     perfectCount++;
   }
   return out;
+}
+
+/**
+ * Ensures at least 3 IVs are 31 for Alpha Pokemon without overriding existing 31s.
+ */
+export function normalizeAlphaIvs(ivs: StatBlock, rng?: SeededRng): StatBlock {
+  return ensurePerfectIvs(ivs, 3, rng);
 }
 
 /**
@@ -392,6 +399,8 @@ export interface CreatePokemonOptions {
   gender?: 'male' | 'female' | 'genderless';
   formId?: string | null;
   gmaxFactor?: boolean;
+  catchComboCount?: number;
+  isShakingPatch?: boolean;
 }
 
 /**
@@ -468,18 +477,24 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
   const isPvP = opts.isPvP ?? false;
 
   const outfitBonus = computeOutfitPvEBonuses(opts.wardrobe, isPvP, species.types);
+  const comboCount = isPvP ? 0 : Math.max(0, opts.catchComboCount ?? 0);
+  const isShakingPatch = !isPvP && Boolean(opts.isShakingPatch);
   const totalExtraRareRolls = Math.max(
     0,
-    (opts.extraRareRolls ?? 0) + (isPvP ? 0 : outfitBonus.extraRareRoll),
+    (opts.extraRareRolls ?? 0) + (isPvP ? 0 : outfitBonus.extraRareRoll) + (isShakingPatch ? 1 : 0),
   );
   const heavyFogHaBonus = !isPvP && opts.weather === 'heavy_fog' ? 0.15 : 0;
+  const comboHaBonus = comboCount >= 25 ? 0.25 : comboCount >= 10 ? 0.1 : 0;
   const totalHaBonus = Math.max(
     0,
-    (opts.haBonus ?? 0) + (isPvP ? 0 : outfitBonus.haBonus) + heavyFogHaBonus,
+    (opts.haBonus ?? 0) + (isPvP ? 0 : outfitBonus.haBonus) + heavyFogHaBonus + comboHaBonus,
   );
 
-  // Shiny roll (1 + extraRareRolls attempts)
-  const shinyRate = opts.shinyChance ?? 1 / 4096;
+  // Shiny roll (PokéRadar Catch Combo + Shaking Grass boost up to 8×/16×)
+  const baseShinyRate = opts.shinyChance ?? 1 / 4096;
+  const comboShinyMult =
+    comboCount >= 31 ? 8 : comboCount >= 20 ? 4 : comboCount >= 10 ? 2 : 1;
+  const shinyRate = Math.min(0.25, baseShinyRate * comboShinyMult * (isShakingPatch ? 2 : 1));
   let isShiny = opts.isShiny ?? false;
   if (opts.isShiny === undefined) {
     for (let i = 0; i < 1 + totalExtraRareRolls; i++) {
@@ -490,8 +505,10 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
     }
   }
 
-  // Alpha roll (1 + extraRareRolls attempts)
-  const alphaRate = opts.alphaChance ?? 0.02;
+  // Alpha roll (PokéRadar + Shaking Grass boosts Alpha chance)
+  const baseAlphaRate = opts.alphaChance ?? 0.02;
+  const comboAlphaFloor = comboCount >= 31 ? 0.12 : comboCount >= 15 ? 0.06 : 0.02;
+  const alphaRate = Math.min(0.35, Math.max(baseAlphaRate, comboAlphaFloor) + (isShakingPatch ? 0.04 : 0));
   let isAlpha = opts.isAlpha ?? false;
   if (opts.isAlpha === undefined) {
     for (let i = 0; i < 1 + totalExtraRareRolls; i++) {
@@ -502,7 +519,7 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
     }
   }
 
-  // IVs (Alpha guaranteed >= 3 IVs = 31)
+  // IVs (Alpha guaranteed >= 3 IVs = 31; PokéRadar Combo guarantees up to 4 IVs = 31)
   let ivs: StatBlock = {
     hp: opts.ivs?.hp !== undefined ? clamp(opts.ivs.hp, 0, 31) : rng.int(0, 31),
     atk: opts.ivs?.atk !== undefined ? clamp(opts.ivs.atk, 0, 31) : rng.int(0, 31),
@@ -511,7 +528,11 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
     spd: opts.ivs?.spd !== undefined ? clamp(opts.ivs.spd, 0, 31) : rng.int(0, 31),
     spe: opts.ivs?.spe !== undefined ? clamp(opts.ivs.spe, 0, 31) : rng.int(0, 31),
   };
-  if (isAlpha) {
+  const comboGuaranteedIvs = Math.min(4, Math.floor(comboCount / 5) + (isShakingPatch ? 1 : 0));
+  const minPerfectIvs = Math.max(isAlpha ? 3 : 0, comboGuaranteedIvs);
+  if (minPerfectIvs > 0 && !opts.ivs) {
+    ivs = ensurePerfectIvs(ivs, minPerfectIvs, rng);
+  } else if (isAlpha) {
     ivs = normalizeAlphaIvs(ivs, rng);
   }
 
@@ -606,5 +627,7 @@ export function createPokemonInstance(opts: CreatePokemonOptions): PokemonInstan
     caught_zone: opts.caughtZone ?? 'route-1',
     caught_at: opts.caughtAt ?? new Date(0).toISOString(),
     ot_name: opts.otName ?? 'Trainer',
+    evolution_pity: 0,
+    learned_move_pool: moves.map((m) => m.move_name),
   };
 }

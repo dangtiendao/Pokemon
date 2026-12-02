@@ -13,6 +13,7 @@ import {
   calculateDamage,
   calculateStats,
   checkEvolution,
+  computeEvolutionSuccessChance,
   computeOutfitPvEBonuses,
   createEmptyHazards,
   createEmptyStages,
@@ -20,6 +21,7 @@ import {
   evaluateMovePreview,
   expForLevel,
   GAME_HOUR_MS,
+  getDirectEvolutionEdges,
   getHeavyBallModifier,
   getNatureMultiplier,
   getPokeBallMultiplier,
@@ -32,6 +34,7 @@ import {
   NATURE_NAMES,
   NATURES,
   resolveActiveLeadPokemon,
+  resolveRequiredEvolutionItem,
   SeededRng,
   type PokemonInstance,
   type StatBlock,
@@ -2261,5 +2264,41 @@ describe('@pokemon/shared — Core Gameplay Systems (SSOT v1.2)', () => {
     const faintedA = { ...monA, current_hp: 0 };
     expect(resolveActiveLeadPokemon([faintedA, monB])?.uid).toBe(monB.uid);
     expect(resolveActiveLeadPokemon([{ ...monA, current_hp: 0 }, { ...monB, current_hp: 0 }])?.uid).toBe(monA.uid);
+  });
+
+  it('32. Hardcore manual evolution requires Evolution Catalyst and scales odds by rarity/stage + pity', () => {
+    const charmeleon = createPokemonInstance({ speciesId: 5, level: 36, rng: new SeededRng(401) });
+    const dragonair = createPokemonInstance({ speciesId: 148, level: 55, rng: new SeededRng(402) });
+
+    // Requires level >= 36 AND evolution-catalyst
+    const catCheck = checkEvolution(charmeleon, 'item', { itemId: 'evolution-catalyst' });
+    expect(catCheck.canEvolve).toBe(true);
+    expect(catCheck.targetSpeciesId).toBe(6);
+
+    const lowLvCharmeleon = createPokemonInstance({ speciesId: 5, level: 20, rng: new SeededRng(403) });
+    expect(checkEvolution(lowLvCharmeleon, 'item', { itemId: 'evolution-catalyst' }).canEvolve).toBe(false);
+
+    const stage2Odds = computeEvolutionSuccessChance(charmeleon, 6, 0);
+    const pseudoOdds = computeEvolutionSuccessChance(dragonair, 149, 0);
+    const withPity = computeEvolutionSuccessChance(charmeleon, 6, 3);
+    expect(stage2Odds.finalChance).toBeGreaterThan(0.2);
+    expect(stage2Odds.finalChance).toBeLessThan(0.95);
+    expect(pseudoOdds.finalChance).toBeLessThanOrEqual(stage2Odds.finalChance);
+    expect(withPity.finalChance).toBeCloseTo(stage2Odds.finalChance + 0.12, 3);
+
+    const edges = getDirectEvolutionEdges(5);
+    expect(resolveRequiredEvolutionItem(edges[0]!)).toBe('evolution-catalyst');
+  });
+
+  it('33. PokeRadar Catch Combo + Shaking Grass boost guaranteed 31 IVs and Shiny chance', () => {
+    const monChain31 = createPokemonInstance({
+      speciesId: 25,
+      level: 15,
+      rng: new SeededRng(505),
+      catchComboCount: 31,
+      isShakingPatch: true,
+    });
+    const perfectCount = Object.values(monChain31.ivs).filter((v) => v === 31).length;
+    expect(perfectCount).toBeGreaterThanOrEqual(4);
   });
 });

@@ -1,5 +1,13 @@
 import { ZONES_LIST, type OutfitSlot, type PokemonType } from '@pokemon/game-data';
-import { getWorldClock, type BattleAction, type PlayerProfile } from '@pokemon/shared';
+import {
+  claimDailyLogin,
+  claimDailyMission,
+  ensureDailyState,
+  getWorldClock,
+  openWorldChest,
+  type BattleAction,
+  type PlayerProfile,
+} from '@pokemon/shared';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { ZodError, z } from 'zod';
 import type { BattleService } from './battleService';
@@ -61,6 +69,19 @@ const learnMoveSchema = z.object({
 const evolveSchema = z.object({
   pokemon_uid: z.string().min(1),
   item_id: z.string().min(1).optional(),
+  roll_override: z.number().min(0).max(1).optional(),
+});
+
+const resolvePendingMoveSchema = z.object({
+  pokemon_uid: z.string().min(1),
+  move_name: z.string().min(1),
+  replace_index: z.number().int().min(0).max(3).nullable(),
+});
+
+const relearnMoveSchema = z.object({
+  pokemon_uid: z.string().min(1),
+  move_name: z.string().min(1),
+  replace_index: z.number().int().min(0).max(3),
 });
 
 const healSchema = z
@@ -170,6 +191,24 @@ const battleActionSchema = z.object({
 const npcInteractSchema = z.object({
   npc_id: z.string().min(1),
 });
+
+const dailyMissionClaimSchema = z.object({
+  mission_id: z.string().min(1),
+});
+
+const worldChestSchema = z.object({
+  zone_id: z.string().min(1).optional(),
+  chest_id: z.string().min(1),
+  kind: z.enum(['rare', 'supply']),
+});
+
+const wildEncounterSchema = z
+  .object({
+    shaking: z.boolean().optional(),
+    target_species_id: z.number().int().positive().optional(),
+  })
+  .optional()
+  .default({});
 
 function extractBearerToken(req: FastifyRequest): string | null {
   const header = req.headers.authorization;
@@ -313,7 +352,40 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   app.post('/api/pokemon/evolve', async (req) => {
     const profile = requireAuth(req);
     const body = evolveSchema.parse(req.body);
-    return economyService.evolvePokemon(profile, body.pokemon_uid, body.item_id, getWorldClock());
+    const rollOverride = process.env.NODE_ENV === 'test' || process.env.VITEST ? body.roll_override : undefined;
+    return economyService.evolvePokemon(
+      profile,
+      body.pokemon_uid,
+      body.item_id,
+      getWorldClock(),
+      rollOverride,
+    );
+  });
+
+  // 10B. POST /api/pokemon/resolve-move
+  app.post('/api/pokemon/resolve-move', async (req) => {
+    const profile = requireAuth(req);
+    const body = resolvePendingMoveSchema.parse(req.body);
+    const updated = economyService.resolvePendingMoveLearn(
+      profile,
+      body.pokemon_uid,
+      body.move_name,
+      body.replace_index,
+    );
+    return { profile: updated };
+  });
+
+  // 10C. POST /api/pokemon/relearn-move
+  app.post('/api/pokemon/relearn-move', async (req) => {
+    const profile = requireAuth(req);
+    const body = relearnMoveSchema.parse(req.body);
+    const updated = economyService.relearnMove(
+      profile,
+      body.pokemon_uid,
+      body.move_name,
+      body.replace_index,
+    );
+    return { profile: updated };
   });
 
   // 11. POST /api/pokemon/heal
@@ -510,7 +582,11 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
   // 34. POST /api/battle/wild (HTTP fallback parallel to WS TRIGGER_ENCOUNTER)
   app.post('/api/battle/wild', async (req) => {
     const profile = requireAuth(req);
-    const battle = battleService.startWildBattle(profile, getWorldClock());
+    const body = wildEncounterSchema.parse(req.body ?? {});
+    const battle = battleService.startWildBattle(profile, getWorldClock(), {
+      shaking: body.shaking,
+      targetSpeciesId: body.target_species_id,
+    });
     return { battle };
   });
 
@@ -519,5 +595,39 @@ export function registerRoutes(app: FastifyInstance, deps: RouteDeps): void {
     const profile = requireAuth(req);
     const body = npcInteractSchema.parse(req.body);
     return economyService.interactWithNpc(profile, body.npc_id, getWorldClock());
+  });
+
+  // 36. GET /api/daily — refresh daily missions & streak status
+  app.get('/api/daily', async (req) => {
+    const profile = requireAuth(req);
+    ensureDailyState(profile);
+    db.saveProfile(profile);
+    return { profile };
+  });
+
+  // 37. POST /api/daily/login — claim 7-day login streak reward
+  app.post('/api/daily/login', async (req) => {
+    const profile = requireAuth(req);
+    return claimDailyLogin(db, profile);
+  });
+
+  // 38. POST /api/daily/mission-claim — claim completed daily mission reward
+  app.post('/api/daily/mission-claim', async (req) => {
+    const profile = requireAuth(req);
+    const body = dailyMissionClaimSchema.parse(req.body);
+    return claimDailyMission(db, profile, body.mission_id);
+  });
+
+  // 39. POST /api/world/chest — open 1-time Rare Chest or daily respawning Supply Chest
+  app.post('/api/world/chest', async (req) => {
+    const profile = requireAuth(req);
+    const body = worldChestSchema.parse(req.body);
+    return openWorldChest(
+      db,
+      profile,
+      body.zone_id ?? profile.zone_id,
+      body.chest_id,
+      body.kind,
+    );
   });
 }
