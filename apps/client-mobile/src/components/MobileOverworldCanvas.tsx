@@ -189,11 +189,11 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
   const pendingDoorRef = useRef<InteriorZoneId | null>(null);
   const lastChatIdRef = useRef<string | null>(null);
 
+  const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
   const currentZone: MapZoneDef = useMemo(() => {
     const id = profile?.zone_id ?? 'pallet_town';
-    return resolveZoneOrInteriorDef(id) ?? ZONES_BY_ID['pallet_town'] ?? ZONES_LIST[0]!;
-  }, [profile?.zone_id]);
-  const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
+    return resolveZoneOrInteriorDef(id, returnZoneId) ?? ZONES_BY_ID['pallet_town'] ?? ZONES_LIST[0]!;
+  }, [profile?.zone_id, returnZoneId]);
 
   const isOutdoor = currentZone.biome !== 'indoor' && currentZone.biome !== 'cave';
 
@@ -413,6 +413,7 @@ export const MobileOverworldCanvas: React.FC<MobileOverworldCanvasProps> = ({
 
     const unsubAssets = subscribeAssetReady(() => {
       renderer.setAssets(assets);
+      renderer.renderFrame();
     });
 
     return () => {

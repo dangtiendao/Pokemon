@@ -1,5 +1,5 @@
 import type { PixelAssetManager } from './assetLoader';
-import { drawLightingAndWeather } from './lightingWeather';
+import { drawLightingAndWeather, getDirectionalShadowOffset } from './lightingWeather';
 import { TILE_SIZE, VIRTUAL_HEIGHT, VIRTUAL_WIDTH, setPixelCrisp } from './palette';
 import { drawTrainerPaperDoll } from './paperDoll';
 import { drawPokemonOverworld } from './pokemonSprite';
@@ -209,6 +209,26 @@ interface EnvParticle {
   kind: 'leaf' | 'dust' | 'ripple' | 'frost';
 }
 
+interface AmbientButterfly {
+  anchorX: number;
+  anchorY: number;
+  phase: number;
+  color: string;
+}
+
+interface AmbientFish {
+  anchorX: number;
+  anchorY: number;
+  phase: number;
+  speed: number;
+}
+
+interface ChimneyPoint {
+  x: number;
+  y: number;
+  phase: number;
+}
+
 interface InterpolatedActor {
   zoneId: string;
   visualX: number;
@@ -219,6 +239,8 @@ interface InterpolatedActor {
   prevTileY: number;
   partnerVisualX: number;
   partnerVisualY: number;
+  partnerLastTileX: number;
+  partnerLastTileY: number;
   partnerFacing: Direction;
   waypoints: WorldPoint[];
   partnerWaypoints: WorldPoint[];
@@ -230,6 +252,7 @@ interface InterpolatedActor {
   isMoving: boolean;
   partnerIdleGraceMs: number;
   partnerIsMoving: boolean;
+  hopUntilMs: number;
 }
 
 export interface ActorVisualSnapshot {
@@ -319,7 +342,12 @@ export class PixelOverworldRenderer {
   private rafId: number | null = null;
   private lastFrameMs = 0;
   private zoneTransitionStartMs = -1;
+  private battleTransitionStartMs = -1;
+  private battleTransitionDurationMs = 340;
   private envParticles: EnvParticle[] = [];
+  private ambientButterflies: AmbientButterfly[] = [];
+  private ambientFish: AmbientFish[] = [];
+  private chimneys: ChimneyPoint[] = [];
   private beforeFrameCb: ((nowMs: number, dtMs: number) => void) | null = null;
 
   constructor(opts?: OverworldRendererOptions) {
@@ -413,6 +441,11 @@ export class PixelOverworldRenderer {
     };
   }
 
+  public triggerBattleTransition(durationMs = 340): void {
+    this.battleTransitionStartMs = performanceNow();
+    this.battleTransitionDurationMs = Math.max(160, durationMs);
+  }
+
   public setTilemap(tilemap: ZoneTilemap): void {
     const prevZoneId = this.tilemap?.zoneId;
     const zoneChanged = prevZoneId !== tilemap.zoneId;
@@ -421,12 +454,60 @@ export class PixelOverworldRenderer {
       this.cameraInitialized = false;
       this.activePath = [];
       this.envParticles = [];
+      this.rebuildAmbientWildlife(tilemap);
       if (prevZoneId !== undefined) {
         this.zoneTransitionStartMs = performanceNow();
       }
     }
     if (this.ctx) {
       this.renderFrame(performanceNow(), 0);
+    }
+  }
+
+  private rebuildAmbientWildlife(tilemap: ZoneTilemap): void {
+    this.ambientButterflies = [];
+    this.ambientFish = [];
+    this.chimneys = [];
+    const butterflyPalette = ['#FDE047', '#F472B6', '#38BDF8', '#FB923C'];
+
+    for (let row = 1; row < tilemap.height - 1; row++) {
+      for (let col = 1; col < tilemap.width - 1; col++) {
+        const g = tilemap.ground[row][col];
+        const d = tilemap.decor[row][col];
+        if (
+          (g === TileId.FLOWERS || d === TileId.FLOWER_BED) &&
+          this.ambientButterflies.length < 14 &&
+          ((col * 17 + row * 31) % 3 === 0)
+        ) {
+          this.ambientButterflies.push({
+            anchorX: (col + 0.5) * TILE_SIZE,
+            anchorY: (row + 0.4) * TILE_SIZE,
+            phase: col * 1.3 + row * 0.7,
+            color: butterflyPalette[(col + row) % butterflyPalette.length]!,
+          });
+        } else if (
+          (g === TileId.WATER || g === TileId.DEEP_WATER) &&
+          this.ambientFish.length < 12 &&
+          ((col * 13 + row * 29) % 11 === 0)
+        ) {
+          this.ambientFish.push({
+            anchorX: (col + 0.5) * TILE_SIZE,
+            anchorY: (row + 0.5) * TILE_SIZE,
+            phase: col * 0.9 + row * 1.4,
+            speed: 0.7 + ((col + row) % 3) * 0.25,
+          });
+        }
+      }
+    }
+
+    for (const b of tilemap.buildings) {
+      if ((b.kind === 'house' || b.zoneId === 'pallet_town') && this.chimneys.length < 8) {
+        this.chimneys.push({
+          x: (b.x + b.w - 1.2) * TILE_SIZE,
+          y: b.y * TILE_SIZE + 2,
+          phase: b.x * 0.7 + b.y * 1.1,
+        });
+      }
     }
   }
 
@@ -474,6 +555,8 @@ export class PixelOverworldRenderer {
         prevTileY: behind.y,
         partnerVisualX: behind.x * TILE_SIZE,
         partnerVisualY: behind.y * TILE_SIZE,
+        partnerLastTileX: behind.x,
+        partnerLastTileY: behind.y,
         partnerFacing: player.facing,
         waypoints: [],
         partnerWaypoints: [],
@@ -486,6 +569,7 @@ export class PixelOverworldRenderer {
         isMoving: false,
         partnerIdleGraceMs: 0,
         partnerIsMoving: false,
+        hopUntilMs: 0,
       });
     } else {
       const zoneChanged = existing.zoneId !== player.zone_id;
@@ -503,6 +587,8 @@ export class PixelOverworldRenderer {
           existing.prevTileY = behind.y;
           existing.partnerVisualX = behind.x * TILE_SIZE;
           existing.partnerVisualY = behind.y * TILE_SIZE;
+          existing.partnerLastTileX = behind.x;
+          existing.partnerLastTileY = behind.y;
           existing.partnerFacing = player.facing;
           existing.waypoints = [];
           existing.partnerWaypoints = [];
@@ -512,10 +598,23 @@ export class PixelOverworldRenderer {
           existing.isMoving = false;
           existing.partnerIdleGraceMs = 0;
           existing.partnerIsMoving = false;
+          existing.hopUntilMs = 0;
           if (player.player_id === this.localPlayerId) {
             this.cameraInitialized = false;
           }
         } else {
+          if (dist === 2) {
+            const midX = Math.round((existing.lastTileX + player.x) / 2);
+            const midY = Math.round((existing.lastTileY + player.y) / 2);
+            const midDecor = this.tilemap?.decor[midY]?.[midX];
+            if (
+              midDecor === TileId.LEDGE_DOWN ||
+              midDecor === TileId.LEDGE_LEFT ||
+              midDecor === TileId.LEDGE_RIGHT
+            ) {
+              existing.hopUntilMs = nowMs + 280;
+            }
+          }
           // Queue exact tile waypoints so chained steps & 90-degree turns keep constant velocity
           const prevTargetX = existing.lastTileX * TILE_SIZE;
           const prevTargetY = existing.lastTileY * TILE_SIZE;
@@ -660,6 +759,9 @@ export class PixelOverworldRenderer {
     this.canvas.style.height = `${this.layout.displayHeight}px`;
     this.canvas.style.imageRendering = this.assets?.isPixelCrisp ? 'pixelated' : 'auto';
     if (this.ctx) {
+      if (this.assets?.isPixelCrisp) {
+        setPixelCrisp(this.ctx);
+      }
       if (this.tilemap) {
         this.renderFrame(performanceNow(), 0);
       }
@@ -770,14 +872,22 @@ export class PixelOverworldRenderer {
     const tilemap = this.tilemap;
     if (!ctx || !tilemap) return;
 
+    const isCrisp = Boolean(this.assets?.isPixelCrisp);
     const s = overrideCtx ? 1 : this.hdScale;
-    const snap = (v: number) => Math.round(v * s) / s;
+    const snap = (v: number) => (isCrisp ? Math.round(v) : Math.round(v * s) / s);
     const viewW = this.layout.virtualWidth;
     const viewH = this.layout.virtualHeight;
 
+    if (this.canvas && !overrideCtx) {
+      const wantRender = isCrisp ? 'pixelated' : 'auto';
+      if (this.canvas.style.imageRendering !== wantRender) {
+        this.canvas.style.imageRendering = wantRender;
+      }
+    }
+
     // 1. Update smooth velocity-matched visual interpolation for all actors & partner followers
     if (dtMs > 0) {
-      this.updateActors(dtMs);
+      this.updateActors(dtMs, nowMs);
     }
 
     // 2. Smooth damped camera tracking local player, snapped to physical HD backing pixels
@@ -790,6 +900,9 @@ export class PixelOverworldRenderer {
     if (s !== 1) {
       ctx.scale(s, s);
     }
+    if (isCrisp) {
+      setPixelCrisp(ctx);
+    }
 
     // 3. Clear viewport
     ctx.fillStyle = '#0B1120';
@@ -797,6 +910,9 @@ export class PixelOverworldRenderer {
 
     // 4. Layer 1: Ground, Auto-Tiled paths/water, animated tall grass, portals
     renderTilemapGround(ctx, tilemap, this.assets, camX, camY, viewW, viewH, nowMs);
+
+    // 4.2 Ambient underwater fish silhouettes (drawn below entities & piers)
+    this.drawAmbientFish(ctx, camX, camY, viewW, viewH, nowMs);
 
     // 4.5 PokéRadar Shaking Grass / Anomaly Sparkle (organic grass wisps or soft dust glints — never harsh flat rings)
     if (tilemap.shakingPatches.length > 0) {
@@ -858,19 +974,47 @@ export class PixelOverworldRenderer {
 
     // 6. Layer 2: Collect Y-sorted dynamic entities (NPCs, Online Players, Partner Followers)
     const dynamicItems: YSortedRenderItem[] = [];
+    const shadowOffset = getDirectionalShadowOffset(this.worldClock.period);
+    const localPlayer = this.localPlayerId ? this.players.get(this.localPlayerId) ?? null : null;
+    const idleDirs: readonly Direction[] = ['down', 'left', 'down', 'right'];
 
-    for (const npc of this.npcs) {
+    for (let i = 0; i < this.npcs.length; i++) {
+      const npc = this.npcs[i]!;
       const worldFeetY = (npc.y + 1) * TILE_SIZE;
-      const npcScale = 1.1;
+      const npcScale = isCrisp ? 1 : 1.1;
       const sx = snap(npc.x * TILE_SIZE + TILE_SIZE * (1 - npcScale) * 0.5 - camX);
       const sy = snap(npc.y * TILE_SIZE - (24 * npcScale - TILE_SIZE) - camY);
+
+      // Friendly NPCs gently look toward nearby player or glance around calmly
+      let liveFacing: Direction = npc.facing;
+      if (localPlayer && Math.hypot(localPlayer.x - npc.x, localPlayer.y - npc.y) <= 2.2) {
+        const dxp = localPlayer.x - npc.x;
+        const dyp = localPlayer.y - npc.y;
+        liveFacing =
+          Math.abs(dxp) > Math.abs(dyp)
+            ? dxp >= 0 ? 'right' : 'left'
+            : dyp >= 0 ? 'down' : 'up';
+      } else if (npc.role === 'NPC' || npc.role === 'NPC_QUEST' || npc.role === 'TUTOR') {
+        const slot = Math.floor((nowMs + i * 1350) / 4200) % idleDirs.length;
+        liveFacing = idleDirs[slot]!;
+      }
+
       dynamicItems.push({
         sortY: worldFeetY,
         draw: (c) => {
+          if (shadowOffset.alpha > 0) {
+            c.fillStyle = `rgba(10, 18, 36, ${(shadowOffset.alpha * 0.65).toFixed(2)})`;
+            c.fillRect(
+              Math.round(sx + 4 + shadowOffset.dx),
+              Math.round(sy + 21 * npcScale + shadowOffset.dy * 0.4),
+              10,
+              3
+            );
+          }
           drawTrainerPaperDoll(c, this.assets, {
             x: sx,
             y: sy,
-            facing: npc.facing,
+            facing: liveFacing,
             walkFrame: 0,
             scale: npcScale,
             npcRole: npc.role,
@@ -886,9 +1030,11 @@ export class PixelOverworldRenderer {
       const actor = this.actors.get(player.player_id);
       const vx = actor ? actor.visualX : player.x * TILE_SIZE;
       const vy = actor ? actor.visualY : player.y * TILE_SIZE;
-      const trainerScale = 1.1;
+      const trainerScale = isCrisp ? 1 : 1.1;
+      const hopRem = actor && actor.hopUntilMs > nowMs ? (actor.hopUntilMs - nowMs) / 280 : 0;
+      const hopArcY = hopRem > 0 ? Math.round(Math.sin((1 - hopRem) * Math.PI) * 8) : 0;
       const sx = snap(vx + TILE_SIZE * (1 - trainerScale) * 0.5 - camX);
-      const sy = snap(vy - (24 * trainerScale - TILE_SIZE) - camY);
+      const sy = snap(vy - (24 * trainerScale - TILE_SIZE) - hopArcY - camY);
       const walkFrame = actor ? actor.walkFrame : 0;
 
       // Partner Follower Pokemon glides smoothly along the exact trail 1 tile behind trainer
@@ -903,13 +1049,18 @@ export class PixelOverworldRenderer {
         const pyScreen = snap(pWorldY - camY);
         const pIntX = Math.floor(pxScreen);
         const pIntY = Math.floor(pyScreen);
-        const pFracX = pxScreen - pIntX;
-        const pFracY = pyScreen - pIntY;
+        const pFracX = isCrisp ? 0 : pxScreen - pIntX;
+        const pFracY = isCrisp ? 0 : pyScreen - pIntY;
         const pFacing = actor ? actor.partnerFacing : player.facing;
         const pWalkFrame = actor?.partnerIsMoving ? walkFrame : 0;
         const pFormId = player.partner_form_id ?? null;
         const anchorSize = this.assets?.getPokemonAnchors(player.partner_species_id, pFormId).battleSize ?? 64;
         const followerSize = player.partner_is_alpha ? 32 : anchorSize >= 96 ? 26 : 23;
+        const nearShaking =
+          player.player_id === this.localPlayerId &&
+          tilemap.shakingPatches.some(
+            (sp) => Math.abs(sp.x - player.x) + Math.abs(sp.y - player.y) <= 1
+          );
 
         dynamicItems.push({
           sortY: pWorldY - 0.5,
@@ -930,16 +1081,26 @@ export class PixelOverworldRenderer {
               isShiny: player.partner_is_shiny,
               isAlpha: player.partner_is_alpha,
               cosmeticId: player.partner_cosmetic_id,
+              emote: nearShaking ? '!' : null,
             });
             c.restore();
           },
         });
       }
 
-      // Trainer Paper-Doll (Cel-shaded HD-2D Chibi ~26.4px + 18 Elemental Outfits + Tier IV aura)
+      // Trainer Paper-Doll + WorldClock directional cast shadow
       dynamicItems.push({
         sortY: vy + TILE_SIZE,
         draw: (c) => {
+          if (shadowOffset.alpha > 0) {
+            c.fillStyle = `rgba(10, 18, 36, ${(shadowOffset.alpha * 0.65).toFixed(2)})`;
+            c.fillRect(
+              Math.round(sx + 4 + shadowOffset.dx),
+              Math.round(vy - camY + 13 + shadowOffset.dy * 0.4),
+              10,
+              3
+            );
+          }
           drawTrainerPaperDoll(c, this.assets, {
             x: sx,
             y: sy,
@@ -960,7 +1121,10 @@ export class PixelOverworldRenderer {
     // 6.5 Environmental Overworld Step Particles (tall grass leaves & sand puffs)
     this.drawEnvParticles(ctx, camX, camY, nowMs, dtMs);
 
-    // 7. Layer 3: HD-2D Day/Night Atmospheric Gradient, Warm Streetlamp/Window Blooms & Weather
+    // 6.7 Ambient Living World (butterflies around flowers & chimney smoke puffs)
+    this.drawAmbientAirLife(ctx, camX, camY, viewW, viewH, nowMs);
+
+    // 7. Layer 3: HD-2D Day/Night Atmospheric Gradient, Canopy Light, Streetlamps & Weather
     drawLightingAndWeather(
       ctx,
       viewW,
@@ -973,23 +1137,42 @@ export class PixelOverworldRenderer {
         cameraX: camX,
         cameraY: camY,
         tileSize: TILE_SIZE,
+        biome: tilemap.biome,
+        region: tilemap.region,
       }
     );
 
-    // 7.5 Smooth Zone Transition Fade-In
+    // 7.5 Smooth Zone Transition Fade-In & Pixel Battle Shutter Wipe
     if (this.zoneTransitionStartMs >= 0) {
       let elapsed = nowMs - this.zoneTransitionStartMs;
       if (elapsed < 0) {
         this.zoneTransitionStartMs = nowMs;
         elapsed = 0;
       }
-      const duration = 200;
+      const duration = 240;
       if (elapsed >= 0 && elapsed < duration) {
         const alpha = 1 - elapsed / duration;
-        ctx.fillStyle = `rgba(11, 18, 33, ${(alpha * 0.45).toFixed(3)})`;
+        ctx.fillStyle = `rgba(8, 12, 24, ${(alpha * 0.72).toFixed(3)})`;
         ctx.fillRect(0, 0, viewW, viewH);
       } else if (elapsed >= duration) {
         this.zoneTransitionStartMs = -1;
+      }
+    }
+    if (this.battleTransitionStartMs >= 0) {
+      const elapsed = nowMs - this.battleTransitionStartMs;
+      if (elapsed >= 0 && elapsed < this.battleTransitionDurationMs) {
+        const p = elapsed / this.battleTransitionDurationMs;
+        if (p < 0.35 && Math.floor(p * 24) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.fillRect(0, 0, viewW, viewH);
+        } else {
+          const barH = Math.round((viewH / 2) * Math.min(1, (p - 0.2) / 0.8));
+          ctx.fillStyle = '#070B14';
+          ctx.fillRect(0, 0, viewW, barH);
+          ctx.fillRect(0, viewH - barH, viewW, barH);
+        }
+      } else {
+        this.battleTransitionStartMs = -1;
       }
     }
 
@@ -1061,7 +1244,7 @@ export class PixelOverworldRenderer {
     ctx.restore();
   }
 
-  private updateActors(dtMs: number): void {
+  private updateActors(dtMs: number, nowMs = Date.now()): void {
     if (dtMs <= 0) return;
 
     for (const [id, player] of this.players) {
@@ -1151,6 +1334,15 @@ export class PixelOverworldRenderer {
           actor.partnerFacing = partnerMove.lastDx >= 0 ? 'right' : 'left';
         } else {
           actor.partnerFacing = partnerMove.lastDy >= 0 ? 'down' : 'up';
+        }
+        const pTileX = Math.round(actor.partnerVisualX / TILE_SIZE);
+        const pTileY = Math.round(actor.partnerVisualY / TILE_SIZE);
+        if (pTileX !== actor.partnerLastTileX || pTileY !== actor.partnerLastTileY) {
+          actor.partnerLastTileX = pTileX;
+          actor.partnerLastTileY = pTileY;
+          if (player.partner_species_id) {
+            this.spawnStepEnvParticles(pTileX, pTileY, nowMs, actor.partnerFacing);
+          }
         }
         actor.partnerIdleGraceMs = IDLE_GRACE_MS;
         actor.partnerIsMoving = true;
@@ -1439,6 +1631,89 @@ export class PixelOverworldRenderer {
     }
     ctx.restore();
     this.envParticles = alive;
+  }
+
+  private drawAmbientFish(
+    ctx: CanvasRenderingContext2D,
+    camX: number,
+    camY: number,
+    viewW: number,
+    viewH: number,
+    nowMs: number
+  ): void {
+    if (this.ambientFish.length === 0) return;
+    const tSec = nowMs * 0.001;
+    const limit = this.batterySaver ? Math.ceil(this.ambientFish.length * 0.5) : this.ambientFish.length;
+    ctx.save();
+    for (let i = 0; i < limit; i++) {
+      const f = this.ambientFish[i]!;
+      const wx = f.anchorX + Math.sin(tSec * f.speed + f.phase) * 5;
+      const wy = f.anchorY + Math.cos(tSec * f.speed * 0.7 + f.phase) * 3;
+      const sx = Math.round(wx - camX);
+      const sy = Math.round(wy - camY);
+      if (sx < -8 || sy < -8 || sx > viewW + 8 || sy > viewH + 8) continue;
+      ctx.fillStyle = 'rgba(12, 42, 82, 0.36)';
+      ctx.fillRect(sx - 2, sy, 4, 2);
+      const tailDx = Math.cos(tSec * f.speed + f.phase) >= 0 ? -3 : 2;
+      ctx.fillRect(sx + tailDx, sy - 1, 1, 3);
+    }
+    ctx.restore();
+  }
+
+  private drawAmbientAirLife(
+    ctx: CanvasRenderingContext2D,
+    camX: number,
+    camY: number,
+    viewW: number,
+    viewH: number,
+    nowMs: number
+  ): void {
+    const tSec = nowMs * 0.001;
+    const isNight = this.worldClock.period === 'NIGHT_20_06';
+    const isRaining = this.worldClock.weather === 'rain' || this.worldClock.weather === 'sandstorm';
+
+    ctx.save();
+    // 1. Butterflies fluttering over flower patches in daytime
+    if (!isNight && !isRaining && this.ambientButterflies.length > 0) {
+      const bLimit = this.batterySaver ? Math.ceil(this.ambientButterflies.length * 0.5) : this.ambientButterflies.length;
+      for (let i = 0; i < bLimit; i++) {
+        const b = this.ambientButterflies[i]!;
+        const wx = b.anchorX + Math.sin(tSec * 1.4 + b.phase) * 9;
+        const wy = b.anchorY - 4 + Math.cos(tSec * 2.1 + b.phase * 1.3) * 5;
+        const sx = Math.round(wx - camX);
+        const sy = Math.round(wy - camY);
+        if (sx < -8 || sy < -8 || sx > viewW + 8 || sy > viewH + 8) continue;
+        const wingOpen = Math.floor(nowMs / 130 + i) % 2 === 0;
+        ctx.fillStyle = b.color;
+        if (wingOpen) {
+          ctx.fillRect(sx - 2, sy, 2, 2);
+          ctx.fillRect(sx + 1, sy, 2, 2);
+        } else {
+          ctx.fillRect(sx, sy - 1, 1, 2);
+        }
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+        ctx.fillRect(sx, sy, 1, 2);
+      }
+    }
+
+    // 2. Cozy rising pixel chimney smoke from houses & labs
+    if (this.chimneys.length > 0) {
+      const puffs = this.batterySaver ? 2 : 3;
+      for (const ch of this.chimneys) {
+        const baseX = ch.x - camX;
+        const baseY = ch.y - camY;
+        if (baseX < -16 || baseY < -24 || baseX > viewW + 16 || baseY > viewH + 16) continue;
+        for (let p = 0; p < puffs; p++) {
+          const cycle = (tSec * 0.45 + ch.phase + p / puffs) % 1;
+          const px = Math.round(baseX + Math.sin(cycle * Math.PI * 2 + ch.phase) * 2.5 + cycle * 4);
+          const py = Math.round(baseY - cycle * 16);
+          const alpha = (1 - cycle) * 0.38;
+          ctx.fillStyle = `rgba(241, 245, 249, ${alpha.toFixed(2)})`;
+          ctx.fillRect(px, py, cycle > 0.5 ? 3 : 2, cycle > 0.5 ? 3 : 2);
+        }
+      }
+    }
+    ctx.restore();
   }
 }
 

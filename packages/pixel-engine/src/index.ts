@@ -121,6 +121,7 @@ export {
 export {
   TIME_LIGHTING_PRESETS,
   drawLightingAndWeather,
+  getDirectionalShadowOffset,
   getTimeLightingConfig,
   getWeatherParticleCount,
   type LightingWeatherOptions,

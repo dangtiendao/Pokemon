@@ -67,6 +67,13 @@ VALID_LANDMARKS = {
     "house",
     "oak_lab",
     "tower",
+    "house_johto",
+    "house_tropical",
+    "house_sinnoh",
+    "house_modern",
+    "gym_johto",
+    "gym_tropical",
+    "gym_modern",
 }
 
 VALID_TERRAINS = {
@@ -576,19 +583,63 @@ def trim_transparent_bbox(
 # PIPELINE RUNNER
 # =============================================================================
 
-def process_battle_bg(src_path: Path) -> bytes:
+def _pixel_snap_rgba(
+    rgba: bytearray,
+    w: int,
+    h: int,
+    target_w: int,
+    target_h: int,
+    colors: int = 48,
+    hard_alpha: bool = False,
+) -> Tuple[int, int, bytearray]:
+    """Downsample cleanly onto a crisp pixel grid and quantize palette using Pillow when available."""
+    try:
+        from PIL import Image  # type: ignore
+
+        im = Image.frombytes("RGBA", (w, h), bytes(rgba))
+        alpha = im.getchannel("A")
+        rgb = im.convert("RGB")
+        # Box/Nearest resize keeps pixel clusters sharp without bilinear mush
+        rgb_small = rgb.resize((target_w, target_h), Image.Resampling.BOX)
+        alpha_small = alpha.resize((target_w, target_h), Image.Resampling.BILINEAR if not hard_alpha else Image.Resampling.NEAREST)
+        quant_rgb = rgb_small.quantize(colors=colors, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).convert("RGB")
+        out_im = quant_rgb.convert("RGBA")
+        if hard_alpha:
+            a_bytes = bytes(255 if v >= 120 else 0 for v in alpha_small.tobytes())
+            alpha_small = Image.frombytes("L", (target_w, target_h), a_bytes)
+        out_im.putalpha(alpha_small)
+        return target_w, target_h, bytearray(out_im.tobytes())
+    except Exception:
+        resized = resize_bilinear_rgba(rgba, w, h, target_w, target_h)
+        return target_w, target_h, resized
+
+
+def process_battle_bg(src_path: Path, pixel_snap: bool = False) -> bytes:
     w, h, rgba = decode_png(src_path)
-    cw, ch, cropped = crop_to_aspect(rgba, w, h, BATTLE_OUT_W, BATTLE_OUT_H)
-    resized = resize_bilinear_rgba(cropped, cw, ch, BATTLE_OUT_W, BATTLE_OUT_H)
-    return encode_png(BATTLE_OUT_W, BATTLE_OUT_H, resized)
+    out_w = 480 if pixel_snap else BATTLE_OUT_W
+    out_h = 270 if pixel_snap else BATTLE_OUT_H
+    cw, ch, cropped = crop_to_aspect(rgba, w, h, out_w, out_h)
+    if pixel_snap:
+        _, _, snapped = _pixel_snap_rgba(cropped, cw, ch, out_w, out_h, colors=56, hard_alpha=False)
+        return encode_png(out_w, out_h, snapped)
+    resized = resize_bilinear_rgba(cropped, cw, ch, out_w, out_h)
+    return encode_png(out_w, out_h, resized)
 
 
-def process_landmark(src_path: Path) -> Tuple[int, int, bytes]:
+def process_landmark(src_path: Path, pixel_snap: bool = False, kind: str = "") -> Tuple[int, int, bytes]:
     w, h, rgba = decode_png(src_path)
     bg_rgb = detect_border_bg_color(rgba, w, h)
     if bg_rgb is not None:
-        rgba = remove_solid_background_floodfill(rgba, w, h, bg_rgb)
+        rgba = remove_solid_background_floodfill(rgba, w, h, bg_rgb, tolerance=44 if pixel_snap else 38)
     tw, th, trimmed = trim_transparent_bbox(rgba, w, h)
+    if pixel_snap:
+        max_w = 64 if kind == "tower" else 96
+        max_h = 104 if kind == "tower" else 84
+        scale = min(max_w / max(1, tw), max_h / max(1, th), 1.0)
+        dw = max(16, int(round(tw * scale)))
+        dh = max(16, int(round(th * scale)))
+        _, _, snapped = _pixel_snap_rgba(trimmed, tw, th, dw, dh, colors=40, hard_alpha=True)
+        return dw, dh, encode_png(dw, dh, snapped)
     scale = min(LANDMARK_MAX_W / max(1, tw), LANDMARK_MAX_H / max(1, th), 1.0)
     dw = max(16, int(round(tw * scale)))
     dh = max(16, int(round(th * scale)))
@@ -875,16 +926,22 @@ def sync_manifest(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Import & process custom Gemini HD-2D PNG assets")
     parser.add_argument("--pack", default="default", help="Target asset pack name (default: default)")
+    parser.add_argument("--inbox", default=str(INBOX_DIR), help="Source art_inbox directory")
+    parser.add_argument("--pixel-snap", action="store_true", help="Snap & palette-quantize landmarks and battle BGs to crisp pixel grid")
     parser.add_argument("--dry-run", action="store_true", help="Inspect inbox files without writing outputs")
     args = parser.parse_args()
 
-    bg_inbox = INBOX_DIR / "battle_bg"
-    lm_inbox = INBOX_DIR / "landmarks"
-    tr_inbox = INBOX_DIR / "terrains"
-    pr_inbox = INBOX_DIR / "props"
-    sh_inbox = INBOX_DIR / "sheets"
-    fx_inbox = INBOX_DIR / "battle_fx"
-    pt_inbox = INBOX_DIR / "portraits"
+    inbox_dir = Path(args.inbox)
+    if not inbox_dir.is_absolute():
+        inbox_dir = ROOT / inbox_dir
+
+    bg_inbox = inbox_dir / "battle_bg"
+    lm_inbox = inbox_dir / "landmarks"
+    tr_inbox = inbox_dir / "terrains"
+    pr_inbox = inbox_dir / "props"
+    sh_inbox = inbox_dir / "sheets"
+    fx_inbox = inbox_dir / "battle_fx"
+    pt_inbox = inbox_dir / "portraits"
     bg_files = sorted(bg_inbox.glob("*.png")) if bg_inbox.is_dir() else []
     lm_files = sorted(lm_inbox.glob("*.png")) if lm_inbox.is_dir() else []
     tr_files = sorted(tr_inbox.glob("*.png")) if tr_inbox.is_dir() else []
@@ -894,7 +951,7 @@ def main() -> int:
     pt_files = sorted(pt_inbox.glob("*.png")) if pt_inbox.is_dir() else []
 
     if not bg_files and not lm_files and not tr_files and not pr_files and not sh_files and not fx_files and not pt_files:
-        print(f"[import-custom-art] No PNG files found in {INBOX_DIR}.")
+        print(f"[import-custom-art] No PNG files found in {inbox_dir}.")
         print("  Drop Gemini Chrome PNGs into:")
         print(f"    - {bg_inbox}\\<biome>.png     (biomes: {', '.join(sorted(VALID_BIOMES))})")
         print(f"    - {lm_inbox}\\<kind>.png      (kinds: {', '.join(sorted(VALID_LANDMARKS))})")
@@ -922,13 +979,14 @@ def main() -> int:
             print(f"[DRY-RUN] battle_bg/{f.name}: {w}x{h} -> {BATTLE_OUT_W}x{BATTLE_OUT_H}")
             imported_bgs.append(biome)
             continue
-        png_bytes = process_battle_bg(f)
+        png_bytes = process_battle_bg(f, pixel_snap=args.pixel_snap)
         for base in TARGETS:
             out_path = base / args.pack / "battle_bg" / f"{biome}.png"
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_bytes(png_bytes)
         imported_bgs.append(biome)
-        print(f"[OK] battle_bg/{biome}.png -> {BATTLE_OUT_W}x{BATTLE_OUT_H} ({len(png_bytes) // 1024} KB)")
+        out_label = "480x270 pixel" if args.pixel_snap else f"{BATTLE_OUT_W}x{BATTLE_OUT_H}"
+        print(f"[OK] battle_bg/{biome}.png -> {out_label} ({len(png_bytes) // 1024} KB)")
 
     for f in lm_files:
         kind = f.stem.lower()
@@ -941,7 +999,7 @@ def main() -> int:
             print(f"[DRY-RUN] landmarks/{f.name}: {w}x{h}, detected border bg={bg}")
             imported_lms.append(kind)
             continue
-        dw, dh, png_bytes = process_landmark(f)
+        dw, dh, png_bytes = process_landmark(f, pixel_snap=args.pixel_snap, kind=kind)
         for base in TARGETS:
             out_path = base / args.pack / "landmarks" / f"{kind}.png"
             out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1038,7 +1096,7 @@ def main() -> int:
             print(f"[DRY-RUN] portraits/{f.name}: {w}x{h}")
             imported_pts.append(ptr_key)
             continue
-        dw, dh, png_bytes = process_landmark(f)
+        dw, dh, png_bytes = process_landmark(f, pixel_snap=args.pixel_snap, kind=kind)
         for base in TARGETS:
             out_path = base / args.pack / "portraits" / f"{ptr_key}.png"
             out_path.parent.mkdir(parents=True, exist_ok=True)

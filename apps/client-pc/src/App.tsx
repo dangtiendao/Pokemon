@@ -91,7 +91,7 @@ export const App: React.FC = () => {
 
   // Single shared HD-Pixel Asset Manager for Overworld, Battle, Wardrobe & Thumbnails
   const assets = useMemo(() => {
-    const pack = import.meta.env.VITE_ASSET_PACK || 'default';
+    const pack = import.meta.env.VITE_ASSET_PACK || 'pixel_hd2d';
     return new PixelAssetManager(pack, '/assets/packs');
   }, []);
 

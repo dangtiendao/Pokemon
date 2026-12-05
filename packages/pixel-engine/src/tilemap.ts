@@ -10,6 +10,7 @@ import {
 } from './interiorZones';
 import {
   applyArchetypeTopology,
+  getRegionalPalette,
   traceBezierPathPoints,
   type BiomeArchetypeId,
   type UrbanDistrictLayoutId,
@@ -1467,20 +1468,28 @@ function drawTerrainSubtile(
   w: number,
   h: number,
   offsetX = 0,
-  offsetY = 0
+  offsetY = 0,
+  seed = 0,
+  pixelCrisp = false,
+  allowVariantHash = true
 ): void {
   const tw = tex.naturalWidth || tex.width || 256;
   const th = tex.naturalHeight || tex.height || 256;
   const cellW = Math.max(16, Math.floor(tw / 4));
   const cellH = Math.max(16, Math.floor(th / 4));
-  const subCol = ((col % 4) + 4) % 4;
-  const subRow = ((row % 4) + 4) % 4;
+  const hv = allowVariantHash ? hashCoords(seed, col, row) : 0;
+  const subCol = allowVariantHash ? hv % 4 : ((col % 4) + 4) % 4;
+  const subRow = allowVariantHash ? (hv >> 2) % 4 : ((row % 4) + 4) % 4;
   const srcX = Math.max(0, Math.min(tw - cellW, subCol * cellW + offsetX));
   const srcY = Math.max(0, Math.min(th - cellH, subRow * cellH + offsetY));
-  const halfTexel = cellW >= 32 ? 0.5 : 0;
+  const halfTexel = !pixelCrisp && cellW >= 32 ? 0.5 : 0;
   const prevSmooth = ctx.imageSmoothingEnabled;
-  ctx.imageSmoothingEnabled = true;
-  if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+  if (pixelCrisp || cellW <= 24) {
+    ctx.imageSmoothingEnabled = false;
+  } else {
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+  }
   ctx.drawImage(
     tex,
     srcX + halfTexel,
@@ -1505,15 +1514,21 @@ function drawCenteredProp(
   swayPx = 0,
   shadowRx = 7.5,
   shadowRy = 2.8,
-  anchorOffsetY = 14.5
+  anchorOffsetY = 14.5,
+  pixelCrisp = false
 ): void {
   const natW = propImg.naturalWidth || propImg.width || targetW;
   const natH = propImg.naturalHeight || propImg.height || targetH;
-  const fit = Math.min(targetW / Math.max(1, natW), targetH / Math.max(1, natH));
-  const dw = Math.max(8, Math.round(natW * fit));
-  const dh = Math.max(8, Math.round(natH * fit));
+  const isPixelNative = pixelCrisp || !ctx.imageSmoothingEnabled;
+  // In pixel-crisp mode, prefer 1:1 native pixel dimensions when sprite already fits tile prop bounds
+  const dw = isPixelNative && natW <= targetW + 6 && natH <= targetH + 6
+    ? natW
+    : Math.max(8, Math.round(natW * Math.min(targetW / Math.max(1, natW), targetH / Math.max(1, natH))));
+  const dh = isPixelNative && natW <= targetW + 6 && natH <= targetH + 6
+    ? natH
+    : Math.max(8, Math.round(natH * Math.min(targetW / Math.max(1, natW), targetH / Math.max(1, natH))));
   const cx = sx + TILE_SIZE / 2;
-  const dx = Math.round(cx - dw / 2 + swayPx);
+  const dx = Math.round(cx - dw / 2 + (isPixelNative ? Math.round(swayPx) : swayPx));
   const dy = Math.round(sy + anchorOffsetY - dh);
 
   ctx.save();
@@ -1521,8 +1536,9 @@ function drawCenteredProp(
   ctx.beginPath();
   ctx.ellipse(cx, sy + anchorOffsetY - 0.5, shadowRx, shadowRy, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.imageSmoothingEnabled = true;
-  if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+  const shouldSmooth = !pixelCrisp && ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = shouldSmooth;
+  if (shouldSmooth && 'imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(propImg, dx, dy, dw, dh);
   ctx.restore();
 }
@@ -1531,13 +1547,21 @@ export function clearTilemapGroundCache(): void {
   staticGroundCache.clear();
 }
 
+function isMeadowTile(t: TileIdValue | undefined): boolean {
+  return t === TileId.GRASS || t === TileId.GRASS_ALT || t === TileId.TALL_GRASS || t === TileId.FLOWERS;
+}
+
 function getOrBakeStaticGround(tilemap: ZoneTilemap, assets: PixelAssetManager | null = null): HTMLCanvasElement | null {
   if (typeof document === 'undefined') return null;
   const terrainMask = computeLoadedTerrainMask(assets);
   const hasFlowersProp = assets?.getPropImage('flowers') ? 1 : 0;
   const hasTallGrassProp = assets?.getPropImage('tall_grass') ? 1 : 0;
   const assetRev = assets?.assetRevision ?? 0;
-  const key = `${tilemap.zoneId}:${tilemap.seed}:${tilemap.width}x${tilemap.height}:r${assetRev}:t${terrainMask}:p${hasFlowersProp}:g${hasTallGrassProp}`;
+  const regKey = tilemap.region ?? 'kanto';
+  const accentKey = tilemap.accentColor ?? '';
+  const crisp = Boolean(assets?.isPixelCrisp);
+  const cacheScale = GROUND_CACHE_SCALE;
+  const key = `${tilemap.zoneId}:${regKey}:${accentKey}:${tilemap.seed}:${tilemap.width}x${tilemap.height}:r${assetRev}:c${cacheScale}:t${terrainMask}:p${hasFlowersProp}:g${hasTallGrassProp}`;
   const existing = staticGroundCache.get(key);
   if (existing) {
     // Refresh LRU order
@@ -1547,13 +1571,18 @@ function getOrBakeStaticGround(tilemap: ZoneTilemap, assets: PixelAssetManager |
   }
 
   const canvas = document.createElement('canvas');
-  canvas.width = tilemap.width * TILE_SIZE * GROUND_CACHE_SCALE;
-  canvas.height = tilemap.height * TILE_SIZE * GROUND_CACHE_SCALE;
+  canvas.width = tilemap.width * TILE_SIZE * cacheScale;
+  canvas.height = tilemap.height * TILE_SIZE * cacheScale;
   const bCtx = canvas.getContext('2d');
   if (!bCtx) return null;
 
+  const regPalette = getRegionalPalette(tilemap.region);
+
   bCtx.save();
-  bCtx.scale(GROUND_CACHE_SCALE, GROUND_CACHE_SCALE);
+  bCtx.scale(cacheScale, cacheScale);
+  if (crisp) {
+    bCtx.imageSmoothingEnabled = false;
+  }
   for (let row = 0; row < tilemap.height; row++) {
     const sy = row * TILE_SIZE;
     for (let col = 0; col < tilemap.width; col++) {
@@ -1562,9 +1591,44 @@ function getOrBakeStaticGround(tilemap: ZoneTilemap, assets: PixelAssetManager |
       if (!isAnimatedGroundTile(tile)) {
         drawHdGroundTile(bCtx, tilemap, tile, sx, sy, col, row, 0, 0, assets);
       } else if (tile === TileId.TALL_GRASS && assets?.getPropImage('tall_grass')) {
-        // Bake flat seamless grass base so live swaying tufts can overlap cleanly across neighbors
+        // Bake flat seamless grass base so live swaying 2-layer tufts can occlude feet cleanly
         drawHdGroundTile(bCtx, tilemap, TileId.GRASS, sx, sy, col, row, 0, 0, assets);
       }
+
+      // Apply Regional Palette Tint & Crisp Pixel Micro-Details on meadow tiles
+      if (isMeadowTile(tile)) {
+        if (tilemap.region && tilemap.region !== 'kanto') {
+          bCtx.fillStyle = regPalette.grassTintRgba;
+          bCtx.fillRect(sx, sy, TILE_SIZE + 0.08, TILE_SIZE + 0.08);
+        }
+        const mh = hashCoords(tilemap.seed + 97, col, row);
+        if ((mh & 7) === 0 && tile !== TileId.TALL_GRASS) {
+          bCtx.fillStyle = regPalette.foliageAccentHex;
+          bCtx.fillRect(sx + 3 + (mh % 9), sy + 4 + ((mh >> 4) % 8), 1, 1);
+          bCtx.fillRect(sx + 4 + (mh % 9), sy + 3 + ((mh >> 4) % 8), 1, 1);
+        }
+      }
+
+      // Organic grass-blade edge overhang where Dirt Path meets Meadow Grass
+      if (tile === TileId.DIRT_PATH) {
+        const edgeColor = regPalette.foliageAccentHex;
+        const dh = hashCoords(tilemap.seed + 31, col, row);
+        bCtx.fillStyle = '#3F8E35';
+        if (row > 0 && isMeadowTile(tilemap.ground[row - 1]?.[col])) {
+          bCtx.fillRect(sx + 2 + (dh % 6), sy, 2, 1);
+          bCtx.fillStyle = edgeColor;
+          bCtx.fillRect(sx + 8 + ((dh >> 3) % 5), sy, 1, 1);
+        }
+        if (col > 0 && isMeadowTile(tilemap.ground[row]?.[col - 1])) {
+          bCtx.fillStyle = '#3F8E35';
+          bCtx.fillRect(sx, sy + 3 + ((dh >> 2) % 8), 1, 2);
+        }
+        if (col + 1 < tilemap.width && isMeadowTile(tilemap.ground[row]?.[col + 1])) {
+          bCtx.fillStyle = '#3F8E35';
+          bCtx.fillRect(sx + 15, sy + 4 + ((dh >> 5) % 8), 1, 2);
+        }
+      }
+
       if (row > 0) {
         const northDecor = tilemap.decor[row - 1][col];
         if (
@@ -1575,10 +1639,10 @@ function getOrBakeStaticGround(tilemap: ZoneTilemap, assets: PixelAssetManager |
           northDecor !== TileId.METRO_LAMP &&
           tilemap.decor[row][col] === TileId.NONE
         ) {
-          bCtx.fillStyle = 'rgba(12, 24, 38, 0.16)';
-          bCtx.fillRect(sx, sy, TILE_SIZE + 0.08, 3.5);
-          bCtx.fillStyle = 'rgba(12, 24, 38, 0.07)';
-          bCtx.fillRect(sx, sy + 3.5, TILE_SIZE + 0.08, 2);
+          bCtx.fillStyle = 'rgba(12, 24, 38, 0.18)';
+          bCtx.fillRect(sx, sy, TILE_SIZE + 0.08, 3);
+          bCtx.fillStyle = 'rgba(12, 24, 38, 0.08)';
+          bCtx.fillRect(sx, sy + 3, TILE_SIZE + 0.08, 2);
         }
       }
     }
@@ -1619,19 +1683,24 @@ export function renderTilemapGround(
     assets?.manifest?.tileMap && Object.keys(assets.manifest.tileMap).length > 0
   );
 
-  // Fast blit static ground layer from 2x Offscreen cache when using procedural HD-2D renderer
+  // Fast blit static ground layer from Offscreen cache (2x crisp HD-Pixel detail with smoothing disabled)
+  const crisp = Boolean(assets?.isPixelCrisp);
+  const cacheScale = GROUND_CACHE_SCALE;
   const baked = !hasExplicitTileMap ? getOrBakeStaticGround(tilemap, assets) : null;
   if (baked) {
     const srcX = Math.max(0, startCol * TILE_SIZE);
     const srcY = Math.max(0, startRow * TILE_SIZE);
     const srcW = Math.max(TILE_SIZE, (endCol - startCol + 1) * TILE_SIZE);
     const srcH = Math.max(TILE_SIZE, (endRow - startRow + 1) * TILE_SIZE);
+    if (crisp) {
+      ctx.imageSmoothingEnabled = false;
+    }
     ctx.drawImage(
       baked,
-      srcX * GROUND_CACHE_SCALE,
-      srcY * GROUND_CACHE_SCALE,
-      srcW * GROUND_CACHE_SCALE,
-      srcH * GROUND_CACHE_SCALE,
+      srcX * cacheScale,
+      srcY * cacheScale,
+      srcW * cacheScale,
+      srcH * cacheScale,
       srcX - cameraX,
       srcY - cameraY,
       srcW,
@@ -1647,7 +1716,13 @@ export function renderTilemapGround(
 
       if (baked) {
         if (isAnimatedGroundTile(tile)) {
-          drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs, assets);
+          if (tile === TileId.TALL_GRASS && assets?.getPropImage('tall_grass')) {
+            // Draw grass contact shadow in ground layer; swaying blade canopy renders Y-sorted in entity pass!
+            ctx.fillStyle = 'rgba(20, 48, 20, 0.20)';
+            ctx.fillRect(sx + 2, sy + 12, 12, 3);
+          } else {
+            drawHdGroundTile(ctx, tilemap, tile, sx, sy, col, row, animFrame, timeMs, assets);
+          }
         }
       } else {
         const tileMapped = Boolean(
@@ -1745,6 +1820,39 @@ export function renderTilemapDecorAndEntities(
     const sy = row * TILE_SIZE - cameraY;
     const sortY = (row + 1) * TILE_SIZE;
     for (let col = startCol; col <= endCol; col++) {
+      const groundTile = tilemap.ground[row][col];
+      if (groundTile === TileId.TALL_GRASS) {
+        const tallProp = assets?.getPropImage('tall_grass') ?? null;
+        if (tallProp) {
+          const sx = col * TILE_SIZE - cameraX;
+          drawList.push({
+            // Draw slightly after actor standing on `row` so grass blades cover ankles/boots,
+            // while remaining behind actors standing one tile south (`row + 1`).
+            sortY: sortY + 2,
+            draw: (c) => {
+              const isCrisp = Boolean(assets?.isPixelCrisp);
+              const flipX = ((col * 17 + row * 31) & 1) === 1 ? -1 : 1;
+              c.save();
+              c.imageSmoothingEnabled = !isCrisp;
+              if (isCrisp) {
+                const swayPx = Math.round(Math.sin(timeMs * 0.0032 + col * 0.75 + row * 0.45));
+                c.translate(Math.round(sx + 8 + swayPx), Math.round(sy + 16));
+                c.scale(flipX, 1);
+                c.drawImage(tallProp, -8, -16, 16, 16);
+              } else {
+                const sway = Math.sin(timeMs * 0.0032 + col * 0.75 + row * 0.45) * 0.085;
+                const jitterX = (((col * 13 + row * 7) % 3) - 1) * 0.5;
+                c.translate(sx + 8 + jitterX, sy + 15.0);
+                c.transform(1, 0, sway, 1, 0, 0);
+                c.scale(flipX, 1);
+                c.drawImage(tallProp, -8.5, -15.5, 17, 16);
+              }
+              c.restore();
+            },
+          });
+        }
+      }
+
       const tile = tilemap.decor[row][col];
       if (tile === TileId.NONE || tile === TileId.PORTAL_MAT) continue;
       if (buildingCells.has(`${col},${row}`) && isBuildingTile(tile)) continue;
@@ -1753,15 +1861,18 @@ export function renderTilemapDecorAndEntities(
 
       drawList.push({
         sortY,
-        draw: (c) => drawHdDecorTile(c, tile, sx, sy, col, row, timeMs, accent, assets),
+        draw: (c) => drawHdDecorTile(c, tile, sx, sy, col, row, timeMs, accent, assets, tilemap.region),
       });
     }
   }
 
+  const prevSmooth = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = !(assets?.isPixelCrisp ?? false);
   drawList.sort((a, b) => a.sortY - b.sortY);
   for (const item of drawList) {
     item.draw(ctx);
   }
+  ctx.imageSmoothingEnabled = prevSmooth;
 }
 
 function isBuildingTile(tile: TileIdValue): boolean {
@@ -2066,6 +2177,7 @@ function drawFlatBaseTerrain(
 ): void {
   const h = hashCoords(tilemap.seed, col, row);
   const tileFill = TILE_SIZE + 0.08;
+  const crisp = Boolean(assets?.isPixelCrisp);
   const grassTex = assets?.getTerrainTexture('grass') ?? null;
 
   switch (tile) {
@@ -2074,9 +2186,9 @@ function drawFlatBaseTerrain(
     case TileId.FLOWERS:
     case TileId.TALL_GRASS: {
       if (grassTex) {
-        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         if (tile === TileId.GRASS_ALT) {
-          ctx.fillStyle = 'rgba(42, 68, 30, 0.06)';
+          ctx.fillStyle = 'rgba(42, 68, 30, 0.08)';
           ctx.fillRect(sx, sy, tileFill, tileFill);
         }
         return;
@@ -2103,7 +2215,7 @@ function drawFlatBaseTerrain(
     case TileId.SAND: {
       const sandTex = assets?.getTerrainTexture('sand') ?? null;
       if (sandTex) {
-        drawTerrainSubtile(ctx, sandTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, sandTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#F3DA9E';
@@ -2120,7 +2232,7 @@ function drawFlatBaseTerrain(
     case TileId.CAVE_FLOOR: {
       const caveTex = assets?.getTerrainTexture('cave_floor') ?? null;
       if (caveTex) {
-        drawTerrainSubtile(ctx, caveTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, caveTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#62584E';
@@ -2134,7 +2246,7 @@ function drawFlatBaseTerrain(
     case TileId.VOLCANO_FLOOR: {
       const volcTex = assets?.getTerrainTexture('volcano_floor') ?? null;
       if (volcTex) {
-        drawTerrainSubtile(ctx, volcTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, volcTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#3F3338';
@@ -2148,7 +2260,7 @@ function drawFlatBaseTerrain(
     case TileId.SNOW: {
       const snowTex = assets?.getTerrainTexture('snow') ?? null;
       if (snowTex) {
-        drawTerrainSubtile(ctx, snowTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, snowTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#EDF6FC';
@@ -2162,7 +2274,7 @@ function drawFlatBaseTerrain(
     case TileId.ICE_FLOOR: {
       const iceTex = assets?.getTerrainTexture('ice_floor') ?? null;
       if (iceTex) {
-        drawTerrainSubtile(ctx, iceTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, iceTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#99DCF0';
@@ -2181,7 +2293,7 @@ function drawFlatBaseTerrain(
     case TileId.INDOOR_FLOOR: {
       const indoorTex = assets?.getTerrainTexture('indoor_floor') ?? null;
       if (indoorTex) {
-        drawTerrainSubtile(ctx, indoorTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, indoorTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, false);
         return;
       }
       ctx.fillStyle = ((col + row) & 1) === 0 ? '#EAE3D5' : '#DFD6C5';
@@ -2195,7 +2307,7 @@ function drawFlatBaseTerrain(
     case TileId.LEAGUE_CARPET: {
       const carpetTex = assets?.getTerrainTexture('league_carpet') ?? null;
       if (carpetTex) {
-        drawTerrainSubtile(ctx, carpetTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, carpetTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, false);
         return;
       }
       ctx.fillStyle = '#991B1B';
@@ -2210,7 +2322,7 @@ function drawFlatBaseTerrain(
     case TileId.RUINS_FLOOR: {
       const ruinsTex = assets?.getTerrainTexture('ruins_floor') ?? null;
       if (ruinsTex) {
-        drawTerrainSubtile(ctx, ruinsTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, ruinsTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         return;
       }
       ctx.fillStyle = '#57534E';
@@ -2230,7 +2342,7 @@ function drawFlatBaseTerrain(
       const glow = 0.35 + 0.2 * Math.sin(timeMs * 0.003 + col * 0.7 + row * 0.5);
       const ultraTex = assets?.getTerrainTexture('ultra_floor') ?? null;
       if (ultraTex) {
-        drawTerrainSubtile(ctx, ultraTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, ultraTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         ctx.fillStyle = `rgba(217, 70, 239, ${(glow * 0.25).toFixed(3)})`;
         ctx.fillRect(sx, sy, tileFill, tileFill);
         return;
@@ -2253,7 +2365,7 @@ function drawFlatBaseTerrain(
       const shimmer = 0.32 + 0.22 * Math.sin(timeMs * 0.0035 + col * 0.5 + row * 0.7);
       const zeroTex = assets?.getTerrainTexture('zero_floor') ?? null;
       if (zeroTex) {
-        drawTerrainSubtile(ctx, zeroTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, zeroTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
         ctx.fillStyle = `rgba(34, 211, 238, ${(shimmer * 0.22).toFixed(3)})`;
         ctx.fillRect(sx, sy, tileFill, tileFill);
         return;
@@ -2271,7 +2383,7 @@ function drawFlatBaseTerrain(
       const texKey = tile === TileId.DIRT_PATH ? 'dirt_path' : 'stone_plaza';
       const tex = assets?.getTerrainTexture(texKey) ?? null;
       if (tex) {
-        drawTerrainSubtile(ctx, tex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, tex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, tile === TileId.DIRT_PATH);
         return;
       }
       ctx.fillStyle = tile === TileId.DIRT_PATH ? '#D9BE8F' : '#DCD6C8';
@@ -2281,7 +2393,7 @@ function drawFlatBaseTerrain(
 
     default:
       if (grassTex) {
-        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
       } else {
         ctx.fillStyle = '#6AC054';
         ctx.fillRect(sx, sy, tileFill, tileFill);
@@ -2337,7 +2449,7 @@ function drawAutoTiledRoad(
   safeClip(ctx);
 
   if (roadTex) {
-    drawTerrainSubtile(ctx, roadTex, sx, sy, col, row, tileFill, tileFill);
+    drawTerrainSubtile(ctx, roadTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, Boolean(assets?.isPixelCrisp), isDirt);
     if (tile === TileId.PLAZA_TILE) {
       ctx.fillStyle = 'rgba(255, 250, 238, 0.10)';
       ctx.fillRect(rx, ry, rw, rh);
@@ -2464,9 +2576,10 @@ function drawRoundedFluidTile(
   }
 
   if (isFluidWater) {
+    const crisp = Boolean(assets?.isPixelCrisp);
     const waterTex = assets?.getTerrainTexture('water') ?? null;
     if (waterTex) {
-      drawTerrainSubtile(ctx, waterTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+      drawTerrainSubtile(ctx, waterTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0, tilemap.seed, crisp, true);
     } else {
       ctx.fillStyle = '#2E8AE0';
       ctx.fillRect(sx, sy, tileFill, tileFill);
@@ -2475,21 +2588,44 @@ function drawRoundedFluidTile(
       drawRoundRect(ctx, sx + ((shimmerX + 6) % 11) + 1, sy + 11.2, 3.2, 1.1, 0.55, 'rgba(255, 255, 255, 0.45)');
     }
 
-    // HD-2D Real-time Water Reflections from northern shorelines / foliage + undulating sky sheen
-    const northTile = row > 0 ? tilemap.decor[row - 1]?.[col] : undefined;
-    const hasNorthReflect =
-      northTile !== undefined &&
-      northTile !== TileId.NONE &&
-      northTile !== TileId.PORTAL_MAT;
-    const waveShift = Math.sin(timeMs * 0.004 + col * 0.9 + row * 0.6) * 1.4;
-    if (hasNorthReflect || !mask.n) {
-      ctx.fillStyle = hasNorthReflect ? 'rgba(16, 65, 58, 0.28)' : 'rgba(224, 242, 254, 0.18)';
-      drawRoundRect(ctx, sx + 1.5 + waveShift * 0.5, sy + 1.5, 13, 3.2, 1.4, ctx.fillStyle as string);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-      drawRoundRect(ctx, sx + 3 + waveShift, sy + 5.8, 9.5, 1.1, 0.55, 'rgba(255, 255, 255, 0.22)');
+    // HD-2D Real-time Mirrored Shoreline / Tree / Building Wave Reflections
+    const northDecor = row > 0 ? tilemap.decor[row - 1]?.[col] : undefined;
+    const northDecor2 = row > 1 ? tilemap.decor[row - 2]?.[col] : undefined;
+    const hasTallTreeNorth =
+      northDecor === TileId.TREE ||
+      northDecor === TileId.PINE_TREE ||
+      northDecor === TileId.PALM_TREE ||
+      northDecor === TileId.SWAMP_TREE ||
+      northDecor2 === TileId.TREE ||
+      northDecor2 === TileId.PINE_TREE;
+    const hasNorthSolid =
+      northDecor !== undefined &&
+      northDecor !== TileId.NONE &&
+      northDecor !== TileId.PORTAL_MAT;
+    const wavePhase = timeMs * 0.0042 + col * 0.9 + row * 0.65;
+    if (hasTallTreeNorth || hasNorthSolid) {
+      const reflColor = hasTallTreeNorth ? 'rgba(18, 74, 48, 0.34)' : 'rgba(28, 42, 68, 0.28)';
+      const bands = hasTallTreeNorth ? 4 : 3;
+      ctx.fillStyle = reflColor;
+      for (let b = 0; b < bands; b++) {
+        const bw = Math.max(4, 12 - b * 2);
+        const bx = Math.round(sx + (16 - bw) * 0.5 + Math.sin(wavePhase + b * 1.1) * 1.3);
+        const by = sy + 1 + b * 3;
+        ctx.fillRect(bx, by, bw, 2);
+      }
+    } else if (!mask.n) {
+      // Soft shoreline sand/grass reflection + sunlit water crest
+      const sShift = Math.round(Math.sin(wavePhase) * 1.2);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.28)';
+      ctx.fillRect(sx + 2 + sShift, sy + 2, 11, 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.fillRect(sx + 4 - sShift, sy + 5, 7, 1);
     } else if (((col + row) & 1) === 0) {
-      ctx.fillStyle = 'rgba(224, 242, 254, 0.14)';
-      drawRoundRect(ctx, sx + 4 + waveShift * 0.6, sy + 8, 7, 1.2, 0.6, 'rgba(224, 242, 254, 0.14)');
+      const shimmerShift = Math.round(Math.sin(wavePhase * 0.85) * 1.4);
+      ctx.fillStyle = 'rgba(224, 242, 254, 0.22)';
+      ctx.fillRect(sx + 4 + shimmerShift, sy + 7, 6, 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+      ctx.fillRect(sx + 6 + shimmerShift, sy + 7, 2, 1);
     }
 
     // Smooth rounded deep-water contour inside shallow water
@@ -2502,10 +2638,11 @@ function drawRoundedFluidTile(
       ctx.restore();
     }
   } else if (kind === 'swamp') {
+    const crisp = Boolean(assets?.isPixelCrisp);
     const swampTex = assets?.getTerrainTexture('swamp_water') ?? null;
     const wave = Math.sin(timeMs * 0.0025 + col * 0.8 + row * 0.5) * 1.1;
     if (swampTex) {
-      drawTerrainSubtile(ctx, swampTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+      drawTerrainSubtile(ctx, swampTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0, tilemap.seed, crisp, true);
       drawRoundRect(ctx, sx + 3 + wave * 0.5, sy + 6, 5.5, 1.2, 0.6, 'rgba(190, 242, 100, 0.18)');
     } else {
       ctx.fillStyle = '#365314';
@@ -2522,10 +2659,11 @@ function drawRoundedFluidTile(
       }
     }
   } else {
+    const crisp = Boolean(assets?.isPixelCrisp);
     const pulse = 0.72 + 0.28 * Math.sin(timeMs * 0.0045 + col * 0.8 + row * 0.6);
     const lavaTex = assets?.getTerrainTexture('lava') ?? null;
     if (lavaTex) {
-      drawTerrainSubtile(ctx, lavaTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0);
+      drawTerrainSubtile(ctx, lavaTex, sx, sy, col, row, tileFill, tileFill, animFrame * 2, 0, tilemap.seed, crisp, true);
       ctx.fillStyle = `rgba(251, 146, 60, ${((pulse - 0.7) * 0.45).toFixed(3)})`;
       ctx.fillRect(sx, sy, tileFill, tileFill);
     } else {
@@ -2704,15 +2842,16 @@ function drawHdGroundTile(
     }
 
     case TileId.FLOWERS: {
+      const crisp = Boolean(assets?.isPixelCrisp);
       if (grassTex) {
-        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, grassTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, crisp, true);
       } else {
         drawFlatBaseTerrain(ctx, tilemap, TileId.GRASS, sx, sy, col, row, timeMs, assets);
       }
       const flowersProp = assets?.getPropImage('flowers') ?? null;
       const sway = Math.sin(timeMs * 0.0038 + col + row) * 0.55;
       if (flowersProp) {
-        drawCenteredProp(ctx, flowersProp, sx, sy, 15, 14, sway, 5.2, 1.8, 13.8);
+        drawCenteredProp(ctx, flowersProp, sx, sy, 15, 14, sway, 5.2, 1.8, 13.8, crisp);
         break;
       }
       const palette =
@@ -2823,7 +2962,7 @@ function drawHdGroundTile(
       traceOrganicBlobPath(ctx, sx, sy, bInset, bMask, 3.2, col, row, 0, 0);
       safeClip(ctx);
       if (bridgeTex) {
-        drawTerrainSubtile(ctx, bridgeTex, sx, sy, col, row, tileFill, tileFill);
+        drawTerrainSubtile(ctx, bridgeTex, sx, sy, col, row, tileFill, tileFill, 0, 0, tilemap.seed, Boolean(assets?.isPixelCrisp), false);
       } else {
         ctx.fillStyle = '#7C4F28';
         ctx.fillRect(sx, sy, tileFill, tileFill);
@@ -2877,7 +3016,7 @@ function drawPortalMat(
       ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingEnabled = !(assets?.isPixelCrisp ?? false);
     ctx.drawImage(portalProp, cx - dw / 2, cy - dh / 2, dw, dh);
     ctx.restore();
   } else {
@@ -2942,6 +3081,41 @@ function drawPortalMat(
  * rendered cohesively across their full multi-tile footprint with sloped roofs, roof overhangs,
  * Poké Ball emblems, glowing paned windows, awnings, and doorstep flowers!
  */
+function resolveRegionalLandmarkKey(b: ZoneBuilding, assets: PixelAssetManager | null): string {
+  if (b.zoneId === 'pallet_town' && b.kind === 'house' && assets?.getLandmarkImage('oak_lab')) {
+    return 'oak_lab';
+  }
+  if (b.zoneId?.includes('tower') && b.kind === 'house' && assets?.getLandmarkImage('tower')) {
+    return 'tower';
+  }
+  const reg = b.region ?? 'kanto';
+  if (b.kind === 'house') {
+    const variant =
+      reg === 'johto' || reg === 'hisui'
+        ? 'house_johto'
+        : reg === 'alola' || reg === 'hoenn' || reg === 'sevii'
+          ? 'house_tropical'
+          : reg === 'sinnoh'
+            ? 'house_sinnoh'
+            : reg === 'unova' || reg === 'kalos' || reg === 'galar' || reg === 'paldea'
+              ? 'house_modern'
+              : 'house';
+    if (assets?.getLandmarkImage(variant)) return variant;
+  }
+  if (b.kind === 'gym') {
+    const variant =
+      reg === 'johto' || reg === 'hisui'
+        ? 'gym_johto'
+        : reg === 'alola' || reg === 'hoenn' || reg === 'sevii'
+          ? 'gym_tropical'
+          : reg === 'unova' || reg === 'kalos' || reg === 'galar' || reg === 'paldea'
+            ? 'gym_modern'
+            : 'gym';
+    if (assets?.getLandmarkImage(variant)) return variant;
+  }
+  return b.kind;
+}
+
 function drawCompositeBuilding(
   ctx: CanvasRenderingContext2D,
   b: ZoneBuilding,
@@ -2952,13 +3126,8 @@ function drawCompositeBuilding(
   timeMs: number,
   assets: PixelAssetManager | null = null
 ): void {
-  // Prefer user-imported transparent Landmark PNG if registered in manifest.json
-  const landmarkKey =
-    b.zoneId === 'pallet_town' && b.kind === 'house' && assets?.getLandmarkImage('oak_lab')
-      ? 'oak_lab'
-      : b.zoneId?.includes('tower') && b.kind === 'house' && assets?.getLandmarkImage('tower')
-        ? 'tower'
-        : b.kind;
+  // Prefer transparent Landmark PNG (regional variant if available, falling back to core kind)
+  const landmarkKey = resolveRegionalLandmarkKey(b, assets);
   const landmarkImg = assets?.getLandmarkImage(landmarkKey) ?? null;
   if (landmarkImg) {
     const natW = landmarkImg.naturalWidth || landmarkImg.width || w;
@@ -2979,7 +3148,7 @@ function drawCompositeBuilding(
       ctx.save();
       drawRoundRect(ctx, x - 3, porchY - 4, w + 6, 12, 4.5, 'rgba(0,0,0,0)');
       safeClip(ctx);
-      drawTerrainSubtile(ctx, stoneTex, x - 3, porchY - 4, b.x, b.y + b.h, w + 6, 12);
+      drawTerrainSubtile(ctx, stoneTex, x - 3, porchY - 4, b.x, b.y + b.h, w + 6, 12, 0, 0, 0, Boolean(assets?.isPixelCrisp), false);
       ctx.restore();
     }
     drawRoundRect(ctx, doorCx - 9, porchY - 1, 18, 6, 2, 'rgba(218, 198, 162, 0.72)', 'rgba(72, 54, 34, 0.45)', 0.7);
@@ -3221,8 +3390,11 @@ function drawHdDecorTile(
   row: number,
   timeMs: number,
   accentColor: string,
-  assets: PixelAssetManager | null
+  assets: PixelAssetManager | null,
+  region?: MapZoneDef['region']
 ): void {
+  const crisp = Boolean(assets?.isPixelCrisp);
+  const regPalette = getRegionalPalette(region);
   // ONLY use custom tileset sheet if manifest explicitly maps TileId keys
   const hasExplicitTileMap = Boolean(
     assets?.manifest?.tileMap && assets.manifest.tileMap[String(tile)] !== undefined
@@ -3250,8 +3422,20 @@ function drawHdDecorTile(
           sway * 0.6,
           8.5,
           3.2,
-          14.8
+          14.8,
+          crisp
         );
+        if (region && region !== 'kanto') {
+          // Subtle regional foliage glints (autumn gold Johto, frost blue Sinnoh, sakura Kalos/Alola)
+          const th = hashCoords(col * 31 + row * 17, col, row);
+          if ((th & 3) !== 0) {
+            ctx.fillStyle = regPalette.foliageAccentHex;
+            ctx.globalAlpha = 0.65;
+            ctx.fillRect(Math.round(sx + 4 + (th % 7) + sway), Math.round(sy - 8 + ((th >> 3) % 6)), 2, 2);
+            ctx.fillRect(Math.round(sx + 8 + ((th >> 2) % 6) + sway), Math.round(sy - 4 + ((th >> 5) % 5)), 2, 1);
+            ctx.globalAlpha = 1;
+          }
+        }
         break;
       }
       // Lush oversized 2.5D rounded Pokémon canopy fallback (22x26)

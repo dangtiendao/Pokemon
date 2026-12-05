@@ -43,7 +43,7 @@ export function setSharedAssetManager(manager: PixelAssetManager): void {
  */
 export function getSharedAssetManager(): PixelAssetManager {
   if (!sharedManager) {
-    sharedManager = new PixelAssetManager('default', '/assets/packs');
+    sharedManager = new PixelAssetManager('pixel_hd2d', '/assets/packs');
   }
   sharedManager.onSpriteLoaded = notifyListeners;
   if (!loadStarted && typeof window !== 'undefined' && typeof Image !== 'undefined') {

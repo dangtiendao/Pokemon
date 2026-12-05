@@ -40,7 +40,8 @@ export function drawTrainerPaperDoll(
   assets: PixelAssetManager | null,
   opts: TrainerPaperDollOptions
 ): void {
-  const scale = opts.scale ?? 1;
+  const crisp = Boolean(assets?.isPixelCrisp);
+  const scale = crisp ? Math.max(1, Math.round(opts.scale ?? 1)) : (opts.scale ?? 1);
   const walk = ((opts.walkFrame ?? 0) % 4 + 4) % 4;
   const timeMs = opts.timeMs ?? 0;
   const visual = opts.outfitVisual ?? {};
@@ -50,10 +51,12 @@ export function drawTrainerPaperDoll(
 
   // Dynamic bounce on walking frames + subtle breathing idle
   const stridePhase = isMoving ? Math.sin(timeMs * 0.022) : 0;
-  const walkBob = isStep ? -1.25 : opts.isMoving ? 0.22 + stridePhase * 0.25 : 0;
-  const idleBreath = !isMoving ? Math.sin(timeMs * 0.0045) * 0.25 : 0;
-  const ox = opts.x;
-  const oy = opts.y + (walkBob + idleBreath) * scale;
+  const walkBob = crisp
+    ? (isStep ? -1 : 0)
+    : (isStep ? -1.25 : opts.isMoving ? 0.22 + stridePhase * 0.25 : 0);
+  const idleBreath = crisp ? 0 : (!isMoving ? Math.sin(timeMs * 0.0045) * 0.25 : 0);
+  const ox = crisp ? Math.round(opts.x) : opts.x;
+  const oy = crisp ? Math.round(opts.y + walkBob * scale) : opts.y + (walkBob + idleBreath) * scale;
 
   // Dynamic elliptical contact shadow grounded beneath feet (pulses during steps)
   const shadowPulseX = isStep ? 0.88 : opts.isMoving ? 1.04 : 1.0;
@@ -167,32 +170,43 @@ export function drawTrainerPaperDoll(
       ctx.restore();
     }
 
-    const drawW = 20 * scale;
-    const drawH = 25.7 * scale;
+    const isNativePixelCell = crisp && rect.sw <= 36 && rect.sh <= 44;
+    const drawW = isNativePixelCell ? Math.round(rect.sw * scale) : crisp ? Math.round(21 * scale) : 20 * scale;
+    const drawH = isNativePixelCell ? Math.round(rect.sh * scale) : crisp ? Math.round(28 * scale) : 25.7 * scale;
     const isSide = opts.facing === 'left' || opts.facing === 'right';
     const moveDirSign = opts.facing === 'left' ? -1 : opts.facing === 'right' ? 1 : 0;
     const flipX = charLookup.flipped ? -1 : 1;
-    const screenTilt = hasWalkSprites
-      ? (isMoving ? moveDirSign * 0.042 : 0) + (isStep ? moveDirSign * 0.024 : 0)
-      : (walk === 1 ? -0.072 : walk === 3 ? 0.072 : 0) + (isMoving ? moveDirSign * 0.068 : 0);
-    const extraHopY = hasWalkSprites
-      ? isStep
-        ? -0.45 * scale
-        : 0
-      : isStep
-        ? -1.45 * scale
-        : opts.isMoving
-          ? 0.25 * scale
-          : 0;
-    const swayX = !hasWalkSprites && !isSide && isStep ? (walk === 1 ? -0.45 * scale : 0.45 * scale) : 0;
-    const strideSx = !hasWalkSprites && isStep ? 1.03 : 1;
-    const strideSy = !hasWalkSprites && isStep ? 0.97 : 1;
+    const screenTilt = crisp
+      ? 0
+      : hasWalkSprites
+        ? (isMoving ? moveDirSign * 0.042 : 0) + (isStep ? moveDirSign * 0.024 : 0)
+        : (walk === 1 ? -0.072 : walk === 3 ? 0.072 : 0) + (isMoving ? moveDirSign * 0.068 : 0);
+    const extraHopY = crisp
+      ? (isStep ? -1 * scale : 0)
+      : hasWalkSprites
+        ? isStep
+          ? -0.45 * scale
+          : 0
+        : isStep
+          ? -1.45 * scale
+          : opts.isMoving
+            ? 0.25 * scale
+            : 0;
+    const swayX = !crisp && !hasWalkSprites && !isSide && isStep ? (walk === 1 ? -0.45 * scale : 0.45 * scale) : 0;
+    const strideSx = !crisp && !hasWalkSprites && isStep ? 1.03 : 1;
+    const strideSy = !crisp && !hasWalkSprites && isStep ? 0.97 : 1;
     const hasCropRect = rect.sw > 0 && rect.sh > 0;
 
     ctx.save();
-    if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = true;
-    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
-    ctx.translate(ox + 8 * scale + swayX, oy + 23.2 * scale + extraHopY);
+    if (crisp) {
+      ctx.imageSmoothingEnabled = false;
+    } else {
+      if ('imageSmoothingEnabled' in ctx) ctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    }
+    const anchorX = crisp ? Math.round(ox + 8 * scale + swayX) : ox + 8 * scale + swayX;
+    const anchorY = crisp ? Math.round(oy + 23 * scale + extraHopY) : oy + 23.2 * scale + extraHopY;
+    ctx.translate(anchorX, anchorY);
     if (screenTilt !== 0) ctx.rotate(screenTilt);
     ctx.scale(flipX * strideSx, strideSy);
 

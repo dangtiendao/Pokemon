@@ -35,6 +35,7 @@ import {
 import {
   getSharedAssetManager,
   pixelSfx,
+  subscribeAssetReady,
   useGameStore,
   type ActiveModal,
 } from '@pokemon/ui-pixel-kit';
@@ -154,11 +155,11 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
   );
 
   const resolvedAssets = assets ?? getSharedAssetManager();
-  const currentZone = useMemo(
-    () => resolveZoneOrInteriorDef(profile?.zone_id ?? 'pallet_town') ?? ZONES_BY_ID['pallet_town'],
-    [profile?.zone_id],
-  );
   const returnZoneId = profile?.interior_return_pos?.zone_id ?? null;
+  const currentZone = useMemo(
+    () => resolveZoneOrInteriorDef(profile?.zone_id ?? 'pallet_town', returnZoneId) ?? ZONES_BY_ID['pallet_town'],
+    [profile?.zone_id, returnZoneId],
+  );
 
   const zoneNpcDefs = useMemo(
     () => (currentZone ? getNpcsForZoneOrInterior(currentZone.id, returnZoneId) : []),
@@ -841,8 +842,13 @@ export const PcOverworldCanvas: React.FC<PcOverworldCanvasProps> = ({ assets }) 
     });
 
     renderer.start();
+    const unsubAssets = subscribeAssetReady(() => {
+      renderer.setAssets(resolvedAssets);
+      renderer.renderFrame();
+    });
 
     return () => {
+      unsubAssets();
       renderer.setBeforeFrameCallback(null);
       unsubActions();
       window.removeEventListener('keydown', handlePcHotkeys);

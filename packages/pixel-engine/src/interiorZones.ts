@@ -110,14 +110,75 @@ export function applyInteriorZoneLayout(ctx: HandcraftedBuildContext): Handcraft
     }
 
     case 'interior_gym': {
-      // Championship arena floor, red battle carpet, raised dais at north end for Gym Leader
-      for (let y = 6; y <= h - 2; y++) {
-        ctx.ground[y][7] = TileId.LEAGUE_CARPET;
-        ctx.ground[y][8] = TileId.LEAGUE_CARPET;
+      // 8+ Elemental Gym Arena Themes keyed by gym_id (leader's specialty type)
+      const gymTheme = (ctx.zone.gym_id ?? 'rock').toLowerCase();
+      const isWaterIce = gymTheme === 'water' || gymTheme === 'ice';
+      const isElectric = gymTheme === 'electric' || gymTheme === 'steel';
+      const isGrassBug = gymTheme === 'grass' || gymTheme === 'bug';
+      const isFire = gymTheme === 'fire';
+      const isPsychicGhost = gymTheme === 'psychic' || gymTheme === 'ghost' || gymTheme === 'fairy';
+      const isPoisonDark = gymTheme === 'poison' || gymTheme === 'dark';
+      const isRockGround = gymTheme === 'rock' || gymTheme === 'ground';
+
+      // 1. Elemental Arena Base Floor
+      const baseFloor = isFire
+        ? TileId.VOLCANO_FLOOR
+        : isWaterIce
+          ? (gymTheme === 'ice' ? TileId.ICE_FLOOR : TileId.STONE_PATH)
+          : isElectric
+            ? TileId.METRO_ROAD
+            : isGrassBug
+              ? TileId.GRASS
+              : isPsychicGhost
+                ? (gymTheme === 'psychic' ? TileId.ULTRA_FLOOR : TileId.ZERO_FLOOR)
+                : isPoisonDark || isRockGround
+                  ? TileId.RUINS_FLOOR
+                  : TileId.INDOOR_FLOOR;
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          ctx.ground[y][x] = baseFloor;
+        }
       }
+
+      // 2. Center Challenger Walkway (always clear & unobstructed)
+      const walkwayTile = isWaterIce
+        ? TileId.BRIDGE
+        : isRockGround
+          ? TileId.DIRT_PATH
+          : TileId.LEAGUE_CARPET;
+      for (let y = 6; y <= h - 2; y++) {
+        ctx.ground[y][7] = walkwayTile;
+        ctx.ground[y][8] = walkwayTile;
+      }
+
+      // 3. Side Perimeter Decorative Pools / Flora / Lava Moats (col 1..2 & w-3..w-2)
+      if (isWaterIce || isFire || isPoisonDark) {
+        const moatTile = isFire
+          ? TileId.LAVA
+          : isPoisonDark
+            ? TileId.SWAMP_WATER
+            : gymTheme === 'ice'
+              ? TileId.ICE_FLOOR
+              : TileId.WATER;
+        for (let y = 7; y <= h - 3; y++) {
+          for (const mx of [1, 2, w - 3, w - 2]) {
+            ctx.ground[y][mx] = moatTile;
+            ctx.collision[y][mx] = moatTile === TileId.LAVA || moatTile === TileId.WATER || moatTile === TileId.SWAMP_WATER;
+          }
+        }
+      } else if (isGrassBug) {
+        for (let y = 7; y <= h - 3; y += 2) {
+          putDecor(2, y, TileId.FLOWER_BED, false);
+          putDecor(w - 3, y, TileId.FLOWER_BED, false);
+          putDecor(1, y + 1, TileId.BUSH, true);
+          putDecor(w - 2, y + 1, TileId.BUSH, true);
+        }
+      }
+
+      // 4. Raised North Dais for Gym Leader
       for (let y = 2; y <= 5; y++) {
         for (let x = 3; x <= w - 4; x++) {
-          ctx.ground[y][x] = TileId.PLAZA_TILE;
+          ctx.ground[y][x] = isPsychicGhost ? TileId.ZERO_FLOOR : TileId.PLAZA_TILE;
           ctx.elevation[y][x] = 1;
         }
       }
@@ -126,18 +187,47 @@ export function applyInteriorZoneLayout(ctx: HandcraftedBuildContext): Handcraft
       }
       putDecor(7, 6, TileId.CLIFF_STAIRS, false);
       putDecor(8, 6, TileId.CLIFF_STAIRS, false);
-      ctx.ground[6][7] = TileId.LEAGUE_CARPET;
-      ctx.ground[6][8] = TileId.LEAGUE_CARPET;
+      ctx.ground[6][7] = walkwayTile;
+      ctx.ground[6][8] = walkwayTile;
+
+      // 5. Elemental Pillars & Lighting along arena edges (cols 3 and w-4)
+      const pillarTile = isRockGround
+        ? TileId.CANYON_ROCK
+        : isFire
+          ? TileId.VOLCANO_ROCK
+          : isWaterIce
+            ? (gymTheme === 'ice' ? TileId.ICE_PILLAR : TileId.FOUNTAIN)
+            : isPsychicGhost
+              ? (gymTheme === 'psychic' ? TileId.ULTRA_CRYSTAL : TileId.ZERO_CRYSTAL)
+              : isGrassBug
+                ? TileId.TREE
+                : isPoisonDark
+                  ? TileId.RUINS_PILLAR
+                  : TileId.STATUE;
+      const lampTile = isElectric ? TileId.METRO_LAMP : TileId.LAMP_POST;
+      const lightColor = isFire
+        ? '#FB923C'
+        : isWaterIce
+          ? '#38BDF8'
+          : isElectric
+            ? '#FDE047'
+            : isPsychicGhost
+              ? '#E879F9'
+              : isGrassBug
+                ? '#4ADE80'
+                : isPoisonDark
+                  ? '#A855F7'
+                  : '#FDBA74';
 
       for (let y = 8; y <= 14; y += 3) {
-        putDecor(3, y, TileId.STATUE, true);
-        putDecor(w - 4, y, TileId.STATUE, true);
-        putDecor(3, y - 1, TileId.LAMP_POST, true);
-        putDecor(w - 4, y - 1, TileId.LAMP_POST, true);
-        addWarmLight(3, y - 1, '#FDBA74', 44);
-        addWarmLight(w - 4, y - 1, '#FDBA74', 44);
+        putDecor(3, y, pillarTile, true);
+        putDecor(w - 4, y, pillarTile, true);
+        putDecor(3, y - 1, lampTile, true);
+        putDecor(w - 4, y - 1, lampTile, true);
+        addWarmLight(3, y - 1, lightColor, 46);
+        addWarmLight(w - 4, y - 1, lightColor, 46);
       }
-      addWarmLight(8, 4, '#FDE047', 66);
+      addWarmLight(8, 4, lightColor, 68);
       break;
     }
   }

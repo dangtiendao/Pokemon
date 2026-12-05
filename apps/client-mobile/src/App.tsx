@@ -77,7 +77,7 @@ import { MobileOverworldCanvas } from './components/MobileOverworldCanvas';
 import { hapticAction, hapticTap } from './utils/haptics';
 
 function createConfiguredAssetManager(): PixelAssetManager {
-  const pack = import.meta.env.VITE_ASSET_PACK || 'default';
+  const pack = import.meta.env.VITE_ASSET_PACK || 'pixel_hd2d';
   const manager = new PixelAssetManager(pack, '/assets/packs');
   setSharedAssetManager(manager);
   return manager;

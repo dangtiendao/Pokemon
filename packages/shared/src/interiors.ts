@@ -223,8 +223,27 @@ const STATIC_INTERIOR_NPCS: Record<string, NpcTrainerDef> = {
   },
 };
 
-export function resolveZoneOrInteriorDef(zoneId: string): MapZoneDef | undefined {
-  return ZONES_BY_ID[zoneId] ?? INTERIOR_ZONES_BY_ID[zoneId as InteriorZoneId];
+export function resolveZoneOrInteriorDef(
+  zoneId: string,
+  returnZoneId?: string | null,
+): MapZoneDef | undefined {
+  const worldZone = ZONES_BY_ID[zoneId];
+  if (worldZone) return worldZone;
+  const interior = INTERIOR_ZONES_BY_ID[zoneId as InteriorZoneId];
+  if (!interior) return undefined;
+  if (zoneId === 'interior_gym' && returnZoneId) {
+    const outerZone = ZONES_BY_ID[returnZoneId];
+    const leader = resolveGymLeaderForZone(returnZoneId);
+    const gymType = leader?.outfit_type ?? 'rock';
+    return {
+      ...interior,
+      region: outerZone?.region ?? interior.region,
+      gym_id: gymType,
+      accent_color: outerZone?.accent_color ?? interior.accent_color,
+      name_vi: leader ? `Hội Quán ${leader.name}` : interior.name_vi,
+    };
+  }
+  return interior;
 }
 
 export function resolveInteriorForBuilding(

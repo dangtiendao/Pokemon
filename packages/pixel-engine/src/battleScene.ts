@@ -10,6 +10,7 @@ import {
   VIRTUAL_HEIGHT,
   VIRTUAL_WIDTH,
   resolvePokeBallColors,
+  setPixelCrisp,
 } from './palette';
 import { drawPokemonBattle, type BattleSpriteScaleMode } from './pokemonSprite';
 import type {
@@ -677,6 +678,12 @@ export class PixelBattleRenderer {
     if (scale !== 1) {
       ctx.scale(scale, scale);
     }
+    if (this.assets?.isPixelCrisp) {
+      setPixelCrisp(ctx);
+      if (this.canvas && this.canvas.style.imageRendering !== 'pixelated') {
+        this.canvas.style.imageRendering = 'pixelated';
+      }
+    }
     if (impactZoom !== 1) {
       ctx.translate(VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT / 2);
       ctx.scale(impactZoom, impactZoom);
@@ -1174,18 +1181,21 @@ function drawTransformedBattlePokemon(
   opts: Parameters<typeof drawPokemonBattle>[2],
   motion: CombatantMotionTransform
 ): void {
-  const needsScale = Math.abs(motion.scaleX - 1) > 0.005 || Math.abs(motion.scaleY - 1) > 0.005;
+  const crisp = Boolean(assets?.isPixelCrisp);
+  const dx = crisp ? Math.round(motion.dx) : motion.dx;
+  const dy = crisp ? Math.round(motion.dy) : motion.dy;
+  const needsScale = !crisp && (Math.abs(motion.scaleX - 1) > 0.005 || Math.abs(motion.scaleY - 1) > 0.005);
   if (!needsScale) {
     drawPokemonBattle(ctx, assets, {
       ...opts,
-      x: Math.round(opts.x + motion.dx),
-      y: Math.round(opts.y + motion.dy),
+      x: Math.round(opts.x + dx),
+      y: Math.round(opts.y + dy),
     });
     return;
   }
 
   ctx.save();
-  ctx.translate(opts.x + motion.dx, opts.y + motion.dy);
+  ctx.translate(opts.x + dx, opts.y + dy);
   ctx.scale(motion.scaleX, motion.scaleY);
   ctx.translate(-opts.x, -opts.y);
   drawPokemonBattle(ctx, assets, opts);

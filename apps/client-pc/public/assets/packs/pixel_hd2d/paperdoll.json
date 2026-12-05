@@ -1,0 +1,905 @@
+{
+  "sheet": "trainer_paperdoll.png",
+  "width": 768,
+  "height": 600,
+  "frameWidth": 16,
+  "frameHeight": 24,
+  "directions": [
+    "down",
+    "up",
+    "left",
+    "right"
+  ],
+  "frames": [
+    "idle",
+    "walk1",
+    "walk2"
+  ],
+  "frameOffsets": {
+    "down": {
+      "idle": 0,
+      "walk1": 16,
+      "walk2": 32
+    },
+    "up": {
+      "idle": 48,
+      "walk1": 64,
+      "walk2": 80
+    },
+    "left": {
+      "idle": 96,
+      "walk1": 112,
+      "walk2": 128
+    },
+    "right": {
+      "idle": 144,
+      "walk1": 160,
+      "walk2": 176
+    }
+  },
+  "zOrder": [
+    "base",
+    "LEGS_BOOTS",
+    "BODY",
+    "HEAD",
+    "ACCESSORY_CLOAK"
+  ],
+  "bases": {
+    "base": {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    },
+    "base_male": {
+      "x": 0,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    },
+    "base_female": {
+      "x": 192,
+      "y": 0,
+      "w": 192,
+      "h": 24
+    }
+  },
+  "elementalCount": 18,
+  "specialCount": 6,
+  "outfits": {
+    "normal": {
+      "id": "outfit_normal",
+      "type": "normal",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Thường",
+      "primaryColor": "#A8A77A",
+      "outlineColor": "#6D6D4E",
+      "accentColor": "#F5F2DC",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 24,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 24,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "fire": {
+      "id": "outfit_fire",
+      "type": "fire",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Lửa",
+      "primaryColor": "#EE8130",
+      "outlineColor": "#9C531F",
+      "accentColor": "#FFE066",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 24,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 24,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 48,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 48,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "water": {
+      "id": "outfit_water",
+      "type": "water",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Nước",
+      "primaryColor": "#6390F0",
+      "outlineColor": "#445E9C",
+      "accentColor": "#A8F0FF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 48,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 48,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 72,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 72,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "grass": {
+      "id": "outfit_grass",
+      "type": "grass",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Cỏ",
+      "primaryColor": "#7AC74C",
+      "outlineColor": "#4E8234",
+      "accentColor": "#D8F781",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 72,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 72,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 96,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 96,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "electric": {
+      "id": "outfit_electric",
+      "type": "electric",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Điện",
+      "primaryColor": "#F7D02C",
+      "outlineColor": "#A1871F",
+      "accentColor": "#FFF7B2",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 96,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 96,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 120,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 120,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "ice": {
+      "id": "outfit_ice",
+      "type": "ice",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Băng",
+      "primaryColor": "#96D9D6",
+      "outlineColor": "#638D8D",
+      "accentColor": "#E8FFFF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 120,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 120,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 144,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 144,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "fighting": {
+      "id": "outfit_fighting",
+      "type": "fighting",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Giác Đấu",
+      "primaryColor": "#C22E28",
+      "outlineColor": "#7D1F1A",
+      "accentColor": "#F6B95E",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 144,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 144,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 168,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 168,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "poison": {
+      "id": "outfit_poison",
+      "type": "poison",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Độc",
+      "primaryColor": "#A33EA1",
+      "outlineColor": "#682A68",
+      "accentColor": "#74E38D",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 168,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 168,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "ground": {
+      "id": "outfit_ground",
+      "type": "ground",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Đất",
+      "primaryColor": "#E2BF65",
+      "outlineColor": "#927D44",
+      "accentColor": "#8B5A2B",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 192,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 192,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 216,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 216,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "flying": {
+      "id": "outfit_flying",
+      "type": "flying",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Bay",
+      "primaryColor": "#A98FF3",
+      "outlineColor": "#6D5E9C",
+      "accentColor": "#E8F6FF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 216,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 216,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 240,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 240,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "psychic": {
+      "id": "outfit_psychic",
+      "type": "psychic",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Tâm Linh",
+      "primaryColor": "#F95587",
+      "outlineColor": "#A13959",
+      "accentColor": "#C59BFF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 240,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 240,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 264,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 264,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "bug": {
+      "id": "outfit_bug",
+      "type": "bug",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Côn Trùng",
+      "primaryColor": "#A6B91A",
+      "outlineColor": "#6D7815",
+      "accentColor": "#E4F277",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 264,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 264,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 288,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 288,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "rock": {
+      "id": "outfit_rock",
+      "type": "rock",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Đá",
+      "primaryColor": "#B6A136",
+      "outlineColor": "#786824",
+      "accentColor": "#D9CE9E",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 288,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 288,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 312,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 312,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "ghost": {
+      "id": "outfit_ghost",
+      "type": "ghost",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Ma",
+      "primaryColor": "#735797",
+      "outlineColor": "#493963",
+      "accentColor": "#8BF5FF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 312,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 312,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 336,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 336,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "dragon": {
+      "id": "outfit_dragon",
+      "type": "dragon",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Rồng",
+      "primaryColor": "#6F35FC",
+      "outlineColor": "#4924A1",
+      "accentColor": "#FF6B6B",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 336,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 336,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 360,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 360,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "dark": {
+      "id": "outfit_dark",
+      "type": "dark",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Bóng Tối",
+      "primaryColor": "#705746",
+      "outlineColor": "#49392F",
+      "accentColor": "#E6C84F",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 360,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 360,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 384,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 384,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "steel": {
+      "id": "outfit_steel",
+      "type": "steel",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Thép",
+      "primaryColor": "#B7B7CE",
+      "outlineColor": "#787887",
+      "accentColor": "#7CE0FF",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 384,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 384,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 408,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 408,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "fairy": {
+      "id": "outfit_fairy",
+      "type": "fairy",
+      "category": "elemental",
+      "name_vi": "Bộ Trang Phục Hệ Tiên",
+      "primaryColor": "#D685AD",
+      "outlineColor": "#9B6470",
+      "accentColor": "#FFF0F7",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 408,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 408,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 432,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 432,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_red_leaf": {
+      "id": "special_red_leaf",
+      "category": "special",
+      "name_vi": "Trang Phục Huyền Thoại Red / Leaf",
+      "primaryColor": "#DC2F2F",
+      "outlineColor": "#7E171D",
+      "accentColor": "#F8FAFC",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 432,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 432,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 456,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 456,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_prismatic_master": {
+      "id": "special_prismatic_master",
+      "category": "special",
+      "name_vi": "Bộ Lễ Phục Đại Sư 18 Hệ",
+      "primaryColor": "#6366F1",
+      "outlineColor": "#312E81",
+      "accentColor": "#FACC15",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 456,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 456,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 480,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 480,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_professor_kanto": {
+      "id": "special_professor_kanto",
+      "category": "special",
+      "name_vi": "Bộ Áo Blouse Giáo Sư Kanto",
+      "primaryColor": "#E9EFF5",
+      "outlineColor": "#5F7285",
+      "accentColor": "#3B82F6",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 480,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 480,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 504,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 504,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_professor_mythic": {
+      "id": "special_professor_mythic",
+      "category": "special",
+      "name_vi": "Lễ Phục Giáo Sư Huyền Thoại",
+      "primaryColor": "#FFF6D6",
+      "outlineColor": "#8C6B1F",
+      "accentColor": "#F59E0B",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 504,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 504,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 528,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 528,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_mew_genesis": {
+      "id": "special_mew_genesis",
+      "category": "special",
+      "name_vi": "Bộ Lễ Phục Khởi Nguyên Mew",
+      "primaryColor": "#F49AC2",
+      "outlineColor": "#9C4672",
+      "accentColor": "#7DD3FC",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 528,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 528,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 552,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 552,
+          "w": 192,
+          "h": 24
+        }
+      }
+    },
+    "special_tower_sovereign": {
+      "id": "special_tower_sovereign",
+      "category": "special",
+      "name_vi": "Bộ Trang Phục Quán Quân Tháp Bí Cảnh",
+      "primaryColor": "#38BDF8",
+      "outlineColor": "#1E3A8A",
+      "accentColor": "#FDE047",
+      "slots": {
+        "LEGS_BOOTS": {
+          "x": 384,
+          "y": 552,
+          "w": 192,
+          "h": 24
+        },
+        "BODY": {
+          "x": 576,
+          "y": 552,
+          "w": 192,
+          "h": 24
+        },
+        "HEAD": {
+          "x": 0,
+          "y": 576,
+          "w": 192,
+          "h": 24
+        },
+        "ACCESSORY_CLOAK": {
+          "x": 192,
+          "y": 576,
+          "w": 192,
+          "h": 24
+        }
+      }
+    }
+  }
+}

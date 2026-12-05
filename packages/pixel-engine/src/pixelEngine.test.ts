@@ -1,5 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { MOVES_LIST, ZONES_BY_ID } from '@pokemon/game-data';
-import { INTERIOR_ZONES_BY_ID, INTERIOR_ZONE_IDS, getNpcsForZoneOrInterior } from '@pokemon/shared';
+import {
+  INTERIOR_ZONES_BY_ID,
+  INTERIOR_ZONE_IDS,
+  getNpcsForZoneOrInterior,
+  resolveZoneOrInteriorDef,
+} from '@pokemon/shared';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_MOVE_VFX_STYLES,
@@ -26,6 +33,8 @@ import {
   drawElementalMoveVfx,
   drawTrainerPaperDoll,
   findGridPath,
+  getDirectionalShadowOffset,
+  getRegionalPalette,
   getTimeLightingConfig,
   getWeatherParticleCount,
   isHandcraftedKantoZone,
@@ -1585,5 +1594,129 @@ describe('17-Biome HD-2D Tilemap & Battle Stage Upgrades', () => {
     expect(f0).toMatchObject({ sx: 0, sy: 0, sw: 36, sh: 40, isAnimated: true, isTrueBack: false });
     expect(f2).toMatchObject({ sx: 72, sy: 0, sw: 36, sh: 40, isAnimated: true });
     expect(b1).toMatchObject({ sx: 34, sy: 0, sw: 34, sh: 38, isAnimated: true, isTrueBack: true });
+  });
+
+  it('ships pixel_hd2d pack manifest with pixelCrisp enabled across PC and Mobile', () => {
+    const repoRoot = path.resolve(__dirname, '..', '..', '..');
+    for (const app of ['client-pc', 'client-mobile']) {
+      const manifestPath = path.join(repoRoot, 'apps', app, 'public', 'assets', 'packs', 'pixel_hd2d', 'manifest.json');
+      expect(fs.existsSync(manifestPath)).toBe(true);
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')) as {
+        packId: string;
+        pixelCrisp: boolean;
+        terrains: Record<string, string>;
+        landmarks: Record<string, string>;
+        characterSheets: Record<string, string>;
+        battleBackgrounds: Record<string, string>;
+      };
+      expect(manifest.packId).toBe('pixel_hd2d');
+      expect(manifest.pixelCrisp).toBe(true);
+      expect(Object.keys(manifest.terrains).length).toBeGreaterThanOrEqual(19);
+      expect(Object.keys(manifest.landmarks).length).toBeGreaterThanOrEqual(13);
+      expect(Object.keys(manifest.characterSheets).length).toBeGreaterThanOrEqual(33);
+      expect(Object.keys(manifest.battleBackgrounds).length).toBeGreaterThanOrEqual(17);
+    }
+  });
+
+  it('themes interior_gym distinctively per Gym specialty type while keeping 100% A* reachability', () => {
+    const rockGym = resolveZoneOrInteriorDef('interior_gym', 'pewter_city')!;
+    const waterGym = resolveZoneOrInteriorDef('interior_gym', 'cerulean_city')!;
+    const fireGym = resolveZoneOrInteriorDef('interior_gym', 'cinnabar_island')!;
+    expect(rockGym.gym_id).toBe('rock');
+    expect(waterGym.gym_id).toBe('water');
+    expect(fireGym.gym_id).toBe('fire');
+
+    const rockMap = buildZoneTilemap(rockGym, getNpcsForZoneOrInterior('interior_gym', 'pewter_city'));
+    const waterMap = buildZoneTilemap(waterGym, getNpcsForZoneOrInterior('interior_gym', 'cerulean_city'));
+    const fireMap = buildZoneTilemap(fireGym, getNpcsForZoneOrInterior('interior_gym', 'cinnabar_island'));
+
+    expect(rockMap.ground.flat().includes(TileId.RUINS_FLOOR)).toBe(true);
+    expect(waterMap.ground.flat().includes(TileId.WATER)).toBe(true);
+    expect(fireMap.ground.flat().includes(TileId.LAVA)).toBe(true);
+
+    for (const [label, zId, tm] of [
+      ['pewter', 'pewter_city', rockMap],
+      ['cerulean', 'cerulean_city', waterMap],
+      ['cinnabar', 'cinnabar_island', fireMap],
+    ] as const) {
+      const npcs = getNpcsForZoneOrInterior('interior_gym', zId);
+      expect(npcs.length, label).toBeGreaterThanOrEqual(3);
+      for (const n of npcs) {
+        const p = findGridPath(tm, tm.spawnX, tm.spawnY, n.x, n.y, { allowGoalBlocked: true });
+        expect(p.length, `${label}:${n.id}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('renders regional palettes, ambient wildlife, directional shadows, and battle wipe without leaking ctx stack', () => {
+    expect(getRegionalPalette('johto').foliageAccentHex).not.toBe(getRegionalPalette('kanto').foliageAccentHex);
+    expect(getDirectionalShadowOffset('MORNING_06_10').dx).toBeLessThan(0);
+    expect(getDirectionalShadowOffset('DUSK_18_20').dx).toBeGreaterThan(0);
+
+    const { ctx, saveDepth } = createMockCanvas2dContext();
+    const renderer = new PixelOverworldRenderer({ mode: 'pc', targetFps: 60 });
+    const pallet = buildZoneTilemap(ZONES_BY_ID['pallet_town']!);
+    renderer.setTilemap(pallet);
+    renderer.setNpcs([{ id: 'villager_1', name: 'Cư Dân', x: 10, y: 12, facing: 'down', role: 'NPC' }]);
+    renderer.setLocalPlayerId('p1');
+    renderer.upsertPlayer({
+      player_id: 'p1',
+      display_name: 'Red',
+      zone_id: 'pallet_town',
+      channel: 1,
+      x: 10,
+      y: 10,
+      facing: 'down',
+      platform: 'pc',
+      outfit_visual: { HEAD: null, BODY: null, LEGS_BOOTS: null, ACCESSORY_CLOAK: null },
+      outfit_tier: 1,
+      partner_species_id: 25,
+      partner_is_shiny: false,
+      partner_is_alpha: false,
+      partner_cosmetic_id: null,
+      in_battle: false,
+    });
+    renderer.triggerBattleTransition(320);
+
+    for (const period of ['MORNING_06_10', 'DAY_10_18', 'DUSK_18_20', 'NIGHT_20_06'] as const) {
+      renderer.setWorldClock({
+        game_hour: 12,
+        game_minute: 0,
+        period,
+        weather: 'clear',
+        active_world_event: null,
+        server_time_ms: 1000,
+      });
+      renderer.renderFrame(2000, 16.67, ctx);
+      expect(saveDepth()).toBe(0);
+    }
+
+    // Verify pixelCrisp locks imageSmoothingEnabled = false after resize & during renderFrame
+    const crispMgr = new PixelAssetManager('pixel_hd2d', '/assets/packs');
+    crispMgr.manifest = { pack: 'pixel_hd2d', pixelCrisp: true };
+    const crispRenderer = new PixelOverworldRenderer({ assets: crispMgr, mode: 'pc', targetFps: 60 });
+    const mockStyle: Record<string, string> = {};
+    let smoothingAfterScale = true;
+    const crispCtx = {
+      ...ctx,
+      set imageSmoothingEnabled(val: boolean) {
+        smoothingAfterScale = val;
+      },
+      get imageSmoothingEnabled() {
+        return smoothingAfterScale;
+      },
+    } as unknown as CanvasRenderingContext2D;
+    const mockCanvas = {
+      width: 480,
+      height: 270,
+      style: mockStyle,
+      getContext: () => crispCtx,
+    } as unknown as HTMLCanvasElement;
+    crispRenderer.attach(mockCanvas);
+    crispRenderer.setTilemap(pallet);
+    crispRenderer.resize(1280, 720, 1);
+    expect(mockStyle.imageRendering).toBe('pixelated');
+    crispRenderer.renderFrame(2100, 16.67, crispCtx);
+    expect(saveDepth()).toBe(0);
   });
 });

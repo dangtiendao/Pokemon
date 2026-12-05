@@ -1,0 +1,5361 @@
+{
+  "spriteSize": 32,
+  "framesPerSpecies": 2,
+  "speciesCount": 181,
+  "sheets": [
+    {
+      "file": "pokemon_sheet_0.png",
+      "width": 512,
+      "height": 192
+    },
+    {
+      "file": "pokemon_sheet_1.png",
+      "width": 512,
+      "height": 192
+    },
+    {
+      "file": "pokemon_sheet_2.png",
+      "width": 512,
+      "height": 192
+    },
+    {
+      "file": "pokemon_sheet_3.png",
+      "width": 512,
+      "height": 192
+    }
+  ],
+  "species": {
+    "1": {
+      "id": 1,
+      "name": "bulbasaur",
+      "display_name": "Bulbasaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "quadruped_bulb",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "2": {
+      "id": 2,
+      "name": "ivysaur",
+      "display_name": "Ivysaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "quadruped_bulb",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "3": {
+      "id": 3,
+      "name": "venusaur",
+      "display_name": "Venusaur",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "quadruped_bulb",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "4": {
+      "id": 4,
+      "name": "charmander",
+      "display_name": "Charmander",
+      "types": [
+        "fire"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "5": {
+      "id": 5,
+      "name": "charmeleon",
+      "display_name": "Charmeleon",
+      "types": [
+        "fire"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "6": {
+      "id": 6,
+      "name": "charizard",
+      "display_name": "Charizard",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "7": {
+      "id": 7,
+      "name": "squirtle",
+      "display_name": "Squirtle",
+      "types": [
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "8": {
+      "id": 8,
+      "name": "wartortle",
+      "display_name": "Wartortle",
+      "types": [
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "9": {
+      "id": 9,
+      "name": "blastoise",
+      "display_name": "Blastoise",
+      "types": [
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "10": {
+      "id": 10,
+      "name": "caterpie",
+      "display_name": "Caterpie",
+      "types": [
+        "bug"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "11": {
+      "id": 11,
+      "name": "metapod",
+      "display_name": "Metapod",
+      "types": [
+        "bug"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "12": {
+      "id": 12,
+      "name": "butterfree",
+      "display_name": "Butterfree",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "13": {
+      "id": 13,
+      "name": "weedle",
+      "display_name": "Weedle",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "14": {
+      "id": 14,
+      "name": "kakuna",
+      "display_name": "Kakuna",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "15": {
+      "id": 15,
+      "name": "beedrill",
+      "display_name": "Beedrill",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "16": {
+      "id": 16,
+      "name": "pidgey",
+      "display_name": "Pidgey",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "17": {
+      "id": 17,
+      "name": "pidgeotto",
+      "display_name": "Pidgeotto",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "18": {
+      "id": 18,
+      "name": "pidgeot",
+      "display_name": "Pidgeot",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "19": {
+      "id": 19,
+      "name": "rattata",
+      "display_name": "Rattata",
+      "types": [
+        "normal"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "20": {
+      "id": 20,
+      "name": "raticate",
+      "display_name": "Raticate",
+      "types": [
+        "normal"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "21": {
+      "id": 21,
+      "name": "spearow",
+      "display_name": "Spearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "22": {
+      "id": 22,
+      "name": "fearow",
+      "display_name": "Fearow",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "23": {
+      "id": 23,
+      "name": "ekans",
+      "display_name": "Ekans",
+      "types": [
+        "poison"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "24": {
+      "id": 24,
+      "name": "arbok",
+      "display_name": "Arbok",
+      "types": [
+        "poison"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "25": {
+      "id": 25,
+      "name": "pikachu",
+      "display_name": "Pikachu",
+      "types": [
+        "electric"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "26": {
+      "id": 26,
+      "name": "raichu",
+      "display_name": "Raichu",
+      "types": [
+        "electric"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "27": {
+      "id": 27,
+      "name": "sandshrew",
+      "display_name": "Sandshrew",
+      "types": [
+        "ground"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "28": {
+      "id": 28,
+      "name": "sandslash",
+      "display_name": "Sandslash",
+      "types": [
+        "ground"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "29": {
+      "id": 29,
+      "name": "nidoran-f",
+      "display_name": "Nidoran F",
+      "types": [
+        "poison"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "30": {
+      "id": 30,
+      "name": "nidorina",
+      "display_name": "Nidorina",
+      "types": [
+        "poison"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "31": {
+      "id": 31,
+      "name": "nidoqueen",
+      "display_name": "Nidoqueen",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "32": {
+      "id": 32,
+      "name": "nidoran-m",
+      "display_name": "Nidoran M",
+      "types": [
+        "poison"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "33": {
+      "id": 33,
+      "name": "nidorino",
+      "display_name": "Nidorino",
+      "types": [
+        "poison"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "34": {
+      "id": 34,
+      "name": "nidoking",
+      "display_name": "Nidoking",
+      "types": [
+        "poison",
+        "ground"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "35": {
+      "id": 35,
+      "name": "clefairy",
+      "display_name": "Clefairy",
+      "types": [
+        "fairy"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "36": {
+      "id": 36,
+      "name": "clefable",
+      "display_name": "Clefable",
+      "types": [
+        "fairy"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "37": {
+      "id": 37,
+      "name": "vulpix",
+      "display_name": "Vulpix",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "38": {
+      "id": 38,
+      "name": "ninetales",
+      "display_name": "Ninetales",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "39": {
+      "id": 39,
+      "name": "jigglypuff",
+      "display_name": "Jigglypuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "40": {
+      "id": 40,
+      "name": "wigglytuff",
+      "display_name": "Wigglytuff",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "41": {
+      "id": 41,
+      "name": "zubat",
+      "display_name": "Zubat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "42": {
+      "id": 42,
+      "name": "golbat",
+      "display_name": "Golbat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "43": {
+      "id": 43,
+      "name": "oddish",
+      "display_name": "Oddish",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "44": {
+      "id": 44,
+      "name": "gloom",
+      "display_name": "Gloom",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "45": {
+      "id": 45,
+      "name": "vileplume",
+      "display_name": "Vileplume",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "46": {
+      "id": 46,
+      "name": "paras",
+      "display_name": "Paras",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 320,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "47": {
+      "id": 47,
+      "name": "parasect",
+      "display_name": "Parasect",
+      "types": [
+        "bug",
+        "grass"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 384,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "48": {
+      "id": 48,
+      "name": "venonat",
+      "display_name": "Venonat",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_0.png",
+      "x": 448,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "49": {
+      "id": 49,
+      "name": "venomoth",
+      "display_name": "Venomoth",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "50": {
+      "id": 50,
+      "name": "diglett",
+      "display_name": "Diglett",
+      "types": [
+        "ground"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "51": {
+      "id": 51,
+      "name": "dugtrio",
+      "display_name": "Dugtrio",
+      "types": [
+        "ground"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "52": {
+      "id": 52,
+      "name": "meowth",
+      "display_name": "Meowth",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "53": {
+      "id": 53,
+      "name": "persian",
+      "display_name": "Persian",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "54": {
+      "id": 54,
+      "name": "psyduck",
+      "display_name": "Psyduck",
+      "types": [
+        "water"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "55": {
+      "id": 55,
+      "name": "golduck",
+      "display_name": "Golduck",
+      "types": [
+        "water"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "56": {
+      "id": 56,
+      "name": "mankey",
+      "display_name": "Mankey",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "57": {
+      "id": 57,
+      "name": "primeape",
+      "display_name": "Primeape",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "58": {
+      "id": 58,
+      "name": "growlithe",
+      "display_name": "Growlithe",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "59": {
+      "id": 59,
+      "name": "arcanine",
+      "display_name": "Arcanine",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "60": {
+      "id": 60,
+      "name": "poliwag",
+      "display_name": "Poliwag",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "61": {
+      "id": 61,
+      "name": "poliwhirl",
+      "display_name": "Poliwhirl",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "62": {
+      "id": 62,
+      "name": "poliwrath",
+      "display_name": "Poliwrath",
+      "types": [
+        "water",
+        "fighting"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "63": {
+      "id": 63,
+      "name": "abra",
+      "display_name": "Abra",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "64": {
+      "id": 64,
+      "name": "kadabra",
+      "display_name": "Kadabra",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "65": {
+      "id": 65,
+      "name": "alakazam",
+      "display_name": "Alakazam",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "66": {
+      "id": 66,
+      "name": "machop",
+      "display_name": "Machop",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "67": {
+      "id": 67,
+      "name": "machoke",
+      "display_name": "Machoke",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "68": {
+      "id": 68,
+      "name": "machamp",
+      "display_name": "Machamp",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "69": {
+      "id": 69,
+      "name": "bellsprout",
+      "display_name": "Bellsprout",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "70": {
+      "id": 70,
+      "name": "weepinbell",
+      "display_name": "Weepinbell",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "71": {
+      "id": 71,
+      "name": "victreebel",
+      "display_name": "Victreebel",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "72": {
+      "id": 72,
+      "name": "tentacool",
+      "display_name": "Tentacool",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "73": {
+      "id": 73,
+      "name": "tentacruel",
+      "display_name": "Tentacruel",
+      "types": [
+        "water",
+        "poison"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "74": {
+      "id": 74,
+      "name": "geodude",
+      "display_name": "Geodude",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "75": {
+      "id": 75,
+      "name": "graveler",
+      "display_name": "Graveler",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "76": {
+      "id": 76,
+      "name": "golem",
+      "display_name": "Golem",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "77": {
+      "id": 77,
+      "name": "ponyta",
+      "display_name": "Ponyta",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "78": {
+      "id": 78,
+      "name": "rapidash",
+      "display_name": "Rapidash",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "79": {
+      "id": 79,
+      "name": "slowpoke",
+      "display_name": "Slowpoke",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "80": {
+      "id": 80,
+      "name": "slowbro",
+      "display_name": "Slowbro",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "81": {
+      "id": 81,
+      "name": "magnemite",
+      "display_name": "Magnemite",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "82": {
+      "id": 82,
+      "name": "magneton",
+      "display_name": "Magneton",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "83": {
+      "id": 83,
+      "name": "farfetchd",
+      "display_name": "Farfetchd",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "84": {
+      "id": 84,
+      "name": "doduo",
+      "display_name": "Doduo",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "85": {
+      "id": 85,
+      "name": "dodrio",
+      "display_name": "Dodrio",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "86": {
+      "id": 86,
+      "name": "seel",
+      "display_name": "Seel",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "87": {
+      "id": 87,
+      "name": "dewgong",
+      "display_name": "Dewgong",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "88": {
+      "id": 88,
+      "name": "grimer",
+      "display_name": "Grimer",
+      "types": [
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "89": {
+      "id": 89,
+      "name": "muk",
+      "display_name": "Muk",
+      "types": [
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "90": {
+      "id": 90,
+      "name": "shellder",
+      "display_name": "Shellder",
+      "types": [
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "91": {
+      "id": 91,
+      "name": "cloyster",
+      "display_name": "Cloyster",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "92": {
+      "id": 92,
+      "name": "gastly",
+      "display_name": "Gastly",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "93": {
+      "id": 93,
+      "name": "haunter",
+      "display_name": "Haunter",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "94": {
+      "id": 94,
+      "name": "gengar",
+      "display_name": "Gengar",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 320,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "95": {
+      "id": 95,
+      "name": "onix",
+      "display_name": "Onix",
+      "types": [
+        "rock",
+        "ground"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 384,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "96": {
+      "id": 96,
+      "name": "drowzee",
+      "display_name": "Drowzee",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_1.png",
+      "x": 448,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "97": {
+      "id": 97,
+      "name": "hypno",
+      "display_name": "Hypno",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "98": {
+      "id": 98,
+      "name": "krabby",
+      "display_name": "Krabby",
+      "types": [
+        "water"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "99": {
+      "id": 99,
+      "name": "kingler",
+      "display_name": "Kingler",
+      "types": [
+        "water"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "100": {
+      "id": 100,
+      "name": "voltorb",
+      "display_name": "Voltorb",
+      "types": [
+        "electric"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "101": {
+      "id": 101,
+      "name": "electrode",
+      "display_name": "Electrode",
+      "types": [
+        "electric"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "102": {
+      "id": 102,
+      "name": "exeggcute",
+      "display_name": "Exeggcute",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "103": {
+      "id": 103,
+      "name": "exeggutor",
+      "display_name": "Exeggutor",
+      "types": [
+        "grass",
+        "psychic"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "104": {
+      "id": 104,
+      "name": "cubone",
+      "display_name": "Cubone",
+      "types": [
+        "ground"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "105": {
+      "id": 105,
+      "name": "marowak",
+      "display_name": "Marowak",
+      "types": [
+        "ground"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "106": {
+      "id": 106,
+      "name": "hitmonlee",
+      "display_name": "Hitmonlee",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "107": {
+      "id": 107,
+      "name": "hitmonchan",
+      "display_name": "Hitmonchan",
+      "types": [
+        "fighting"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "108": {
+      "id": 108,
+      "name": "lickitung",
+      "display_name": "Lickitung",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "109": {
+      "id": 109,
+      "name": "koffing",
+      "display_name": "Koffing",
+      "types": [
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "110": {
+      "id": 110,
+      "name": "weezing",
+      "display_name": "Weezing",
+      "types": [
+        "poison"
+      ],
+      "archetype": "ghost_wisp",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "111": {
+      "id": 111,
+      "name": "rhyhorn",
+      "display_name": "Rhyhorn",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "112": {
+      "id": 112,
+      "name": "rhydon",
+      "display_name": "Rhydon",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "113": {
+      "id": 113,
+      "name": "chansey",
+      "display_name": "Chansey",
+      "types": [
+        "normal"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "114": {
+      "id": 114,
+      "name": "tangela",
+      "display_name": "Tangela",
+      "types": [
+        "grass"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "115": {
+      "id": 115,
+      "name": "kangaskhan",
+      "display_name": "Kangaskhan",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "116": {
+      "id": 116,
+      "name": "horsea",
+      "display_name": "Horsea",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "117": {
+      "id": 117,
+      "name": "seadra",
+      "display_name": "Seadra",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "118": {
+      "id": 118,
+      "name": "goldeen",
+      "display_name": "Goldeen",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "119": {
+      "id": 119,
+      "name": "seaking",
+      "display_name": "Seaking",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "120": {
+      "id": 120,
+      "name": "staryu",
+      "display_name": "Staryu",
+      "types": [
+        "water"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "121": {
+      "id": 121,
+      "name": "starmie",
+      "display_name": "Starmie",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "archetype": "star_jelly_crab",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "122": {
+      "id": 122,
+      "name": "mr-mime",
+      "display_name": "Mr Mime",
+      "types": [
+        "psychic",
+        "fairy"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "123": {
+      "id": 123,
+      "name": "scyther",
+      "display_name": "Scyther",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "124": {
+      "id": 124,
+      "name": "jynx",
+      "display_name": "Jynx",
+      "types": [
+        "ice",
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "125": {
+      "id": 125,
+      "name": "electabuzz",
+      "display_name": "Electabuzz",
+      "types": [
+        "electric"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "126": {
+      "id": 126,
+      "name": "magmar",
+      "display_name": "Magmar",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "127": {
+      "id": 127,
+      "name": "pinsir",
+      "display_name": "Pinsir",
+      "types": [
+        "bug"
+      ],
+      "archetype": "insect_bug",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "128": {
+      "id": 128,
+      "name": "tauros",
+      "display_name": "Tauros",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "129": {
+      "id": 129,
+      "name": "magikarp",
+      "display_name": "Magikarp",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "130": {
+      "id": 130,
+      "name": "gyarados",
+      "display_name": "Gyarados",
+      "types": [
+        "water",
+        "flying"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "131": {
+      "id": 131,
+      "name": "lapras",
+      "display_name": "Lapras",
+      "types": [
+        "water",
+        "ice"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "132": {
+      "id": 132,
+      "name": "ditto",
+      "display_name": "Ditto",
+      "types": [
+        "normal"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "133": {
+      "id": 133,
+      "name": "eevee",
+      "display_name": "Eevee",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "134": {
+      "id": 134,
+      "name": "vaporeon",
+      "display_name": "Vaporeon",
+      "types": [
+        "water"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "135": {
+      "id": 135,
+      "name": "jolteon",
+      "display_name": "Jolteon",
+      "types": [
+        "electric"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "136": {
+      "id": 136,
+      "name": "flareon",
+      "display_name": "Flareon",
+      "types": [
+        "fire"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "137": {
+      "id": 137,
+      "name": "porygon",
+      "display_name": "Porygon",
+      "types": [
+        "normal"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 0,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "138": {
+      "id": 138,
+      "name": "omanyte",
+      "display_name": "Omanyte",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 64,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "139": {
+      "id": 139,
+      "name": "omastar",
+      "display_name": "Omastar",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 128,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "140": {
+      "id": 140,
+      "name": "kabuto",
+      "display_name": "Kabuto",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "archetype": "turtle_shell",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 192,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "141": {
+      "id": 141,
+      "name": "kabutops",
+      "display_name": "Kabutops",
+      "types": [
+        "rock",
+        "water"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 256,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "142": {
+      "id": 142,
+      "name": "aerodactyl",
+      "display_name": "Aerodactyl",
+      "types": [
+        "rock",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 320,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "143": {
+      "id": 143,
+      "name": "snorlax",
+      "display_name": "Snorlax",
+      "types": [
+        "normal"
+      ],
+      "archetype": "quadruped_bulb",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 384,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "144": {
+      "id": 144,
+      "name": "articuno",
+      "display_name": "Articuno",
+      "types": [
+        "ice",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_2.png",
+      "x": 448,
+      "y": 160,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 160,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "145": {
+      "id": 145,
+      "name": "zapdos",
+      "display_name": "Zapdos",
+      "types": [
+        "electric",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 0,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "146": {
+      "id": 146,
+      "name": "moltres",
+      "display_name": "Moltres",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 64,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "147": {
+      "id": 147,
+      "name": "dratini",
+      "display_name": "Dratini",
+      "types": [
+        "dragon"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 128,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "148": {
+      "id": 148,
+      "name": "dragonair",
+      "display_name": "Dragonair",
+      "types": [
+        "dragon"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 192,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "149": {
+      "id": 149,
+      "name": "dragonite",
+      "display_name": "Dragonite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 256,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "150": {
+      "id": 150,
+      "name": "mewtwo",
+      "display_name": "Mewtwo",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 320,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "151": {
+      "id": 151,
+      "name": "mew",
+      "display_name": "Mew",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 384,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "169": {
+      "id": 169,
+      "name": "crobat",
+      "display_name": "Crobat",
+      "types": [
+        "poison",
+        "flying"
+      ],
+      "archetype": "bird_avian",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 448,
+      "y": 0,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 0,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "182": {
+      "id": 182,
+      "name": "bellossom",
+      "display_name": "Bellossom",
+      "types": [
+        "grass"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 0,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "186": {
+      "id": 186,
+      "name": "politoed",
+      "display_name": "Politoed",
+      "types": [
+        "water"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 64,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "196": {
+      "id": 196,
+      "name": "espeon",
+      "display_name": "Espeon",
+      "types": [
+        "psychic"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 128,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "197": {
+      "id": 197,
+      "name": "umbreon",
+      "display_name": "Umbreon",
+      "types": [
+        "dark"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 192,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "208": {
+      "id": 208,
+      "name": "steelix",
+      "display_name": "Steelix",
+      "types": [
+        "steel",
+        "ground"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 256,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "212": {
+      "id": 212,
+      "name": "scizor",
+      "display_name": "Scizor",
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 320,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "230": {
+      "id": 230,
+      "name": "kingdra",
+      "display_name": "Kingdra",
+      "types": [
+        "water",
+        "dragon"
+      ],
+      "archetype": "fish_aquatic",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 384,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "233": {
+      "id": 233,
+      "name": "porygon2",
+      "display_name": "Porygon2",
+      "types": [
+        "normal"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 448,
+      "y": 32,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 32,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "242": {
+      "id": 242,
+      "name": "blissey",
+      "display_name": "Blissey",
+      "types": [
+        "normal"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 0,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "248": {
+      "id": 248,
+      "name": "tyranitar",
+      "display_name": "Tyranitar",
+      "types": [
+        "rock",
+        "dark"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 64,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "282": {
+      "id": 282,
+      "name": "gardevoir",
+      "display_name": "Gardevoir",
+      "types": [
+        "psychic",
+        "fairy"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 128,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "359": {
+      "id": 359,
+      "name": "absol",
+      "display_name": "Absol",
+      "types": [
+        "dark"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 192,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "376": {
+      "id": 376,
+      "name": "metagross",
+      "display_name": "Metagross",
+      "types": [
+        "steel",
+        "psychic"
+      ],
+      "archetype": "golem_rock",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 256,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "445": {
+      "id": 445,
+      "name": "garchomp",
+      "display_name": "Garchomp",
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 320,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "448": {
+      "id": 448,
+      "name": "lucario",
+      "display_name": "Lucario",
+      "types": [
+        "fighting",
+        "steel"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 384,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "462": {
+      "id": 462,
+      "name": "magnezone",
+      "display_name": "Magnezone",
+      "types": [
+        "electric",
+        "steel"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 448,
+      "y": 64,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 64,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "464": {
+      "id": 464,
+      "name": "rhyperior",
+      "display_name": "Rhyperior",
+      "types": [
+        "ground",
+        "rock"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 0,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "465": {
+      "id": 465,
+      "name": "tangrowth",
+      "display_name": "Tangrowth",
+      "types": [
+        "grass"
+      ],
+      "archetype": "plant_bloom",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 64,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "466": {
+      "id": 466,
+      "name": "electivire",
+      "display_name": "Electivire",
+      "types": [
+        "electric"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 128,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "467": {
+      "id": 467,
+      "name": "magmortar",
+      "display_name": "Magmortar",
+      "types": [
+        "fire"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 192,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "470": {
+      "id": 470,
+      "name": "leafeon",
+      "display_name": "Leafeon",
+      "types": [
+        "grass"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 256,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "471": {
+      "id": 471,
+      "name": "glaceon",
+      "display_name": "Glaceon",
+      "types": [
+        "ice"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 320,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 320,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 352,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "474": {
+      "id": 474,
+      "name": "porygon-z",
+      "display_name": "Porygon Z",
+      "types": [
+        "normal"
+      ],
+      "archetype": "orb_mech",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 384,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 384,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 416,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "658": {
+      "id": 658,
+      "name": "greninja",
+      "display_name": "Greninja",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 448,
+      "y": 96,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 448,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 480,
+          "y": 96,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "700": {
+      "id": 700,
+      "name": "sylveon",
+      "display_name": "Sylveon",
+      "types": [
+        "fairy"
+      ],
+      "archetype": "quadruped_fox_beast",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 0,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 0,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 32,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "778": {
+      "id": 778,
+      "name": "mimikyu-disguised",
+      "display_name": "Mimikyu Disguised",
+      "types": [
+        "ghost",
+        "fairy"
+      ],
+      "archetype": "mouse_cute",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 64,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 64,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 96,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 2
+    },
+    "887": {
+      "id": 887,
+      "name": "dragapult",
+      "display_name": "Dragapult",
+      "types": [
+        "dragon",
+        "ghost"
+      ],
+      "archetype": "serpent_eel",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 128,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 128,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 160,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "900": {
+      "id": 900,
+      "name": "kleavor",
+      "display_name": "Kleavor",
+      "types": [
+        "bug",
+        "rock"
+      ],
+      "archetype": "biped_dragon",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 192,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 192,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 224,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    },
+    "979": {
+      "id": 979,
+      "name": "annihilape",
+      "display_name": "Annihilape",
+      "types": [
+        "fighting",
+        "ghost"
+      ],
+      "archetype": "humanoid_fighter",
+      "sheet": "pokemon_sheet_3.png",
+      "x": 256,
+      "y": 128,
+      "w": 32,
+      "h": 32,
+      "frames": [
+        {
+          "x": 256,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        },
+        {
+          "x": 288,
+          "y": 128,
+          "w": 32,
+          "h": 32
+        }
+      ],
+      "recommendedBattleScale": 3
+    }
+  }
+}

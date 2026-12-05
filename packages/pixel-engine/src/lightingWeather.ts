@@ -1,5 +1,6 @@
+import { getRegionalPalette } from './mapArchetypes';
 import { setPixelCrisp } from './palette';
-import type { LightSource, TimePeriod, WeatherType, WorldClockState } from './types';
+import type { LightSource, MapZoneDef, TimePeriod, WeatherType, WorldClockState } from './types';
 
 export interface TimeLightingConfig {
   period: TimePeriod;
@@ -22,6 +23,23 @@ export interface LightingWeatherOptions {
   cameraY?: number;
   /** World tile size (default 16). */
   tileSize?: number;
+  /** Current map biome for canopy dappled light & atmosphere. */
+  biome?: MapZoneDef['biome'];
+  /** Current map region for subtle seasonal mote colors. */
+  region?: MapZoneDef['region'];
+}
+
+export function getDirectionalShadowOffset(period: TimePeriod): { dx: number; dy: number; alpha: number } {
+  switch (period) {
+    case 'MORNING_06_10':
+      return { dx: -2.8, dy: 1.2, alpha: 0.24 };
+    case 'DAY_10_18':
+      return { dx: 0.8, dy: 1.8, alpha: 0.22 };
+    case 'DUSK_18_20':
+      return { dx: 3.2, dy: 1.4, alpha: 0.26 };
+    case 'NIGHT_20_06':
+      return { dx: 0, dy: 1.0, alpha: 0.14 };
+  }
 }
 
 /**
@@ -150,6 +168,35 @@ export function drawLightingAndWeather(
     ctx.fillRect(0, 0, w, h);
   }
 
+  // 1.5 Forest Canopy Dappled Sunlight (outdoor daytime)
+  const biome = options?.biome;
+  const isOutdoor = biome !== 'cave' && biome !== 'indoor' && biome !== 'league';
+  if (isOutdoor && clock.period !== 'NIGHT_20_06' && clock.weather !== 'rain' && typeof ctx.createRadialGradient === 'function') {
+    const tSec = timeMs * 0.001;
+    const camX = options?.cameraX ?? 0;
+    const camY = options?.cameraY ?? 0;
+    if (biome === 'forest' || biome === 'swamp') {
+      const spotCount = lowPowerMode ? 3 : 6;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < spotCount; i++) {
+        const wx = ((i * 89 + 34) % (w + 48)) - (camX * 0.25) % 48;
+        const wy = ((i * 61 + 28) % (h + 36)) - (camY * 0.25) % 36;
+        const px = ((wx + Math.sin(tSec * 0.7 + i) * 6) % w + w) % w;
+        const py = ((wy + Math.cos(tSec * 0.5 + i) * 4) % h + h) % h;
+        const r = 18 + (i % 3) * 8;
+        const g = ctx.createRadialGradient(px, py, 1, px, py, r);
+        g.addColorStop(0, 'rgba(254, 249, 195, 0.09)');
+        g.addColorStop(1, 'rgba(254, 249, 195, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
   // 2. Warm additive streetlamp & window bloom pools at Dusk / Night / Morning
   if (lighting.lampIntensity > 0 && typeof ctx.createRadialGradient === 'function') {
     const camX = options?.cameraX ?? 0;
@@ -182,7 +229,8 @@ export function drawLightingAndWeather(
 
   // 3. Atmospheric weather effects
   const count = getWeatherParticleCount(clock.weather, lowPowerMode);
-  drawWeatherParticles(ctx, w, h, clock.weather, clock.period, count, timeMs);
+  const regAccent = options?.region ? getRegionalPalette(options.region).foliageAccentHex : null;
+  drawWeatherParticles(ctx, w, h, clock.weather, clock.period, count, timeMs, regAccent);
 }
 
 function drawWeatherParticles(
@@ -192,7 +240,8 @@ function drawWeatherParticles(
   weather: WeatherType,
   period: TimePeriod,
   count: number,
-  timeMs: number
+  timeMs: number,
+  regAccent: string | null = null
 ): void {
   ctx.save();
   const tSec = timeMs * 0.001;
@@ -429,10 +478,8 @@ function drawWeatherParticles(
             ctx.save();
             ctx.translate(mx, my);
             ctx.rotate(tSec * 1.6 + i);
-            ctx.fillStyle = period === 'DUSK_18_20' ? 'rgba(251, 146, 60, 0.52)' : 'rgba(134, 239, 172, 0.55)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 2.2, 1.0, 0, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = period === 'DUSK_18_20' ? 'rgba(251, 146, 60, 0.58)' : regAccent ?? 'rgba(134, 239, 172, 0.55)';
+            ctx.fillRect(-1, -1, 3, 2);
             ctx.restore();
           } else {
             ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.5)' : 'rgba(253, 224, 71, 0.45)';
